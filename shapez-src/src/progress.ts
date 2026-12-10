@@ -1,4 +1,5 @@
 // The progress system: every stat's value, which tiers it has reached, XP and your player level.
+import { albumXp } from "./album";
 import { State, latest, operatorLevel, operatorDelivered, shapeTotals, streak } from "./store";
 import { STATS, SHOP, ACHIEVEMENTS, StatDef, tierXp, levelFromXp, titleFor } from "./data/stats";
 import { SCENARIOS } from "./data/game";
@@ -83,7 +84,7 @@ export function playerLevel(s: State) {
   const shopXp = Object.values(s.shop ?? {}).filter(Boolean).length * 40;
   const achXp = achievementsUnlocked(s).size * 120;
   const cards = collection(s);
-  const xp = stats.reduce((a, x) => a + x.xp, 0) + shopXp + achXp + collectionXp(cards) + (s.bonusXp ?? 0);
+  const xp = stats.reduce((a, x) => a + x.xp, 0) + shopXp + achXp + collectionXp(cards) + albumXp(cards) + (s.bonusXp ?? 0);
   const lv = levelFromXp(xp);
   const tiers = stats.reduce((a, x) => a + x.reached, 0);
   const tiersTotal = stats.reduce((a, x) => a + x.def.tiers.length, 0);

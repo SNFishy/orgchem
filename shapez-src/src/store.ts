@@ -43,6 +43,16 @@ export interface State {
   displayName?: string;
   shareStats?: boolean;
   friends?: string[];
+  /** Play session in progress: when it started and the shape total at that moment. */
+  session?: { start: number; base: number };
+  sessions: { id: string; t: number; end: number; shapes: number }[];
+  homeLayout?: { order: string[]; hidden: string[] };
+  /** Album set tiers and seasonal events already claimed. */
+  claimed: Record<string, boolean>;
+  /** Cards friends sent you to go and make. */
+  wanted: Record<string, { from: string; t: number; id?: number }>;
+  /** Up to 6 cards shown on your leaderboard entry. */
+  showcase?: string[];
 }
 
 // Each difficulty is tracked as its own separate site: its own saved state, its own sync row.
@@ -55,7 +65,7 @@ const SHARED = ["theme", "colorBlind", "displayName", "notify", "live", "machine
 let difficulty: ScenarioId = (() => { const d = localStorage.getItem(ACTIVE) as ScenarioId | null; return d && DIFFICULTIES.includes(d) ? d : "regular"; })();
 let KEY = keyFor(difficulty);
 export const currentDifficulty = () => difficulty;
-const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0, collected: {}, bonusXp: 0, quests: {}, quiz: { best: 0, played: 0, right: 0 }, theme: "vortex", blueprints: [], layouts: [], myRecipes: {}, live: false, notify: false });
+const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0, collected: {}, bonusXp: 0, quests: {}, quiz: { best: 0, played: 0, right: 0 }, theme: "vortex", blueprints: [], layouts: [], myRecipes: {}, live: false, notify: false, sessions: [], claimed: {}, wanted: {} });
 
 function loadKey(d: ScenarioId): State {
   try { const s = JSON.parse(localStorage.getItem(keyFor(d)) || "null"); if (s && s.v === 1) return { ...blank(), ...s, scenario: d }; } catch { /* ignore */ }
@@ -128,7 +138,8 @@ export function merge(a: State, b: State): State {
   return { ...blank(), ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...(a.favourites ?? []), ...(b.favourites ?? [])])], challenges: { ...(a.challenges ?? {}), ...(b.challenges ?? {}) }, ros: { ...(a.ros ?? {}), ...(b.ros ?? {}) },
     stats: mergeStats(a.stats ?? {}, b.stats ?? {}), shop: { ...(a.shop ?? {}), ...(b.shop ?? {}) }, achieved: { ...(a.achieved ?? {}), ...(b.achieved ?? {}) }, collected: { ...(b.collected ?? {}), ...(a.collected ?? {}) }, quests: { ...(a.quests ?? {}), ...(b.quests ?? {}) }, bonusXp: Math.max(a.bonusXp ?? 0, b.bonusXp ?? 0),
     blueprints: byId(a.blueprints ?? [], b.blueprints ?? []), myRecipes: { ...(a.myRecipes ?? {}), ...(b.myRecipes ?? {}) },
-    statHistory: mergeHist(a.statHistory ?? {}, b.statHistory ?? {}) };
+    statHistory: mergeHist(a.statHistory ?? {}, b.statHistory ?? {}),
+    sessions: byId(a.sessions ?? [], b.sessions ?? []), claimed: { ...(a.claimed ?? {}), ...(b.claimed ?? {}) }, wanted: { ...(b.wanted ?? {}), ...(a.wanted ?? {}) } };
 }
 
 function mergeStats(a: State["stats"], b: State["stats"]) {

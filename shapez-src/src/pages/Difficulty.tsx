@@ -5,6 +5,7 @@ import { allStats } from "../progress";
 import { collection } from "../collection";
 import { Card, Bar, Shape, fmt, ago } from "../ui/common";
 import { ShapeIcon } from "../shape/ShapeIcon";
+import { Countdown } from "./Session";
 
 const MS_STAT: Record<ScenarioId, string> = { regular: "msRegular", hard: "msHard", insane: "msInsane", hexagonal: "msHex" };
 export const ICON: Record<ScenarioId, string> = { regular: "CuCuCuCu", hard: "RrRuRrRu:RuRrRuRr:SrSgSrSg", insane: "CuRbCuRb:CrRuCrRu:CuRbCuRb:CuRuCuRu", hexagonal: "HrHgHbHyHcHm" };
@@ -57,6 +58,7 @@ export function Difficulty() {
         </div>
       </Card>
 
+      <Countdown />
       <Card title="Goal lines" action={<a className="link" href="#/operator" onClick={() => setState(x => ({ ...x, scenario: scn }))}>Update levels →</a>}>
         <div className="lines">
           {def.lines.map(l => {

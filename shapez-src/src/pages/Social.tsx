@@ -95,7 +95,7 @@ function ShapeIconRaw({ code }: { code: string }) {
   return <ShapeIcon code={code} size={150} />;
 }
 
-interface Row { user_id: string; name: string; level: number; operator: number; shapes: number; cards: number; streak: number; icon: string | null; t: string }
+interface Row { user_id: string; name: string; level: number; operator: number; shapes: number; cards: number; streak: number; icon: string | null; t: string; showcase?: string[] }
 
 const SQL_HINT = "The leaderboard tables aren't set up yet. Run shapez-src/supabase/social.sql once in the Supabase SQL editor.";
 
@@ -125,7 +125,7 @@ export function Leaderboard() {
     const name = (m.s.displayName ?? "").trim();
     if (name.length < 2) return toast("Pick a name of 2 or more letters first");
     const c = await client_();
-    const { error } = await c.from("s2_leaderboard").upsert({ user_id: sync.user.id, name, level: m.lv.level, operator: m.op, shapes: Math.round(m.shapes), cards: m.cards.length, streak: m.streak, icon: m.best?.code ?? null, t: new Date().toISOString() });
+    const { error } = await c.from("s2_leaderboard").upsert({ user_id: sync.user.id, name, level: m.lv.level, operator: m.op, shapes: Math.round(m.shapes), cards: m.cards.length, streak: m.streak, icon: m.best?.code ?? null, t: new Date().toISOString(), showcase: (m.s.showcase ?? []).filter(c => m.cards.some(x => x.code === c)).slice(0, 6) });
     if (error) setErr(/relation|does not exist|schema cache/i.test(error.message) ? SQL_HINT : error.message);
     else { setState(x => ({ ...x, shareStats: true })); toast("You're on the board"); load(); }
   };
@@ -148,6 +148,7 @@ export function Leaderboard() {
         </div>
         {!sync.user && <p className="muted small">You need to be signed in (Settings) to join. Anyone can look.</p>}
       </Card>
+      <ShowcasePicker />
       <div className="row wrap gap-s center">
         <div className="seg small">{(["level", "operator", "shapes", "cards", "streak"] as const).map(k => <button key={k} className={by === k ? "on" : ""} onClick={() => setBy(k)}>{k === "level" ? "Level" : k === "operator" ? "Operator" : k === "shapes" ? "Shapes" : k === "cards" ? "Cards" : "Streak"}</button>)}</div>
         <label className="check"><input type="checkbox" checked={onlyFriends} onChange={e => setOnlyFriends(e.target.checked)} /> Friends only ({friends.length})</label>
@@ -161,7 +162,7 @@ export function Leaderboard() {
                 <li key={r.user_id} className={r.user_id === sync.user?.id ? "me" : ""}>
                   <span className="rank">{i + 1}</span>
                   {r.icon && isCode(r.icon) ? <ShapeIcon code={r.icon} size={40} /> : <ShapeIcon code="CuCuCuCu" size={40} />}
-                  <div className="grow"><b>{r.name}</b><div className="muted small">Lv {r.level} · Operator {r.operator} · {fmt(r.shapes)} shapes · {r.cards} cards · {r.streak}🔥 · {ago(Date.parse(r.t))}</div></div>
+                  <div className="grow"><b>{r.name}</b>{r.showcase && r.showcase.length > 0 && <span className="showcase-row">{r.showcase.filter(isCode).slice(0, 6).map(c => <ShapeIcon key={c} code={c} size={26} />)}</span>}<div className="muted small">Lv {r.level} · Operator {r.operator} · {fmt(r.shapes)} shapes · {r.cards} cards · {r.streak}🔥 · {ago(Date.parse(r.t))}</div></div>
                   <b className="board-v">{by === "shapes" ? fmt(r.shapes) : r[by]}</b>
                   {r.user_id !== sync.user?.id && <button className="linkbtn" aria-label="Friend" onClick={() => toggleFriend(r.name)}>{friends.includes(r.name) ? "★" : "☆"}</button>}
                 </li>
@@ -240,6 +241,144 @@ export function Recipes({ code: initial }: { code?: string }) {
           </Card>
         ))}
         {rows && rows.length === 0 && <p className="muted">No recipes here yet.</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Pick up to 6 cards to show off on your leaderboard entry. */
+function ShowcasePicker() {
+  const m = useSummary();
+  const pick = m.s.showcase ?? [];
+  const toggle = (c: string) => setState(x => {
+    const cur = x.showcase ?? [];
+    if (cur.includes(c)) return { ...x, showcase: cur.filter(y => y !== c) };
+    if (cur.length >= 6) { toast("Up to 6 cards"); return x; }
+    return { ...x, showcase: [...cur, c] };
+  });
+  const sorted = [...m.cards].sort((a, b) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || b.mastery.tier - a.mastery.tier);
+  return (
+    <Card title="Your showcase" action={<span className="muted small">{pick.length} / 6 · update your entry to publish</span>}>
+      {sorted.length === 0 ? <p className="muted small">Collect some cards first.</p> : (
+        <div className="showcase-pick">
+          {sorted.slice(0, 48).map(c => (
+            <button key={c.code} className={`sc-opt ${pick.includes(c.code) ? "on" : ""}`} style={{ ["--accent" as string]: c.rarity.color } as React.CSSProperties} onClick={() => toggle(c.code)} title={`${c.name} · ${c.rarity.name}`}>
+              <ShapeIcon code={c.code} size={44} />{pick.includes(c.code) && <i>{pick.indexOf(c.code) + 1}</i>}
+            </button>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+interface Swap { id: number; from_user: string; from_name: string; to_name: string; code: string; note: string | null; status: "sent" | "accepted" | "declined" | "done"; t: string }
+
+/**
+ * Card swaps. Cards can only come from your own deliveries, so a swap is a dare: you send a friend one of your cards,
+ * they accept it as "wanted", and once they've made it themselves it joins their collection and you both get XP.
+ */
+export function Swaps() {
+  const m = useSummary();
+  const [sync, setSync] = useState(syncStatus());
+  useEffect(() => onSync(() => setSync(syncStatus())), []);
+  const [rows, setRows] = useState<Swap[] | null>(null);
+  const [err, setErr] = useState("");
+  const [to, setTo] = useState("");
+  const [code, setCode] = useState("");
+  const [note, setNote] = useState("");
+  const me = (m.s.displayName ?? "").trim();
+  const owned = new Set(m.cards.map(c => c.code));
+
+  const load = async () => {
+    if (!sync.user) return;
+    try {
+      const c = await client_();
+      const { data, error } = await c.from("s2_swaps").select("*").order("t", { ascending: false }).limit(100);
+      if (error) throw error;
+      setRows(data as Swap[]); setErr("");
+    } catch (e) { setErr(/relation|does not exist|schema cache/i.test((e as Error).message) ? "Swaps aren't set up yet. Run the latest supabase/social.sql in the Supabase SQL editor." : (e as Error).message); }
+  };
+  useEffect(() => { load(); }, [sync.user?.id]);
+
+  // When a wanted card has been made, tell the sender's row it's done.
+  useEffect(() => {
+    if (!rows) return;
+    const finish = rows.filter(r => r.to_name === me && r.status === "accepted" && owned.has(r.code));
+    if (!finish.length) return;
+    (async () => {
+      const c = await client_();
+      for (const r of finish) await c.from("s2_swaps").update({ status: "done" }).eq("id", r.id);
+      setState(x => ({ ...x, bonusXp: (x.bonusXp ?? 0) + 300 * finish.length, claimed: { ...x.claimed, ...Object.fromEntries(finish.map(r => [`swap:${r.id}`, true])) } }));
+      toast(`Swap complete! +${300 * finish.length} XP`);
+      load();
+    })();
+  }, [rows, m.cards.length]);
+
+  const send = async () => {
+    if (!sync.user) return toast("Sign in on Settings first");
+    if (me.length < 2) return toast("Set your name on the Leaderboard page first");
+    if (!owned.has(code)) return toast("Pick one of your own cards");
+    if (to.trim().length < 2) return toast("Who's it for?");
+    const c = await client_();
+    const { error } = await c.from("s2_swaps").insert({ from_name: me, to_name: to.trim(), code, note: note.trim() || null });
+    if (error) return setErr(error.message);
+    setCode(""); setNote(""); toast(`Sent to ${to.trim()}`); load();
+  };
+  const answer = async (r: Swap, yes: boolean) => {
+    const c = await client_();
+    await c.from("s2_swaps").update({ status: yes ? "accepted" : "declined" }).eq("id", r.id);
+    if (yes) setState(x => ({ ...x, wanted: { ...x.wanted, [r.code]: { from: r.from_name, t: Date.now(), id: r.id } } }));
+    load();
+  };
+  const claimSent = (r: Swap) => { setState(x => ({ ...x, bonusXp: (x.bonusXp ?? 0) + 200, claimed: { ...x.claimed, [`swap:${r.id}`]: true } })); toast("+200 XP"); };
+
+  const inbox = (rows ?? []).filter(r => r.to_name === me);
+  const sent = (rows ?? []).filter(r => r.from_user === sync.user?.id);
+  const wanted = Object.entries(m.s.wanted ?? {}).filter(([c]) => !owned.has(c));
+  const statusText = { sent: "Waiting", accepted: "Accepted, they're building it", declined: "Declined", done: "They made it!" };
+
+  return (
+    <div className="page">
+      <div className="page-h"><div><h1>Card swaps</h1><p className="muted">Send a friend one of your cards as a challenge. Cards still only come from deliveries: when they make it, it joins their collection and you both get XP (300 for them, 200 for you).</p></div></div>
+      {!sync.user && <Card><p>Sign in on <a href="#/settings">Settings</a> and join the <a href="#/leaderboard">leaderboard</a> (that's your name for swaps) to use this.</p></Card>}
+      {err && <Card><p className="err small">{err}</p></Card>}
+      {wanted.length > 0 && (
+        <Card title="Wanted: cards friends dared you to make">
+          <div className="row wrap gap">{wanted.map(([c, w]) => <div key={c} className="cd-shape"><Shape code={c} size={56} /><small>from {w.from}</small></div>)}</div>
+        </Card>
+      )}
+      <Card title="Send a swap">
+        <div className="form-grid">
+          <label className="field">Friend's leaderboard name<input value={to} onChange={e => setTo(e.target.value)} list="friend-names" /></label>
+          <datalist id="friend-names">{(m.s.friends ?? []).map(f => <option key={f} value={f} />)}</datalist>
+          <label className="field">Note (optional)<input value={note} maxLength={200} onChange={e => setNote(e.target.value)} placeholder="Bet you can't make this" /></label>
+        </div>
+        <div className="showcase-pick top-s">
+          {m.cards.slice(0, 48).map(c => <button key={c.code} className={`sc-opt ${code === c.code ? "on" : ""}`} style={{ ["--accent" as string]: c.rarity.color } as React.CSSProperties} onClick={() => setCode(c.code)} title={c.name}><ShapeIcon code={c.code} size={44} /></button>)}
+          {m.cards.length === 0 && <p className="muted small">Collect a card first.</p>}
+        </div>
+        <button className="btn primary top-s" onClick={send}>Send swap</button>
+      </Card>
+      <div className="grid2">
+        <Card title={`Inbox (${inbox.filter(r => r.status === "sent").length} new)`}>
+          {inbox.length === 0 ? <p className="muted small">Nothing yet.</p> : inbox.map(r => (
+            <div key={r.id} className="swap-row">
+              <Shape code={r.code} size={44} />
+              <div className="grow"><b>{r.from_name}</b><div className="small muted">{r.note ?? "sent you a card"} · {ago(Date.parse(r.t))}</div></div>
+              {r.status === "sent" ? <><button className="btn primary" onClick={() => answer(r, true)}>Accept</button><button className="btn" onClick={() => answer(r, false)}>Decline</button></> : <span className="pill">{statusText[r.status]}</span>}
+            </div>
+          ))}
+        </Card>
+        <Card title="Sent">
+          {sent.length === 0 ? <p className="muted small">Nothing sent yet.</p> : sent.map(r => (
+            <div key={r.id} className="swap-row">
+              <Shape code={r.code} size={44} />
+              <div className="grow"><b>to {r.to_name}</b><div className="small muted">{statusText[r.status]} · {ago(Date.parse(r.t))}</div></div>
+              {r.status === "done" && !m.s.claimed?.[`swap:${r.id}`] && <button className="btn primary" onClick={() => claimSent(r)}>Claim</button>}
+            </div>
+          ))}
+        </Card>
       </div>
     </div>
   );

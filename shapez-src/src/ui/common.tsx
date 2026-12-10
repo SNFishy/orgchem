@@ -37,7 +37,52 @@ export const go = (path: string) => { location.hash = "#/" + path; };
 export function Shape({ code, size = 56, link = true, letters }: { code: string; size?: number; link?: boolean; letters?: boolean }) {
   const cb = useStore(s => s.colorBlind);
   const icon = <ShapeIcon code={code} size={size} title={code} showLetters={letters ?? cb} />;
-  return link ? <a href={`#/shape/${encodeURIComponent(code)}`} className="shape-link" title={code}>{icon}</a> : icon;
+  const hover = size < 120 ? {
+    onMouseEnter: (e: React.MouseEvent) => showPreview(code, (e.currentTarget as HTMLElement).getBoundingClientRect()),
+    onMouseLeave: () => showPreview(null),
+  } : {};
+  return link ? <a href={`#/shape/${encodeURIComponent(code)}`} className="shape-link" title={code} {...hover}>{icon}</a> : <span className="shape-wrap" {...hover}>{icon}</span>;
+}
+
+// ---------- Big preview when hovering any small shape (mouse only) ----------
+type Prev = { code: string; rect: DOMRect } | null;
+let prevTimer: number | undefined;
+export function showPreview(code: string | null, rect?: DOMRect) {
+  clearTimeout(prevTimer);
+  if (!code || !matchMedia("(hover: hover)").matches) { dispatchEvent(new CustomEvent("s2preview", { detail: null })); return; }
+  prevTimer = window.setTimeout(() => dispatchEvent(new CustomEvent("s2preview", { detail: { code, rect } })), 280);
+}
+export function HoverPreview() {
+  const [p, setP] = useState<Prev>(null);
+  useEffect(() => {
+    const f = (e: Event) => setP((e as CustomEvent).detail);
+    const h = () => setP(null);
+    addEventListener("s2preview", f); addEventListener("hashchange", h); addEventListener("scroll", h, true);
+    return () => { removeEventListener("s2preview", f); removeEventListener("hashchange", h); removeEventListener("scroll", h, true); };
+  }, []);
+  if (!p) return null;
+  const W = 230, right = p.rect.right + W + 16 < innerWidth;
+  const left = right ? p.rect.right + 12 : Math.max(8, p.rect.left - W - 12);
+  const top = Math.min(Math.max(8, p.rect.top + p.rect.height / 2 - 130), innerHeight - 270);
+  return (
+    <div className="hover-prev" style={{ left, top, width: W }} aria-hidden>
+      <ShapeIcon code={p.code} size={180} />
+      <code>{p.code}</code>
+    </div>
+  );
+}
+
+/** Numbers that count up when they first appear. */
+export function CountUp({ value, format = fmt, ms = 900 }: { value: number; format?: (n: number) => string; ms?: number }) {
+  const [v, setV] = useState(matchMedia("(prefers-reduced-motion: reduce)").matches ? value : 0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(value); return; }
+    let raf = 0; const start = performance.now(); const from = 0;
+    const tick = (t: number) => { const k = Math.min(1, (t - start) / ms); const e = 1 - Math.pow(1 - k, 3); setV(from + (value - from) * e); if (k < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{format(Number.isInteger(value) ? Math.round(v) : v)}</>;
 }
 
 export function Bar({ value, tone = "cyan" }: { value: number; tone?: "cyan" | "magenta" | "gold" }) {

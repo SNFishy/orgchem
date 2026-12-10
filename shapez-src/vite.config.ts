@@ -6,5 +6,5 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   build: { outDir: "../shapez", emptyOutDir: true, chunkSizeWarningLimit: 900 },
-  test: { globals: true },
+  test: { globals: true, setupFiles: ["src/test-setup.ts"] },
 });

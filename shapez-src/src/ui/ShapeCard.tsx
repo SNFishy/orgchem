@@ -1,3 +1,4 @@
+import { eventStamp } from "../album";
 import { useRef, useState } from "react";
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { Card as CardT, ROMAN, RARITIES } from "../collection";
@@ -6,6 +7,7 @@ import { fmt, full } from "./common";
 
 /** A collectible trading card for one shape: tilts, shines and flips. */
 export function ShapeCard({ c, isNew, onSeen }: { c: CardT; isNew?: boolean; onSeen?: () => void }) {
+  const stamp = eventStamp(c);
   const ref = useRef<HTMLDivElement>(null);
   const [flip, setFlip] = useState(false);
   const s = trim(parse(c.code).shape ?? []);
@@ -42,6 +44,7 @@ export function ShapeCard({ c, isNew, onSeen }: { c: CardT; isNew?: boolean; onS
             <div className="tc-stars" />
             <div className="tc-float"><ShapeIcon code={c.code} size={150} /></div>
             {isNew && <span className="tc-new">NEW</span>}
+            {stamp && <span className="tc-stamp" style={{ ["--accent" as string]: stamp.color } as React.CSSProperties} title={`Collected during ${stamp.name}`}><ShapeIcon code={stamp.icon} size={18} /></span>}
           </div>
           <div className="tc-name">{c.name}</div>
           <code className="tc-code">{c.code}</code>

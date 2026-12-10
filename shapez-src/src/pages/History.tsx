@@ -84,6 +84,7 @@ export function History() {
   return (
     <div className="page">
       <div className="page-h"><div><h1>History</h1><p className="muted">Built from every update you've imported or typed in.</p></div></div>
+      <Heatmap s={s} />
       <Card title="This week's factory report" className="report">
         <div className="stats">
           <div className="stat"><div><div className="stat-v">+{tw.lv}</div><div className="stat-l">Operator levels{delta(tw.lv, lw.lv)}</div></div></div>
@@ -107,5 +108,42 @@ export function History() {
         </Card>
       )}
     </div>
+  );
+}
+
+/** GitHub-style calendar of the days you played (updates, logged shapes, challenges and sessions). */
+export function Heatmap({ s, weeks = 26 }: { s: State; weeks?: number }) {
+  const [hover, setHover] = useState<{ d: Date; n: number } | null>(null);
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    const add = (t: number, n = 1) => { const k = new Date(t).toDateString(); m.set(k, (m.get(k) ?? 0) + n); };
+    s.snapshots.forEach(x => add(x.t));
+    s.log.forEach(x => add(x.t));
+    Object.values(s.challenges ?? {}).forEach(x => add(x.t));
+    (s.sessions ?? []).forEach(x => add(x.t, 1 + Math.floor((x.end - x.t) / 36e5)));
+    return m;
+  }, [s]);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = new Date(today); end.setDate(end.getDate() + (6 - ((today.getDay() + 6) % 7)));
+  const start = new Date(end); start.setDate(start.getDate() - weeks * 7 + 1);
+  const days: { d: Date; n: number }[] = [];
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) days.push({ d: new Date(d), n: d > today ? -1 : counts.get(d.toDateString()) ?? 0 });
+  const active = days.filter(x => x.n > 0).length;
+  const lvl = (n: number) => (n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4);
+  const months: { i: number; label: string }[] = [];
+  for (let w = 0; w < weeks; w++) { const d = days[w * 7].d; if (w === 0 || d.getDate() <= 7) months.push({ i: w, label: d.toLocaleDateString(undefined, { month: "short" }) }); }
+  return (
+    <Card title="Days you played" action={<span className="muted small">{active} active day{active === 1 ? "" : "s"} in {weeks} weeks</span>}>
+      <div className="heat-wrap">
+        <div className="heat" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>
+          {months.map(m => <span key={m.i} className="heat-m" style={{ gridColumn: m.i + 1 }}>{m.label}</span>)}
+          {days.map((x, i) => <i key={i} className={`h${x.n < 0 ? "x" : lvl(x.n)}`} style={{ gridColumn: Math.floor(i / 7) + 1, gridRow: (i % 7) + 2 }} onPointerEnter={() => x.n >= 0 && setHover(x)} onPointerLeave={() => setHover(null)} />)}
+        </div>
+      </div>
+      <div className="row between center small top-s">
+        <span className="muted">{hover ? `${hover.d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}: ${hover.n ? `${hover.n} thing${hover.n > 1 ? "s" : ""} logged` : "nothing logged"}` : "Hover a day for details"}</span>
+        <span className="heat-key">Less <i className="h0" /><i className="h1" /><i className="h2" /><i className="h3" /><i className="h4" /> More</span>
+      </div>
+    </Card>
   );
 }

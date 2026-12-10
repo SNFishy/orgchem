@@ -1,5 +1,6 @@
 // Blueprint library and the space-platform layout planner.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readBlueprint, pasteCost, BlueprintInfo } from "../blueprint";
 import { useStore, setState, uid } from "../store";
 import { Card, Shape, copy, toast, ago } from "../ui/common";
 import { parse } from "../shape/code";
@@ -14,6 +15,7 @@ async function shrink(file: File): Promise<string> {
 }
 
 export function Blueprints() {
+  const [calc, setCalc] = useState("");
   const s = useStore(x => x);
   const [q, setQ] = useState("");
   const [tag, setTag] = useState("");
@@ -45,6 +47,7 @@ export function Blueprints() {
           <button className="btn primary top-s" onClick={save}>Save blueprint</button>
         </Card>
       )}
+      <CostCalc code={calc} />
       <div className="row wrap gap-s center">
         <input className="filter" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} />
         {tags.map(t => <button key={t} className={`chip ${tag === t ? "on" : ""}`} onClick={() => setTag(tag === t ? "" : t)}>#{t}</button>)}
@@ -60,6 +63,7 @@ export function Blueprints() {
               {b.notes && <p className="small muted">{b.notes}</p>}
               <div className="row gap-s">
                 <button className="btn primary" onClick={() => copy(b.code)}>Copy blueprint</button>
+                <button className="btn" onClick={() => { setCalc(b.code + " "); scrollTo({ top: 0, behavior: "smooth" }); }}>Cost</button>
                 {"share" in navigator && <button className="btn" onClick={() => navigator.share({ title: b.name, text: b.code }).catch(() => {})}>Share</button>}
                 <button className="btn danger" onClick={() => { if (confirm(`Delete ${b.name}?`)) setState(st => ({ ...st, blueprints: st.blueprints.filter(x => x.id !== b.id) })); }}>Delete</button>
               </div>
@@ -69,6 +73,33 @@ export function Blueprints() {
         </div>
       ) : <Card><p className="muted">No blueprints yet.</p></Card>}
     </div>
+  );
+}
+
+// ---------- Blueprint cost calculator ----------
+function CostCalc({ code: initial }: { code: string }) {
+  const [code, setCode] = useState(initial.trim());
+  const [info, setInfo] = useState<BlueprintInfo | null | "bad">(null);
+  const [manual, setManual] = useState(100);
+  const [mult, setMult] = useState(1);
+  useEffect(() => { if (initial) setCode(initial.trim()); }, [initial]);
+  useEffect(() => { if (!code.trim()) { setInfo(null); return; } readBlueprint(code).then(r => setInfo(r ?? "bad")); }, [code]);
+  const n = info && info !== "bad" ? info.total : manual;
+  const rows = info && info !== "bad" ? Object.entries(info.buildings).sort((a, b) => b[1] - a[1]) : [];
+  return (
+    <Card title="Blueprint cost calculator">
+      <div className="form-grid">
+        <label className="field wide">Blueprint code<textarea rows={2} value={code} onChange={e => setCode(e.target.value)} placeholder="SHAPEZ2-…  (paste one, or leave empty and type a machine count)" /></label>
+        {(!info || info === "bad") && <label className="field">Machines<input type="number" min={0} value={manual} onChange={e => setManual(Math.max(0, Number(e.target.value)))} /></label>}
+        <label className="field">Paste cost multiplier<select value={mult} onChange={e => setMult(Number(e.target.value))}><option value={0}>0% (Relaxed / Normal)</option><option value={1}>100% (Challenge)</option></select></label>
+      </div>
+      {info === "bad" && <p className="small err">Couldn't read that blueprint code. Type the machine count instead.</p>}
+      <div className="row wrap gap center top-s">
+        <div className="bp-cost"><b>{pasteCost(n, mult).toLocaleString()}</b><span>blueprint points to paste</span></div>
+        <div className="small muted">{n.toLocaleString()} machines · ceil((machines − 1)<sup>1.3</sup>) × multiplier, from the <a href="https://shapez2.wiki.gg/wiki/Blueprints" target="_blank" rel="noreferrer">wiki</a>. {mult === 1 && n > 1 && <>Splitting it into 2 halves would cost {(2 * pasteCost(Math.ceil(n / 2))).toLocaleString()}.</>}</div>
+      </div>
+      {rows.length > 0 && <div className="row wrap gap-s top-s">{rows.map(([k, v]) => <span key={k} className="tag"><b>{v}×</b> {k}</span>)}{info && info !== "bad" && info.islands > 0 && <span className="tag">{info.islands} platforms</span>}</div>}
+    </Card>
   );
 }
 

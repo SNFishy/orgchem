@@ -17,7 +17,12 @@ import { Collection } from "./pages/Collection";
 import { Difficulty } from "./pages/Difficulty";
 import { Quests, Quiz, Compare, Wires } from "./pages/Extras";
 import { Blueprints, Platforms } from "./pages/Builds";
-import { Profile, Leaderboard, Recipes } from "./pages/Social";
+import { Profile, Leaderboard, Recipes, Swaps } from "./pages/Social";
+import { Album } from "./pages/Album";
+import { Session } from "./pages/Session";
+import { Hints } from "./pages/Hints";
+import { Palette, openPalette } from "./ui/Palette";
+import { HoverPreview } from "./ui/common";
 import { collection } from "./collection";
 import { toast } from "./ui/common";
 import { notify, streakReminder } from "./notify";
@@ -29,48 +34,9 @@ import { levelFromXp } from "./data/stats";
 import { useMemo } from "react";
 import { ShapeIcon } from "./shape/ShapeIcon";
 import { DifficultyPicker } from "./ui/DifficultyPicker";
+import { GROUPS, Group } from "./nav";
 import { syncStatus, onSync } from "./sync";
 
-type Item = { path: string; label: string; icon: string };
-type Group = { id: string; label: string; icon: string; items: Item[] };
-/** Broad sections; each has its own pages, shown as sub-tabs. */
-export const GROUPS: Group[] = [
-  { id: "home", label: "Home", icon: "CuCuCuCu", items: [{ path: "", label: "Home", icon: "CuCuCuCu" }] },
-  { id: "cards", label: "Collection", icon: "cmRmcmCm:SyScSySc", items: [
-    { path: "collection", label: "Cards", icon: "cmRmcmCm:SyScSySc" },
-    { path: "quests", label: "Weekly quests", icon: "CgCgCgCg:Sy--Sy--" },
-    { path: "daily", label: "Daily challenge", icon: "CrCgCbCy" },
-    { path: "quiz", label: "Shape quiz", icon: "RmRmRmRm" },
-  ] },
-  { id: "progress", label: "Progress", icon: "CcCcP-P-:WwWwCcCc:----WwWw", items: [
-    { path: "difficulty", label: "Overview", icon: "RrRrRrRr:SwSwSwSw" },
-    { path: "stats", label: "Stats & level", icon: "CcCcP-P-:WwWwCcCc:----WwWw" },
-    { path: "operator", label: "Operator", icon: "RbRbRbRb:CrCrCrCr" },
-    { path: "totals", label: "Shape totals", icon: "WyWyWyWy" },
-    { path: "history", label: "History", icon: "Cw--Cw--" },
-    { path: "plan", label: "Goal planner", icon: "RyP-RyP-:SwRuSwRu" },
-    { path: "steam", label: "Achievements", icon: "SySySySy" },
-  ] },
-  { id: "shapes", label: "Shapes", icon: "SrSgSbSy", items: [
-    { path: "make", label: "Generator", icon: "SrSgSbSy" },
-    { path: "index", label: "Index", icon: "RuCuRuCu" },
-    { path: "compare", label: "Compare", icon: "CrCr----:----CbCb" },
-    { path: "recipes", label: "Recipe library", icon: "SbSbRbRb" },
-  ] },
-  { id: "factory", label: "Factory", icon: "CwCwCwCw:RuRuRuRu", items: [
-    { path: "blueprints", label: "Blueprints", icon: "RbRbRbRb" },
-    { path: "platforms", label: "Platform planner", icon: "CwCwCwCw:RuRuRuRu" },
-    { path: "wires", label: "Wires helper", icon: "WgWgWgWg" },
-  ] },
-  { id: "friends", label: "Friends", icon: "SySySySy:CyCyCyCy", items: [
-    { path: "leaderboard", label: "Leaderboard", icon: "SySySySy:CyCyCyCy" },
-    { path: "profile", label: "Profile card", icon: "CmCmCmCm:RwRwRwRw" },
-  ] },
-  { id: "data", label: "Save & settings", icon: "P-P-P-P-:CuCuCuCu", items: [
-    { path: "import", label: "Import save", icon: "P-P-P-P-:CuCuCuCu" },
-    { path: "settings", label: "Settings", icon: "cwcwcwcw" },
-  ] },
-];
 const groupOf = (path: string) => GROUPS.find(g => g.items.some(i => i.path === path)) ?? GROUPS[0];
 const TABS = ["home", "cards", "progress", "shapes", "more"];
 
@@ -129,6 +95,7 @@ export function App() {
     streakReminder(streak(st), [...st.snapshots, ...st.log].some(x => new Date(x.t).toDateString() === today));
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = st.theme || "vortex"; }, [st.theme]);
+  useEffect(() => { document.documentElement.dataset.diff = st.scenario; }, [st.scenario]);
   const chip = <a className="lvchip" href="#/stats" title={`${lv.xp.toLocaleString()} XP`}><b>Lv {lv.level}</b><span className="lvbar"><i style={{ width: `${lv.frac * 100}%` }} /></span></a>;
   let body;
   switch (page) {
@@ -156,6 +123,10 @@ export function App() {
     case "profile": body = <Profile />; break;
     case "leaderboard": body = <Leaderboard />; break;
     case "recipes": body = <Recipes code={arg} />; break;
+    case "album": body = <Album />; break;
+    case "session": body = <Session />; break;
+    case "hints": body = <Hints />; break;
+    case "swaps": body = <Swaps />; break;
     default: body = <Home />;
   }
   return (
@@ -163,6 +134,7 @@ export function App() {
       <nav className="side">
         <a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={36} /><span>Factory&nbsp;Log<small>for shapez 2</small></span></a>
         <DifficultyPicker />
+        <button className="search-btn" onClick={openPalette}><span>⌕ Search</span><kbd>Ctrl K</kbd></button>
         <div className="side-groups">
           {GROUPS.map(g => {
             const on = grp.id === g.id;
@@ -180,7 +152,7 @@ export function App() {
         <div className="row gap-s center"><a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={30} /></a><DifficultyPicker compact /></div>
         <div className="row gap-s center">
           {chip}
-          <a className="icon-btn" href="#/import" aria-label="Import save">⬆</a>
+          <button className="icon-btn" onClick={openPalette} aria-label="Search">⌕</button>
           <a className={`icon-btn sync-${sync.state}`} href="#/settings" aria-label="Settings">⚙</a>
         </div>
       </header>
@@ -193,6 +165,8 @@ export function App() {
         })}
       </nav>
       <Toast />
+      <Palette />
+      <HoverPreview />
       {levelUp && (
         <div className="levelup" role="dialog" aria-label="Level up" onClick={() => setState(x => ({ ...x, seenXp: lv.xp }), { touch: false })}>
           <div className="lu-card">

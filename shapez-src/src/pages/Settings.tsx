@@ -6,6 +6,7 @@ import { Card, toast, ago } from "../ui/common";
 import { enableNotify, notifySupported, canInstall, onInstallChange, install, isInstalled } from "../notify";
 import { liveStatus, onLive, startLive, stopLive, checkNow } from "../live";
 import { folderSupported } from "../save/parse";
+import { exportSpreadsheets } from "../export";
 
 export const THEMES = [
   { id: "vortex", name: "Vortex", swatch: ["#080c1c", "#3fe6f0", "#e64cff"] },
@@ -89,6 +90,10 @@ export function Settings() {
           <div className="row gap-s center"><button className="btn primary" onClick={() => install()}>Install Factory Log</button><span className="muted small">Its own window, works offline, and live mode keeps running while it's open.</span></div>
         ) : <p className="small muted">In Chrome or Edge, use the install icon in the address bar. On iPhone, tap Share, then Add to Home Screen.</p>}
         <p className="muted small">Installed on your gaming PC with live mode on, it works like a desktop companion: it watches the saves folder while open, no extra download needed.</p>
+      </Card>
+      <Card title="Export to a spreadsheet">
+        <p className="small">Stats, shape totals, collection, every update, sessions and your log as CSV files that open in Excel, Numbers or Google Sheets.</p>
+        <div className="row wrap gap-s"><button className="btn primary" onClick={() => exportSpreadsheets(false)}>Export {SCENARIOS[s.scenario].name}</button><button className="btn" onClick={() => exportSpreadsheets(true)}>Export every difficulty</button></div>
       </Card>
       <Card title="Backup">
         <div className="row wrap gap-s">
