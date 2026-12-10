@@ -177,7 +177,7 @@ if (typeof dv !== "undefined") {
         h += `<div class="sl-g" style="--c:${GC[g]}"><i></i>${g} <span>${us.length}</span></div><div class="sl-grid">${us.map(u => `<a class="sl-card" style="--c:${GC[g]}" data-id="${SL_esc(u.id)}" data-href="${SL_esc(SL_page(u))}" title="Click for its card · Ctrl-click opens the full spectra page"><b>${SL_esc(u.name)}</b><span class="sl-f">${SL_sub(u.formula)}</span><span class="sl-meta"><em>${SL_esc(u.class)}</em><small>L${u.level}</small></span></a>`).join("")}</div>`;
       }
       list.innerHTML = h || `<p>No match.</p>`;
-      list.querySelectorAll("a.sl-card").forEach(a => a.onclick = e => { e.preventDefault(); if (e.ctrlKey || e.metaKey) { app.workspace.openLinkText(a.dataset.href, dv.currentFilePath, true); return; } const u = S.find(x => x.id === a.dataset.id); window.ocCard.spec(u, a.dataset.href); });
+      list.querySelectorAll("a.sl-card").forEach(a => { a.title = "Open its spectra page"; a.onclick = e => { e.preventDefault(); app.workspace.openLinkText(a.dataset.href, dv.currentFilePath, e.ctrlKey || e.metaKey); }; if (window.ocCard) { const cb = document.createElement("button"); cb.className = "oc-cardbtn"; cb.title = "Molecule card"; cb.setAttribute("aria-label", "Molecule card"); cb.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'; a.appendChild(cb); cb.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); window.ocCard.spec(S.find(x => x.id === a.dataset.id), a.dataset.href); }; } });
     };
     drawChips();
     q.oninput = draw; draw();
