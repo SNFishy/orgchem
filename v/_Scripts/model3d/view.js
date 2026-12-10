@@ -9,8 +9,8 @@
 // and 3D quizzes. Results: _Data/m3d-results.json; every answer also goes to _Data/activity.json as {k: "m3d"}.
 const M3V = 3;
 const M3CATS = [
-  ["mol", "Molecules", "#60a5fa"], ["stereo", "Stereochemistry", "#f472b6"], ["conf", "Conformations", "#34d399"], ["orb", "Orbitals", "#a78bfa"],
-  ["bio", "Biomolecules", "#fbbf24"], ["poly", "Polymers & transition states", "#fb923c"], ["mech", "Mechanisms in 3D", "#e0245e"],
+  ["mol", "Molecules", "#60a5fa"], ["mech", "Mechanisms in 3D", "#e0245e"], ["shape", "Shapes, forces & IR", "#38bdf8"], ["stereo", "Stereochemistry", "#f472b6"], ["conf", "Conformations", "#34d399"], ["orb", "Orbitals", "#a78bfa"],
+  ["bio", "Biomolecules", "#fbbf24"], ["poly", "Polymers & transition states", "#fb923c"],
   ["arrows", "Curly arrows", "#fb7185"], ["quiz", "3D quizzes", "#22d3ee"]];
 const M3PANEL = { mol: 1, arrows: 1, quiz: 1 };
 if (typeof dv !== "undefined") {

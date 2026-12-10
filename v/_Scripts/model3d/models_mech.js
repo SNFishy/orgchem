@@ -656,3 +656,152 @@ R({
   draw(g, P, t, S) { const m = MECH.find(x => x.o.id === P.m); if (!m) return; const M = m.get({}); const ts = { m_sn2: 0.5, m_e2: 0.4, m_hb: 0.42, m_da: 0.48, m_cope: 0.5, m_epox: 0.42 }[P.m]; play(g, M, ts + Math.sin(t * 2) * 0.04, S, P); },
   read(P, t, S) { return `<span><b>${S.stage}</b></span>${(S.d || []).map(([l, d]) => `<span>${l} <b>${d.toFixed(2)} Å</b></span>`).join("")}`; }
 });
+
+
+// ================================================================ website additions: more mechanisms (OCR A level)
+{
+// ---------------------------------------------------------------- nitration / Friedel–Crafts acylation of benzene
+const EAS2 = {
+  no2: { E: "N", a: "O", b: "O", ab: [2, 2], pb: [1.5, 1.5], ta: "", tb: "", base: "HSO₄⁻", by: "H₂SO₄", name: "nitrobenzene", eName: "NO₂⁺",
+    gen: "HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻ (made first)", el: 1.47, sl: 1.15, pl: 1.22 },
+  acyl: { E: "C", a: "O", b: "C", ab: [3, 1], pb: [2, 1], ta: "", tb: "CH₃", base: "AlCl₄⁻", by: "HCl + AlCl₃", name: "phenylethanone", eName: "CH₃CO⁺",
+    gen: "CH₃COCl + AlCl₃ → CH₃CO⁺ + AlCl₄⁻ (made first)", el: 1.49, sl: 1.12, pl: 1.22 }
+};
+MX({
+  id: "m_nitr", ch: [16], title: "Nitration and Friedel–Crafts acylation of benzene",
+  what: "A strong electrophile (the nitronium ion NO₂⁺, or the acylium ion CH₃CO⁺) is attacked by the π electrons of benzene. The σ complex that forms loses H⁺ to the base, and the aromatic ring comes back.",
+  opts: [{ k: "e", l: "Electrophile", opts: [["no2", "NO₂⁺ (nitration)"], ["acyl", "CH₃CO⁺ (acylation)"]], v: "no2" }],
+  look: ["The electrophile is linear (O=N⁺=O, or CH₃–C≡O⁺) and becomes trigonal planar once it bonds to the ring.", "Step 1 (slow) breaks the aromatic ring; step 2 (fast) restores it by losing H⁺.", "The catalyst is regenerated: H₂SO₄ for nitration, AlCl₃ for acylation.", "Nitration at 50 °C gives mostly mononitrobenzene; above that, more NO₂ groups go on."],
+  eq: ["\\text{C}_6\\text{H}_6 + \\text{HNO}_3 \\rightarrow \\text{C}_6\\text{H}_5\\text{NO}_2 + \\text{H}_2\\text{O}", "\\text{C}_6\\text{H}_6 + \\text{CH}_3\\text{COCl} \\rightarrow \\text{C}_6\\text{H}_5\\text{COCH}_3 + \\text{HCl}"],
+  view: { yaw: 0.6, pitch: 0.3, zoom: 0.95 },
+  build(P) {
+    const X = EAS2[P.e] || EAS2.no2, C = benz(), c1 = C[0], s1 = 0.4, y = [0, 1, 0];
+    const dS = V.norm([0.55, 0, 0.83]), dP = [1, 0, 0];
+    const Ep0 = [2.0, 0, 3.8], Ep1 = [1.8, 0, 3.1], EpS = add(c1, V.mul(dS, X.el)), EpP = add(c1, V.mul(dP, X.el));
+    const tri = (E, d, sg, len) => add(E, V.mul(V.norm(add(V.mul(d, Math.cos(62 * D)), V.mul(y, sg * Math.sin(62 * D)))), len));
+    const Ek = kf([0, Ep0], [0.18, Ep1], [s1, EpS], [0.65, EpS], [0.88, EpP]);
+    const sub = sg => kf([0, add(Ep0, [0, sg * X.sl, 0])], [0.18, add(Ep1, [0, sg * X.sl, 0])], [s1, tri(EpS, dS, sg, X.pl)], [0.65, tri(EpS, dS, sg, X.pl)], [0.88, tri(EpP, dP, sg, X.pl)]);
+    const Hp = kf([0, [2.48, 0, 0]], [0.2, [2.48, 0, 0]], [s1, add(c1, dirv(1.09, 0.55, 0, -0.83))], [0.65, add(c1, dirv(1.09, 0.55, 0, -0.83))], [0.85, add(c1, dirv(2.6, 0.55, 0, -0.83))], [1, add(c1, dirv(2.8, 0.55, 0, -0.83))]);
+    const Bs = kf([0, [5.2, 1.8, -3.2]], [0.5, [4.6, 1.4, -2.8]], [0.75, add(c1, dirv(3.7, 0.55, 0, -0.83))], [0.85, add(c1, dirv(3.8, 0.55, 0, -0.83))], [1, add(c1, dirv(4.0, 0.55, 0, -0.83))]);
+    const ring = (a, b, c) => kf([0, a], [0.18, a], [s1, b], [0.65, b], [0.88, c]);
+    return {
+      atoms: [...C.map((p, j) => ({ e: "C", p, q: j === 3 ? kf([0, ""], [0.38, "+"], [0.85, ""]) : "" })),
+        { e: "H", p: Hp, hl: "#f5c542" },
+        { e: X.E, p: Ek, hl: "#f5c542", q: kf([0, "+"], [0.35, ""]) },
+        { e: X.a, p: sub(1), tag: X.ta || undefined }, { e: X.b, p: sub(-1), tag: X.tb || undefined, r: X.tb ? 1.35 : undefined },
+        { e: "X", p: Bs, tag: X.base, r: 2.0, hl: "#94a3b8" }],
+      bonds: [[0, 1, ring(1.5, 1, 1.5)], [1, 2, ring(1.5, 1.5, 1.5)], [2, 3, ring(1.5, 1.5, 1.5)], [3, 4, ring(1.5, 1.5, 1.5)], [4, 5, ring(1.5, 1.5, 1.5)], [5, 0, ring(1.5, 1, 1.5)],
+        [0, 6, kf([0, 1], [0.65, 1], [0.84, 0.05], [0.86, 0])], [0, 7, kf([0, 0], [0.18, 0.05], [0.38, 0.95], [0.4, 1])],
+        [7, 8, kf([0, X.ab[0]], [0.2, X.ab[0]], [0.4, X.pb[0]])], [7, 9, kf([0, X.ab[1]], [0.2, X.ab[1]], [0.4, X.pb[1]])],
+        [6, 10, kf([0, 0], [0.66, 0.05], [0.84, 0.95], [0.86, 1])]],
+      caps: [1, 2, 3, 4, 5].map(j => ({ i: j, nH: 1, nb: [[(j + 5) % 6, 1], [(j + 1) % 6, 1]], n: [0, 0, 1] })),
+      arrows: [{ from: [1, 2], to: [7], w: [0.05, 0.38], n: [0, 0, 1] }, { from: [7, 8], to: [8], w: [0.07, 0.38], n: [1, 0, 0] }, { from: [10], to: [6], w: [0.6, 0.84], n: [1, 0, 0] }, { from: [0, 6], to: [0, 1], w: [0.64, 0.84], n: [0, -1, 0] }],
+      st: kf([0, X.gen], [0.15, "step 1 (slow): π electrons attack " + X.eName], [0.4, "σ complex: C1 is sp³, + spread over the ring"], [0.62, "step 2 (fast): " + X.base + " takes H⁺"], [0.88, X.name + " + " + X.by + " (catalyst back)"]),
+      E: [[0, 0.3], [0.28, 0.9], [0.48, 0.68], [0.72, 0.75], [1, 0.2]], Em: [[0.28, "TS1"], [0.48, "σ complex"], [1, "product"]], dist: [[0, 7, "C–" + X.E + " (new)"]]
+    };
+  }
+});
+
+// ---------------------------------------------------------------- HCN addition to ethanal (racemic cyanohydrin)
+const rsOf = (c, p) => { const v = p.map(q => sub(q, c)); return V.dot(V.cross(v[0], v[1]), v[2]) < 0 ? "R" : "S"; };
+MX({
+  id: "m_hcn", ch: [19], title: "Nucleophilic addition of HCN to ethanal",
+  what: "Cyanide ions (from KCN with a little acid) attack the δ+ carbonyl carbon of ethanal. The alkoxide that forms takes H⁺ from HCN, giving 2-hydroxypropanenitrile and a fresh CN⁻. The carbonyl is flat, so CN⁻ attacks either face equally: a racemic mixture forms.",
+  opts: [{ k: "face", l: "CN⁻ attacks from", opts: [["top", "the top face"], ["bottom", "the bottom face"]], v: "top" }],
+  look: ["CN⁻ approaches at about 105° to the C=O, from above or below the flat carbonyl group.", "Top-face and bottom-face attack give mirror-image products: (R) and (S). Each is equally likely, so the product is racemic (optically inactive).", "The chain grows by one carbon: a useful step in synthesis. The nitrile can then be hydrolysed to a carboxylic acid.", "HCN is too weakly acidic to supply much CN⁻ on its own, which is why KCN and dilute H₂SO₄ are used."],
+  eq: ["\\text{CH}_3\\text{CHO} + \\text{HCN} \\rightarrow \\text{CH}_3\\text{CH(OH)CN}"],
+  view: { yaw: 0.55, pitch: 0.25, zoom: 1.0 },
+  build(P) {
+    const sg = P.face === "bottom" ? -1 : 1, a = 105 * D, dir = [Math.cos(a), 0, sg * Math.sin(a)], s1 = 0.45;
+    const sub3 = (x, y) => kf([0, [x, y, 0]], [0.15, [x, y, 0]], [s1, [x * 0.92, y * 0.95, -0.5 * sg]]);
+    const O1 = [1.36, 0, -0.45 * sg], Hf = [2.3, 0, -0.95 * sg];
+    const fin = { C: [0, 0, 0], O: O1, CN: V.mul(dir, 1.47), Me: [-0.75 * 0.92, 1.27 * 0.95, -0.5 * sg], H: [-0.75 * 0.92, -1.27 * 0.95, -0.5 * sg] };
+    const cfg = rsOf(fin.C, [fin.O, fin.CN, fin.Me]);
+    return {
+      atoms: [
+        { e: "C", p: [0, 0, 0], q: kf([0, "δ+"], [0.3, ""]), lab: kf([0, ""], [0.85, "(" + cfg + ")"]) },
+        { e: "O", p: kf([0, [1.21, 0, 0]], [0.15, [1.21, 0, 0]], [s1, O1]), q: kf([0, "δ−"], [0.35, "−"], [0.8, ""]) },
+        { e: "C", p: sub3(-0.75, 1.27), tag: "CH₃", r: 1.35 }, { e: "H", p: sub3(-0.75, -1.27) },
+        { e: "C", p: kf([0, V.mul(dir, 3.6)], [0.15, V.mul(dir, 2.8)], [s1, V.mul(dir, 1.47)]), hl: "#f5c542", q: kf([0, "−"], [0.3, ""]) },
+        { e: "N", p: kf([0, V.mul(dir, 4.76)], [0.15, V.mul(dir, 3.96)], [s1, V.mul(dir, 2.63)]) },
+        { e: "H", p: kf([0, [4.4, 0, -1.9 * sg]], [0.55, [3.5, 0, -1.5 * sg]], [0.8, Hf]), hl: "#fb923c" },
+        { e: "C", p: kf([0, [5.45, 0, -2.3 * sg]], [0.55, [4.55, 0, -1.9 * sg]], [0.8, [3.4, 0, -1.4 * sg]], [1, [4.6, 0, -1.9 * sg]]), q: kf([0, ""], [0.8, "−"]) },
+        { e: "N", p: kf([0, [6.53, 0, -2.72 * sg]], [0.55, [5.63, 0, -2.32 * sg]], [0.8, [4.48, 0, -1.82 * sg]], [1, [5.68, 0, -2.32 * sg]]) }],
+      bonds: [[0, 1, kf([0, 2], [0.15, 2], [s1, 1])], [0, 2, 1], [0, 3, 1], [0, 4, kf([0, 0], [0.15, 0.05], [0.42, 0.95], [s1, 1])], [4, 5, 3],
+        [1, 6, kf([0, 0], [0.62, 0.05], [0.8, 0.95], [0.82, 1])], [6, 7, kf([0, 1], [0.6, 0.95], [0.78, 0.05], [0.8, 0])], [7, 8, 3]],
+      arrows: [{ from: [4], to: [0], w: [0.05, 0.42], n: [-1, 0, 0] }, { from: [0, 1], to: [1], w: [0.08, 0.42], n: [0, 0, sg] }, { from: [1], to: [6], w: [0.58, 0.78], n: [0, 0, -sg] }, { from: [6, 7], to: [7], w: [0.6, 0.78], n: [0, 1, 0] }],
+      st: kf([0, "ethanal + CN⁻ (from KCN / H⁺)"], [0.15, "CN⁻ attacks the δ+ carbon from the " + (sg > 0 ? "top" : "bottom") + " face"], [0.45, "tetrahedral alkoxide intermediate"], [0.58, "O⁻ takes H⁺ from HCN"], [0.85, "(" + cfg + ")-2-hydroxypropanenitrile + CN⁻"]),
+      E: [[0, 0.5], [0.3, 0.75], [0.5, 0.4], [0.7, 0.5], [1, 0.2]], Em: [[0.3, "TS"], [0.5, "alkoxide"]], dist: [[0, 4, "C–CN (new)"], [0, 1, "C–O"]]
+    };
+  }
+});
+
+// ---------------------------------------------------------------- SN2 on bromoethane with OH⁻ / CN⁻ / NH₃, and Cl / Br / I
+const NU = { oh: { e: "O", name: "OH⁻", prod: "ethanol", q: "−", len: 1.43 }, cn: { e: "C", name: "CN⁻", prod: "propanenitrile", q: "−", len: 1.47 }, nh3: { e: "N", name: "NH₃", prod: "ethylammonium ion (then ethylamine)", q: "", len: 1.47 } };
+const HAL = { Cl: { len: 1.78, be: 346, ts: 0.92, name: "chloroethane" }, Br: { len: 1.94, be: 290, ts: 0.82, name: "bromoethane" }, I: { len: 2.14, be: 228, ts: 0.7, name: "iodoethane" } };
+MX({
+  id: "m_sn2nu", ch: [11], title: "Haloalkanes: substitution by OH⁻, CN⁻ and NH₃",
+  what: "A nucleophile with a lone pair attacks the δ+ carbon of a primary haloalkane from the side opposite the halogen. The C–halogen bond breaks as the new bond forms. Change the nucleophile and the halogen to see how the product and the rate change.",
+  opts: [{ k: "nu", l: "Nucleophile", opts: [["oh", "OH⁻ (aqueous NaOH, reflux)"], ["cn", "CN⁻ (KCN in ethanol)"], ["nh3", "NH₃ (excess, in ethanol, sealed tube)"]], v: "oh" }, { k: "hal", l: "Halogen", opts: [["Cl", "Cl"], ["Br", "Br"], ["I", "I"]], v: "Br" }],
+  look: ["Rate depends on C–X bond enthalpy, not polarity: C–I (228 kJ mol⁻¹) breaks fastest, C–Cl (346) slowest.", "OH⁻ gives an alcohol; CN⁻ adds a carbon to the chain (a nitrile); NH₃ gives an amine after a second NH₃ removes H⁺.", "Watch the H and CH₃ groups flip through a flat arrangement: the carbon is inverted.", "With silver nitrate in ethanol you can compare the rates: AgI (yellow) appears first, AgCl (white) last."],
+  eq: ["\\text{CH}_3\\text{CH}_2\\text{X} + \\text{Nu}^- \\rightarrow \\text{CH}_3\\text{CH}_2\\text{Nu} + \\text{X}^-"],
+  view: { yaw: 0.35, pitch: 0.3, zoom: 1.05 },
+  build(P) {
+    const N = NU[P.nu] || NU.oh, X = HAL[P.hal] || HAL.Br, XN = HAL[P.hal] ? P.hal : "Br";
+    const g3 = (xc, f, len) => dirv(len, xc, Math.sqrt(1 - xc * xc) * Math.cos(f * D), Math.sqrt(1 - xc * xc) * Math.sin(f * D));
+    const sub3 = (f, len) => kf([0, g3(-0.334, f, len)], [0.42, g3(-0.05, f, len)], [0.58, g3(0.05, f, len)], [1, g3(0.334, f, len)]);
+    const Np = kf([0, [-4.2, 0, 0]], [0.5, [-2.05, 0, 0]], [1, [-N.len, 0, 0]]);
+    const off = (o) => kf(...[0, 0.5, 1].map(s => [s, add(at(Np, s), o)]));
+    const atoms = [
+      { e: "C", p: [0, 0, 0], q: kf([0, "δ+"], [0.3, ""]) },
+      { e: XN, p: kf([0, [X.len, 0, 0]], [0.5, [X.len + 0.4, 0, 0]], [1, [X.len + 2.7, 0, 0]]), q: kf([0, "δ−"], [0.62, "−"]) },
+      { e: N.e, p: Np, hl: "#f5c542", q: kf([0, N.q], [0.35, "δ" + (N.q ? "−" : "+")], [0.62, P.nu === "nh3" ? "+" : ""]) },
+      { e: "H", p: sub3(90, 1.09) }, { e: "H", p: sub3(210, 1.09) }, { e: "C", p: sub3(330, 1.53), tag: "CH₃", r: 1.35 }];
+    const bonds = [[0, 1, kf([0, 1], [0.2, 0.95], [0.5, 0.5], [0.8, 0.02], [0.85, 0])], [0, 2, kf([0, 0], [0.2, 0.05], [0.5, 0.5], [0.8, 0.98], [0.85, 1])], [0, 3, 1], [0, 4, 1], [0, 5, 1]];
+    if (P.nu === "oh") { atoms.push({ e: "H", p: off([-0.35, 0.9, 0]) }); bonds.push([2, 6, 1]); }
+    else if (P.nu === "cn") { atoms.push({ e: "N", p: off([-1.16, 0, 0]) }); bonds.push([2, 6, 3]); }
+    else { H.tri([1, 0, 0], 109.5, 0.3).forEach(d => { atoms.push({ e: "H", p: off(V.mul(d, 1.01)) }); bonds.push([2, atoms.length - 1, 1]); }); }
+    return {
+      atoms, bonds,
+      arrows: [{ from: [2], to: [0], w: [0.05, 0.48], n: [0, 0, 1] }, { from: [0, 1], to: [1], w: [0.1, 0.48], n: [0, 0, 1] }],
+      st: kf([0, X.name + " + " + N.name + " (C–" + XN + " " + X.be + " kJ mol⁻¹)"], [0.4, "transition state: C half-bonded to " + N.e + " and " + XN], [0.62, N.prod + " + " + XN + "⁻"]),
+      E: [[0, 0.3], [0.5, X.ts], [1, 0.12]], Em: [[0, "reactants"], [0.5, "TS"], [1, "products"]], dist: [[0, 2, "C–" + N.e], [0, 1, "C–" + XN]]
+    };
+  }
+});
+
+// ---------------------------------------------------------------- radical substitution: initiation and termination
+const meH = (ck, xs, sgn) => [90, 210, 330].map(f => kf(...H.range(21, i => { const s = i / 20, c = at(ck, s), xc = at(xs, s) * sgn; return [s, add(c, dirv(1.09, xc, Math.sqrt(1 - xc * xc) * Math.cos(f * D), Math.sqrt(1 - xc * xc) * Math.sin(f * D)))]; })));
+MX({
+  id: "m_radit", ch: [10], title: "Radical substitution: initiation and termination",
+  what: "UV light splits Cl₂ evenly (homolytic fission), giving two chlorine radicals: initiation. Propagation then makes methyl radicals (see the propagation model). Whenever two radicals meet they pair their electrons and the chain stops: termination.",
+  look: ["Homolytic fission: each Cl takes one electron of the bond, shown by two fish-hook arrows.", "Termination removes two radicals at once: Cl• + •CH₃ → CH₃Cl, or •CH₃ + •CH₃ → C₂H₆.", "Ethane in the products is the evidence for methyl radicals.", "Further substitution (CH₂Cl₂, CHCl₃, CCl₄) happens too, so the product is a mixture."],
+  eq: ["\\text{Cl}_2 \\xrightarrow{\\text{UV}} 2\\,\\text{Cl}\\bullet", "\\bullet\\text{CH}_3 + \\bullet\\text{CH}_3 \\rightarrow \\text{C}_2\\text{H}_6"],
+  view: { yaw: 0.2, pitch: 0.35, zoom: 0.95 },
+  build() {
+    const c1 = kf([0, [-6.6, -1.4, 0]], [0.42, [-6.6, -1.4, 0]], [0.62, [-5.2, -1.4, 0]], [0.75, [-4.18, -1.4, 0]]);
+    const c2 = kf([0, [4.2, 3.6, 0]], [0.55, [4.2, 3.6, 0]], [0.75, [2.4, 2.9, 0]], [0.9, [1.54 / 2, 2.6, 0]]);
+    const c3 = kf([0, [-4.2, 3.6, 0]], [0.55, [-4.2, 3.6, 0]], [0.75, [-2.4, 2.9, 0]], [0.9, [-1.54 / 2, 2.6, 0]]);
+    const vis = kf([0, 0], [0.38, 0], [0.48, 1]);
+    const flat = kf([0, 0], [0.62, 0], [0.75, -0.334]);
+    const flat2 = kf([0, 0], [0.75, 0], [0.9, -0.334]);
+    const atoms = [
+      { e: "Cl", p: kf([0, [-1.0, -1.4, 0]], [0.12, [-1.0, -1.4, 0]], [0.3, [-2.4, -1.4, 0]]), lab: kf([0, ""], [0.25, "•"], [0.72, ""]) },
+      { e: "Cl", p: kf([0, [1.0, -1.4, 0]], [0.12, [1.0, -1.4, 0]], [0.3, [2.4, -1.4, 0]], [0.5, [5.5, -2.4, 0]]), lab: kf([0, ""], [0.25, "•"]), vis: kf([0, 1], [0.42, 1], [0.5, 0]) },
+      { e: "C", p: c1, lab: kf([0, "•"], [0.72, ""]), vis },
+      { e: "C", p: c2, lab: kf([0, "•"], [0.88, ""]), vis }, { e: "C", p: c3, lab: kf([0, "•"], [0.88, ""]), vis }];
+    const bonds = [[0, 1, kf([0, 1], [0.12, 0.9], [0.25, 0])], [0, 2, kf([0, 0], [0.62, 0.05], [0.72, 1])], [3, 4, kf([0, 0], [0.75, 0.05], [0.88, 1])]];
+    const addMe = (ci, ck, fl, sgn) => meH(ck, fl, sgn).forEach(p => { atoms.push({ e: "H", p, vis }); bonds.push([ci, atoms.length - 1, 1]); });
+    addMe(2, c1, flat, 1);
+    addMe(3, c2, flat2, -1); addMe(4, c3, flat2, 1);
+    return {
+      atoms, bonds,
+      arrows: [{ from: [0, 1], to: [0], w: [0.02, 0.24], n: [0, -1, 0], half: true }, { from: [0, 1], to: [1], w: [0.02, 0.24], n: [0, -1, 0], half: true },
+        { from: [0], to: [0, 2], w: [0.56, 0.72], n: [1, 0, 0], half: true }, { from: [2], to: [0, 2], w: [0.56, 0.72], n: [-1, 0, 0], half: true },
+        { from: [3], to: [3, 4], w: [0.72, 0.88], n: [0, 1, 0], half: true }, { from: [4], to: [3, 4], w: [0.72, 0.88], n: [0, 1, 0], half: true }],
+      st: kf([0, "initiation: UV light hits Cl₂"], [0.25, "homolytic fission: 2 Cl•"], [0.42, "propagation makes •CH₃ radicals (other model)"], [0.58, "termination: Cl• + •CH₃ → CH₃Cl"], [0.76, "termination: •CH₃ + •CH₃ → C₂H₆"], [0.92, "radicals used up: the chain stops"]),
+      E: [[0, 0.2], [0.25, 0.9], [0.45, 0.85], [0.72, 0.3], [0.9, 0.1], [1, 0.1]], Em: [[0.25, "2 Cl•"], [0.9, "products"]]
+    };
+  }
+});
+}

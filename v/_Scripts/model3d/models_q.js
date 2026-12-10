@@ -184,3 +184,52 @@ Q({
     ["Why do cyclohexyl halides only undergo E2 when the halogen is axial?", "E2 needs the H and leaving group anti-periplanar. In a chair this is only possible when both are axial on neighbouring carbons (trans-diaxial). An equatorial halogen is not anti to any ring H, so the ring must first flip to put it axial.", ["anti-periplanar", "trans-diaxial", "ring flip"]]
   ]
 });
+
+
+// ---------------------------------------------------------------- website additions: questions for the new models
+Q({
+  m_nitr: [
+    ["How is the nitronium ion made, and why is the H₂SO₄ described as a catalyst?", "Concentrated nitric acid and concentrated sulfuric acid react: HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻. At the end HSO₄⁻ takes the H⁺ from the σ complex, re-forming H₂SO₄, so the sulfuric acid is regenerated.", ["HNO₃ + H₂SO₄", "NO₂⁺ formed", "HSO₄⁻ removes H⁺", "H₂SO₄ regenerated"]],
+    ["Why does benzene undergo substitution rather than addition with electrophiles?", "Addition would destroy the delocalised π system, losing the extra stability of the aromatic ring. Losing H⁺ from the σ complex restores the delocalised ring, so substitution products are much more stable.", ["delocalised ring", "aromatic stability", "lost in addition", "restored by losing H⁺"]]
+  ],
+  m_hcn: [
+    ["Explain why the reaction of HCN with ethanal gives a racemic mixture.", "The C=O group is trigonal planar, so CN⁻ is equally likely to attack from either face. Attack from each face gives one of the two enantiomers, so equal amounts of both form and the mixture has no overall optical activity.", ["planar carbonyl", "attack from either side", "equal amounts of enantiomers", "optically inactive"]],
+    ["Name the mechanism and describe its two steps.", "Nucleophilic addition. The cyanide ion's lone pair attacks the δ+ carbonyl carbon and the π bond breaks, putting a negative charge on oxygen. The alkoxide oxygen then takes H⁺ from HCN (or H₃O⁺), giving 2-hydroxypropanenitrile.", ["nucleophilic addition", "CN⁻ attacks δ+ C", "π electrons to O", "O⁻ protonated"]]
+  ],
+  m_sn2nu: [
+    ["Why does iodoethane react faster than chloroethane with hydroxide ions?", "The C–I bond has a much lower bond enthalpy (about 228 kJ mol⁻¹) than C–Cl (346 kJ mol⁻¹), so it breaks more easily. Bond strength matters more than bond polarity here.", ["C–I weaker", "lower bond enthalpy", "breaks more easily", "not polarity"]],
+    ["Why is excess ammonia used to make ethylamine from bromoethane?", "Ethylamine is itself a nucleophile and can react with more bromoethane to give secondary and tertiary amines. A large excess of ammonia makes it much more likely that bromoethane meets ammonia instead, and the second ammonia removes H⁺ from the ethylammonium ion.", ["ethylamine is a nucleophile", "further substitution", "excess NH₃", "removes H⁺"]]
+  ],
+  m_radit: [
+    ["Write the initiation step for the chlorination of methane and explain what kind of bond breaking it is.", "Cl₂ → 2Cl• in UV light. The Cl–Cl bond breaks by homolytic fission: each chlorine atom takes one electron from the shared pair, giving two radicals.", ["Cl₂ → 2Cl•", "UV", "homolytic fission", "one electron each"]],
+    ["Why does the reaction give a mixture of products, and what evidence shows methyl radicals are present?", "Cl• can also attack CH₃Cl, CH₂Cl₂ and so on, giving further substitution, and radicals can combine in several termination steps. Ethane is found in the products, which can only form when two •CH₃ radicals meet.", ["further substitution", "several termination steps", "ethane formed", "two methyl radicals"]]
+  ],
+  vsepr: [
+    ["Explain why the bond angle in water is 104.5°.", "Oxygen has four electron pairs: two bonding pairs and two lone pairs. They repel to a tetrahedral arrangement, but lone pairs repel more strongly than bonding pairs, so each lone pair closes the H–O–H angle by about 2.5° from 109.5°.", ["four electron pairs", "two lone pairs", "lone pairs repel more", "2.5° each"]],
+    ["Predict the shape and bond angle of a carbocation such as CH₃⁺.", "The carbon has three bonding pairs and no lone pairs, so the pairs get as far apart as possible in a plane: trigonal planar with 120° bond angles. The empty p orbital sits above and below the plane.", ["three bonding pairs", "no lone pairs", "trigonal planar", "120°"]]
+  ],
+  hbond: [
+    ["Explain why ethanol boils at 78 °C but its isomer methoxymethane boils at −24 °C.", "Ethanol has an O–H group, so its molecules form hydrogen bonds: the δ+ H is attracted to a lone pair on the O of another molecule. Methoxymethane has no H on oxygen and cannot hydrogen bond, so only weaker London forces and dipole–dipole attractions must be overcome.", ["O–H in ethanol", "hydrogen bonds", "lone pair on O", "methoxymethane cannot"]],
+    ["What conditions are needed for a hydrogen bond to form?", "A hydrogen atom bonded to a very electronegative atom (N, O or F), giving it a large δ+, and a lone pair on an N, O or F atom of another molecule.", ["H bonded to N, O or F", "large δ+", "lone pair", "on N, O or F"]]
+  ],
+  london: [
+    ["Pentane and 2,2-dimethylpropane are both C₅H₁₂. Explain the difference in their boiling points.", "Pentane is a straight chain, so its molecules have more surface contact and can get closer, giving more London forces between them. 2,2-dimethylpropane is branched and nearly spherical, with less contact, so less energy is needed to separate its molecules.", ["same number of electrons", "more surface contact", "more London forces", "branching reduces contact"]],
+    ["How does a London force arise?", "Electrons move constantly, so at any instant the electron cloud can be uneven, giving a temporary (instantaneous) dipole. This induces a dipole in a neighbouring molecule and the two dipoles attract.", ["electrons move", "temporary dipole", "induced dipole", "attraction"]]
+  ],
+  irvib: [
+    ["How would you use an IR spectrum to tell propan-1-ol from propanal?", "Propan-1-ol shows a broad O–H absorption at about 3200–3550 cm⁻¹ and no C=O peak. Propanal shows a strong, sharp C=O absorption at about 1700 cm⁻¹ and no broad O–H peak.", ["broad O–H 3200–3550", "C=O about 1700", "sharp and strong", "absence of the other"]],
+    ["Why do bonds to hydrogen absorb at higher wavenumbers than C–C or C–O bonds?", "Hydrogen is very light, so a bond to hydrogen vibrates faster, at a higher frequency, and absorbs infrared of higher wavenumber.", ["hydrogen is light", "vibrates faster", "higher frequency", "higher wavenumber"]]
+  ],
+  cation: [
+    ["Why is a tertiary carbocation more stable than a primary one?", "A tertiary carbocation has three alkyl groups attached to the positive carbon. Each alkyl group pushes electron density towards it (positive inductive effect), spreading out the positive charge. A primary carbocation has only one alkyl group.", ["three alkyl groups", "electron releasing", "inductive effect", "charge spread"]],
+    ["Use carbocation stability to explain why HBr and propene give mainly 2-bromopropane.", "Protonating propene can give a primary or a secondary carbocation. The secondary carbocation is more stable (two alkyl groups) so it forms faster and in greater amounts, and Br⁻ attacks it to give 2-bromopropane, the major product.", ["primary or secondary carbocation", "secondary more stable", "major product", "Markownikoff"]]
+  ],
+  optical: [
+    ["How would you show that a sample is a single enantiomer and not a racemic mixture?", "Pass plane-polarised light through a solution of it. A single enantiomer rotates the plane of polarisation; a racemic mixture contains equal amounts of both enantiomers, whose rotations cancel, so there is no overall rotation.", ["plane-polarised light", "single enantiomer rotates", "racemic: equal amounts", "rotations cancel"]],
+    ["In what ways are two enantiomers the same and how do they differ?", "They have the same structural formula, the same physical properties (melting point, boiling point, density) and the same reactions with achiral reagents. They rotate plane-polarised light in opposite directions, and can interact differently with other chiral molecules such as enzymes and receptors.", ["same physical properties", "opposite rotation", "plane-polarised light", "different with chiral molecules"]]
+  ],
+  zwitter: [
+    ["What is a zwitterion? Draw or describe glycine as one.", "A zwitterion is an ion with both a positive and a negative charge but no overall charge. Glycine's zwitterion is H₃N⁺–CH₂–COO⁻: the COOH group has lost H⁺ and the NH₂ group has gained it.", ["both + and − charges", "no overall charge", "H₃N⁺", "COO⁻"]],
+    ["Give the structure of glycine at high pH and at low pH.", "At high pH (in alkali) the acidic group loses H⁺ and the amine is not protonated: H₂N–CH₂–COO⁻. At low pH (in acid) the amine is protonated and the acid group is not ionised: H₃N⁺–CH₂–COOH.", ["high pH: H₂NCH₂COO⁻", "low pH: H₃N⁺CH₂COOH", "acid group loses H⁺ in alkali", "amine gains H⁺ in acid"]]
+  ]
+});
