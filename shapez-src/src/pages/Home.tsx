@@ -1,14 +1,18 @@
 import { setState, useStore, lineShape, latest, operatorLevel, operatorDelivered, shapeTotals, streak, badges, rank, scenarioOf, lineRates, lineDelivered } from "../store";
-import { requirement } from "../data/game";
+import { requirement, MILESTONES_BY } from "../data/game";
+import { MS_STAT } from "./Difficulty";
 import { Card, Stat, Bar, Shape, fmt, ago, duration, CountUp } from "../ui/common";
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { useEffect, useMemo, useState } from "react";
 import { EventBanner } from "./Album";
 import { RateAlerts } from "./Operator";
-import { Countdown } from "./Session";
+import { Countdown, shapesPerHour } from "./Session";
 import { Heatmap } from "./History";
 import { collection, collectorTitle, RARITIES } from "../collection";
 import { QuestList } from "./Extras";
+
+// The hero already shows the key numbers, so the dashboard starts small. Everything else can be added back with Customise.
+const DEFAULT_HIDDEN = ["stats", "badges", "heatmap", "recent", "event", "countdown", "top"];
 
 export function Home() {
   const s = useStore(x => x);
@@ -26,6 +30,12 @@ export function Home() {
   const ct = collectorTitle(cards.length);
   const newest = [...cards].sort((a, b) => b.firstSeen - a.firstSeen).slice(0, 6);
   const [edit, setEdit] = useState(false);
+  const msList = MILESTONES_BY[s.scenario].list;
+  const msDone = snap?.milestone ?? s.stats?.[MS_STAT[s.scenario]]?.v ?? -1;
+  const nextMs = msList.find(m => m.n > msDone);
+  const tmap = new Map(totals.map(t => [t.code, t.total]));
+  const msFrac = nextMs && nextMs.shapes.length ? nextMs.shapes.reduce((a, x) => a + Math.min(1, (tmap.get(x.code) ?? 0) / x.amount), 0) / nextMs.shapes.length : 0;
+  const perHour = useMemo(() => shapesPerHour(s), [s]);
   const [dragOver, setDragOver] = useState<string | null>(null);
 
   // Goal line closest to levelling up.
@@ -117,7 +127,7 @@ export function Home() {
     </> },
   };
   const all = Object.keys(W);
-  const hidden = s.homeLayout?.hidden ?? [];
+  const hidden = s.homeLayout?.hidden ?? DEFAULT_HIDDEN;
   const order = [...(s.homeLayout?.order ?? []).filter(k => all.includes(k)), ...all.filter(k => !(s.homeLayout?.order ?? []).includes(k))];
   const shown = order.filter(k => !hidden.includes(k));
   const save = (o: string[], h: string[]) => setState(x => ({ ...x, homeLayout: { order: o, hidden: h } }));
@@ -126,29 +136,48 @@ export function Home() {
 
   return (
     <div className="page">
-      <section className="hero vortex-hero">
-        <div className="vortex-bg" aria-hidden><i /><i /><i /></div>
-        <div className="hero-badge">
-          <ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={92} />
-          <div className="hero-lvl"><span>Operator</span><b><CountUp value={lvl} format={String} /></b></div>
+      <section className="home-hero">
+        <div className="hh-top">
+          <div>
+            <div className="eyebrow">{scn.name}{snap?.saveName ? ` · ${snap.saveName.replace(/\.spz2$/i, "")}` : ""}{snap ? ` · updated ${ago(snap.t)}` : ""}</div>
+            <h1>{snap ? r.name : "Welcome, operator"}</h1>
+          </div>
+          <a className="btn primary" href="#/import">{snap ? "Update from save" : "Load your save"}</a>
         </div>
-        <div className="hero-body">
-          <div className="eyebrow">{scn.name} scenario{snap?.saveName ? ` · ${snap.saveName}` : ""}</div>
-          <h1>{r.name}</h1>
-          <Bar value={r.progress} tone="magenta" />
-          <div className="muted small">{r.next ? `${fmt(grand)} shapes · next rank: ${r.next}` : `${fmt(grand)} shapes · top rank reached`}</div>
+        <div className="hh-grid">
+          <a className="hh-kpi big" href="#/progress">
+            <span>Operator level</span>
+            <b><CountUp value={lvl} format={String} /></b>
+            <small>{next ? `${next.def.name} ${Math.round(Math.min(1, next.frac) * 100)}% to level ${next.ls.level + 1}` : "load a save to fill this in"}</small>
+          </a>
+          <a className="hh-kpi" href="#/progress">
+            <span>Next milestone</span>
+            <b>{nextMs ? `#${nextMs.n} ${nextMs.name}` : msDone >= 0 ? "All done" : "Not set"}</b>
+            {nextMs && nextMs.shapes.length > 0 && <div className="bar"><div style={{ width: `${msFrac * 100}%` }} /></div>}
+            <small>{nextMs && nextMs.shapes.length ? `${Math.round(msFrac * 100)}% of the shapes delivered` : msDone < 0 ? "tap to set where you are" : " "}</small>
+          </a>
+          <a className="hh-kpi" href="#/session">
+            <span>Shapes per hour</span>
+            <b>{perHour ? fmt(perHour) : "—"}</b>
+            <small>{perHour ? "from your recent saves" : "load two saves to see a rate"}</small>
+          </a>
+          <a className="hh-kpi" href="#/collection">
+            <span>Collection</span>
+            <b>{cards.length} cards</b>
+            <small>{ct.title}</small>
+          </a>
         </div>
       </section>
       {!snap && (
-        <Card className="cta">
-          <h2>Connect your factory</h2>
-          <p>shapez 2 keeps your progress in save files on your PC, not in an online account. Import a save (or type your Operator levels in by hand) and this page fills in.</p>
-          <div className="row gap"><a className="btn primary" href="#/import">Import a save</a><a className="btn" href="#/operator">Enter levels by hand</a></div>
-        </Card>
+        <section className="card cta">
+          <h2>Start by loading a save</h2>
+          <p className="muted">shapez 2 keeps your progress in save files on your PC. Drop one in and everything here fills in. You can also type your goal line levels by hand.</p>
+          <div className="row gap"><a className="btn primary" href="#/import">Load a save</a><a className="btn" href="#/operator">Enter levels by hand</a></div>
+        </section>
       )}
       <div className="row between center">
-        <span className="eyebrow">{edit ? "Drag cards or use the arrows. Hide what you don't need." : "Your dashboard"}</span>
-        <div className="row gap-s">{edit && <button className="btn" onClick={() => save([], [])}>Reset</button>}<button className={`btn ${edit ? "primary" : ""}`} onClick={() => setEdit(!edit)}>{edit ? "Done" : "✎ Customise"}</button></div>
+        <span className="eyebrow">{edit ? "Drag cards or use the arrows. Hide what you don't need." : "At a glance"}</span>
+        <div className="row gap-s">{edit && <button className="btn" onClick={() => setState(x => ({ ...x, homeLayout: undefined }))}>Reset</button>}<button className={`btn ${edit ? "primary" : ""}`} onClick={() => setEdit(!edit)}>{edit ? "Done" : "✎ Customise"}</button></div>
       </div>
       <div className={`dash ${edit ? "editing" : ""}`}>
         {shown.map((k, i) => (

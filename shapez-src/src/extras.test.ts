@@ -54,4 +54,24 @@ describe("rate alerts", () => {
     expect(d.length).toBe(1);
     expect(Math.round(d[0].drop * 100)).toBe(80);
   });
+  it("ignores goal lines a save only carried forward", () => {
+    const mk = (t: number, p: number, carried?: string[]) => ({ id: "s" + t, t: t * 6e4, source: "save" as const, scenario: "regular" as const, lines: { "fluids-painting": { level: 20, progress: p } }, shapeCounts: {}, carried });
+    const s = { scenario: "regular", ros: {}, snapshots: [mk(0, 0), mk(10, 1000), mk(20, 2000), mk(30, 2000, ["fluids-painting"])] } as unknown as Parameters<typeof rateDrops>[0];
+    expect(rateDrops(s)).toEqual([]);
+  });
+});
+
+import { autoImport, undoImport } from "./live";
+import { getState, setState } from "./store";
+describe("one-step save import", () => {
+  it("adds a snapshot, reports what it found, and can be undone", () => {
+    setState(x => ({ ...x, snapshots: [] }));
+    const parsed = { name: "Mine.spz2", files: [], interesting: [], numbers: [], shapeHits: [{ code: "CuCuCuCu", path: "x", numbers: {} }], operatorLevel: 12 } as unknown as Parameters<typeof autoImport>[0];
+    const sum = autoImport(parsed);
+    expect(sum.operatorLevel).toBe(12);
+    expect(sum.shapesSeen).toBe(1);
+    expect(getState().snapshots.at(-1)?.carried?.length).toBeGreaterThan(0);
+    undoImport(sum.snapshotId);
+    expect(getState().snapshots.find(x => x.id === sum.snapshotId)).toBeUndefined();
+  });
 });

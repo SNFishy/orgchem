@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
 import { useStore, setState, setStats } from "../store";
-import { allStats, playerLevel, achievementsUnlocked, steamCache, StatValue } from "../progress";
-import { GROUPS, SHOP, ACHIEVEMENTS } from "../data/stats";
-import { ShapeIcon } from "../shape/ShapeIcon";
-import { Card, Bar, Spark, fmt, full, ago, toast } from "../ui/common";
+import { allStats, playerLevel, StatValue } from "../progress";
+import { GROUPS, SHOP } from "../data/stats";
+import { fmt, full, ago, toast } from "../ui/common";
 
-const MEDAL = ["bronze", "silver", "gold", "plat", "diamond", "cosmic"];
 
 function show(x: StatValue) {
   if (x.value === undefined) return "—";
@@ -14,7 +12,8 @@ function show(x: StatValue) {
   return `${x.value >= 1e4 ? fmt(x.value) : full(x.value)}${x.def.unit ? x.def.unit : ""}`;
 }
 
-function StatCard({ x }: { x: StatValue }) {
+/** One row in the tracked list: name, value, tier progress. Tap the value to change it. */
+function StatRow({ x }: { x: StatValue }) {
   const [edit, setEdit] = useState(false);
   const [v, setV] = useState("");
   const editable = !x.def.derived;
@@ -24,44 +23,44 @@ function StatCard({ x }: { x: StatValue }) {
     setEdit(false);
   };
   return (
-    <div className={`statcard ${x.reached ? "has" : ""} ${x.next ? "" : x.def.tiers.length ? "maxed" : ""}`}>
-      <div className="sc-top">
-        <span className="sc-name">{x.def.name}</span>
-        <span className={`src src-${x.src}`} title={x.src === "save" ? "Read from your save" : x.src === "manual" ? "Typed in" : x.src === "auto" ? "Worked out by the tracker" : "Not tracked yet"}>{x.src === "none" ? "add" : x.src}</span>
+    <div className="srow">
+      <div className="sr-name"><b>{x.def.name}</b><span>{x.src === "save" ? "from your save" : x.src === "auto" ? "worked out automatically" : "typed in"}{x.history.length > 0 ? ` · ${ago(x.history[x.history.length - 1][0])}` : ""}</span></div>
+      <div className="sr-tiers">
+        {x.def.tiers.length > 0 && <>
+          <div className="sr-medals">{x.def.tiers.map((t, i) => <i key={i} className={i < x.reached ? "on" : ""} title={`${t.name}: ${full(t.at)}`} />)}</div>
+          <small>{x.next ? <>next <b>{x.next.name}</b> at {fmt(x.next.at)}</> : "all tiers done"}</small>
+          {x.next && <div className="bar"><div style={{ width: `${x.frac * 100}%` }} /></div>}
+        </>}
       </div>
       {edit ? (
-        <div className="row gap-s">
-          {x.def.kind === "bool"
-            ? <label className="check"><input type="checkbox" checked={!!v} onChange={e => setV(e.target.checked ? "1" : "")} /> Done</label>
-            : <input autoFocus className="num-in grow" inputMode="decimal" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Enter") save(); if (e.key === "Escape") setEdit(false); }} placeholder={x.def.max ? `0 to ${x.def.max}` : "value"} />}
+        <div className="row gap-s sr-edit">
+          <input autoFocus inputMode="decimal" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Enter") save(); if (e.key === "Escape") setEdit(false); }} />
           <button className="btn primary" onClick={save}>Save</button>
         </div>
       ) : (
-        <button className={`sc-val ${editable ? "editable" : ""}`} disabled={!editable} onClick={() => { setV(x.value !== undefined ? String(x.value) : ""); setEdit(true); }} title={editable ? "Tap to update" : "Worked out automatically"}>
-          {show(x)}{editable && <span className="pen">✎</span>}
-        </button>
+        <button className="sr-val" disabled={!editable} onClick={() => { setV(x.value !== undefined ? String(x.value) : ""); setEdit(true); }}>{show(x)}</button>
       )}
-      {x.def.tiers.length > 0 && (
-        <>
-          <div className="medals">
-            {x.def.tiers.map((t, i) => (
-              <span key={t.name + i} className={`medal ${MEDAL[i] ?? "cosmic"} ${i < x.reached ? "on" : ""}`} title={`${t.name}: ${full(t.at)}${t.achievement ? " (Steam achievement)" : ""}`}>{t.achievement ? "★" : "●"}</span>
-            ))}
-          </div>
-          {x.next ? (
-            <>
-              <Bar value={x.frac} tone={x.reached ? "magenta" : "cyan"} />
-              <div className="small muted">Next: <b className="ink">{x.next.name}</b> at {fmt(x.next.at)}</div>
-            </>
-          ) : <div className="small gold">✓ Every tier reached</div>}
-        </>
-      )}
-      <div className="sc-foot small muted">
-        {x.best !== undefined && x.history.length > 1 && <span>Record {x.def.kind === "bool" ? "" : fmt(x.best)}</span>}
-        {x.history.length > 1 && <Spark values={x.history.map(h => h[1])} w={70} h={18} />}
-        {x.history.length > 0 && <span>{ago(x.history[x.history.length - 1][0])}</span>}
-        {x.def.help && <span>{x.def.help}</span>}
+    </div>
+  );
+}
+
+/** Quick form to fill in several untracked stats at once. */
+function AddStats({ list }: { list: StatValue[] }) {
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const filled = Object.entries(vals).filter(([, v]) => v.trim() !== "" && isFinite(Number(v.replace(/[, _]/g, ""))));
+  const save = () => { setStats(Object.fromEntries(filled.map(([k, v]) => [k, Number(v.replace(/[, _]/g, ""))])), "manual"); setVals({}); toast(`${filled.length} stat${filled.length > 1 ? "s" : ""} added`); };
+  return (
+    <div className="addstats">
+      <div className="as-grid">
+        {list.map(x => (
+          <label key={x.def.id} className="as-item"><span>{x.def.name}</span>
+            {x.def.kind === "bool"
+              ? <select value={vals[x.def.id] ?? ""} onChange={e => setVals({ ...vals, [x.def.id]: e.target.value })}><option value="">—</option><option value="1">Yes</option><option value="0">No</option></select>
+              : <input inputMode="decimal" placeholder={x.def.max ? `0–${x.def.max}` : "0"} value={vals[x.def.id] ?? ""} onChange={e => setVals({ ...vals, [x.def.id]: e.target.value })} />}
+          </label>
+        ))}
       </div>
+      {filled.length > 0 && <button className="btn primary sticky-save" onClick={save}>Save {filled.length} stat{filled.length > 1 ? "s" : ""}</button>}
     </div>
   );
 }
@@ -71,86 +70,69 @@ export function Stats() {
   const stats = useMemo(() => allStats(s), [s]);
   const lv = useMemo(() => playerLevel(s), [s]);
   const [group, setGroup] = useState<string>("all");
-  const [filter, setFilter] = useState<"all" | "todo" | "near">("all");
-  const got = achievementsUnlocked(s);
-  const steam = steamCache();
-  const shown = stats.filter(x => (group === "all" || x.def.group === group) && (filter === "all" || (filter === "todo" ? x.value === undefined : x.next && x.frac >= 0.6)));
+  const [showAdd, setShowAdd] = useState(false);
+  const [showShop, setShowShop] = useState(false);
+  const inGroup = stats.filter(x => group === "all" || x.def.group === group);
+  const tracked = inGroup.filter(x => x.value !== undefined);
+  const untracked = inGroup.filter(x => x.value === undefined && !x.def.derived);
+  const near = stats.filter(x => x.value !== undefined && x.next && x.frac >= 0.6).sort((a, b) => b.frac - a.frac).slice(0, 4);
+  const shopN = Object.values(s.shop ?? {}).filter(Boolean).length;
 
   return (
     <div className="page">
-      <section className="player card glow">
-        <div className="player-badge">
-          <ShapeIcon code="CcCcP-P-:WwWwCcCc:----WwWw" size={104} />
-          <div className="player-lv"><span>Level</span><b>{lv.level}</b></div>
-        </div>
+      <section className="lvl-head">
+        <div className="lh-badge"><span>Level</span><b>{lv.level}</b></div>
         <div className="grow">
-          <div className="eyebrow">Player profile</div>
-          <h1>{lv.title}</h1>
-          <Bar value={lv.frac} tone="magenta" />
+          <div className="eyebrow">Player level · {lv.title}</div>
+          <div className="bar lh-bar"><div style={{ width: `${lv.frac * 100}%` }} /></div>
           <div className="row between small"><span>{full(lv.xp)} XP</span><span className="muted">{full(Math.ceil(lv.need - lv.into))} XP to level {lv.level + 1}</span></div>
-          <div className="chips top-s">
-            <span className="pill">{lv.tiers} / {lv.tiersTotal} tiers</span>
-            <span className="pill">{lv.tracked} / {lv.totalStats} stats tracked</span>
-            <span className="pill">{got.size} / {lv.achTotal} achievements</span>
-            <span className="pill">{Object.values(s.shop ?? {}).filter(Boolean).length} / {lv.shopTotal} shop items</span>
-          </div>
+        </div>
+        <div className="lh-facts">
+          <div><b>{lv.tracked}<small>/{lv.totalStats}</small></b><span>stats tracked</span></div>
+          <div><b>{lv.tiers}<small>/{lv.tiersTotal}</small></b><span>tiers</span></div>
+          <div><b>{shopN}<small>/{lv.shopTotal}</small></b><span>shop items</span></div>
         </div>
       </section>
 
-      <div className="row wrap gap-s center">
-        <div className="seg tabs">
-          <button className={group === "all" ? "on" : ""} onClick={() => setGroup("all")}>All</button>
-          {GROUPS.map(g => <button key={g.id} className={group === g.id ? "on" : ""} onClick={() => setGroup(g.id)}>{g.name}</button>)}
+      {near.length > 0 && (
+        <div className="near">
+          {near.map(x => <div key={x.def.id} className="near-i"><span>Almost: {x.next!.name}</span><b>{x.def.name}</b><div className="bar"><div style={{ width: `${x.frac * 100}%` }} /></div><small>{fmt(x.value!)} / {fmt(x.next!.at)}</small></div>)}
         </div>
-        <select value={filter} onChange={e => setFilter(e.target.value as typeof filter)} aria-label="Filter">
-          <option value="all">Every stat</option><option value="near">Close to a tier</option><option value="todo">Not tracked yet</option>
-        </select>
+      )}
+
+      <div className="pills">
+        <button className={group === "all" ? "on" : ""} onClick={() => setGroup("all")}>All</button>
+        {GROUPS.map(g => { const n = stats.filter(x => x.def.group === g.id && x.value !== undefined).length; return <button key={g.id} className={group === g.id ? "on" : ""} onClick={() => setGroup(g.id)}>{g.name}{n ? <i>{n}</i> : null}</button>; })}
       </div>
 
-      {GROUPS.filter(g => group === "all" || g.id === group).map(g => {
-        const list = shown.filter(x => x.def.group === g.id);
-        if (!list.length) return null;
-        return (
-          <Card key={g.id} title={<span className="row gap-s center"><ShapeIcon code={g.icon} size={28} />{g.name}</span>} action={<span className="muted small">{list.reduce((a, x) => a + x.reached, 0)} / {list.reduce((a, x) => a + x.def.tiers.length, 0)} tiers</span>}>
-            <div className="statgrid">{list.map(x => <StatCard key={x.def.id} x={x} />)}</div>
-          </Card>
-        );
-      })}
+      <section className="card slist">
+        {tracked.length ? GROUPS.filter(g => tracked.some(x => x.def.group === g.id)).map(g => (
+          <div key={g.id} className="sl-group">
+            {group === "all" && <div className="sl-gh">{g.name}</div>}
+            {tracked.filter(x => x.def.group === g.id).map(x => <StatRow key={x.def.id} x={x} />)}
+          </div>
+        )) : <div className="empty"><h2>No stats here yet</h2><p>Load your save, or fill some in below.</p></div>}
+      </section>
 
-      {(group === "all" || group === "progress") && filter === "all" && (
-        <>
-          <Card title="Shop unlocks" action={<span className="muted small">{Object.values(s.shop ?? {}).filter(Boolean).length} / {lv.shopTotal}</span>}>
-            {SHOP.map(g => (
-              <div key={g.group} className="shop-g">
-                <b className="small">{g.group}</b>
-                <div className="row wrap gap-s">
-                  {g.items.map(it => <button key={it} className={`chip ${s.shop?.[it] ? "on" : ""}`} onClick={() => setState(st => ({ ...st, shop: { ...st.shop, [it]: !st.shop?.[it] } }))}>{s.shop?.[it] ? "✓ " : ""}{it}</button>)}
-                </div>
-              </div>
-            ))}
-            <p className="muted small">Tap what you've bought in the in-game Shop. Upgrade levels (speed, vortex inputs and so on) are in the Shop upgrades stats above.</p>
-          </Card>
-          <Card title="Achievements" action={<span className="muted small">{got.size} / {ACHIEVEMENTS.length}{steam ? " · synced from Steam" : ""}</span>}>
-            {[...new Set(ACHIEVEMENTS.map(a => a.group))].map(grp => (
-              <div key={grp} className="shop-g">
-                <b className="small">{grp}</b>
-                <div className="achlist">
-                  {ACHIEVEMENTS.filter(a => a.group === grp).map(a => {
-                    const on = got.has(a.name);
-                    const fromSteam = steam?.achievements.some(x => x.name === a.name && x.unlocked);
-                    return (
-                      <button key={a.name} className={`achrow ${on ? "on" : ""}`} disabled={!!fromSteam} onClick={() => setState(st => ({ ...st, achieved: { ...st.achieved, [a.name]: !st.achieved?.[a.name] } }))}>
-                        <span className="tick">{on ? "★" : "☆"}</span><span><b>{a.name}</b><span className="muted">{a.desc}</span></span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-            <p className="muted small">Tick achievements by hand, or load them from Steam on the <a href="#/steam">Achievements</a> page and they'll tick themselves.</p>
-          </Card>
-        </>
+      {untracked.length > 0 && (
+        <section className="card">
+          <button className="disclose" onClick={() => setShowAdd(!showAdd)}><span>{showAdd ? "▾" : "▸"} Add stats by hand</span><span className="muted small">{untracked.length} not tracked{group === "all" ? "" : " in this group"}</span></button>
+          {showAdd && <AddStats list={untracked} />}
+        </section>
       )}
+
+      <section className="card">
+        <button className="disclose" onClick={() => setShowShop(!showShop)}><span>{showShop ? "▾" : "▸"} Shop unlocks</span><span className="muted small">{shopN} / {lv.shopTotal} bought</span></button>
+        {showShop && SHOP.map(g => (
+          <div key={g.group} className="shop-g">
+            <b className="small">{g.group}</b>
+            <div className="row wrap gap-s">
+              {g.items.map(it => <button key={it} className={`chip ${s.shop?.[it] ? "on" : ""}`} onClick={() => setState(st => ({ ...st, shop: { ...st.shop, [it]: !st.shop?.[it] } }))}>{s.shop?.[it] ? "✓ " : ""}{it}</button>)}
+            </div>
+          </div>
+        ))}
+      </section>
+      <p className="muted small">Achievements are on the <a href="#/steam">Achievements</a> tab.</p>
     </div>
   );
 }

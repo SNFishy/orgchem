@@ -16,23 +16,39 @@ export const onLive = (f: () => void) => { subs.add(f); return () => { subs.dele
 const seenKey = "s2:live-last";
 let timer: number | undefined;
 
-export function autoImport(parsed: ParsedSave) {
+export interface ImportSummary {
+  snapshotId: string; scenario: ScenarioId; saveName: string;
+  operatorLevel?: number; milestone?: number;
+  linesFromSave: number; linesKept: number; counts: number; stats: string[]; shapesSeen: number;
+}
+
+/** Imports a parsed save straight away (no review step) and says what it found. */
+export function autoImport(parsed: ParsedSave, forceScenario?: ScenarioId): ImportSummary {
   const s = getState();
   const t = (parsed.scenario ?? "").toLowerCase();
-  const scn: ScenarioId = t.includes("insane") ? "insane" : t.includes("hex") ? "hexagonal" : t.includes("hard") ? "hard" : s.scenario;
+  const scn: ScenarioId = forceScenario ?? (t.includes("insane") ? "insane" : t.includes("hex") ? "hexagonal" : t.includes("hard") ? "hard" : s.scenario);
   if (scn !== currentDifficulty()) switchDifficulty(scn);
   const prev = latest(getState());
-  const lines = Object.fromEntries(SCENARIOS[scn].lines.map(l => [l.id, fromSave(parsed, l.shape) ?? prev?.lines[l.id] ?? { level: 0, progress: 0 }]));
+  let fromSaveN = 0;
+  const carried: string[] = [];
+  const lines = Object.fromEntries(SCENARIOS[scn].lines.map(l => { const f = fromSave(parsed, l.shape); if (f) fromSaveN++; else carried.push(l.id); return [l.id, f ?? prev?.lines[l.id] ?? { level: 0, progress: 0 }]; }));
+  const counts = guessCounts(parsed);
+  const id = uid();
   setState(st => ({
-    ...st, scenario: scn,
-    snapshots: [...st.snapshots, { id: uid(), t: Date.now(), source: "save", saveName: parsed.name, gameVersion: parsed.version, scenario: scn,
-      operatorLevel: parsed.operatorLevel ?? prev?.operatorLevel, milestone: parsed.milestone ?? prev?.milestone, lines, shapeCounts: guessCounts(parsed) }],
+    ...st, mainSave: st.mainSave ?? parsed.name,
+    snapshots: [...st.snapshots, { id, t: Date.now(), source: "save", saveName: parsed.name, gameVersion: parsed.version, scenario: scn,
+      operatorLevel: parsed.operatorLevel ?? prev?.operatorLevel, milestone: parsed.milestone ?? prev?.milestone, lines, shapeCounts: counts, carried }],
   }));
   const picked = Object.fromEntries(Object.entries(guessStats(parsed, STATS)).map(([k, v]) => [k, v.value]));
   if (parsed.operatorLevel !== undefined) picked.operatorLevel = parsed.operatorLevel;
   if (parsed.milestone !== undefined) picked.milestone = parsed.milestone;
-  setStats(picked, "save");
+  if (Object.keys(picked).length) setStats(picked, "save");
+  return { snapshotId: id, scenario: scn, saveName: parsed.name, operatorLevel: parsed.operatorLevel, milestone: parsed.milestone, linesFromSave: fromSaveN, linesKept: SCENARIOS[scn].lines.length - fromSaveN,
+    counts: Object.keys(counts).length, stats: Object.keys(picked), shapesSeen: new Set(parsed.shapeHits.map(h => h.code)).size };
 }
+
+/** Undo an import: drop the snapshot it added. */
+export function undoImport(id: string) { setState(st => ({ ...st, snapshots: st.snapshots.filter(x => x.id !== id) })); }
 
 export async function checkNow(ask = false) {
   const dir = await savedFolder();

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GROUPS } from "../nav";
+import { ALL_PAGES, groupOf } from "../nav";
 import { useStore, setState, switchDifficulty, DIFFICULTIES } from "../store";
 import { SCENARIOS } from "../data/game";
 import { collection } from "../collection";
@@ -36,7 +36,7 @@ export function Palette() {
     const out: Cmd[] = [];
     const p = parse(q.trim());
     if (q.trim() && p.ok && p.shape) { const code = toCode(trim(p.shape)); out.push({ id: "shape", label: `Open shape ${code}`, hint: "Shape", icon: code, run: () => go(`shape/${encodeURIComponent(code)}`), keys: q }); }
-    for (const g of GROUPS) for (const it of g.items) out.push({ id: "p:" + it.path, label: it.label, hint: g.label, icon: it.icon, run: () => go(it.path), keys: `${it.label} ${g.label} ${it.path}` });
+    for (const it of ALL_PAGES) { const g = groupOf(it.path); out.push({ id: "p:" + it.path, label: it.label, hint: g.label, icon: it.icon, run: () => go(it.path), keys: `${it.label} ${g.label} ${it.path}` }); }
     for (const d of DIFFICULTIES) out.push({ id: "d:" + d, label: `Switch to ${SCENARIOS[d].name}`, hint: d === s.scenario ? "Current difficulty" : "Difficulty", run: () => { switchDifficulty(d); toast(`Now tracking ${SCENARIOS[d].name}`); }, keys: `difficulty switch ${d} ${SCENARIOS[d].name}` });
     out.push({ id: "a:session", label: s.session ? "Go to the running session" : "Start a play session", hint: "Action", icon: "CgCgCgCg", run: () => { if (!s.session) setState(x => ({ ...x, session: { start: Date.now(), base: collection(x).reduce((a, c) => a + c.count, 0) } })); go("session"); }, keys: "session timer start play" });
     for (const t of THEMES) out.push({ id: "t:" + t.id, label: `Theme: ${t.name}`, hint: "Theme", run: () => setState(x => ({ ...x, theme: t.id })), keys: `theme colour ${t.name}` });
