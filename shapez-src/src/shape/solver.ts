@@ -165,6 +165,32 @@ export interface Recipe { ok: boolean; verified: boolean; target: string; steps:
 
 /** Try a few strategies and keep the shortest recipe that checks out. */
 export function solve(code: string, maxLayers = 4): Recipe {
+  // Pin bases: bottom layers made only of pins sitting exactly under the layer above can be
+  // added at the end with the Pin Pusher, which keeps crystals higher up away from them.
+  const p = parse(code);
+  if (p.ok && p.shape) {
+    const t = trim(p.shape);
+    let k = 0;
+    while (k < t.length - 1 && t[k].every((x, i) => (isPin(x) ? !isEmpty(t[k + 1][i]) : isEmpty(x) && isEmpty(t[k + 1][i])))) k++;
+    if (k > 0 && t.slice(k).some(l => l.some(isCrystal))) {
+      const top = solveCore(toCode(t.slice(k)), maxLayers);
+      if (top.ok) {
+        let shape = parse(top.target).shape!;
+        const extra: Step[] = [];
+        for (let j = 0; j < k; j++) {
+          const before = toCode(shape);
+          shape = ops.pinPush(shape, maxLayers);
+          extra.push({ need: 1, n: top.steps.length + j + 1, op: "pinPush", building: OP_INFO.pinPush.building, text: OP_INFO.pinPush.verb, inputs: [before], output: toCode(shape), note: "Pins go on last, so the Crystal Generator never touches them." });
+        }
+        const verified = top.verified && toCode(shape) === toCode(t);
+        return { ...top, target: toCode(t), steps: [...top.steps, ...extra], verified, buildings: { ...top.buildings, [OP_INFO.pinPush.building]: (top.buildings[OP_INFO.pinPush.building] ?? 0) + k } };
+      }
+    }
+  }
+  return solveCore(code, maxLayers);
+}
+
+function solveCore(code: string, maxLayers: number): Recipe {
   const a = solveWith(code, maxLayers, false);
   if (!a.ok) return a;
   const b = solveWith(code, maxLayers, true);

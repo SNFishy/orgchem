@@ -2,6 +2,9 @@ import { useStore, lineShape, latest, operatorLevel, operatorDelivered, shapeTot
 import { requirement } from "../data/game";
 import { Card, Stat, Bar, Shape, fmt, ago, duration } from "../ui/common";
 import { ShapeIcon } from "../shape/ShapeIcon";
+import { useMemo } from "react";
+import { collection, collectorTitle, RARITIES } from "../collection";
+import { QuestList } from "./Extras";
 
 export function Home() {
   const s = useStore(x => x);
@@ -15,6 +18,9 @@ export function Home() {
   const bs = badges(s);
   const scn = scenarioOf(s);
   const rates = lineRates(s);
+  const cards = useMemo(() => collection(s), [s]);
+  const ct = collectorTitle(cards.length);
+  const newest = [...cards].sort((a, b) => b.firstSeen - a.firstSeen).slice(0, 6);
 
   // Goal line closest to levelling up.
   const next = snap ? scn.lines.map(def => {
@@ -66,6 +72,22 @@ export function Home() {
           </div>
         </Card>
       )}
+
+      <div className="grid2">
+        <Card title="Collection" action={<a href="#/collection" className="link">Open collection →</a>}>
+          <div className="row gap center">
+            <div className="ring sm" style={{ ["--p" as string]: cards.length ? cards.reduce((a, c) => a + c.mastery.tier, 0) / (cards.length * 10) : 0 } as React.CSSProperties}><div><b>{cards.length}</b><span>cards</span></div></div>
+            <div className="grow">
+              <b>{ct.title}</b>
+              <div className="rar-mini">{RARITIES.map(r => <span key={r.id} style={{ color: r.color }} title={r.name}>● {cards.filter(c => c.rarity.id === r.id).length}</span>)}</div>
+              <div className="row wrap gap-s top-s">{newest.length ? newest.map(c => <span key={c.code} className="mini-card" style={{ ["--accent" as string]: c.rarity.color } as React.CSSProperties}><Shape code={c.code} size={38} /></span>) : <span className="muted small">Empty for now. Shapes you deliver to the Vortex become cards.</span>}</div>
+            </div>
+          </div>
+        </Card>
+        <Card title="This week's quests" action={<a href="#/quests" className="link">All quests →</a>}>
+          <QuestList compact />
+        </Card>
+      </div>
 
       <div className="grid2">
         <Card title="Top shapes" action={<a href="#/totals" className="link">All totals →</a>}>

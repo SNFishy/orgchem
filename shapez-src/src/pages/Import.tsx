@@ -218,7 +218,7 @@ function Inspector({ parsed }: { parsed: ParsedSave }) {
 }
 
 /** If the save lists a goal line's shape next to level/progress numbers, use them. */
-function fromSave(p: ParsedSave, shape?: string): LineState | undefined {
+export function fromSave(p: ParsedSave, shape?: string): LineState | undefined {
   if (!shape) return undefined;
   for (const h of p.shapeHits) {
     if (h.code !== shape) continue;

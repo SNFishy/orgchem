@@ -88,3 +88,6 @@ export async function steamAchievements(profile: string) {
   }
   return data as { steamid: string; achievements: { id: string; name: string; description: string; icon: string; iconGray: string; hidden: boolean; unlocked: boolean; unlockTime: number | null; globalPercent: number | null }[] };
 }
+
+/** Shared client for the opt-in social tables (leaderboard, community recipes). */
+export async function client_() { return sb(); }

@@ -28,10 +28,25 @@ export interface State {
   shop: Record<string, boolean>;
   achieved: Record<string, boolean>;
   seenXp: number;
+  /** When each shape first entered your collection, and whether you've looked at it yet. */
+  collected: Record<string, { t: number; seen?: boolean }>;
+  /** XP from quests and quizzes. */
+  bonusXp: number;
+  quests: Record<string, boolean>;
+  quiz: { best: number; played: number; right: number };
+  theme: string;
+  blueprints: { id: string; t: number; name: string; tags: string[]; code: string; image?: string; shapes: string[]; notes: string }[];
+  layouts: { id: string; name: string; cells: Record<string, string>; links: [string, string][] }[];
+  myRecipes: Record<string, { steps: string; count: number; t: number }>;
+  live: boolean;
+  notify: boolean;
+  displayName?: string;
+  shareStats?: boolean;
+  friends?: string[];
 }
 
 const KEY = "s2:state";
-const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0 });
+const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0, collected: {}, bonusXp: 0, quests: {}, quiz: { best: 0, played: 0, right: 0 }, theme: "vortex", blueprints: [], layouts: [], myRecipes: {}, live: false, notify: false });
 
 function load(): State {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* ignore */ }
@@ -65,7 +80,8 @@ export function merge(a: State, b: State): State {
     return [...m.values()].sort((p, q) => p.t - q.t);
   };
   return { ...blank(), ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...(a.favourites ?? []), ...(b.favourites ?? [])])], challenges: { ...(a.challenges ?? {}), ...(b.challenges ?? {}) }, ros: { ...(a.ros ?? {}), ...(b.ros ?? {}) },
-    stats: mergeStats(a.stats ?? {}, b.stats ?? {}), shop: { ...(a.shop ?? {}), ...(b.shop ?? {}) }, achieved: { ...(a.achieved ?? {}), ...(b.achieved ?? {}) },
+    stats: mergeStats(a.stats ?? {}, b.stats ?? {}), shop: { ...(a.shop ?? {}), ...(b.shop ?? {}) }, achieved: { ...(a.achieved ?? {}), ...(b.achieved ?? {}) }, collected: { ...(b.collected ?? {}), ...(a.collected ?? {}) }, quests: { ...(a.quests ?? {}), ...(b.quests ?? {}) }, bonusXp: Math.max(a.bonusXp ?? 0, b.bonusXp ?? 0),
+    blueprints: byId(a.blueprints ?? [], b.blueprints ?? []), myRecipes: { ...(a.myRecipes ?? {}), ...(b.myRecipes ?? {}) },
     statHistory: mergeHist(a.statHistory ?? {}, b.statHistory ?? {}) };
 }
 

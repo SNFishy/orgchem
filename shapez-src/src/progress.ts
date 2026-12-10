@@ -2,6 +2,7 @@
 import { State, latest, operatorLevel, operatorDelivered, shapeTotals, streak } from "./store";
 import { STATS, SHOP, ACHIEVEMENTS, StatDef, tierXp, levelFromXp, titleFor } from "./data/stats";
 import { SCENARIOS } from "./data/game";
+import { collection, collectionXp } from "./collection";
 
 export interface StatValue { def: StatDef; value?: number; best?: number; src: "save" | "manual" | "auto" | "none"; reached: number; next?: { at: number; name: string }; frac: number; xp: number; history: [number, number][] }
 
@@ -81,7 +82,8 @@ export function playerLevel(s: State) {
   const stats = allStats(s);
   const shopXp = Object.values(s.shop ?? {}).filter(Boolean).length * 40;
   const achXp = achievementsUnlocked(s).size * 120;
-  const xp = stats.reduce((a, x) => a + x.xp, 0) + shopXp + achXp;
+  const cards = collection(s);
+  const xp = stats.reduce((a, x) => a + x.xp, 0) + shopXp + achXp + collectionXp(cards) + (s.bonusXp ?? 0);
   const lv = levelFromXp(xp);
   const tiers = stats.reduce((a, x) => a + x.reached, 0);
   const tiersTotal = stats.reduce((a, x) => a + x.def.tiers.length, 0);

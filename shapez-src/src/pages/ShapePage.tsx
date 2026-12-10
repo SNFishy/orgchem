@@ -5,7 +5,8 @@ import { solve } from "../shape/solver";
 import { validate } from "../shape/physics";
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { useStore, setState, shapeTotals } from "../store";
-import { SCENARIOS, MILESTONES } from "../data/game";
+import { SCENARIOS, MILESTONES, colorRecipe } from "../data/game";
+import { COLOR_HEX } from "../shape/code";
 import { Card, Shape, copy, fmt, toast } from "../ui/common";
 
 export function ShapePage({ code }: { code: string }) {
@@ -97,6 +98,8 @@ export function ShapePage({ code }: { code: string }) {
         )}
       </Card>
 
+      {recipe.ok && <PaintPlan steps={recipe.steps} rate={rate} />}
+
       <Card title="Similar shapes">
         <div className="row wrap gap-s">
           {similar(code).map(c => <Shape key={c} code={c} size={52} />)}
@@ -125,4 +128,44 @@ function machines(steps: { building: string; need: number; op: string }[], rate:
   const out: Record<string, number> = {};
   for (const st of steps) out[st.building] = (out[st.building] ?? 0) + Math.ceil((st.need * rate) / speed);
   return out;
+}
+
+/** Paint and crystal fluid needed per minute, by colour, with how to mix each one. */
+function PaintPlan({ steps, rate }: { steps: { op: string; need: number; inputs: string[]; output: string }[]; rate: number }) {
+  const [per, setPer] = useState(1);
+  const use: Record<string, { paint: number; crystal: number }> = {};
+  for (const st of steps) {
+    if (st.op !== "paint" && st.op !== "crystallize") continue;
+    const o = parse(st.output), i = parse(st.inputs[0] ?? "");
+    if (!o.ok || !o.shape) continue;
+    const before = i.ok && i.shape ? i.shape : [];
+    const changed = o.shape.flatMap((l, li) => l.filter((x, j) => x !== before[li]?.[j] && !isEmpty(x)));
+    const col = changed.map(x => x[1]).find(c => c && c !== "-") ?? "u";
+    const k = use[col] ?? (use[col] = { paint: 0, crystal: 0 });
+    if (st.op === "paint") k.paint += st.need * rate; else k.crystal += st.need * rate;
+  }
+  const cols = Object.entries(use);
+  if (!cols.length) return null;
+  const names: Record<string, string> = { r: "Red", g: "Green", b: "Blue", y: "Yellow", c: "Cyan", m: "Magenta", w: "White", u: "Uncoloured", k: "Black" };
+  return (
+    <Card title="Paint & fluid planner">
+      <p className="muted small">Each Painter or Crystal Generator use, per minute, at {rate}/min of this shape. Set how much fluid one use takes on your save to get fluid per minute.</p>
+      <label className="field" style={{ maxWidth: 220 }}>Fluid per use<input type="number" min={0} step={0.1} value={per} onChange={e => setPer(Math.max(0, Number(e.target.value)))} /></label>
+      <div className="paint-grid">
+        {cols.map(([c, v]) => (
+          <div key={c} className="paint-row">
+            <span className="paint-drop" style={{ background: COLOR_HEX[c as keyof typeof COLOR_HEX] ?? "#888" }} />
+            <div className="grow">
+              <b>{names[c] ?? c}</b>
+              <div className="small muted">{colorRecipe(c) || "a primary colour: pump it straight from a fluid source"}</div>
+            </div>
+            <div className="paint-n">
+              {v.paint > 0 && <div><b>{fmtRate(v.paint)}</b> paints/min · {fmtRate(v.paint * per)} fluid</div>}
+              {v.crystal > 0 && <div><b>{fmtRate(v.crystal)}</b> crystal fills/min · {fmtRate(v.crystal * per)} fluid</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
 }

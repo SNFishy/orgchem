@@ -3,6 +3,17 @@ import { useStore, setState, getState, merge, State } from "../store";
 import { SCENARIOS, ScenarioId } from "../data/game";
 import { syncStatus, onSync, signIn, signOut, pull } from "../sync";
 import { Card, toast, ago } from "../ui/common";
+import { enableNotify, notifySupported, canInstall, onInstallChange, install, isInstalled } from "../notify";
+import { liveStatus, onLive, startLive, stopLive, checkNow } from "../live";
+import { folderSupported } from "../save/parse";
+
+export const THEMES = [
+  { id: "vortex", name: "Vortex", swatch: ["#080c1c", "#3fe6f0", "#e64cff"] },
+  { id: "crystal", name: "Crystal", swatch: ["#07141a", "#7ff7ff", "#9b8cff"] },
+  { id: "ember", name: "Ember", swatch: ["#140a08", "#ffb13d", "#ff4f6a"] },
+  { id: "retro", name: "Retro terminal", swatch: ["#030803", "#4dff7a", "#d4ff3d"] },
+  { id: "light", name: "Light", swatch: ["#f3f5fc", "#0b8fa0", "#a22ec4"] },
+];
 
 export function Settings() {
   const s = useStore(x => x);
@@ -10,6 +21,10 @@ export function Settings() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   useEffect(() => onSync(() => setSt(syncStatus())), []);
+  const [, bump] = useState(0);
+  useEffect(() => onInstallChange(() => bump(x => x + 1)), []);
+  const [live, setLive] = useState(liveStatus());
+  useEffect(() => onLive(() => setLive(liveStatus())), []);
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(getState(), null, 1)], { type: "application/json" });
@@ -45,6 +60,35 @@ export function Settings() {
       <Card title="Game">
         <label className="field">Scenario<select value={s.scenario} onChange={e => setState(x => ({ ...x, scenario: e.target.value as ScenarioId }))}>{Object.values(SCENARIOS).map(x => <option key={x.id} value={x.id}>{x.name} ({x.maxLayers} layers, {x.parts} parts)</option>)}</select></label>
         <label className="check"><input type="checkbox" checked={s.colorBlind} onChange={e => setState(x => ({ ...x, colorBlind: e.target.checked }))} /> Colour-blind mode (letters on every part)</label>
+      </Card>
+      <Card title="Theme">
+        <div className="theme-grid">
+          {THEMES.map(t => (
+            <button key={t.id} className={`theme-btn ${s.theme === t.id ? "on" : ""}`} onClick={() => setState(x => ({ ...x, theme: t.id }))}>
+              <span className="sw">{t.swatch.map(c => <i key={c} style={{ background: c }} />)}</span>{t.name}
+            </button>
+          ))}
+        </div>
+      </Card>
+      <Card title="Live mode">
+        <p className="small">Leave the app open on your gaming PC and it checks your newest save every minute (the game autosaves), importing it when it changes. Your phone gets the update through sync.</p>
+        {folderSupported() ? (
+          <>
+            <label className="check"><input type="checkbox" checked={s.live} onChange={e => { const on = e.target.checked; setState(x => ({ ...x, live: on })); if (on) { checkNow(true).then(() => startLive()); } else stopLive(); }} /> Watch my savegames folder</label>
+            <div className="row gap-s center top-s"><button className="btn" onClick={() => checkNow(true)}>Check now</button><span className="muted small">{live.msg}{live.last ? ` · last import ${ago(live.last)}` : ""}</span></div>
+          </>
+        ) : <p className="muted small">Needs Chrome or Edge on a computer, with the savegames folder connected on the Import page.</p>}
+      </Card>
+      <Card title="Notifications">
+        {notifySupported() ? (
+          <label className="check"><input type="checkbox" checked={s.notify} onChange={async e => { const on = e.target.checked && await enableNotify(); setState(x => ({ ...x, notify: on })); if (e.target.checked && !on) toast("Notifications are blocked in this browser's settings"); }} /> Tell me about level-ups, new cards, finished quests and a streak about to break</label>
+        ) : <p className="muted small">This browser doesn't support notifications. On iPhone, add the app to your Home Screen first.</p>}
+      </Card>
+      <Card title="Install as an app">
+        {isInstalled() ? <p className="small">Installed. It opens in its own window and works offline.</p> : canInstall() ? (
+          <div className="row gap-s center"><button className="btn primary" onClick={() => install()}>Install Factory Log</button><span className="muted small">Its own window, works offline, and live mode keeps running while it's open.</span></div>
+        ) : <p className="small muted">In Chrome or Edge, use the install icon in the address bar. On iPhone, tap Share, then Add to Home Screen.</p>}
+        <p className="muted small">Installed on your gaming PC with live mode on, it works like a desktop companion: it watches the saves folder while open, no extra download needed.</p>
       </Card>
       <Card title="Backup">
         <div className="row wrap gap-s">

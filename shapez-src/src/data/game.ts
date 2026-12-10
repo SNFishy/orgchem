@@ -30,16 +30,16 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
   hard: {
     id: "hard", name: "Hard", maxLayers: 4, parts: 4,
     lines: [
-      line("Fluids & Painting", 15000, 18, 72), line("Trains", 12000, 17, 78), line("Color Mixing", 10000, 16, 83),
-      line("Pin Pusher", 8000, 16, 85), line("3rd Platform Floor", 8000, 16, 85), line("Crystals", 8000, 15, 90),
-      line("Train Delivery", 8000, 15, 90), line("Final Qualification", 8000, 15, 90),
+      line("Fluids & Painting", 15000, 18, 72, "RuRuCuCu:RbRbCrCr"), line("Trains", 12000, 17, 78, "RrRuRrRu:RuRrRuRr:SrSgSrSg"), line("Color Mixing", 10000, 16, 83, "SrSrSrSr:WbWbWbWb:RuCuRuCu:RgCgCgCg"),
+      line("Pin Pusher", 8000, 16, 85, "--SmSm--:SrRmRmCm:----CwCw"), line("3rd Platform Floor", 8000, 16, 85, "P-CcRcCc:P-CwRwCw:RwWrP-Wr:P---Wr--"), line("Crystals", 8000, 15, 90, "CyCyCyCy:P-CrCrP-:P-P-P-P-:WyRwRwWy"),
+      line("Train Delivery", 8000, 15, 90, "WwcbWwcb:P-cwP-cw:WgP---P-"), line("Final Qualification", 8000, 15, 90, "cwRwcwcw:cwCwcwcw:cccccccc"),
       line("ROS (No Crystals)", 1500, 5, 291), line("ROS (With Crystals)", 1500, 4, 362),
     ],
   },
   insane: {
     id: "insane", name: "Insane", maxLayers: 5, parts: 4,
     lines: [
-      line("Fluids & Painting", 15000, 18, 72), line("Trains", 12000, 17, 78), line("Color Mixing", 10000, 16, 83),
+      line("Fluids & Painting", 15000, 18, 72, "CuRbCuRb:CrRuCrRu:CuRbCuRb:CuRuCuRu"), line("Trains", 12000, 17, 78, "RuCbCuRb:SgWrWrSg:WrCgCgWr:WrCrCrWr"), line("Color Mixing", 10000, 16, 83, "SbSrSbRr:WrRrWrSb:CgRuCgWr:CuWgCuWu"),
       line("Pin Pusher 1", 10000, 16, 83), line("Pin Pusher 2", 10000, 16, 83), line("3rd Platform Floor", 8000, 16, 85),
       line("Crystals 1", 8000, 14, 96), line("Crystals 2", 8000, 14, 96), line("Train Delivery", 8000, 15, 90),
       line("Final Qualification", 8000, 10, 132), line("ROS (No Crystals)", 2000, 7, 206), line("ROS (With Crystals)", 2000, 4, 355),
@@ -118,3 +118,30 @@ export function colorRecipe(c: string): string {
   const n: Record<string, string> = { r: "red", g: "green", b: "blue", y: "yellow" };
   return `${{ y: "yellow", m: "magenta", c: "cyan" }[c as "y"]} = ${n[m[0]]} + ${n[m[1]]}`;
 }
+
+// Hard scenario milestones #4–#11 (shapez2.wiki.gg). The first milestones are the shared tutorial.
+export const MILESTONES_HARD: MilestoneDef[] = [
+  ...MILESTONES.slice(0, 4),
+  { n: 4, name: "Fluids & Painting", unlocks: ["Painter", "Fluids", "Operator Level"], shapes: [sh("Cr--Cr--", 1200), sh("Cu--Cu--:Cr--Cr--", 2000), sh("RuRuCuCu:RbRbCrCr", 8000, true), sh("Rb--Rb--", 1200), sh("Ru--Ru--:Rb--Rb--", 2000)] },
+  { n: 5, name: "Trains", unlocks: ["Trains"], shapes: [sh("RrRrRuRu", 3000), sh("RrRrRuRu:RuRuRrRr", 4000), sh("RrRuRrRu:RuRrRuRr:SrSgSrSg", 14000, true), sh("Sg--Sg--", 3000), sh("SrSgSrSg", 4000)] },
+  { n: 6, name: "Color Mixing", unlocks: ["Color Mixer"], shapes: [sh("RgCgCgCg", 6000), sh("SrSrSrSr:RgCgCgCg", 8000), sh("SrSrSrSr:WbWbWbWb:RuCuRuCu:RgCgCgCg", 25000, true), sh("WbWbWbWb", 6000), sh("WbWbWbWb:RuCuRuCu", 8000)] },
+  { n: 7, name: "Pin Pusher", unlocks: ["Pin Pusher"], shapes: [sh("CbRbRbCb:Cu----Cu", 4000), sh("CmRmRmCm:Cw----Cw", 5000), sh("--SmSm--:SrRmRmCm:----CwCw", 30000, true), sh("SrSrSr--", 4000), sh("SrSmSm--", 5000)] },
+  { n: 8, name: "3rd Platform Floor", unlocks: ["3rd Platform Floor"], shapes: [sh("P-CcRcCc", 7000), sh("P-CcRcCc:P-CwRwCw:Rw------", 10000), sh("P-CcRcCc:P-CwRwCw:RwWrP-Wr:P---Wr--", 45000, true), sh("P-WuP-Wu:Wu--Wu--", 7000), sh("P-WrP-Wr:Wr--Wr--", 10000)] },
+  { n: 9, name: "Crystals", unlocks: ["Crystal Generator"], shapes: [sh("----CyCy", 9000), sh("----CyCy:------P-:------P-:------Wy", 12000), sh("CyCyCyCy:P-CrCrP-:P-P-P-P-:WyRwRwWy", 60000, true), sh("--Cr----:--P-----:--Ru----", 9000), sh("--CrCr--:--P-P---:--RwRw--", 12000)] },
+  { n: 10, name: "Train Delivery", unlocks: ["Train Vortex Delivery"], shapes: [sh("RucbRucb:RucwRucw", 10000), sh("WwcbWwcb:--cw--cw", 12000), sh("WwcbWwcb:P-cwP-cw:WgP---P-", 90000, true), sh("Wgcgcgcg", 10000), sh("P-P-P-P-:Wgcgcgcg", 12000)] },
+  { n: 11, name: "Final Qualification", unlocks: ["Infinite Goals"], shapes: [sh("cwRwcwcw", 10000), sh("cwRwcwcw:cwCwcwcw", 15000), sh("cwRwcwcw:cwCwcwcw:cccccccc", 150000, true), sh("P-P-P-P-:crcrcrCu", 10000), sh("P-P-----", 15000)] },
+];
+
+// Insane: only the first milestones are on the wiki page in readable form.
+export const MILESTONES_INSANE: MilestoneDef[] = [
+  { n: 1, name: "Fluids & Painting", unlocks: ["Painter", "Fluids"], shapes: [sh("Cu--Cu--:Cr--Cr--", 1200), sh("Cu--Cu--:Cr--Cr--:Rb--Rb--:Ru--Ru--", 2000), sh("CuRbCuRb:CrRuCrRu:CuRbCuRb:CuRuCuRu", 8000, true), sh("Rb--Rb--:Ru--Ru--", 1200), sh("Rb--Rb--:Ru--Ru--:Cu--Cu--:Cu--Cu--", 2000)] },
+  { n: 2, name: "Trains", unlocks: ["Trains"], shapes: [sh("Ru----Rb", 3000), sh("RuCbCuRb:--WrWr--", 4000), sh("RuCbCuRb:SgWrWrSg:WrCgCgWr:WrCrCrWr", 14000, true), sh("WrCrWrCr", 3000), sh("SgCgSgCg:WrCrWrCr", 4000)] },
+  { n: 3, name: "Color Mixing", unlocks: ["Color Mixer"], shapes: [sh("SbSrSbSb", 6000), sh("SbSrSbSb:WrRrWrWr", 6000), sh("SbSrSbRr:WrRrWrSb:CgRuCgWr:CuWgCuWu", 24000, true), sh("CgRuCgRr", 6000), sh("CgRuCgRr:CuWgCuWu", 6000)] },
+];
+
+export const MILESTONES_BY: Record<ScenarioId, { list: MilestoneDef[]; note?: string }> = {
+  regular: { list: MILESTONES },
+  hard: { list: MILESTONES_HARD, note: "Milestones #0–#3 are the shared tutorial." },
+  insane: { list: MILESTONES_INSANE, note: "Only the first Insane milestones are on the wiki in a readable form. Import your game data (debug.export-game-data) to fill in the rest." },
+  hexagonal: { list: [], note: "The wiki doesn't list Hexagonal milestone shapes in text form yet. Import your game data to fill these in." },
+};
