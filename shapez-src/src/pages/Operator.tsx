@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { useStore, setState, latest, operatorLevel, lineRates, uid, LineState } from "../store";
+import { useStore, setState, lineShape, latest, operatorLevel, lineRates, uid, LineState } from "../store";
 import { SCENARIOS, MILESTONES, requirement, reward, ScenarioId, LEVEL_CAP_AMOUNT } from "../data/game";
 import { Card, Bar, Shape, fmt, full, duration, toast } from "../ui/common";
+import { parse, toCode, trim } from "../shape/code";
 import { ShapeIcon } from "../shape/ShapeIcon";
 
 export function Operator() {
@@ -72,13 +73,14 @@ export function Operator() {
           return (
             <section className="card line" key={def.id}>
               <div className="row gap center">
-                {def.shape ? <Shape code={def.shape} size={58} /> : <div className="ros" title="Random Operator Shape: changes per save seed">?</div>}
+                {lineShape(s, def.id) ? <Shape code={lineShape(s, def.id)!} size={58} /> : <div className="ros" title="Random Operator Shape: changes per save seed">?</div>}
                 <div className="grow">
                   <div className="row between"><b>{def.name}</b><span className="pill">Lv {ls.level}</span></div>
                   <Bar value={ls.progress / need} tone={ls.level >= def.capLevel ? "gold" : "cyan"} />
                   <div className="row between small"><span>{fmt(ls.progress)} / {fmt(need)}</span><span className="muted">{(100 * ls.progress / need).toFixed(1)}%</span></div>
                 </div>
               </div>
+              {!def.shape && <RosInput id={def.id} value={s.ros?.[def.id] ?? ""} />}
               {editing ? (
                 <div className="row gap">
                   <label className="field">Level<input type="number" min={0} value={ls.level} onChange={e => upd({ level: Math.max(0, Number(e.target.value)) })} /></label>
@@ -125,6 +127,24 @@ export function Operator() {
         </ol>
         <p className="muted small">Regular scenario milestones, from the shapez 2 wiki.</p>
       </Card>
+    </div>
+  );
+}
+
+function RosInput({ id, value }: { id: string; value: string }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const p = parse(v);
+  const save = (x: string) => {
+    setV(x);
+    const q = parse(x);
+    if (q.ok && q.shape) setState(st => ({ ...st, ros: { ...st.ros, [id]: toCode(trim(q.shape!)) } }));
+    if (!x.trim()) setState(st => { const r = { ...st.ros }; delete r[id]; return { ...st, ros: r }; });
+  };
+  return (
+    <div className="ros-in">
+      <input className={`code-in ${v && !p.ok ? "bad" : ""}`} placeholder="Type the shape this line wants right now" value={v} onChange={e => save(e.target.value)} spellCheck={false} aria-label="Current random shape" />
+      {p.ok && value && <a className="btn" href={`#/shape/${encodeURIComponent(value)}`}>Recipe →</a>}
     </div>
   );
 }

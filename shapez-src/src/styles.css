@@ -220,3 +220,26 @@ details summary { cursor: pointer; }
   .toast { bottom: 90px; }
   .sticky-actions { bottom: 80px; }
 }
+
+.prod { display: flex; gap: .8rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: .4rem; }
+.prod .field input { width: 150px; }
+.rate { color: var(--gold); margin-top: .15rem; font-family: var(--mono); font-size: .76rem; }
+.ros-in { display: flex; gap: .4rem; } .ros-in input { flex: 1; min-width: 0; }
+
+.more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.more-item { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1rem .5rem; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 600; text-align: center; }
+.hero-view { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 200px; }
+.shape3d { width: 100%; min-width: 240px; border-radius: 16px; background: radial-gradient(circle at 50% 40%, rgba(63,230,240,.12), transparent 70%); cursor: grab; touch-action: none; }
+.chart { position: relative; } .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.chart .ax { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.tip { position: absolute; top: 0; transform: translateX(-50%); background: #0b1020; border: 1px solid var(--line); border-radius: 8px; padding: .3rem .55rem; font-size: .78rem; display: flex; flex-direction: column; pointer-events: none; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+.tip span { color: var(--muted); }
+.challenge-target { display: flex; flex-direction: column; align-items: center; gap: .7rem; }
+.challenge-target svg { filter: drop-shadow(0 0 22px rgba(230, 76, 255, .35)); }
+.timer { font-family: var(--mono); font-size: 2rem; font-weight: 700; color: var(--gold); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .6rem; }
+.ach { display: flex; gap: .7rem; align-items: center; padding: .6rem; border-radius: 12px; background: rgba(5, 8, 22, .4); opacity: .6; }
+.ach.got { opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 216, 61, .3); }
+.ach img { border-radius: 8px; flex: none; } .ach div { display: flex; flex-direction: column; font-size: .82rem; gap: .1rem; min-width: 0; }
+.setup li { margin: .35rem 0; line-height: 1.45; }
+@media (max-width: 900px) { .tabbar a span { white-space: nowrap; } }

@@ -137,17 +137,47 @@ function buildLayer(b: Builder, layer: Part[]): RNode | null {
   const pieces: RNode[] = [];
   // Pins first so they sit at the bottom input of each merge; order otherwise doesn't matter.
   const entries = [...byPart.entries()].sort(([a], [c]) => (isPin(a) ? -1 : isPin(c) ? 1 : 0));
-  for (const [part, mask] of entries) for (const m of coverMask(mask, n)) pieces.push(piece(b, part, m, n));
+  const rot = (m: number, k: number) => { let r = 0; for (let i = 0; i < n; i++) if (m & (1 << i)) r |= 1 << ((i + k) % n); return r; };
+  for (const [part, mask] of entries) {
+    const made: [number, RNode][] = [];
+    for (const m of coverMask(mask, n)) {
+      // Reuse a piece already made for this part by rotating it, instead of cutting a new one.
+      let node: RNode | null = null;
+      for (const [pm, pn] of made) for (let k = 1; k < n && !node; k++) if (rot(pm, k) === m) {
+        node = pn;
+        if (k === n / 2 && n === 4) node = b.make("rotate180", [node]);
+        else if (k <= n / 2) for (let j = 0; j < k; j++) node = b.make("rotateCW", [node]);
+        else for (let j = 0; j < n - k; j++) node = b.make("rotateCCW", [node]);
+      }
+      node ??= piece(b, part, m, n);
+      made.push([m, node]);
+      pieces.push(node);
+    }
+  }
   if (!pieces.length) return null;
   let acc = pieces[0];
   for (const p of pieces.slice(1)) acc = b.make("stack", [acc, p]);
   return acc;
 }
 
-export interface Step { n: number; op: OpName; building: string; text: string; inputs: string[]; output: string; note?: string }
+export interface Step { need: number; n: number; op: OpName; building: string; text: string; inputs: string[]; output: string; note?: string }
 export interface Recipe { ok: boolean; verified: boolean; target: string; steps: Step[]; buildings: Record<string, number>; problems: string[]; colors: string[] }
 
+/** Try a few strategies and keep the shortest recipe that checks out. */
 export function solve(code: string, maxLayers = 4): Recipe {
+  const a = solveWith(code, maxLayers, false);
+  if (!a.ok) return a;
+  const b = solveWith(code, maxLayers, true);
+  const score = (r: Recipe) => (r.ok && r.verified ? 0 : 1e6) + r.steps.length;
+  return score(b) < score(a) ? b : a;
+}
+
+const uniformColor = (layer: Part[]) => {
+  const cs = new Set(layer.filter(isNormal).map(p => p[1]));
+  return cs.size === 1 && !cs.has("u") ? [...cs][0] : null;
+};
+
+function solveWith(code: string, maxLayers: number, paintLate: boolean): Recipe {
   const res = parse(code);
   const empty = (problems: string[]): Recipe => ({ ok: false, verified: false, target: code, steps: [], buildings: {}, problems, colors: [] });
   if (!res.ok || !res.shape) return empty([res.error ?? "Invalid code"]);
@@ -192,8 +222,14 @@ export function solve(code: string, maxLayers = 4): Recipe {
     const c = crystalColor[l];
     if (pending && c && c !== pending) { crystallizeNow(pending); pending = null; }
     if (problems.length) break;
-    const layer = buildLayer(b, slices[l]);
-    if (layer) cur = cur ? b.make("stack", [cur, layer]) : layer;
+    // "Paint late": build the layer from plain parts, then paint it once it's on top of the stack.
+    const single = paintLate ? uniformColor(slices[l]) : null;
+    const src = single ? slices[l].map(p => (isNormal(p) ? p[0] + "u" : p)) : slices[l];
+    const layer = buildLayer(b, src);
+    if (layer) {
+      cur = cur ? b.make("stack", [cur, layer]) : layer;
+      if (single) cur = b.make("paint", [cur], single);
+    }
     builtLayers = l + 1;
     if (c) pending = c;
   }
@@ -207,6 +243,20 @@ export function solve(code: string, maxLayers = 4): Recipe {
   const seen = new Set<number>();
   const visit = (nd: RNode) => { if (seen.has(nd.id)) return; seen.add(nd.id); nd.inputs.forEach(visit); order.push(nd); };
   visit(final);
+  // How many of each intermediate are needed per finished shape (a Cutter gives both halves at once).
+  const need = new Map<number, number>([[final.id, 1]]);
+  const cutNeed = new Map<number, { e: number; w: number }>();
+  for (const nd of [...order].reverse()) {
+    const k = need.get(nd.id) ?? 0;
+    for (const inp of nd.inputs) {
+      if (nd.op === "cutEast" || nd.op === "cutWest") {
+        const c = cutNeed.get(inp.id) ?? { e: 0, w: 0 };
+        if (nd.op === "cutEast") c.e += k; else c.w += k;
+        cutNeed.set(inp.id, c);
+        need.set(inp.id, (need.get(inp.id) ?? 0) - Math.max(c.e - (nd.op === "cutEast" ? k : 0), c.w - (nd.op === "cutWest" ? k : 0)) + Math.max(c.e, c.w));
+      } else need.set(inp.id, (need.get(inp.id) ?? 0) + k);
+    }
+  }
   const steps: Step[] = [];
   const buildings: Record<string, number> = {};
   const colors = new Set<string>();
@@ -224,7 +274,7 @@ export function solve(code: string, maxLayers = 4): Recipe {
     if (nd.op === "pinPush") note = "The Pin Pusher adds a layer of pins under every part of the bottom layer.";
     if (nd.op === "crystallize") { text = `Fill every gap and pin with ${colorName(nd.arg!)} crystal`; colors.add(nd.arg!); note = "Crystals can't go on the top input of a Stacker (they'd shatter), so they are grown in place at the end."; }
     buildings[info.building] = (buildings[info.building] ?? 0) + 1;
-    steps.push({ n: steps.length + 1, op: nd.op, building: info.building, text, inputs: nd.inputs.map(i => i.code), output: nd.code, note });
+    steps.push({ need: need.get(nd.id) ?? 1, n: steps.length + 1, op: nd.op, building: info.building, text, inputs: nd.inputs.map(i => i.code), output: nd.code, note });
   }
   return { ok: true, verified, target: toCode(target), steps, buildings, problems: verified ? [] : [`The replay made ${final.code} instead of the target. Treat these steps as a starting point.`], colors: [...colors] };
 }

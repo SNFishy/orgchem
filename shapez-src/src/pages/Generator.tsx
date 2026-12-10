@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+const Shape3D = lazy(() => import("../shape/Shape3D"));
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { Shape as ShapeT, Part, parse, toCode, emptyLayer, QUAD_TYPES, HEX_TYPES, COLORS, COLOR_HEX, COLOR_NAMES, TYPE_NAMES, describePart, trim, posName } from "../shape/code";
 import { validate, gravity, ops } from "../shape/physics";
@@ -7,7 +8,7 @@ import { SCENARIOS } from "../data/game";
 import { Card, copy, go, toast } from "../ui/common";
 import { randomShape } from "../shape/enumerate";
 
-export function Generator({ initial }: { initial?: string }) {
+export function Generator({ initial, embedded, onCode }: { initial?: string; embedded?: boolean; onCode?: (code: string) => void }) {
   const scn = useStore(s => SCENARIOS[s.scenario]);
   const cb = useStore(s => s.colorBlind);
   const [hex, setHex] = useState(scn.parts === 6);
@@ -18,9 +19,10 @@ export function Generator({ initial }: { initial?: string }) {
   const [type, setType] = useState<string>(hex ? "H" : "C");
   const [color, setColor] = useState("u");
   const [text, setText] = useState(toCode(shape));
+  const [show3d, setShow3d] = useState(false);
   const [opts, setOpts] = useState({ layers: 2, crystals: true, pins: true, colors: true });
 
-  useEffect(() => setText(toCode(shape)), [shape]);
+  useEffect(() => { setText(toCode(shape)); onCode?.(toCode(trim(shape))); }, [shape]);
   useEffect(() => { const p = parse(initial ?? ""); if (p.ok && p.shape) { setShape(p.shape); setHex(p.parts === 6); } }, [initial]);
 
   const switchMode = (h: boolean) => { setHex(h); setShape([Array(h ? 6 : 4).fill(h ? "Hu" : "Cu")]); setType(h ? "H" : "C"); setLayer(0); };
@@ -37,14 +39,14 @@ export function Generator({ initial }: { initial?: string }) {
   };
 
   return (
-    <div className="page">
-      <div className="page-h">
+    <div className={embedded ? "" : "page"}>
+      {!embedded && <div className="page-h">
         <div><h1>Shape generator</h1><p className="muted">Tap parts to paint them with the selected tool, or type a code.</p></div>
         <div className="seg">
           <button className={!hex ? "on" : ""} onClick={() => switchMode(false)}>4 parts</button>
           <button className={hex ? "on" : ""} onClick={() => switchMode(true)}>Hexagonal</button>
         </div>
-      </div>
+      </div>}
 
       <div className="gen">
         <Card className="gen-canvas">
@@ -54,6 +56,8 @@ export function Generator({ initial }: { initial?: string }) {
             {shape.length < scn.maxLayers && <button onClick={() => { setShape(s => [...s, emptyLayer(n)]); setLayer(shape.length); }}>+ Layer</button>}
             {shape.length > 1 && <button onClick={() => { setShape(s => s.filter((_, i) => i !== layer)); setLayer(l => Math.max(0, l - 1)); }} aria-label="Remove layer">− Remove</button>}
           </div>
+          {!embedded && <button className="btn" onClick={() => setShow3d(!show3d)}>{show3d ? "Hide 3D view" : "Show in 3D"}</button>}
+          {show3d && !embedded && <Suspense fallback={null}><div style={{ width: "100%" }}><Shape3D shape={trim(shape).length ? trim(shape) : shape} size={260} /></div></Suspense>}
           <div className="parts-list small">
             {shape[layer]?.map((p, i) => <span key={i} className="tag">{posName(i, n)}: {describePart(p)}</span>)}
           </div>
@@ -79,7 +83,7 @@ export function Generator({ initial }: { initial?: string }) {
             </div>
           </Card>
 
-          <Card title="Code">
+          {!embedded && <Card title="Code">
             <div className="row gap-s">
               <input className={`code-in grow ${parse(text).ok ? "" : "bad"}`} value={text} onChange={e => onText(e.target.value)} spellCheck={false} aria-label="Shape code" />
               <button className="btn" onClick={() => copy(code)}>Copy</button>
@@ -95,9 +99,9 @@ export function Generator({ initial }: { initial?: string }) {
               <button className="btn" onClick={() => { setState(st => ({ ...st, favourites: [...new Set([...st.favourites, code])] })); toast("Saved to favourites"); }} disabled={!code}>★ Favourite</button>
               <button className="btn" onClick={() => { const u = `${location.origin}${location.pathname}#/make/${encodeURIComponent(code)}`; copy(u); }}>Share link</button>
             </div>
-          </Card>
+          </Card>}
 
-          <Card title="Random shape">
+          {!embedded && <Card title="Random shape">
             <div className="row wrap gap-s small">
               <label>Layers <select value={opts.layers} onChange={e => setOpts(o => ({ ...o, layers: Number(e.target.value) }))}>{Array.from({ length: scn.maxLayers }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
               <label><input type="checkbox" checked={opts.colors} onChange={e => setOpts(o => ({ ...o, colors: e.target.checked }))} /> Colours</label>
@@ -106,7 +110,7 @@ export function Generator({ initial }: { initial?: string }) {
             </div>
             <button className="btn primary" onClick={() => { const r = randomShape({ ...opts, parts: n, maxLayers: scn.maxLayers }); setShape(r); setLayer(0); }}>🎲 Roll a shape</button>
             <p className="muted small">Random shapes always obey the falling rules. They aren't the game's own Random Operator Shapes, which depend on your save's seed.</p>
-          </Card>
+          </Card>}
         </div>
       </div>
     </div>

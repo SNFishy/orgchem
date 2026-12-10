@@ -76,3 +76,15 @@ export async function push() {
   const { error } = await c.from("progress").upsert({ user_id: status.user.id, key: ROW, value: JSON.stringify(s), t: s.t || Date.now() }, { onConflict: "user_id,key" });
   if (error) set({ state: "err", msg: error.message }); else set({ state: "ok", msg: "Synced", last: Date.now() });
 }
+
+/** Calls the steam-achievements Edge Function (needs you signed in, so only you can use your key). */
+export async function steamAchievements(profile: string) {
+  const c = await sb();
+  const { data, error } = await c.functions.invoke("steam-achievements", { body: { profile } });
+  if (error) {
+    let msg = error.message;
+    try { const body = await (error as { context?: Response }).context?.json(); if (body?.error) msg = body.error; } catch { /* keep message */ }
+    throw new Error(msg);
+  }
+  return data as { steamid: string; achievements: { id: string; name: string; description: string; icon: string; iconGray: string; hidden: boolean; unlocked: boolean; unlockTime: number | null; globalPercent: number | null }[] };
+}

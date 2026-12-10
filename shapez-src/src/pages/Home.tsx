@@ -1,4 +1,4 @@
-import { useStore, latest, operatorLevel, operatorDelivered, shapeTotals, streak, badges, rank, scenarioOf, lineRates, lineDelivered } from "../store";
+import { useStore, lineShape, latest, operatorLevel, operatorDelivered, shapeTotals, streak, badges, rank, scenarioOf, lineRates, lineDelivered } from "../store";
 import { requirement } from "../data/game";
 import { Card, Stat, Bar, Shape, fmt, ago, duration } from "../ui/common";
 import { ShapeIcon } from "../shape/ShapeIcon";
@@ -57,7 +57,7 @@ export function Home() {
       {next && (
         <Card title="Closest to levelling up" action={<a href="#/operator" className="link">All goal lines →</a>}>
           <div className="row gap center">
-            {next.def.shape ? <Shape code={next.def.shape} size={64} /> : <ShapeIcon size={64} />}
+            {lineShape(s, next.def.id) ? <Shape code={lineShape(s, next.def.id)!} size={64} /> : <ShapeIcon size={64} />}
             <div className="grow">
               <div className="row between"><b>{next.def.name}</b><span className="pill">Lv {next.ls.level} → {next.ls.level + 1}</span></div>
               <Bar value={next.frac} />

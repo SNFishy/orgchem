@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
+const Shape3D = lazy(() => import("../shape/Shape3D"));
 import { parse, toCode, trim, describePart, posName, isEmpty } from "../shape/code";
 import { solve } from "../shape/solver";
 import { validate } from "../shape/physics";
@@ -12,6 +13,9 @@ export function ShapePage({ code }: { code: string }) {
   const cb = useStore(s => s.colorBlind);
   const favs = useStore(s => s.favourites);
   const all = useStore(s => s);
+  const [rate, setRate] = useState(60);
+  const [view3d, setView3d] = useState(false);
+  const speed = all.machineSpeed || 60;
   const total = useMemo(() => shapeTotals(all).find(t => t.code === code), [all, code]);
   const p = parse(code);
   const recipe = useMemo(() => solve(code, scn.maxLayers), [code, scn.maxLayers]);
@@ -26,7 +30,10 @@ export function ShapePage({ code }: { code: string }) {
   return (
     <div className="page">
       <section className="shape-hero card">
-        <ShapeIcon shape={shape} size={190} showLetters={cb} />
+        <div className="hero-view">
+          {view3d ? <Suspense fallback={<div className="shape3d" style={{ height: 240 }} />}><Shape3D shape={shape} size={240} /></Suspense> : <ShapeIcon shape={shape} size={190} showLetters={cb} />}
+          <div className="seg small"><button className={!view3d ? "on" : ""} onClick={() => setView3d(false)}>2D</button><button className={view3d ? "on" : ""} onClick={() => setView3d(true)}>3D</button></div>
+        </div>
         <div className="grow">
           <div className="eyebrow">{shape.length} layer{shape.length > 1 ? "s" : ""} · {n} parts per layer</div>
           <h1 className="code-title" onClick={() => copy(code)} title="Copy">{code}</h1>
@@ -58,9 +65,14 @@ export function ShapePage({ code }: { code: string }) {
         {!recipe.ok && !issues.length && <div className="verdict bad"><b>No automatic recipe yet</b><ul>{recipe.problems.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
         {recipe.ok && (
           <>
-            <div className="bom">
-              {Object.entries(recipe.buildings).map(([b, c]) => <span key={b} className="tag">{c}× {b}</span>)}
+            <div className="prod">
+              <label className="field">Target output (shapes/min)<input type="number" min={1} value={rate} onChange={e => setRate(Math.max(1, Number(e.target.value)))} /></label>
+              <label className="field">One machine handles (shapes/min)<input type="number" min={1} value={speed} onChange={e => setState(s => ({ ...s, machineSpeed: Math.max(1, Number(e.target.value)) }))} /></label>
+              <div className="bom grow">
+                {Object.entries(machines(recipe.steps, rate, speed)).map(([b, c]) => <span key={b} className="tag"><b>{c}×</b> {b}</span>)}
+              </div>
             </div>
+            <p className="muted small">Machine counts for the whole line at that output. Set the machine speed to match your upgraded belts (check the Upgrades screen in game). Cutters give both halves at once, so leftover halves are counted only when the recipe uses them.</p>
             <ol className="steps">
               {recipe.steps.map(st => (
                 <li key={st.n} className={`step op-${st.op}`}>
@@ -69,6 +81,7 @@ export function ShapePage({ code }: { code: string }) {
                     <div className="step-b">{st.building}</div>
                     <div>{st.text}</div>
                     {st.note && <div className="muted small">{st.note}</div>}
+                    <div className="small rate">{fmtRate(st.need * rate)}/min · {Math.ceil((st.need * rate) / speed)} machine{Math.ceil((st.need * rate) / speed) > 1 ? "s" : ""}</div>
                   </div>
                   <div className="step-io">
                     {st.inputs.map((c, i) => <span key={i} className="io"><ShapeIcon code={c} size={40} title={c} />{i < st.inputs.length - 1 ? <span className="plus">+</span> : null}</span>)}
@@ -104,4 +117,12 @@ function similar(code: string): string[] {
     if (t !== code) out.add(t);
   }
   return [...out].slice(0, 12);
+}
+
+const fmtRate = (n: number) => (n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(n % 1 ? 1 : 0));
+
+function machines(steps: { building: string; need: number; op: string }[], rate: number, speed: number) {
+  const out: Record<string, number> = {};
+  for (const st of steps) out[st.building] = (out[st.building] ?? 0) + Math.ceil((st.need * rate) / speed);
+  return out;
 }

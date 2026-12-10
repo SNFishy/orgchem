@@ -15,10 +15,17 @@ export interface State {
   v: 1; t: number;
   scenario: ScenarioId; mainSave?: string; colorBlind: boolean;
   snapshots: Snapshot[]; log: LogEntry[]; favourites: string[];
+  /** Current Random Operator Shape per ROS goal line, typed in or read from a save. */
+  ros: Record<string, string>;
+  /** Daily challenges: date (YYYY-MM-DD) -> when solved and how long it took. */
+  challenges: Record<string, { t: number; secs: number }>;
+  steamId?: string;
+  plan?: { target: number; by: string; hoursPerDay: number };
+  machineSpeed: number;
 }
 
 const KEY = "s2:state";
-const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [] });
+const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60 });
 
 function load(): State {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* ignore */ }
@@ -51,12 +58,15 @@ export function merge(a: State, b: State): State {
     [...x, ...y].forEach(e => m.set(e.id, e));
     return [...m.values()].sort((p, q) => p.t - q.t);
   };
-  return { ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...a.favourites, ...b.favourites])] };
+  return { ...blank(), ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...(a.favourites ?? []), ...(b.favourites ?? [])])], challenges: { ...(a.challenges ?? {}), ...(b.challenges ?? {}) }, ros: { ...(a.ros ?? {}), ...(b.ros ?? {}) } };
 }
 
 // ---------- derived numbers ----------
 export const scenarioOf = (s: State) => SCENARIOS[s.scenario];
 export const latest = (s: State) => s.snapshots.filter(x => x.scenario === s.scenario).at(-1);
+
+/** The shape a goal line asks for: fixed for most lines, typed in for the random (ROS) lines. */
+export const lineShape = (s: State, id: string) => SCENARIOS[s.scenario].lines.find(l => l.id === id)?.shape ?? s.ros?.[id];
 
 export function operatorLevel(snap?: Snapshot): number {
   if (!snap) return 0;
@@ -123,7 +133,7 @@ export function shapeTotals(s: State): ShapeTotal[] {
 }
 
 export function streak(s: State): number {
-  const days = new Set([...s.snapshots.map(x => x.t), ...s.log.map(x => x.t)].map(t => new Date(t).toDateString()));
+  const days = new Set([...s.snapshots.map(x => x.t), ...s.log.map(x => x.t), ...Object.values(s.challenges ?? {}).map(x => x.t)].map(t => new Date(t).toDateString()));
   let n = 0;
   const d = new Date();
   if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
@@ -150,7 +160,10 @@ export function badges(s: State): Badge[] {
     b("crystal", "Crystal clear", "Count a shape with crystals in it", totals.some(t => t.total > 0 && hasCrystal(t.code)), "RrcrWrcr:CwcwCwcw"),
     b("all-lines", "Every line running", "Every goal line at level 1 or higher", lines.length > 0 && lines.every(l => l.level > 0), "RyP-RyP-:SwRuSwRu"),
     b("ros10", "Random master", "Both Random Operator Shape lines at level 10+", ros.length >= 2 && ros.every(l => l >= 10), "SbSbSbSb"),
-    b("streak7", "Week streak", "Log progress 7 days in a row", streak(s) >= 7, "CrCgCbCy"),
+    b("streak7", "Week streak", "Log progress or solve a challenge 7 days in a row", streak(s) >= 7, "CrCgCbCy"),
+    b("challenge1", "Puzzler", "Solve a daily shape challenge", Object.keys(s.challenges ?? {}).length > 0, "SrSgSbSy"),
+    b("challenge7", "Shape detective", "Solve 7 daily challenges", Object.keys(s.challenges ?? {}).length >= 7, "WmWcWmWc"),
+    b("speedy", "Speed builder", "Solve a daily challenge in under 60 seconds", Object.values(s.challenges ?? {}).some(c => c.secs < 60), "SySySySy"),
   ];
 }
 

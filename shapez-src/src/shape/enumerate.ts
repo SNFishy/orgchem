@@ -37,16 +37,22 @@ export function* layers(f: LayerFilter): Generator<string> {
   }
 }
 
-export function randomShape(o: { layers: number; colors: boolean; pins: boolean; crystals: boolean; parts: number; maxLayers: number }): Shape {
+export function rng(seed: number) {
+  return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export const hashStr = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+
+export function randomShape(o: { layers: number; colors: boolean; pins: boolean; crystals: boolean; parts: number; maxLayers: number; random?: () => number }): Shape {
+  const Math_random = o.random ?? Math.random;
   const types: readonly string[] = o.parts === 6 ? HEX_TYPES : QUAD_TYPES;
   const cols = o.colors ? ["u", ...PAINT_COLORS] : ["u"];
-  const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+  const pick = <T,>(a: readonly T[]) => a[Math.floor(Math_random() * a.length)];
   for (let attempt = 0; attempt < 200; attempt++) {
     const s: Shape = [];
     for (let l = 0; l < o.layers; l++) {
       const layer: Part[] = [];
       for (let i = 0; i < o.parts; i++) {
-        const r = Math.random();
+        const r = Math_random();
         if (l > 0 && r < 0.18) layer.push("--");
         else if (o.pins && r < 0.28) layer.push("P-");
         else if (o.crystals && r < 0.38) layer.push("c" + pick(PAINT_COLORS));

@@ -8,6 +8,10 @@ import { IndexPage } from "./pages/IndexPage";
 import { ShapePage } from "./pages/ShapePage";
 import { Import } from "./pages/Import";
 import { Settings } from "./pages/Settings";
+import { Planner } from "./pages/Planner";
+import { History } from "./pages/History";
+import { Challenge } from "./pages/Challenge";
+import { Steam } from "./pages/Steam";
 import { ShapeIcon } from "./shape/ShapeIcon";
 import { syncStatus, onSync } from "./sync";
 
@@ -17,11 +21,29 @@ const NAV = [
   { path: "totals", label: "Totals", icon: "WyWyWyWy" },
   { path: "make", label: "Generator", icon: "SrSgSbSy" },
   { path: "index", label: "Index", icon: "RuCuRuCu" },
+  { path: "daily", label: "Daily challenge", icon: "CrCgCbCy" },
+  { path: "plan", label: "Goal planner", icon: "RyP-RyP-:SwRuSwRu" },
+  { path: "history", label: "History", icon: "Cw--Cw--" },
+  { path: "steam", label: "Achievements", icon: "SySySySy" },
 ];
 const MORE = [
   { path: "import", label: "Import save", icon: "P-P-P-P-:CuCuCuCu" },
   { path: "settings", label: "Settings", icon: "cwcwcwcw" },
 ];
+const TABS = ["", "operator", "make", "index", "more"];
+
+function More() {
+  return (
+    <div className="page">
+      <h1>More</h1>
+      <div className="more-grid">
+        {[...NAV, ...MORE].filter(n => !TABS.includes(n.path)).map(n => (
+          <a key={n.path} href={`#/${n.path}`} className="more-item"><ShapeIcon code={n.icon} size={44} /><span>{n.label}</span></a>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   const [page, arg] = useRoute();
@@ -37,6 +59,11 @@ export function App() {
     case "shape": body = <ShapePage code={arg ?? ""} key={arg} />; break;
     case "import": body = <Import />; break;
     case "settings": body = <Settings />; break;
+    case "plan": body = <Planner />; break;
+    case "history": body = <History />; break;
+    case "daily": body = <Challenge />; break;
+    case "steam": body = <Steam />; break;
+    case "more": body = <More />; break;
     default: body = <Home />;
   }
   return (
@@ -57,9 +84,11 @@ export function App() {
       </header>
       <main>{body}</main>
       <nav className="tabbar">
-        {NAV.map(n => (
-          <a key={n.path} href={`#/${n.path}`} className={cur === n.path ? "on" : ""}><ShapeIcon code={n.icon} size={24} /><span>{n.label}</span></a>
-        ))}
+        {TABS.map(p => {
+          const n = p === "more" ? { path: "more", label: "More", icon: "cwcwcwcw" } : NAV.find(x => x.path === p)!;
+          const on = p === "more" ? !TABS.slice(0, 4).includes(cur) : cur === p;
+          return <a key={p} href={`#/${p}`} className={on ? "on" : ""}><ShapeIcon code={n.icon} size={24} /><span>{p === "make" ? "Make" : n.label}</span></a>;
+        })}
       </nav>
       <Toast />
     </div>
