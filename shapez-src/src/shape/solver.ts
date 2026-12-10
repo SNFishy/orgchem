@@ -1,0 +1,235 @@
+// Recipe solver: turns any valid shape code into numbered build steps.
+// Strategy (bottom-up, the way most shapez 2 factories are built):
+//  1. Each layer is built flat on its own: every distinct part comes from a full extracted shape
+//     (painted if needed), trimmed with cutters / rotators, and the pieces are merged with stackers.
+//  2. Layers are stacked bottom to top.
+//  3. Crystals are made by leaving pins (or gaps) where they go and running the Crystal Generator,
+//     because crystals on the top input of a stacker always shatter.
+// Every step is run through the physics model, and a recipe is only marked verified if the
+// replay produces exactly the target code.
+
+import { Shape, Part, EMPTY, PIN, isEmpty, isPin, isCrystal, isNormal, parse, toCode, partsOf, trim } from "./code";
+import { ops, validate } from "./physics";
+import { colorRecipe } from "../data/game";
+
+export type OpName =
+  | "extract" | "paint" | "rotateCW" | "rotateCCW" | "rotate180" | "halfDestroy" | "cutEast" | "cutWest"
+  | "stack" | "pinPush" | "unstackRest" | "crystallize";
+
+export interface RNode { id: number; op: OpName; inputs: RNode[]; arg?: string; out: Shape; code: string }
+
+export const OP_INFO: Record<OpName, { building: string; verb: string }> = {
+  extract: { building: "Extractor / Shape Miner", verb: "Mine" },
+  paint: { building: "Painter", verb: "Paint the top layer" },
+  rotateCW: { building: "Rotator (clockwise)", verb: "Rotate 90° clockwise" },
+  rotateCCW: { building: "Rotator (counter-clockwise)", verb: "Rotate 90° counter-clockwise" },
+  rotate180: { building: "Rotator (180°)", verb: "Rotate 180°" },
+  halfDestroy: { building: "Half Destroyer", verb: "Destroy the west half" },
+  cutEast: { building: "Cutter", verb: "Cut and keep the east half" },
+  cutWest: { building: "Cutter", verb: "Cut and keep the west half" },
+  stack: { building: "Stacker", verb: "Stack" },
+  pinPush: { building: "Pin Pusher", verb: "Push pins under" },
+  unstackRest: { building: "Unstacker", verb: "Unstack and keep the bottom" },
+  crystallize: { building: "Crystal Generator", verb: "Fill gaps and pins with crystal" },
+};
+
+class Builder {
+  nodes: RNode[] = [];
+  memo = new Map<string, RNode>();
+  constructor(public maxLayers: number) {}
+  make(op: OpName, inputs: RNode[], arg?: string): RNode {
+    const sig = `${op}|${arg ?? ""}|${inputs.map(i => i.id).join(",")}`;
+    const hit = this.memo.get(sig);
+    if (hit) return hit;
+    const s = inputs.map(i => i.out);
+    let out: Shape;
+    switch (op) {
+      case "extract": out = parse(arg!).shape!; break;
+      case "paint": out = ops.paint(s[0], arg!); break;
+      case "rotateCW": out = ops.rotateCW(s[0]); break;
+      case "rotateCCW": out = ops.rotateCCW(s[0]); break;
+      case "rotate180": out = ops.rotate180(s[0]); break;
+      case "halfDestroy": out = ops.halfDestroy(s[0]); break;
+      case "cutEast": out = ops.cut(s[0])[0]; break;
+      case "cutWest": out = ops.cut(s[0])[1]; break;
+      case "stack": out = ops.stack(s[0], s[1], this.maxLayers); break;
+      case "pinPush": out = ops.pinPush(s[0], this.maxLayers); break;
+      case "unstackRest": out = ops.unstack(s[0])[1]; break;
+      case "crystallize": out = ops.crystallize(s[0], arg!); break;
+    }
+    const node: RNode = { id: this.nodes.length, op, inputs, arg, out: trim(out), code: toCode(trim(out)) };
+    this.nodes.push(node);
+    this.memo.set(sig, node);
+    return node;
+  }
+}
+
+// ---- Which sets of positions can be cut out of a full layer, and how ----
+type MaskOp = "rotateCW" | "rotateCCW" | "halfDestroy" | "cutWest";
+const maskPaths = new Map<number, Map<number, MaskOp[]>>();
+
+function pathsFor(n: number): Map<number, MaskOp[]> {
+  const cached = maskPaths.get(n);
+  if (cached) return cached;
+  const full = (1 << n) - 1;
+  const east = (1 << (n / 2)) - 1;
+  const rot = (m: number, k: number) => {
+    let r = 0;
+    for (let i = 0; i < n; i++) if (m & (1 << i)) r |= 1 << ((i + k + n) % n);
+    return r;
+  };
+  const step: Record<MaskOp, (m: number) => number> = {
+    rotateCW: m => rot(m, 1), rotateCCW: m => rot(m, -1), halfDestroy: m => m & east, cutWest: m => m & ~east & full,
+  };
+  const paths = new Map<number, MaskOp[]>([[full, []]]);
+  const q = [full];
+  while (q.length) {
+    const m = q.shift()!;
+    for (const op of Object.keys(step) as MaskOp[]) {
+      const nm = step[op](m);
+      if (nm && !paths.has(nm)) { paths.set(nm, [...paths.get(m)!, op]); q.push(nm); }
+    }
+  }
+  maskPaths.set(n, paths);
+  return paths;
+}
+
+/** Split a set of positions into as few cut-out-able pieces as possible. */
+function coverMask(mask: number, n: number): number[] {
+  const paths = pathsFor(n);
+  if (paths.has(mask)) return [mask];
+  const cands = [...paths.keys()].filter(m => (m & mask) === m).sort((a, b) => popcount(b) - popcount(a));
+  let best: number[] | null = null;
+  const go = (left: number, acc: number[]) => {
+    if (best && acc.length >= best.length) return;
+    if (!left) { best = acc.slice(); return; }
+    const low = left & -left;
+    for (const c of cands) if (c & low && (c & left) === c) go(left & ~c, [...acc, c]);
+  };
+  go(mask, []);
+  return best ?? [];
+}
+const popcount = (m: number) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+
+function full(n: number, p: Part) { return Array(n).fill(p).join(""); }
+
+function sourceFor(b: Builder, part: Part, n: number): RNode {
+  if (isPin(part)) {
+    // Pins on their own: push pins under a plain shape, then keep the bottom (pin) layer.
+    const base = b.make("extract", [], full(n, n === 6 ? "Hu" : "Cu"));
+    return b.make("unstackRest", [b.make("pinPush", [base])]);
+  }
+  const raw = b.make("extract", [], full(n, part[0] + "u"));
+  return part[1] === "u" ? raw : b.make("paint", [raw], part[1]);
+}
+
+function piece(b: Builder, part: Part, mask: number, n: number): RNode {
+  let node = sourceFor(b, part, n);
+  for (const op of pathsFor(n).get(mask)!) node = b.make(op, [node]);
+  return node;
+}
+
+/** Build one flat layer (no crystals) from its parts. */
+function buildLayer(b: Builder, layer: Part[]): RNode | null {
+  const n = layer.length;
+  const byPart = new Map<Part, number>();
+  layer.forEach((p, i) => { if (!isEmpty(p)) byPart.set(p, (byPart.get(p) ?? 0) | (1 << i)); });
+  const pieces: RNode[] = [];
+  // Pins first so they sit at the bottom input of each merge; order otherwise doesn't matter.
+  const entries = [...byPart.entries()].sort(([a], [c]) => (isPin(a) ? -1 : isPin(c) ? 1 : 0));
+  for (const [part, mask] of entries) for (const m of coverMask(mask, n)) pieces.push(piece(b, part, m, n));
+  if (!pieces.length) return null;
+  let acc = pieces[0];
+  for (const p of pieces.slice(1)) acc = b.make("stack", [acc, p]);
+  return acc;
+}
+
+export interface Step { n: number; op: OpName; building: string; text: string; inputs: string[]; output: string; note?: string }
+export interface Recipe { ok: boolean; verified: boolean; target: string; steps: Step[]; buildings: Record<string, number>; problems: string[]; colors: string[] }
+
+export function solve(code: string, maxLayers = 4): Recipe {
+  const res = parse(code);
+  const empty = (problems: string[]): Recipe => ({ ok: false, verified: false, target: code, steps: [], buildings: {}, problems, colors: [] });
+  if (!res.ok || !res.shape) return empty([res.error ?? "Invalid code"]);
+  const target = trim(res.shape);
+  if (!target.length) return empty(["The shape is empty."]);
+  const issues = validate(target, maxLayers);
+  if (issues.length) return empty(issues);
+  const n = partsOf(target);
+  const b = new Builder(maxLayers);
+
+  // Plan crystal placeholders: a pin where something below can hold it, otherwise a gap.
+  const slices: Part[][] = [];
+  const crystalColor: (string | null)[] = [];
+  for (let l = 0; l < target.length; l++) {
+    const colors = new Set(target[l].filter(isCrystal).map(p => p[1]));
+    if (colors.size > 1) return empty([`Layer ${l + 1} has crystals of more than one colour side by side. The solver can't plan that one yet.`]);
+    crystalColor.push(colors.size ? [...colors][0] : null);
+    slices.push(target[l].map((p, i) => {
+      if (!isCrystal(p)) return p;
+      const held = l === 0 || !isEmpty(slices[l - 1][i]);
+      return held ? PIN : EMPTY;
+    }));
+  }
+
+  let cur: RNode | null = null;
+  let pending: string | null = null;
+  let builtLayers = 0;
+  const problems: string[] = [];
+  const crystallizeNow = (color: string) => {
+    // Crystal Generator fills every gap and pin, so nothing else may be empty or a pin right now.
+    for (let l = 0; l < builtLayers; l++) for (let i = 0; i < n; i++) {
+      const t = target[l][i];
+      if (isEmpty(t) || isPin(t)) {
+        problems.push(`Crystallizing at layer ${builtLayers} would also fill layer ${l + 1} part ${i + 1}, which should stay ${isPin(t) ? "a pin" : "empty"}. Build that bit separately (for example on the other half, then join with a Swapper).`);
+        return;
+      }
+    }
+    cur = b.make("crystallize", [cur!], color);
+  };
+
+  for (let l = 0; l < target.length; l++) {
+    const c = crystalColor[l];
+    if (pending && c && c !== pending) { crystallizeNow(pending); pending = null; }
+    if (problems.length) break;
+    const layer = buildLayer(b, slices[l]);
+    if (layer) cur = cur ? b.make("stack", [cur, layer]) : layer;
+    builtLayers = l + 1;
+    if (c) pending = c;
+  }
+  if (pending && !problems.length) crystallizeNow(pending);
+  if (!cur || problems.length) return { ...empty(problems.length ? problems : ["Couldn't build this shape."]) };
+
+  const final: RNode = cur;
+  const verified = final.code === toCode(target);
+  // Flatten in build order.
+  const order: RNode[] = [];
+  const seen = new Set<number>();
+  const visit = (nd: RNode) => { if (seen.has(nd.id)) return; seen.add(nd.id); nd.inputs.forEach(visit); order.push(nd); };
+  visit(final);
+  const steps: Step[] = [];
+  const buildings: Record<string, number> = {};
+  const colors = new Set<string>();
+  for (const nd of order) {
+    const info = OP_INFO[nd.op];
+    let text = info.verb;
+    let note: string | undefined;
+    if (nd.op === "extract") text = `Mine ${nd.code} from a shape patch`;
+    if (nd.op === "paint") { text = `Paint it ${colorName(nd.arg!)}`; colors.add(nd.arg!); const mix = colorRecipe(nd.arg!); if (mix) note = `Mix the paint in a Color Mixer: ${mix}.`; }
+    if (nd.op === "stack") {
+      const top = nd.inputs[1].out, bottom = nd.inputs[0].out;
+      text = top.length === 1 && trim(nd.out).length === bottom.length ? "Stack to merge the pieces into one layer" : "Stack the second shape on top of the first";
+      note = text.startsWith("Stack to merge") ? "The top piece falls into the gaps of the bottom piece, so both end up on the same layer." : undefined;
+    }
+    if (nd.op === "pinPush") note = "The Pin Pusher adds a layer of pins under every part of the bottom layer.";
+    if (nd.op === "crystallize") { text = `Fill every gap and pin with ${colorName(nd.arg!)} crystal`; colors.add(nd.arg!); note = "Crystals can't go on the top input of a Stacker (they'd shatter), so they are grown in place at the end."; }
+    buildings[info.building] = (buildings[info.building] ?? 0) + 1;
+    steps.push({ n: steps.length + 1, op: nd.op, building: info.building, text, inputs: nd.inputs.map(i => i.code), output: nd.code, note });
+  }
+  return { ok: true, verified, target: toCode(target), steps, buildings, problems: verified ? [] : [`The replay made ${final.code} instead of the target. Treat these steps as a starting point.`], colors: [...colors] };
+}
+
+const colorName = (c: string) => ({ u: "uncolored", r: "red", g: "green", b: "blue", c: "cyan", m: "magenta", y: "yellow", w: "white", k: "black" }[c] ?? c);
+
+/** Normal-part count, handy for sorting. */
+export const complexity = (s: Shape) => s.flat().filter(p => isNormal(p) || isCrystal(p) || isPin(p)).length;

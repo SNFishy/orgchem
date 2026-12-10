@@ -1,0 +1,78 @@
+// Sync through the same Supabase project and `progress` table as the OrgChem site.
+// The tracker uses one row with key "s2:state" (OrgChem only reads keys starting "f:" and "k:", so they never clash),
+// and the same login storage key, so signing in on one site signs you in on the other.
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { getState, setState, merge, onStateChange, State } from "./store";
+
+const URL = "https://iptvwnhminvoeakzgpmk.supabase.co";
+const KEY = "sb_publishable_NI0galbsXFzD0JV_918HWA_TfpnvCGQ";
+const ROW = "s2:state";
+
+type Status = { state: "off" | "busy" | "ok" | "err"; msg: string; user: User | null; last: number };
+let status: Status = { state: "off", msg: "Not signed in", user: null, last: 0 };
+const subs = new Set<() => void>();
+const set = (p: Partial<Status>) => { status = { ...status, ...p }; subs.forEach(f => f()); };
+export const syncStatus = () => status;
+export const onSync = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+
+let client: SupabaseClient | null = null;
+async function sb() {
+  if (client) return client;
+  const { createClient } = await import("@supabase/supabase-js");
+  client = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "sb-orgchem-auth" } });
+  return client;
+}
+
+export async function initSync() {
+  try {
+    const c = await sb();
+    const { data } = await c.auth.getSession();
+    if (data.session?.user) { set({ user: data.session.user, state: "ok", msg: "Signed in" }); await pull(); }
+  } catch (e) { set({ state: "err", msg: String((e as Error).message ?? e) }); }
+  let timer: number | undefined;
+  onStateChange(() => { if (!status.user) return; clearTimeout(timer); timer = window.setTimeout(push, 1500); });
+  window.addEventListener("focus", () => { if (status.user) pull(); });
+}
+
+export async function signIn(email: string, password: string, create = false) {
+  const c = await sb();
+  set({ state: "busy", msg: create ? "Creating account…" : "Signing in…" });
+  const r = create ? await c.auth.signUp({ email, password }) : await c.auth.signInWithPassword({ email, password });
+  if (r.error) { set({ state: "err", msg: r.error.message }); throw r.error; }
+  if (!r.data.user || !r.data.session) { set({ state: "off", msg: "Check your email to confirm, then sign in." }); return; }
+  set({ user: r.data.user, state: "ok", msg: "Signed in" });
+  await pull();
+  await push();
+}
+
+export async function signOut() {
+  const c = await sb();
+  await c.auth.signOut();
+  set({ user: null, state: "off", msg: "Signed out" });
+}
+
+export async function pull() {
+  if (!status.user) return;
+  const c = await sb();
+  set({ state: "busy", msg: "Syncing…" });
+  const { data, error } = await c.from("progress").select("value,t").eq("key", ROW).maybeSingle();
+  if (error) { set({ state: "err", msg: error.message }); return; }
+  if (data?.value) {
+    try {
+      const remote = JSON.parse(data.value) as State;
+      const mine = getState();
+      const merged = merge(mine, remote);
+      setState(() => merged, { touch: false });
+      if (merged.snapshots.length !== remote.snapshots.length || merged.log.length !== remote.log.length) await push();
+    } catch { /* bad row: overwrite on next push */ }
+  }
+  set({ state: "ok", msg: "Synced", last: Date.now() });
+}
+
+export async function push() {
+  if (!status.user) return;
+  const c = await sb();
+  const s = getState();
+  const { error } = await c.from("progress").upsert({ user_id: status.user.id, key: ROW, value: JSON.stringify(s), t: s.t || Date.now() }, { onConflict: "user_id,key" });
+  if (error) set({ state: "err", msg: error.message }); else set({ state: "ok", msg: "Synced", last: Date.now() });
+}

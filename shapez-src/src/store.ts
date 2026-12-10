@@ -1,0 +1,167 @@
+// App state: snapshots of your progress, a manual log, and settings. Saved in this browser and synced to Supabase.
+import { useSyncExternalStore } from "react";
+import { ScenarioId, SCENARIOS, cumulative, requirement } from "./data/game";
+
+export interface LineState { level: number; progress: number }
+export interface Snapshot {
+  id: string; t: number; source: "save" | "manual";
+  saveName?: string; gameVersion?: string; scenario: ScenarioId;
+  operatorLevel?: number; milestone?: number;
+  lines: Record<string, LineState>;
+  shapeCounts: Record<string, number>;
+}
+export interface LogEntry { id: string; t: number; code: string; amount: number }
+export interface State {
+  v: 1; t: number;
+  scenario: ScenarioId; mainSave?: string; colorBlind: boolean;
+  snapshots: Snapshot[]; log: LogEntry[]; favourites: string[];
+}
+
+const KEY = "s2:state";
+const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [] });
+
+function load(): State {
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* ignore */ }
+  return blank();
+}
+
+let state = load();
+const subs = new Set<() => void>();
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+export function getState() { return state; }
+export function setState(fn: (s: State) => State, opts: { touch?: boolean } = {}) {
+  state = fn(state);
+  if (opts.touch !== false) state = { ...state, t: Date.now() };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  subs.forEach(f => f());
+  onChange?.(state);
+}
+let onChange: ((s: State) => void) | null = null;
+export function onStateChange(f: (s: State) => void) { onChange = f; }
+export function useStore<T>(sel: (s: State) => T): T {
+  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => sel(state));
+}
+
+/** Merge another copy (from sync) into ours: snapshots and log entries are unioned, settings follow the newer copy. */
+export function merge(a: State, b: State): State {
+  const newer = b.t > a.t ? b : a;
+  const byId = <T extends { id: string; t: number }>(x: T[], y: T[]) => {
+    const m = new Map<string, T>();
+    [...x, ...y].forEach(e => m.set(e.id, e));
+    return [...m.values()].sort((p, q) => p.t - q.t);
+  };
+  return { ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...a.favourites, ...b.favourites])] };
+}
+
+// ---------- derived numbers ----------
+export const scenarioOf = (s: State) => SCENARIOS[s.scenario];
+export const latest = (s: State) => s.snapshots.filter(x => x.scenario === s.scenario).at(-1);
+
+export function operatorLevel(snap?: Snapshot): number {
+  if (!snap) return 0;
+  if (snap.operatorLevel !== undefined) return snap.operatorLevel;
+  return Object.values(snap.lines).reduce((a, l) => a + l.level, 0);
+}
+
+/** Shapes delivered to a goal line since level 0. */
+export function lineDelivered(scn: ScenarioId, lineId: string, ls?: LineState) {
+  const def = SCENARIOS[scn].lines.find(l => l.id === lineId);
+  if (!def || !ls) return 0;
+  return cumulative(def, ls.level) + ls.progress;
+}
+
+export function operatorDelivered(snap?: Snapshot) {
+  if (!snap) return 0;
+  return Object.entries(snap.lines).reduce((a, [id, ls]) => a + lineDelivered(snap.scenario, id, ls), 0);
+}
+
+/** Shapes per minute for each line, from the last two snapshots that have it. */
+export function lineRates(s: State): Record<string, number> {
+  const snaps = s.snapshots.filter(x => x.scenario === s.scenario);
+  const out: Record<string, number> = {};
+  for (const def of SCENARIOS[s.scenario].lines) {
+    const has = snaps.filter(x => x.lines[def.id]);
+    if (has.length < 2) continue;
+    const a = has[has.length - 2], b = has[has.length - 1];
+    const mins = (b.t - a.t) / 60000;
+    if (mins <= 0) continue;
+    out[def.id] = Math.max(0, (lineDelivered(s.scenario, def.id, b.lines[def.id]) - lineDelivered(s.scenario, def.id, a.lines[def.id])) / mins);
+  }
+  return out;
+}
+
+export interface ShapeTotal { code: string; total: number; week: number; fromSave: number; fromLog: number; fromOperator: number; history: number[] }
+
+/** Running total for each shape. Counter resets between snapshots are added on, never subtracted. */
+export function shapeTotals(s: State): ShapeTotal[] {
+  const snaps = s.snapshots.filter(x => x.scenario === s.scenario);
+  const weekAgo = Date.now() - 7 * 864e5;
+  const m = new Map<string, ShapeTotal>();
+  const get = (code: string) => { let e = m.get(code); if (!e) { e = { code, total: 0, week: 0, fromSave: 0, fromLog: 0, fromOperator: 0, history: [] }; m.set(code, e); } return e; };
+  const prev: Record<string, number> = {};
+  for (const sn of snaps) {
+    for (const [code, v] of Object.entries(sn.shapeCounts)) {
+      const p = prev[code];
+      const add = p === undefined ? v : v >= p ? v - p : v;
+      prev[code] = v;
+      const e = get(code);
+      e.fromSave += add;
+      if (sn.t >= weekAgo && p !== undefined) e.week += add;
+      e.history.push(e.fromSave);
+    }
+  }
+  for (const l of s.log) { const e = get(l.code); e.fromLog += l.amount; if (l.t >= weekAgo) e.week += l.amount; }
+  const last = latest(s);
+  if (last) for (const def of SCENARIOS[s.scenario].lines) {
+    if (!def.shape || !last.lines[def.id]) continue;
+    get(def.shape).fromOperator = lineDelivered(s.scenario, def.id, last.lines[def.id]);
+  }
+  // Goal-line totals already include what the save reports for that shape, so take the larger, not both.
+  for (const e of m.values()) e.total = (e.fromOperator ? Math.max(e.fromOperator, e.fromSave) : e.fromSave) + e.fromLog;
+  return [...m.values()].sort((a, b) => b.total - a.total);
+}
+
+export function streak(s: State): number {
+  const days = new Set([...s.snapshots.map(x => x.t), ...s.log.map(x => x.t)].map(t => new Date(t).toDateString()));
+  let n = 0;
+  const d = new Date();
+  if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+  while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+export interface Badge { id: string; name: string; desc: string; got: boolean; icon: string }
+export function badges(s: State): Badge[] {
+  const snap = latest(s);
+  const lvl = operatorLevel(snap);
+  const totals = shapeTotals(s);
+  const grand = totals.reduce((a, t) => a + t.total, 0);
+  const lines = snap ? Object.values(snap.lines) : [];
+  const ros = snap ? Object.entries(snap.lines).filter(([id]) => id.startsWith("ros")).map(([, l]) => l.level) : [];
+  const b = (id: string, name: string, desc: string, got: boolean, icon: string) => ({ id, name, desc, got, icon });
+  return [
+    b("first-import", "Connected", "Import your first save or log progress by hand", s.snapshots.length > 0, "CuCuCuCu"),
+    b("lvl10", "Operator 10", "Reach Operator Level 10", lvl >= 10, "RbRbRbRb:CrCrCrCr"),
+    b("lvl25", "Operator 25", "Reach Operator Level 25 (top reward tier)", lvl >= 25, "RuRgRuRg:SbSbSbSb"),
+    b("lvl100", "Operator 100", "Reach Operator Level 100", lvl >= 100, "cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc"),
+    b("million", "Megafactory", "1,000,000 shapes counted", grand >= 1e6, "WyWyWyWy"),
+    b("billion", "Gigafactory", "1,000,000,000 shapes counted", grand >= 1e9, "WwWwWwWw:WwWwWwWw"),
+    b("crystal", "Crystal clear", "Count a shape with crystals in it", totals.some(t => t.total > 0 && hasCrystal(t.code)), "RrcrWrcr:CwcwCwcw"),
+    b("all-lines", "Every line running", "Every goal line at level 1 or higher", lines.length > 0 && lines.every(l => l.level > 0), "RyP-RyP-:SwRuSwRu"),
+    b("ros10", "Random master", "Both Random Operator Shape lines at level 10+", ros.length >= 2 && ros.every(l => l >= 10), "SbSbSbSb"),
+    b("streak7", "Week streak", "Log progress 7 days in a row", streak(s) >= 7, "CrCgCbCy"),
+  ];
+}
+
+export const hasCrystal = (code: string) => code.split(":").some(l => { for (let i = 0; i < l.length; i += 2) if (l[i] === "c") return true; return false; });
+
+export function rank(total: number) {
+  const tiers = [[0, "Trainee"], [1e4, "Belt Wrangler"], [1e5, "Line Builder"], [1e6, "Factory Lead"], [1e7, "Platform Architect"], [1e8, "Space Engineer"], [1e9, "Vortex Overlord"]] as const;
+  let i = 0;
+  while (i + 1 < tiers.length && total >= tiers[i + 1][0]) i++;
+  const next = tiers[i + 1];
+  return { name: tiers[i][1], next: next?.[1], progress: next ? (Math.log10(Math.max(1, total)) - Math.log10(Math.max(1, tiers[i][0]))) / (Math.log10(next[0]) - Math.log10(Math.max(1, tiers[i][0]))) : 1 };
+}
+
+export { requirement };
