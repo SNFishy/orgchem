@@ -1,0 +1,43 @@
+---
+cssclasses: ["oc-page", "oc-site"]
+type: "molecule"
+smiles: "[Ag][I]"
+formula: "AgI"
+geometry: "UFF"
+roles: ["product"]
+chapters: [25]
+sdf: "07 Molecules/sdf/8ff91b8f7a.sdf"
+transition_state_sketch: False
+tags: ["oc/molecule", "oc/ch25"]
+---
+
+> [!site]
+> [[00 Home|⌬ OrgChem]] [[Search|Search chapters, reagents, molecules…]] **[[Chapters|Chapters]]** [[Trainers|Trainers]] [[Look Up|Look Up]] [[3D Models|3D]] [[Explore|Explore]] [[Exam Prep|Exams]] [[Progress|Progress]]
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters", "Chapters"], ["Molecule Index", "Molecules"], [null, "silver iodide (precipitate)"]]})
+```
+
+# silver iodide (precipitate)
+
+> [!lede]
+> 3D model, formula and the reactions this molecule appears in.
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/8ff91b8f7a.sdf", "svg": "07 Molecules/_svg/8ff91b8f7a.svg", "name": "silver iodide (precipitate)", "role": "product", "dashed": [], "note": "07 Molecules/silver iodide (precipitate)"}], "h": 320, "auto": true})
+```
+
+| | |
+|---|---|
+| **Formula** | AgI |
+| **SMILES** | `[Ag][I]` |
+| **3D geometry** | UFF |
+| **Model file** | [[07 Molecules/sdf/8ff91b8f7a.sdf|8ff91b8f7a.sdf]] |
+
+## Appears in
+- [[25 Mechanisms#Williamson-type methylation of a sugar –OH with iodomethane and silver oxide|Williamson-type methylation of a sugar –OH with iodomethane and silver oxide]] (ch 25)
+
+> [!pagefoot]
+> [[Molecule Index|← Back to Molecules]] [[00 Home|⌂ Home]]

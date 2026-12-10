@@ -1,0 +1,41 @@
+<svg version='1.1'
+              xmlns='http://www.w3.org/2000/svg'
+width='220px' height='256px' viewBox='0 0 220 256'><style>.k0{fill:none;fill-rule:evenodd;stroke:#F28C59;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k1{fill:none;fill-rule:evenodd;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k2{fill:none;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;}</style><path d='M 130.8,62.9 L 116.4,71.2' class='k0' /><path d='M 116.4,71.2 L 101.9,79.5' class='k1' /><path d='M 101.9,79.5 L 101.8,121.5' class='k1' /><path d='M 101.8,121.5 L 65.4,142.4' class='k1' /><path d='M 101.8,128.8 L 71.7,146.1' class='k1' /><path d='M 65.4,142.4 L 65.3,184.4' class='k1' /><path d='M 65.3,184.4 L 101.6,205.5' class='k1' /><path d='M 71.6,180.8 L 101.6,198.2' class='k1' /><path d='M 101.6,205.5 L 138.0,184.6' class='k1' /><path d='M 138.0,184.6 L 138.1,142.6' class='k1' /><path d='M 131.7,180.9 L 131.8,146.2' class='k1' /><path d='M 138.1,142.6 L 101.8,121.5' class='k1' /><path d='M 102.6,79.1 L 101.9,79.5 L 101.9,81.6' class='k2' /><path d='M 67.2,141.4 L 65.4,142.4 L 65.4,144.5' class='k2' /><path d='M 65.3,182.3 L 65.3,184.4 L 67.1,185.5' class='k2' /><path d='M 99.8,204.4 L 101.6,205.5 L 103.4,204.5' class='k2' /><path d='M 136.2,185.6 L 138.0,184.6 L 138.0,182.5' class='k2' /><path d='M 138.1,144.7 L 138.1,142.6 L 136.3,141.5' class='k2' /><path d='M 140.9 58.1
+Q 142.6 58.6, 143.5 59.7
+Q 144.3 60.7, 144.3 62.2
+Q 144.3 64.7, 142.8 66.1
+Q 141.2 67.5, 138.2 67.5
+L 132.2 67.5
+L 132.2 49.7
+L 137.5 49.7
+Q 140.5 49.7, 142.1 50.9
+Q 143.6 52.1, 143.6 54.4
+Q 143.6 57.1, 140.9 58.1
+M 134.6 51.7
+L 134.6 57.3
+L 137.5 57.3
+Q 139.3 57.3, 140.2 56.6
+Q 141.1 55.8, 141.1 54.4
+Q 141.1 51.7, 137.5 51.7
+L 134.6 51.7
+M 138.2 65.5
+Q 140.0 65.5, 140.9 64.7
+Q 141.8 63.8, 141.8 62.2
+Q 141.8 60.8, 140.8 60.0
+Q 139.8 59.3, 137.8 59.3
+L 134.6 59.3
+L 134.6 65.5
+L 138.2 65.5
+' fill='#F28C59'/><path d='M 148.4 54.5
+L 148.7 56.3
+Q 150.0 54.3, 152.3 54.3
+Q 153.0 54.3, 153.9 54.6
+L 153.5 56.7
+Q 152.5 56.4, 151.8 56.4
+Q 150.8 56.4, 150.1 56.9
+Q 149.4 57.3, 148.8 58.3
+L 148.8 67.5
+L 146.5 67.5
+L 146.5 54.5
+L 148.4 54.5
+' fill='#F28C59'/></svg>

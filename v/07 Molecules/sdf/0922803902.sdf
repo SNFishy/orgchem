@@ -1,0 +1,10 @@
+hydroxyl radical (truncated model of the Fe–O· radical)
+     RDKit          3D
+
+  2  1  0  0  0  0  0  0  0  0999 V2000
+   -0.7044   -0.5283   -0.7162 O   0  0  0  0  0  1  0  0  0  0  0  0
+   -1.5371   -0.2412   -1.1408 H   0  0  0  0  0  0  0  0  0  0  0  0
+  1  2  1  0
+M  RAD  1   1   2
+M  END
+$$$$

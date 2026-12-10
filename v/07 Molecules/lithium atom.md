@@ -1,0 +1,43 @@
+---
+cssclasses: ["oc-page", "oc-site"]
+type: "molecule"
+smiles: "[Li]"
+formula: "Li"
+geometry: "MMFF94"
+roles: ["reagent"]
+chapters: [9]
+sdf: "07 Molecules/sdf/d4f6a243cd.sdf"
+transition_state_sketch: False
+tags: ["oc/molecule", "oc/ch09"]
+---
+
+> [!site]
+> [[00 Home|⌬ OrgChem]] [[Search|Search chapters, reagents, molecules…]] **[[Chapters|Chapters]]** [[Trainers|Trainers]] [[Look Up|Look Up]] [[3D Models|3D]] [[Explore|Explore]] [[Exam Prep|Exams]] [[Progress|Progress]]
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters", "Chapters"], ["Molecule Index", "Molecules"], [null, "lithium atom"]]})
+```
+
+# lithium atom
+
+> [!lede]
+> 3D model, formula and the reactions this molecule appears in.
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/d4f6a243cd.sdf", "svg": "07 Molecules/_svg/d4f6a243cd.svg", "name": "lithium atom", "role": "reagent", "dashed": [], "note": "07 Molecules/lithium atom"}], "h": 320, "auto": true})
+```
+
+| | |
+|---|---|
+| **Formula** | Li |
+| **SMILES** | `[Li]` |
+| **3D geometry** | MMFF94 |
+| **Model file** | [[07 Molecules/sdf/d4f6a243cd.sdf|d4f6a243cd.sdf]] |
+
+## Appears in
+- [[09 Mechanisms#Dissolving-metal (Li/NH3) reduction of but-2-yne to (E)-but-2-ene|Dissolving-metal (Li/NH3) reduction of but-2-yne to (E)-but-2-ene]] (ch 9)
+
+> [!pagefoot]
+> [[Molecule Index|← Back to Molecules]] [[00 Home|⌂ Home]]

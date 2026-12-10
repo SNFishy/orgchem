@@ -1,0 +1,43 @@
+---
+cssclasses: ["oc-page", "oc-site"]
+type: "molecule"
+smiles: "CC([O-])=CCC1CCCCC1=[N+]1CCCC1"
+formula: "C14H23NO"
+geometry: "MMFF94"
+roles: ["intermediate"]
+chapters: [23]
+sdf: "07 Molecules/sdf/adff9f5e77.sdf"
+transition_state_sketch: False
+tags: ["oc/molecule", "oc/ch23"]
+---
+
+> [!site]
+> [[00 Home|⌬ OrgChem]] [[Search|Search chapters, reagents, molecules…]] **[[Chapters|Chapters]]** [[Trainers|Trainers]] [[Look Up|Look Up]] [[3D Models|3D]] [[Explore|Explore]] [[Exam Prep|Exams]] [[Progress|Progress]]
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters", "Chapters"], ["Molecule Index", "Molecules"], [null, "iminium-enolate zwitterion"]]})
+```
+
+# iminium/enolate zwitterion
+
+> [!lede]
+> 3D model, formula and the reactions this molecule appears in.
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/adff9f5e77.sdf", "svg": "07 Molecules/_svg/adff9f5e77.svg", "name": "iminium/enolate zwitterion", "role": "intermediate", "dashed": [], "note": "07 Molecules/iminium-enolate zwitterion"}], "h": 320, "auto": true})
+```
+
+| | |
+|---|---|
+| **Formula** | C14H23NO |
+| **SMILES** | `CC([O-])=CCC1CCCCC1=[N+]1CCCC1` |
+| **3D geometry** | MMFF94 |
+| **Model file** | [[07 Molecules/sdf/adff9f5e77.sdf|adff9f5e77.sdf]] |
+
+## Appears in
+- [[23 Mechanisms#Stork enamine reaction: cyclohexanone pyrrolidine enamine + but-3-en-2-one|Stork enamine reaction: cyclohexanone pyrrolidine enamine + but-3-en-2-one]] (ch 23)
+
+> [!pagefoot]
+> [[Molecule Index|← Back to Molecules]] [[00 Home|⌂ Home]]

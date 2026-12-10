@@ -1,0 +1,39 @@
+<svg version='1.1'
+              xmlns='http://www.w3.org/2000/svg'
+width='220px' height='194px' viewBox='0 0 220 194'><style>.k0{fill:none;fill-rule:evenodd;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k1{fill:none;fill-rule:evenodd;stroke:#FF6B6B;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k2{fill:none;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;}</style><path d='M 109.6,54.9 L 73.2,75.9' class='k0' /><path d='M 73.2,75.9 L 73.2,91.7' class='k0' /><path d='M 73.2,91.7 L 73.2,107.5' class='k1' /><path d='M 82.8,123.4 L 96.2,131.2' class='k1' /><path d='M 96.2,131.2 L 109.6,138.9' class='k0' /><path d='M 109.6,138.9 L 146.0,117.9' class='k0' /><path d='M 146.0,117.9 L 146.0,102.3' class='k0' /><path d='M 146.0,102.3 L 146.0,86.6' class='k1' /><path d='M 136.4,70.4 L 123.0,62.7' class='k1' /><path d='M 123.0,62.7 L 109.6,54.9' class='k0' /><path d='M 107.8,56.0 L 109.6,54.9 L 110.3,55.3' class='k2' /><path d='M 75.1,74.8 L 73.2,75.9 L 73.2,76.7' class='k2' /><path d='M 108.9,138.5 L 109.6,138.9 L 111.4,137.9' class='k2' /><path d='M 144.1,119.0 L 146.0,117.9 L 146.0,117.2' class='k2' /><path d='M 65.0 117.9
+Q 65.0 113.7, 67.1 111.3
+Q 69.3 108.9, 73.2 108.9
+Q 77.2 108.9, 79.3 111.3
+Q 81.4 113.7, 81.4 117.9
+Q 81.4 122.3, 79.3 124.7
+Q 77.1 127.2, 73.2 127.2
+Q 69.3 127.2, 67.1 124.7
+Q 65.0 122.3, 65.0 117.9
+M 73.2 125.2
+Q 75.9 125.2, 77.4 123.4
+Q 78.9 121.5, 78.9 117.9
+Q 78.9 114.4, 77.4 112.7
+Q 75.9 110.9, 73.2 110.9
+Q 70.5 110.9, 69.0 112.7
+Q 67.5 114.4, 67.5 117.9
+Q 67.5 121.5, 69.0 123.4
+Q 70.5 125.2, 73.2 125.2
+' fill='#FF6B6B'/><path d='M 137.8 76.0
+Q 137.8 71.7, 139.9 69.3
+Q 142.0 66.9, 146.0 66.9
+Q 149.9 66.9, 152.1 69.3
+Q 154.2 71.7, 154.2 76.0
+Q 154.2 80.3, 152.0 82.8
+Q 149.9 85.2, 146.0 85.2
+Q 142.1 85.2, 139.9 82.8
+Q 137.8 80.4, 137.8 76.0
+M 146.0 83.2
+Q 148.7 83.2, 150.2 81.4
+Q 151.7 79.6, 151.7 76.0
+Q 151.7 72.5, 150.2 70.7
+Q 148.7 68.9, 146.0 68.9
+Q 143.3 68.9, 141.8 70.7
+Q 140.3 72.5, 140.3 76.0
+Q 140.3 79.6, 141.8 81.4
+Q 143.3 83.2, 146.0 83.2
+' fill='#FF6B6B'/></svg>

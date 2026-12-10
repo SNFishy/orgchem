@@ -1,0 +1,72 @@
+<svg version='1.1'
+              xmlns='http://www.w3.org/2000/svg'
+width='220px' height='257px' viewBox='0 0 220 257'><style>.k0{fill:none;fill-rule:evenodd;stroke:#FF6B6B;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k1{fill:none;fill-rule:evenodd;stroke:#72A5FF;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k2{fill:none;fill-rule:evenodd;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1}.k3{fill:none;stroke:#EAEAF2;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;}</style><path d='M 80.1,62.2 L 89.4,67.5' class='k0' /><path d='M 89.4,67.5 L 98.7,72.9' class='k1' /><path d='M 76.9,67.6 L 86.3,73.0' class='k0' /><path d='M 86.3,73.0 L 95.6,78.4' class='k1' /><path d='M 123.2,69.9 L 127.7,67.4' class='k1' /><path d='M 127.7,67.4 L 132.1,64.8' class='k0' /><path d='M 105.3,90.6 L 105.4,106.5' class='k1' /><path d='M 105.4,106.5 L 105.4,122.3' class='k2' /><path d='M 105.4,122.3 L 141.8,143.2' class='k2' /><path d='M 105.4,129.6 L 135.5,146.9' class='k2' /><path d='M 141.8,143.2 L 141.9,185.2' class='k2' /><path d='M 141.9,185.2 L 105.6,206.3' class='k2' /><path d='M 135.6,181.6 L 105.6,199.0' class='k2' /><path d='M 105.6,206.3 L 69.2,185.4' class='k2' /><path d='M 69.2,185.4 L 69.1,143.4' class='k2' /><path d='M 75.4,181.7 L 75.4,147.0' class='k2' /><path d='M 69.1,143.4 L 105.4,122.3' class='k2' /><path d='M 140.0,142.2 L 141.8,143.2 L 141.8,145.3' class='k3' /><path d='M 141.9,183.1 L 141.9,185.2 L 140.1,186.3' class='k3' /><path d='M 107.4,205.3 L 105.6,206.3 L 103.8,205.3' class='k3' /><path d='M 71.0,186.4 L 69.2,185.4 L 69.2,183.3' class='k3' /><path d='M 69.1,145.5 L 69.1,143.4 L 70.9,142.3' class='k3' /><path d='M 60.7 59.4
+Q 60.7 55.2, 62.8 52.8
+Q 64.9 50.4, 68.9 50.4
+Q 72.9 50.4, 75.0 52.8
+Q 77.1 55.2, 77.1 59.4
+Q 77.1 63.8, 75.0 66.2
+Q 72.8 68.7, 68.9 68.7
+Q 65.0 68.7, 62.8 66.2
+Q 60.7 63.8, 60.7 59.4
+M 68.9 66.7
+Q 71.6 66.7, 73.1 64.9
+Q 74.6 63.0, 74.6 59.4
+Q 74.6 55.9, 73.1 54.2
+Q 71.6 52.4, 68.9 52.4
+Q 66.2 52.4, 64.7 54.1
+Q 63.2 55.9, 63.2 59.4
+Q 63.2 63.0, 64.7 64.9
+Q 66.2 66.7, 68.9 66.7
+' fill='#FF6B6B'/><path d='M 101.4 71.4
+L 107.2 80.8
+Q 107.8 81.8, 108.7 83.5
+Q 109.7 85.2, 109.7 85.3
+L 109.7 71.4
+L 112.1 71.4
+L 112.1 89.2
+L 109.6 89.2
+L 103.4 78.9
+Q 102.6 77.7, 101.9 76.3
+Q 101.1 74.9, 100.9 74.5
+L 100.9 89.2
+L 98.6 89.2
+L 98.6 71.4
+L 101.4 71.4
+' fill='#72A5FF'/><path d='M 115.4 74.6
+L 118.6 74.6
+L 118.6 71.3
+L 120.0 71.3
+L 120.0 74.6
+L 123.2 74.6
+L 123.2 75.8
+L 120.0 75.8
+L 120.0 79.1
+L 118.6 79.1
+L 118.6 75.8
+L 115.4 75.8
+L 115.4 74.6
+' fill='#72A5FF'/><path d='M 133.5 59.3
+Q 133.5 55.0, 135.6 52.6
+Q 137.7 50.2, 141.6 50.2
+Q 145.6 50.2, 147.7 52.6
+Q 149.8 55.0, 149.8 59.3
+Q 149.8 63.6, 147.7 66.1
+Q 145.6 68.5, 141.6 68.5
+Q 137.7 68.5, 135.6 66.1
+Q 133.5 63.6, 133.5 59.3
+M 141.6 66.5
+Q 144.4 66.5, 145.8 64.7
+Q 147.3 62.9, 147.3 59.3
+Q 147.3 55.8, 145.8 54.0
+Q 144.4 52.2, 141.6 52.2
+Q 138.9 52.2, 137.4 54.0
+Q 136.0 55.8, 136.0 59.3
+Q 136.0 62.9, 137.4 64.7
+Q 138.9 66.5, 141.6 66.5
+' fill='#FF6B6B'/><path d='M 152.4 53.1
+L 158.5 53.1
+L 158.5 54.5
+L 152.4 54.5
+L 152.4 53.1
+' fill='#FF6B6B'/></svg>
