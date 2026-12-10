@@ -33,7 +33,7 @@ await dv.view("_Scripts/cards", {"items": [["Periodic Table", "🧪", "Colour by
 ## Galleries
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Molecule of the Day", "🌟", "A new molecule every day, in 3D"], ["Chirality in Real Life", "🪞", "Mirror-image molecules in 3D"], ["Drug Spotlight", "💊", "Medicines and their functional groups"], ["Polymer Gallery", "🧵", "Plastics, fibres and rubbers in 3D"], ["Molecule Collection", "🗂️", "Every molecule you have opened in 3D"]]})
+await dv.view("_Scripts/cards", {"items": [["Molecule of the Day", "🌟", "A new molecule every day, in 3D"], ["Chirality in Real Life", "🪞", "Mirror-image molecules in 3D"], ["Drug Spotlight", "💊", "Medicines and their functional groups"], ["Polymer Gallery", "🧵", "Plastics, fibres and rubbers in 3D"], ["Molecule Collection", "🗂️", "Earn coins, open packs, collect molecules"]]})
 ```
 
 ## Big picture

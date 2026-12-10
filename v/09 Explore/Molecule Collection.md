@@ -17,7 +17,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Explore", 
 # Molecule Collection
 
 > [!lede]
-> Every molecule you open in 3D anywhere in the vault is collected here. Fill each family.
+> Earn coins by revising, spend them on packs, and fill every family. Tap a molecule for its card.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
