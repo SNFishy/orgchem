@@ -1,0 +1,30 @@
+.ex.nt .nt-top { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 14px; }
+.ex.nt .nt-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .ex.nt .nt-top, .ex.nt .nt-main { grid-template-columns: minmax(0, 1fr); } }
+.ex.nt select.nt-sel { flex: 1; min-width: 0; }
+.ex.nt .nt-mol { background: rgba(255,255,255,.04); border-radius: 10px; margin-top: 10px; padding: 6px; text-align: center; }
+.ex.nt .nt-mol img { max-width: 100%; max-height: 150px; }
+.ex.nt .nt-f { margin-top: 6px; font-weight: 700; color: var(--text-muted); }
+.ex.nt svg { width: 100%; height: auto; display: block; }
+.ex.nt .nt-spec { margin: 6px 0; }
+.ex.nt .nt-tk, .ex.nt .nt-base { stroke: #475569; stroke-width: 1.2; }
+.ex.nt .nt-ax { fill: var(--text-muted); font-size: 13px; text-anchor: middle; }
+.ex.nt .nt-sig { cursor: pointer; }
+.ex.nt .nt-hit { fill: transparent; }
+.ex.nt .nt-sig:hover .nt-hit { fill: rgba(34, 211, 238, .06); }
+.ex.nt .nt-sig.is-on .nt-hit { fill: rgba(34, 211, 238, .12); }
+.ex.nt .nt-pl { stroke: #94a3b8; stroke-width: 1.6; fill: none; }
+.ex.nt .nt-sig.is-on .nt-pl { stroke: #22d3ee; stroke-width: 2; }
+.ex.nt .nt-int { fill: #f5c542; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.ex.nt .nt-svg { max-height: 460px; }
+.ex.nt .nt-c, .ex.nt .nt-v { stroke: #22d3ee; stroke-width: 2; opacity: 0; animation: ntIn .5s forwards; }
+.ex.nt .nt-pk { stroke: #f5c542; stroke-width: 4; stroke-linecap: round; opacity: 0; animation: ntIn .5s forwards; }
+.ex.nt .nt-w { fill: #f5c542; font-size: 13px; font-weight: 800; text-anchor: middle; opacity: 0; animation: ntIn .5s forwards; }
+.ex.nt .nt-lv { fill: var(--text-muted); font-size: 11px; opacity: 0; animation: ntIn .5s forwards; }
+@keyframes ntIn { to { opacity: 1; } }
+.ex.nt .nt-none { padding: 40px 10px; text-align: center; color: var(--text-muted); }
+.ex.nt .nt-ctl { flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ex.nt .nt-big { font-size: 1.35em; font-weight: 800; color: #22d3ee; margin: 4px 0; text-transform: capitalize; }
+.ex.nt .nt-tab { width: 100%; border-collapse: collapse; font-size: .85em; }
+.ex.nt .nt-tab td { padding: 4px 6px; border-bottom: 1px solid #2d3340; }
+.ex.nt .nt-tab tr.is-on td { color: #22d3ee; font-weight: 700; }

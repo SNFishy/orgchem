@@ -164,11 +164,11 @@
     title: "More",
     async render(el, comp) {
       header(el, "More");
-      const items = [["Look Up", "🔎", "Reference pages and the Data Book"], ["3D Models", "🧊", "Molecules, orbitals, reactions in 3D"], ["Explore", "🔭", "Periodic table, pKa ladder, mind maps"], ["Exam Prep", "📝", "Papers, spec, plan"], ["Practise", "✍️", "Every practice tool"], ["Study Plan", "🗓️", "Your plan to the exam"], ["Badges", "🏅", "Badges and trophies"], ["Look and Feel", "🎨", "Colours, fonts and width"]];
+      const items = [["!bookmarks", "⭐", "Pages you starred and your own notes", "Bookmarks & notes"], ["Look Up", "🔎", "Reference pages and the Data Book"], ["3D Models", "🧊", "Molecules, orbitals, reactions in 3D"], ["Explore", "🔭", "Periodic table, pKa ladder, mind maps"], ["Exam Prep", "📝", "Papers, spec, plan"], ["Practise", "✍️", "Every practice tool"], ["Study Plan", "🗓️", "Your plan to the exam"], ["Badges", "🏅", "Badges and trophies"], ["Look and Feel", "🎨", "Colours, fonts and width"]];
       const g = el.createDiv({ cls: "oc-more-grid" });
-      for (const [p, ic, d] of items) {
-        const a = g.createEl("a", { cls: "oc-more-item internal-link", href: "#/" + p, attr: { "data-href": p } });
-        a.createSpan({ cls: "oc-more-ic", text: ic }); const t = a.createDiv(); t.createEl("b", { text: p }); t.createEl("small", { text: d });
+      for (const [p, ic, d, nm] of items) {
+        const isApp = p.startsWith("!"), a = g.createEl("a", { cls: "oc-more-item" + (isApp ? "" : " internal-link"), href: isApp ? "#" + p : "#/" + p, attr: isApp ? {} : { "data-href": p } });
+        a.createSpan({ cls: "oc-more-ic", text: ic }); const t = a.createDiv(); t.createEl("b", { text: nm || p }); t.createEl("small", { text: d });
       }
       await settings.render(el.createDiv({ cls: "oc-more-settings" }), comp);
       const h = el.querySelector(".oc-more-settings .el-div"); if (h) h.remove();

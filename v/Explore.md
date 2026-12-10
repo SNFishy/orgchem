@@ -27,7 +27,7 @@ await dv.view("_Scripts/motd", {h: 200})
 ## See and play
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Periodic Table", "🧪", "Colour by electronegativity, IE, radius"], ["pKa Ladder", "🪜", "Will this base remove that proton?"], ["Colour from Conjugation", "🌈", "Why carrots are orange"], ["Substitution or Elimination", "⚔️", "SN1, SN2, E1 or E2?"], ["Energy Profile Builder", "⛰️", "Drag the peaks, read the rate"]]})
+await dv.view("_Scripts/cards", {"items": [["Periodic Table", "🧪", "Colour by electronegativity, IE, radius"], ["pKa Ladder", "🪜", "Will this base remove that proton?"], ["Colour from Conjugation", "🌈", "Why carrots are orange"], ["Substitution or Elimination", "⚔️", "SN1, SN2, E1 or E2?"], ["Energy Profile Builder", "⛰️", "Drag the peaks, read the rate"], ["NMR Splitting Trees", "🌳", "Watch peaks split: the n + 1 rule"], ["Mass Spec Fragmentation", "💥", "Break a molecule, grow its peaks"]]})
 ```
 
 ## Galleries

@@ -89,3 +89,39 @@ R({
   },
   read(P, t, S) { return `<span>ΔG° <b>${P.dG}</b> · ΔG‡ ≈ <b>${S.Ea.toFixed(0)}</b> kJ mol⁻¹ (illustrative)</span><span>TS is <b>${S.xs < 0.45 ? "early (reactant-like)" : S.xs > 0.55 ? "late (product-like)" : "central"}</b></span>${S.ts ? "<span><b>at the transition state</b></span>" : ""}${H.curve(S.pts, S.x, { label: "energy along the reaction path", marks: [[0, "reactants"], [S.xs, "TS"], [1, "products"]] })}`; }
 });
+
+
+// ================================================================ website addition: 3D synthesis-route map
+{
+const V = H.V, SR_OPTS = [["acid-anhydride", "Acid anhydride"], ["acyl-chloride", "Acyl chloride"], ["alcohol", "Alcohol"], ["aldehyde", "Aldehyde"], ["alkane", "Alkane"], ["alkene", "Alkene"], ["alkylbenzene", "Alkylbenzene"], ["amide", "Amide"], ["amine", "Amine"], ["amino-acid", "α-Amino acid"], ["arene", "Arene (benzene)"], ["aryl-halide", "Aryl halide"], ["aryl-ketone", "Aryl ketone"], ["benzoic-acid", "Benzoic acid"], ["carboxylate", "Carboxylate salt"], ["carboxylic-acid", "Carboxylic acid"], ["ester", "Ester"], ["haloalkane", "Haloalkane"], ["hydroxynitrile", "Hydroxynitrile"], ["imine", "Imine (2,4-DNP)"], ["ketone", "Ketone"], ["nitrile", "Nitrile"], ["nitroarene", "Nitroarene"], ["phenol", "Phenol"], ["polymer", "Polymer"]];
+let SRD = null, SRload = null;
+const srLoad = () => { if (SRD || SRload) return; SRload = app.vault.adapter.read("_Data/reactions.json").then(t => { SRD = JSON.parse(t); const by = {}; SRD.groups = SRD.groups || {}; const gs = Object.keys(SRD.groups); const xs = SRD.nodes.map(n => n.x), ys = SRD.nodes.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); SRD.nodes.forEach(n => { by[n.id] = n; const gi = Math.max(0, gs.indexOf(n.group)); n.P = [((n.x - x0) / ((x1 - x0) || 1) - 0.5) * 8, (gi - (gs.length - 1) / 2) * 0.45, (0.5 - (n.y - y0) / ((y1 - y0) || 1)) * 6.5]; }); SRD.by = by; }).catch(e => { SRD = { err: String(e) }; }); };
+const srPath = (a, b, all) => { if (!SRD || !SRD.edges) return null; if (a === b) return []; const E = SRD.edges.filter(e => all || e.level === "A-level"), prev = { [a]: null }, q = [a];
+  while (q.length) { const c = q.shift(); for (const e of E) if (e.from === c && !(e.to in prev)) { prev[e.to] = e; if (e.to === b) { const out = []; let k = b; while (prev[k]) { out.unshift(prev[k]); k = prev[k].from; } return out; } q.push(e.to); } } return null; };
+R({
+  id: "synroute", cat: "mech", ch: [17, 19, 21, 24], title: "Synthesis routes in 3D: get from A to B", anim: true,
+  what: "Every functional group is a node and every reaction a link. Pick a starting material and a target: the shortest route lights up, step by step, with the reagents and conditions for each step.",
+  params: [{ k: "a", l: "Start from", opts: SR_OPTS, v: "alkene" }, { k: "b", l: "Make", opts: SR_OPTS, v: "ester" }, { k: "all", l: "Include degree-level reactions", bool: true, v: false }, { k: "spin", l: "Turn", bool: true, v: true }],
+  look: ["Two-step routes are the classic exam question: find the group you can make from both ends.", "Need an extra carbon? Go via a nitrile (haloalkane + CN⁻) or a hydroxynitrile (carbonyl + HCN).", "Oxidation runs alcohol → aldehyde → carboxylic acid; NaBH₄ reduction runs back the other way.", "Gold links are the route; faint links are every other reaction on the map."],
+  view: { yaw: 0, pitch: 0.12, zoom: 1.05 },
+  draw(g, P, t, S) {
+    srLoad(); if (!SRD || !SRD.nodes) { g.text([0, 0, 0], SRD && SRD.err ? "Couldn't load the reaction map" : "loading the reaction map…", "#8b93a7", 14); return; }
+    const k = 0.36, rot = P.spin ? Math.sin(t * 0.25) * 0.5 : 0, tf = p => V.mul(V.rot(p, [0, 0, 1], rot), k);
+    const path = srPath(P.a, P.b, P.all), onPath = new Set(), onEdge = new Set();
+    if (path) { onPath.add(P.a); path.forEach(e => { onPath.add(e.to); onEdge.add(e); }); }
+    const E = SRD.edges.filter(e => P.all || e.level === "A-level"), used = new Set(); E.forEach(e => { used.add(e.from); used.add(e.to); });
+    for (const e of E) { const a = SRD.by[e.from], b = SRD.by[e.to]; if (!a || !b || onEdge.has(e)) continue; g.seg(tf(a.P), tf(b.P), "rgba(148,163,184,.16)", 1.2); }
+    (path || []).forEach((e, i) => { const a = tf(SRD.by[e.from].P), b = tf(SRD.by[e.to].P); g.seg(a, b, "#f5c542", 4, 0.95); const f = (t * 0.6 - i * 0.35) % 1, u = f < 0 ? f + 1 : f; g.ball(V.lerp(a, b, u), 0.05, "#fff7d6", 0.9); const m = V.lerp(a, b, 0.5); g.text(m, String(i + 1), "#14171f", 11, true); g.ball(m, 0.07, "#f5c542", 1); });
+    for (const n of SRD.nodes) { if (!used.has(n.id) && !onPath.has(n.id)) continue; const on = onPath.has(n.id), end = n.id === P.a || n.id === P.b, p = tf(n.P);
+      g.ball(p, end ? 0.16 : on ? 0.12 : 0.08, n.color || "#94a3b8", on ? 1 : 0.55);
+      if (on || end) g.text(V.add(p, [0, 0, 0.2]), n.short || n.label, end ? "#fff" : "#fde68a", end ? 13 : 12, true); else g.text(V.add(p, [0, 0, 0.13]), n.short || n.label, "rgba(230,232,238,.45)", 9); }
+    S.path = path; S.a = P.a; S.b = P.b;
+  },
+  read(P, t, S) {
+    if (!SRD || !SRD.by) return "<span>loading…</span>"; const nm = id => (SRD.by[id] || {}).short || id;
+    if (S.a === S.b) return `<span>Pick two different groups</span>`;
+    if (!S.path) return `<span><b>No route</b> from ${nm(S.a)} to ${nm(S.b)}${P.all ? "" : " with A-level reactions. Try including degree-level ones."}</span>`;
+    return `<span><b>${S.path.length} step${S.path.length > 1 ? "s" : ""}</b>: ${nm(S.a)} → ${nm(S.b)}</span>` + S.path.map((e, i) => `<span class="m3-step"><b>${i + 1}.</b> ${nm(e.from)} → ${nm(e.to)}: ${e.reagents}${e.conditions ? `, ${e.conditions}` : ""}</span>`).join("");
+  }
+});
+}
