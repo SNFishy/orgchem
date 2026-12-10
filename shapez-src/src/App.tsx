@@ -37,11 +37,10 @@ import { levelFromXp } from "./data/stats";
 import { useMemo } from "react";
 import { ShapeIcon } from "./shape/ShapeIcon";
 import { DifficultyPicker } from "./ui/DifficultyPicker";
-import { GROUPS, Group } from "./nav";
+import { GROUPS, Group, groupOf } from "./nav";
 import { syncStatus, onSync } from "./sync";
 
-const groupOf = (path: string) => GROUPS.find(g => g.items.some(i => i.path === path)) ?? GROUPS[0];
-const TABS = ["home", "cards", "progress", "shapes", "more"];
+const TABS = ["home", "progress", "cards", "shapes", "more"];
 
 function More() {
   return (
@@ -126,7 +125,7 @@ export function App() {
     case "more": body = <More />; break;
     case "stats": body = <Stats />; break;
     case "collection": body = <Collection />; break;
-    case "difficulty": body = <Difficulty />; break;
+    case "difficulty": case "progress": body = <Difficulty />; break;
     case "quests": body = <Quests />; break;
     case "quiz": body = <Quiz />; break;
     case "compare": body = <Compare a={arg} b={arg2} key={`${arg}/${arg2}`} />; break;
@@ -145,31 +144,22 @@ export function App() {
     case "swaps": body = <Swaps />; break;
     default: body = <Home />;
   }
+  const brand = <a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={30} /><span>Factory Log</span></a>;
   return (
     <div className="app">
-      <nav className="side">
-        <a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={36} /><span>Factory&nbsp;Log<small>for shapez 2</small></span></a>
-        <DifficultyPicker />
-        <button className="search-btn" onClick={openPalette}><span>⌕ Search</span><kbd>Ctrl K</kbd></button>
-        <div className="side-groups">
-          {GROUPS.map(g => {
-            const on = grp.id === g.id;
-            return (
-              <div key={g.id} className={`sgroup ${on ? "open" : ""}`}>
-                <a href={`#/${g.items[0].path}`} className={`sg-h ${on ? "on" : ""}`}><ShapeIcon code={g.icon} size={26} />{g.label}{g.items.length > 1 && <span className="sg-n">{g.items.length}</span>}</a>
-                {on && g.items.length > 1 && <div className="sg-items">{g.items.map(i => <a key={i.path} href={`#/${i.path}`} className={cur === i.path ? "on" : ""}>{i.label}</a>)}</div>}
-              </div>
-            );
-          })}
-        </div>
-        <div className="side-foot">{chip}<div className={`sync-dot s-${sync.state}`} title={sync.msg}>{sync.user ? "Synced" : "Not syncing"}</div></div>
-      </nav>
-      <header className="top">
-        <div className="row gap-s center"><a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={30} /></a><DifficultyPicker compact /></div>
-        <div className="row gap-s center">
-          {chip}
-          <button className="icon-btn" onClick={openPalette} aria-label="Search">⌕</button>
-          <a className={`icon-btn sync-${sync.state}`} href="#/settings" aria-label="Settings">⚙</a>
+      <header className="topnav">
+        <div className="tn-row">
+          {brand}
+          <nav className="tn-sections" aria-label="Sections">
+            {GROUPS.filter(g => g.id !== "data").map(g => <a key={g.id} href={`#/${g.items[0].path}`} className={grp.id === g.id ? "on" : ""}>{g.label}</a>)}
+          </nav>
+          <div className="tn-right">
+            <DifficultyPicker compact />
+            <button className="tn-search" onClick={openPalette} aria-label="Search"><span>⌕</span><span className="tn-search-l">Search</span><kbd>Ctrl K</kbd></button>
+            <a className="btn primary tn-load" href="#/import">Load save</a>
+            {chip}
+            <a className={`icon-btn sync-${sync.state}`} href="#/settings" aria-label="Settings" title={sync.user ? "Synced" : "Settings"}>⚙</a>
+          </div>
         </div>
       </header>
       <main key={st.scenario}><SubNav g={grp} cur={cur} />{body}</main>
@@ -177,7 +167,7 @@ export function App() {
         {TABS.map(id => {
           const g = GROUPS.find(x => x.id === id);
           const on = id === "more" ? !TABS.includes(grp.id) : grp.id === id;
-          return <a key={id} href={`#/${g ? g.items[0].path : "more"}`} className={on ? "on" : ""}><ShapeIcon code={g?.icon ?? "cwcwcwcw"} size={24} /><span>{id === "cards" ? "Cards" : g?.label ?? "More"}</span></a>;
+          return <a key={id} href={`#/${g ? g.items[0].path : "more"}`} className={on ? "on" : ""}><ShapeIcon code={g?.icon ?? "cwcwcwcw"} size={22} /><span>{id === "cards" ? "Cards" : g?.label ?? "More"}</span></a>;
         })}
       </nav>
       <Toast />
