@@ -112,3 +112,19 @@
 .ex.co .co-log > div:not(.ex-k) { font-size: .8em; padding: 4px 0; border-bottom: 1px solid var(--background-modifier-border); }
 .ex.co .co-log small { color: var(--text-faint); float: right; }
 .ex.co .co-log .pos { color: #34d399; font-weight: 800; } .ex.co .co-log .neg { color: #f87171; font-weight: 800; }
+
+/* ---------- Molecule Collection header on tablets and phones ---------- */
+@media (max-width: 1000px) {
+  html body .ex.co .co-hero { grid-template-columns: 130px minmax(0, 1fr) !important; }
+  html body .ex.co .co-hero > .co-info { min-width: 0; }
+  html body .ex.co .co-hero > .co-shop { grid-column: 1 / -1; width: auto; }
+}
+@media (max-width: 700px) {
+  html body .ex.co .co-hero { grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important; padding: 16px !important; justify-items: stretch; }
+  html body .ex.co .co-hero > .co-ringbox { justify-self: center; }
+  html body .ex.co .co-ring { width: 120px; }
+  html body .ex.co .co-rank { text-align: center; }
+  html body .ex.co .co-hero .ot-k, html body .ex.co .co-hero > .co-info > :first-child { text-align: center; }
+}
+html body .ex.co .co-pack { white-space: normal !important; width: 100%; min-width: 0; line-height: 1.3; }
+html body .ex.co .co-pk-n, html body .ex.co .co-pk-b { min-width: 0; overflow-wrap: anywhere; }
