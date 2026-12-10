@@ -12,7 +12,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 ```
 
 > [!subnav]
-> [[Look Up|Overview]] [[Molecule Index|Molecules]] [[Formula and Data Sheet|Data Sheet]] [[Data Book Home|Data Book]] [[Reagents|Reagents]] [[Reaction Map|Reaction Map]] [[Named Reactions|Named]] **Required Practicals**
+> [[Look Up|Overview]] [[Spec Checklist|Spec]] [[Molecule Index|Molecules]] [[Formula and Data Sheet|Data Sheet]] [[Data Book Home|Data Book]] [[Reagents|Reagents]] [[Reaction Map|Reaction Map]] [[Named Reactions|Named]] **Required Practicals**
 
 # OCR Required Practicals (PAG 1–12)
 

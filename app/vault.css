@@ -1259,3 +1259,39 @@ html { scrollbar-color: #2b313d transparent; }
   .ot-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
+/* ---- chapter progress header: ring + title side by side, button below (phones) ---- */
+@media (max-width: 640px) {
+  .rt-head { flex-wrap: wrap; }
+  .rt-head .rt-ht { flex: 1 1 calc(100% - 110px); min-width: 150px; }
+  .rt-head .rt-mark { flex: 1 1 100%; width: 100%; justify-content: center; }
+}
+
+/* ---- spec checklist: red / yellow / green circles ---- */
+.sc2-rag { border: none !important; gap: 8px; overflow: visible !important; align-items: center; }
+.sc2 .sc2-rag .sc2-r { width: 26px !important; height: 26px !important; min-width: 26px; padding: 0 !important; border-radius: 50% !important;
+  font-size: 0 !important; border: 2.5px solid currentColor !important; background: transparent !important; transition: transform .12s, background .12s; }
+.sc2 .sc2-rag .sc2-r + .sc2-r { border-left: 2.5px solid currentColor !important; }
+.sc2 .sc2-rag .sc2-r.k1 { color: #ff6b78 !important; } .sc2 .sc2-rag .sc2-r.k2 { color: #f5c542 !important; } .sc2 .sc2-rag .sc2-r.k3 { color: #2dd4bf !important; }
+.sc2 .sc2-rag .sc2-r.k1.is-on { background: #ff6b78 !important; } .sc2 .sc2-rag .sc2-r.k2.is-on { background: #f5c542 !important; } .sc2 .sc2-rag .sc2-r.k3.is-on { background: #2dd4bf !important; }
+.sc2 .sc2-rag .sc2-r.k1:hover:not(.is-on) { background: #ff6b7833 !important; } .sc2 .sc2-rag .sc2-r.k2:hover:not(.is-on) { background: #f5c54233 !important; } .sc2 .sc2-rag .sc2-r.k3:hover:not(.is-on) { background: #2dd4bf33 !important; }
+.sc2 .sc2-rag .sc2-r.is-on { transform: scale(1.12); box-shadow: 0 0 0 3px #ffffff14 !important; }
+.sc2 .sc2-rag .sc2-r:active { transform: scale(.92); }
+@media (max-width: 700px) {
+  .sc2-sum { flex-wrap: wrap; gap: 12px; }
+  .sc2-sumr { flex: 1 1 180px; }
+  .sc2-tools { flex: 1 1 100%; }
+  .sc2-q { flex: 1 1 100% !important; min-width: 0 !important; width: 100%; }
+  .sc2-p { grid-template-columns: 1fr auto !important; }
+  .sc2-p > code { grid-column: 1 / -1; }
+  .sc2-sh { flex-wrap: wrap; }
+}
+
+/* ---- quests are links ---- */
+.gm-q[data-l], .gm-chip[data-l] { cursor: pointer; border-radius: 10px; transition: background .12s; }
+.gm-q[data-l]:hover, .gm-q[data-l]:active { background: #ffffff0d; }
+@media (max-width: 640px) {
+  .rt-row { row-gap: 6px; }
+  .rt-row .rt-rn { grid-row: 1; grid-column: 3; text-align: right; }
+  .rt-row .rt-bar { grid-row: 2; grid-column: 2 / -1; }
+}
+

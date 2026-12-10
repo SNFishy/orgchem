@@ -37,7 +37,7 @@ await dv.view("_Scripts/cards", {"items": [["University Papers", "🎓", "36 pap
 ## Look up
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Molecule Index", "🧊", "Every molecule A–Z, with 3D"], ["Compare Tables", "⚖️", "Side-by-side"], ["Reaction Map", "🗺️", "All reactions linked"], ["Reagents", "🧪", "What each one does"], ["Named Reactions", "🏷️", "86 reactions A–Z"], ["Trends", "📐", "Trends explained"], ["Practicals", "⚗️", "Organic techniques"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR, MS spectra"], ["Formula and Data Sheet", "📋", "Formulae and data"], ["Command Words", "📝", "What each one asks"], ["Data Book Home", "📊", "Nuffield tables"]]})
+await dv.view("_Scripts/cards", {"items": [["Spec Checklist", "✅", "OCR spec + book, red/yellow/green"], ["Molecule Index", "🧊", "Every molecule A–Z, with 3D"], ["Compare Tables", "⚖️", "Side-by-side"], ["Reaction Map", "🗺️", "All reactions linked"], ["Reagents", "🧪", "What each one does"], ["Named Reactions", "🏷️", "86 reactions A–Z"], ["Trends", "📐", "Trends explained"], ["Practicals", "⚗️", "Organic techniques"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR, MS spectra"], ["Formula and Data Sheet", "📋", "Formulae and data"], ["Command Words", "📝", "What each one asks"], ["Data Book Home", "📊", "Nuffield tables"]]})
 ```
 
 ## Progress
