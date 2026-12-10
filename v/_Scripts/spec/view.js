@@ -1,7 +1,7 @@
 // Spec checklist with two tabs: the OCR H432 spec and the Book spec (every section of the textbook).  await dv.view("_Scripts/spec")
 // Ratings: _Data/spec-ratings.json (OCR, unchanged ids) and _Data/book-spec-ratings.json (book).
 const SC_COL = { 1: "#ff6b78", 2: "#f5c542", 3: "#2dd4bf" };
-const SC_LAB = { 1: "Not yet", 2: "Shaky", 3: "Got it" };
+const SC_LAB = { 1: "Red", 2: "Yellow", 3: "Green" };
 const scEsc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const scBold = s => { const e = scEsc(s), m = e.match(/^([^:.]{2,58}[A-Za-z)]):\s(.*)$/); return m ? `<b>${m[1]}:</b> ${m[2]}` : e; };
 if (typeof dv !== "undefined") {
@@ -24,14 +24,14 @@ if (typeof dv !== "undefined") {
   const root = dv.container.createDiv({ cls: "sc2" });
   const keep = it => { const r = (R[tab][it.id] || {}).r; if (filt === "todo" && r) return false; if (filt === "weak" && !(r && r < 3)) return false; if (q && !it.t.toLowerCase().includes(q)) return false; return true; };
   const bar = (items, h) => { const n = items.length || 1, c = k => items.filter(i => (R[tab][i.id] || {}).r === k).length; return `<div class="sc2-bar" style="height:${h || 8}px">${[3, 2, 1].map(k => `<i style="width:${100 * c(k) / n}%;background:${SC_COL[k]}"></i>`).join("")}</div>`; };
-  const rag = it => { const r = (R[tab][it.id] || {}).r; return `<div class="sc2-rag">${[1, 2, 3].map(k => `<button class="sc2-r k${k} ${r === k ? "is-on" : ""}" data-i="${scEsc(it.id)}" data-r="${k}">${SC_LAB[k]}</button>`).join("")}</div>`; };
+  const rag = it => { const r = (R[tab][it.id] || {}).r; return `<div class="sc2-rag">${[1, 2, 3].map(k => `<button class="sc2-r k${k} ${r === k ? "is-on" : ""}" data-i="${scEsc(it.id)}" data-r="${k}" title="${SC_LAB[k]}" aria-label="${SC_LAB[k]}"></button>`).join("")}</div>`; };
   const draw = () => {
     const groups = T[tab], all = groups.flatMap(itemsOf), cnt = k => all.filter(i => (R[tab][i.id] || {}).r === k).length, un = all.length - cnt(1) - cnt(2) - cnt(3);
     const pct = Math.round(100 * cnt(3) / (all.length || 1));
     let h = `<div class="sc2-tabs">${[["ocr", "OCR spec", T.ocr.flatMap(itemsOf).length], ["book", "Book spec", T.book.flatMap(itemsOf).length]].map(([k, t, n]) => `<button class="sc2-tab ${tab === k ? "is-on" : ""}" data-t="${k}">${t}<span>${n}</span></button>`).join("")}</div>`;
-    h += `<div class="sc2-sum"><div class="sc2-ring" style="--p:${pct}"><b>${pct}%</b><span>got it</span></div><div class="sc2-sumr">${bar(all, 10)}
-      <div class="sc2-legend"><span><i style="background:${SC_COL[3]}"></i>${cnt(3)} got it</span><span><i style="background:${SC_COL[2]}"></i>${cnt(2)} shaky</span><span><i style="background:${SC_COL[1]}"></i>${cnt(1)} not yet</span><span><i class="o"></i>${un} unrated</span></div>
-      <div class="sc2-tools"><input class="sc2-q" type="search" placeholder="Search ${tab === "ocr" ? "spec points" : "topics"}…" value="${scEsc(q)}">${[["all", "All"], ["todo", "Unrated"], ["weak", "Red + amber"]].map(([k, t]) => `<button class="sc2-chip ${filt === k ? "is-on" : ""}" data-f="${k}">${t}</button>`).join("")}<button class="sc2-chip sc2-x">${open[tab].size ? "Collapse all" : "Expand all"}</button></div></div></div>`;
+    h += `<div class="sc2-sum"><div class="sc2-ring" style="--p:${pct}"><b>${pct}%</b><span>green</span></div><div class="sc2-sumr">${bar(all, 10)}
+      <div class="sc2-legend"><span><i style="background:${SC_COL[3]}"></i>${cnt(3)} green</span><span><i style="background:${SC_COL[2]}"></i>${cnt(2)} yellow</span><span><i style="background:${SC_COL[1]}"></i>${cnt(1)} red</span><span><i class="o"></i>${un} unrated</span></div>
+      <div class="sc2-tools"><input class="sc2-q" type="search" placeholder="Search ${tab === "ocr" ? "spec points" : "topics"}…" value="${scEsc(q)}">${[["all", "All"], ["todo", "Unrated"], ["weak", "Red + yellow"]].map(([k, t]) => `<button class="sc2-chip ${filt === k ? "is-on" : ""}" data-f="${k}">${t}</button>`).join("")}<button class="sc2-chip sc2-x">${open[tab].size ? "Collapse all" : "Expand all"}</button></div></div></div>`;
     h += `<div class="sc2-list">`;
     for (const g of groups) {
       const its = itemsOf(g), shown = its.filter(keep); if (!shown.length) continue;

@@ -12,7 +12,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], [null, "Look
 ```
 
 > [!subnav]
-> **Overview** [[Molecule Index|Molecules]] [[Formula and Data Sheet|Data Sheet]] [[Data Book Home|Data Book]] [[Reagents|Reagents]] [[Reaction Map|Reaction Map]] [[Named Reactions|Named]]
+> **Overview** [[Spec Checklist|Spec]] [[Molecule Index|Molecules]] [[Formula and Data Sheet|Data Sheet]] [[Data Book Home|Data Book]] [[Reagents|Reagents]] [[Reaction Map|Reaction Map]] [[Named Reactions|Named]]
 
 # Look Up
 
@@ -21,7 +21,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], [null, "Look
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Molecule Index", "🧊", "Every molecule A–Z, with 3D"], ["Compare Tables", "⚖️", "Side-by-side"], ["Reaction Map", "🗺️", "All reactions linked"], ["Reagents", "🧪", "What each one does"], ["Named Reactions", "🏷️", "86 reactions A–Z"], ["Trends", "📐", "Trends explained"], ["Practicals", "⚗️", "Organic techniques"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR, MS spectra"], ["Formula and Data Sheet", "📋", "Formulae and data"], ["Command Words", "📝", "What each one asks"], ["Data Book Home", "📊", "Nuffield tables"]]})
+await dv.view("_Scripts/cards", {"items": [["Spec Checklist", "✅", "OCR spec + book, red/yellow/green"], ["Molecule Index", "🧊", "Every molecule A–Z, with 3D"], ["Compare Tables", "⚖️", "Side-by-side"], ["Reaction Map", "🗺️", "All reactions linked"], ["Reagents", "🧪", "What each one does"], ["Named Reactions", "🏷️", "86 reactions A–Z"], ["Trends", "📐", "Trends explained"], ["Practicals", "⚗️", "Organic techniques"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR, MS spectra"], ["Formula and Data Sheet", "📋", "Formulae and data"], ["Command Words", "📝", "What each one asks"], ["Data Book Home", "📊", "Nuffield tables"]]})
 ```
 
 > [!pagefoot]
