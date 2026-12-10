@@ -650,3 +650,31 @@ table.mini.wide td { padding: .35rem .4rem; border-top: 1px solid var(--line); f
 .bp-cost { display: flex; flex-direction: column; padding: .6rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent); }
 .bp-cost b { font-size: 1.8rem; } .bp-cost span { font-size: .78rem; color: var(--muted); }
 [data-theme="light"] .slot.full, [data-theme="light"] .sc-opt, [data-theme="light"] .mini-card { background: #fff; }
+
+/* ===== Round 7: Wrapped, records, alerts, what-can-I-make ===== */
+.wrap-slides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.wslide { position: relative; overflow: hidden; border-radius: 22px; padding: 1.3rem 1.2rem; min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff;
+  background: linear-gradient(150deg, #3fe6f0, #2a5bff); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); animation: pagein .6s cubic-bezier(.2, .8, .2, 1) both; }
+.wslide::before { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; right: -60px; top: -70px; background: rgba(255, 255, 255, .16); }
+.ws1 { background: linear-gradient(150deg, #e64cff, #6a2bff); animation-delay: .08s; } .ws2 { background: linear-gradient(150deg, #ffc53d, #ff5a3d); animation-delay: .16s; } .ws3 { background: linear-gradient(150deg, #3ee07a, #0c8a7a); animation-delay: .24s; }
+.ws-big { font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1; position: relative; }
+.ws-small { font-weight: 700; font-size: 1.05rem; position: relative; } .ws-note { font-size: .82rem; opacity: .85; position: relative; margin-top: .2rem; }
+.wtop { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.wtop li { display: flex; align-items: center; gap: .7rem; } .wtop code { font-size: .78rem; color: var(--muted); word-break: break-all; }
+.wrank { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--cyan), var(--magenta)); color: #000; flex: none; }
+.wlist { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+.wrap-share { max-width: 420px; margin: 0 auto; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); } .wrap-share svg { width: 100%; height: auto; display: block; }
+.records { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+.record { position: relative; padding: 1.2rem 1rem 1rem; border-radius: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--gold) 22%, transparent), transparent 60%), var(--card); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); }
+.rec-ico { padding: .4rem; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 30%, transparent), transparent 70%); }
+.rec-t { font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); font-weight: 700; }
+.rec-v { font-size: 1.35rem; font-weight: 800; } .rec-n { font-size: .78rem; color: var(--muted); }
+.alert-card { border: 1px solid color-mix(in srgb, var(--red) 55%, transparent) !important; background: linear-gradient(135deg, color-mix(in srgb, var(--red) 14%, transparent), var(--card)) !important; }
+.alert-row { padding: .4rem 0; border-top: 1px solid var(--line); } .alert-row:first-of-type { border-top: 0; }
+.canmake-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: .5rem; }
+.cm-item { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .4rem; border-radius: 12px; background: rgba(5, 8, 22, .35); border: 1px solid var(--line); }
+.cm-item.new { border-color: color-mix(in srgb, var(--gold) 50%, transparent); } .cm-item small { font-size: .7rem; color: var(--muted); text-align: center; }
+.cm-item.dim { opacity: .7; }
+@media (max-width: 900px) { .wrap-slides { grid-template-columns: 1fr 1fr; gap: .6rem; } .wslide { min-height: 150px; padding: 1rem; } }
+[data-theme="light"] .cm-item { background: #fff; }

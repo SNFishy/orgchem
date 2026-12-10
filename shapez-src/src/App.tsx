@@ -21,12 +21,15 @@ import { Profile, Leaderboard, Recipes, Swaps } from "./pages/Social";
 import { Album } from "./pages/Album";
 import { Session } from "./pages/Session";
 import { Hints } from "./pages/Hints";
+import { Wrapped, Records } from "./pages/Wrapped";
+import { CanMake } from "./pages/CanMake";
 import { Palette, openPalette } from "./ui/Palette";
 import { HoverPreview } from "./ui/common";
 import { collection } from "./collection";
 import { toast } from "./ui/common";
 import { notify, streakReminder } from "./notify";
 import { startLive } from "./live";
+import { rateDrops } from "./alerts";
 import { streak } from "./store";
 import { useStore, setState } from "./store";
 import { playerLevel } from "./progress";
@@ -96,6 +99,16 @@ export function App() {
   }, []);
   useEffect(() => { document.documentElement.dataset.theme = st.theme || "vortex"; }, [st.theme]);
   useEffect(() => { document.documentElement.dataset.diff = st.scenario; }, [st.scenario]);
+  // Tell me when a goal line slows down a lot between updates (once per update).
+  const lastSnap = st.snapshots.at(-1)?.id;
+  useEffect(() => {
+    if (!lastSnap || localStorage.getItem("s2:alerted") === lastSnap) return;
+    localStorage.setItem("s2:alerted", lastSnap);
+    const d = rateDrops(st);
+    if (!d.length) return;
+    toast(`⚠ ${d[0].name} slowed down ${Math.round(d[0].drop * 100)}%`);
+    notify("A goal line slowed down", d.map(x => `${x.name}: ${Math.round(x.drop * 100)}% down`).join(", "), "rate");
+  }, [lastSnap]);
   const chip = <a className="lvchip" href="#/stats" title={`${lv.xp.toLocaleString()} XP`}><b>Lv {lv.level}</b><span className="lvbar"><i style={{ width: `${lv.frac * 100}%` }} /></span></a>;
   let body;
   switch (page) {
@@ -126,6 +139,9 @@ export function App() {
     case "album": body = <Album />; break;
     case "session": body = <Session />; break;
     case "hints": body = <Hints />; break;
+    case "wrapped": body = <Wrapped />; break;
+    case "records": body = <Records />; break;
+    case "canmake": body = <CanMake />; break;
     case "swaps": body = <Swaps />; break;
     default: body = <Home />;
   }

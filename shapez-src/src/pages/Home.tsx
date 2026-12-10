@@ -4,6 +4,7 @@ import { Card, Stat, Bar, Shape, fmt, ago, duration, CountUp } from "../ui/commo
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { useEffect, useMemo, useState } from "react";
 import { EventBanner } from "./Album";
+import { RateAlerts } from "./Operator";
 import { Countdown } from "./Session";
 import { Heatmap } from "./History";
 import { collection, collectorTitle, RARITIES } from "../collection";
@@ -58,6 +59,7 @@ export function Home() {
         </Card>
       )}
     </> },
+    alerts: { name: "Slow goal lines", wide: true, el: <RateAlerts /> },
     event: { name: "Monthly event", el: <EventBanner compact /> },
     session: { name: "Play session", el: <SessionMini /> },
     countdown: { name: "Milestone countdown", wide: true, el: <Countdown /> },

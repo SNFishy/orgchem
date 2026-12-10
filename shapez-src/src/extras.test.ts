@@ -32,3 +32,26 @@ describe("album and events", () => {
     for (let m = 0; m < 12; m++) expect(currentEvent(new Date(2026, m, 15).getTime()).name).toBeTruthy();
   });
 });
+
+import { optimise, lineWeight } from "./shape/solver";
+describe("recipe optimiser", () => {
+  for (const code of ["Cu------", "RrRr----:--CbCb--", "CrRgSbWy", "SrSgSbSy:RuRuRuRu", "Cu--Cu--:Cr--Cr--"]) {
+    it(`never worse than the standard line for ${code}`, () => {
+      const { best, standard } = optimise(code, 4);
+      expect(best.ok).toBe(true);
+      expect(best.verified).toBe(true);
+      expect(lineWeight(best)).toBeLessThanOrEqual(lineWeight(standard) + 1e-9);
+    });
+  }
+});
+
+import { rateDrops } from "./alerts";
+describe("rate alerts", () => {
+  it("flags a goal line that slowed down by more than half", () => {
+    const mk = (t: number, p: number) => ({ id: "s" + t, t: t * 6e4, source: "manual" as const, scenario: "regular" as const, lines: { "fluids-painting": { level: 20, progress: p } }, shapeCounts: {} });
+    const s = { scenario: "regular", ros: {}, snapshots: [mk(0, 0), mk(10, 1000), mk(20, 1200)] } as unknown as Parameters<typeof rateDrops>[0];
+    const d = rateDrops(s);
+    expect(d.length).toBe(1);
+    expect(Math.round(d[0].drop * 100)).toBe(80);
+  });
+});

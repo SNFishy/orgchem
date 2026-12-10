@@ -309,3 +309,39 @@ const colorName = (c: string) => ({ u: "uncolored", r: "red", g: "green", b: "bl
 
 /** Normal-part count, handy for sorting. */
 export const complexity = (s: Shape) => s.flat().filter(p => isNormal(p) || isCrystal(p) || isPin(p)).length;
+
+/** Machines a line needs per 1 shape/min of output: the sum of each step's share (lower is more compact). */
+export const lineWeight = (r: Recipe) => r.steps.reduce((a, s) => a + s.need, 0);
+
+/**
+ * Recipe optimiser: also tries building every rotation of the shape and turning it at the end,
+ * and keeps whichever verified line needs the fewest machines.
+ */
+export function optimise(code: string, maxLayers = 4): { best: Recipe; standard: Recipe; tried: number } {
+  const standard = solve(code, maxLayers);
+  const p = parse(code);
+  if (!p.ok || !p.shape) return { best: standard, standard, tried: 1 };
+  const target = trim(p.shape);
+  const n = partsOf(target);
+  let best = standard, tried = 1;
+  const good = (r: Recipe) => r.ok && r.verified;
+  for (let k = 1; k < n; k++) {
+    // Build the shape turned k steps counter-clockwise, then rotate it k steps clockwise at the end.
+    const pre = ops.rotateCW(target, -k);
+    const r = solve(toCode(pre), maxLayers);
+    tried++;
+    if (!r.ok) continue;
+    const ops2: OpName[] = k === n / 2 ? ["rotate180"] : k < n / 2 ? Array(k).fill("rotateCW") : Array(n - k).fill("rotateCCW");
+    let shape = parse(r.target).shape!;
+    const extra: Step[] = ops2.map((op, j) => {
+      const before = toCode(shape);
+      shape = op === "rotate180" ? ops.rotate180(shape) : op === "rotateCW" ? ops.rotateCW(shape) : ops.rotateCCW(shape);
+      return { need: 1, n: r.steps.length + j + 1, op, building: OP_INFO[op].building, text: OP_INFO[op].verb, inputs: [before], output: toCode(shape), note: j === 0 ? "Turn the finished shape into place." : undefined };
+    });
+    const cand: Recipe = { ...r, target: toCode(target), steps: [...r.steps, ...extra], verified: r.verified && toCode(shape) === toCode(target),
+      buildings: extra.reduce((b, s) => ({ ...b, [s.building]: (b[s.building] ?? 0) + 1 }), { ...r.buildings }) };
+    const better = (good(cand) && !good(best)) || (good(cand) === good(best) && (lineWeight(cand) < lineWeight(best) - 1e-9 || (Math.abs(lineWeight(cand) - lineWeight(best)) < 1e-9 && cand.steps.length < best.steps.length)));
+    if (better) best = cand;
+  }
+  return { best, standard, tried };
+}

@@ -14,6 +14,8 @@ export const GROUPS: Group[] = [
   { id: "progress", label: "Progress", icon: "CcCcP-P-:WwWwCcCc:----WwWw", items: [
     { path: "difficulty", label: "Overview", icon: "RrRrRrRr:SwSwSwSw" },
     { path: "session", label: "Play session", icon: "CgCgCgCg" },
+    { path: "wrapped", label: "Factory Wrapped", icon: "SmSmSmSm:CyCyCyCy" },
+    { path: "records", label: "Personal records", icon: "RyRyRyRy:SwSwSwSw" },
     { path: "stats", label: "Stats & level", icon: "CcCcP-P-:WwWwCcCc:----WwWw" },
     { path: "operator", label: "Operator", icon: "RbRbRbRb:CrCrCrCr" },
     { path: "totals", label: "Shape totals", icon: "WyWyWyWy" },
@@ -25,6 +27,7 @@ export const GROUPS: Group[] = [
   { id: "shapes", label: "Shapes", icon: "SrSgSbSy", items: [
     { path: "make", label: "Generator", icon: "SrSgSbSy" },
     { path: "index", label: "Index", icon: "RuCuRuCu" },
+    { path: "canmake", label: "What can I make?", icon: "CgRgCgRg" },
     { path: "compare", label: "Compare", icon: "CrCr----:----CbCb" },
     { path: "recipes", label: "Recipe library", icon: "SbSbRbRb" },
   ] },

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 const Shape3D = lazy(() => import("../shape/Shape3D"));
 import { parse, toCode, trim, describePart, posName, isEmpty } from "../shape/code";
-import { solve } from "../shape/solver";
+import { solve, optimise, lineWeight } from "../shape/solver";
 import { validate } from "../shape/physics";
 import { ShapeIcon } from "../shape/ShapeIcon";
 import { useStore, setState, shapeTotals } from "../store";
@@ -19,7 +19,10 @@ export function ShapePage({ code }: { code: string }) {
   const speed = all.machineSpeed || 60;
   const total = useMemo(() => shapeTotals(all).find(t => t.code === code), [all, code]);
   const p = parse(code);
-  const recipe = useMemo(() => solve(code, scn.maxLayers), [code, scn.maxLayers]);
+  const [compact, setCompact] = useState(false);
+  const standard = useMemo(() => solve(code, scn.maxLayers), [code, scn.maxLayers]);
+  const opt = useMemo(() => (compact ? optimise(code, scn.maxLayers) : null), [compact, code, scn.maxLayers]);
+  const recipe = opt ? opt.best : standard;
   if (!p.ok || !p.shape) return <div className="page"><Card title="Not a valid shape"><p>{p.error}</p><a className="btn" href="#/index">Back to the index</a></Card></div>;
   const shape = trim(p.shape);
   const n = p.parts!;
@@ -66,6 +69,10 @@ export function ShapePage({ code }: { code: string }) {
         {!recipe.ok && !issues.length && <div className="verdict bad"><b>No automatic recipe yet</b><ul>{recipe.problems.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
         {recipe.ok && (
           <>
+            <div className="row wrap gap-s center">
+              <div className="seg small"><button className={!compact ? "on" : ""} onClick={() => setCompact(false)}>Standard</button><button className={compact ? "on" : ""} onClick={() => setCompact(true)}>⚡ Most compact</button></div>
+              {opt && <span className="small muted">{opt.best === opt.standard ? `The standard line is already the most compact of ${opt.tried} tried.` : (() => { const m = Math.round((lineWeight(opt.standard) - lineWeight(opt.best)) * rate / speed); return m >= 1 ? `Saves about ${m} machine${m > 1 ? "s" : ""} at ${rate}/min (tried ${opt.tried} ways).` : `${opt.standard.steps.length - opt.best.steps.length} fewer steps (tried ${opt.tried} ways).`; })()}</span>}
+            </div>
             <div className="prod">
               <label className="field">Target output (shapes/min)<input type="number" min={1} value={rate} onChange={e => setRate(Math.max(1, Number(e.target.value)))} /></label>
               <label className="field">One machine handles (shapes/min)<input type="number" min={1} value={speed} onChange={e => setState(s => ({ ...s, machineSpeed: Math.max(1, Number(e.target.value)) }))} /></label>

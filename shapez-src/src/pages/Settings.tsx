@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useStore, setState, getState, merge, State } from "../store";
 import { SCENARIOS, ScenarioId } from "../data/game";
-import { syncStatus, onSync, signIn, signOut, pull } from "../sync";
+import { syncStatus, onSync, signIn, signOut, pull, lastConflict, clearConflict } from "../sync";
+import { STATS } from "../data/stats";
 import { Card, toast, ago } from "../ui/common";
 import { enableNotify, notifySupported, canInstall, onInstallChange, install, isInstalled } from "../notify";
 import { liveStatus, onLive, startLive, stopLive, checkNow } from "../live";
@@ -58,6 +59,7 @@ export function Settings() {
           </>
         )}
       </Card>
+      <SyncReport />
       <Card title="Game">
         <p className="small">Tracking <b>{SCENARIOS[s.scenario].name}</b>. Use the difficulty menu at the top left to switch; each difficulty keeps its own progress.</p>
         <label className="check"><input type="checkbox" checked={s.colorBlind} onChange={e => setState(x => ({ ...x, colorBlind: e.target.checked }))} /> Colour-blind mode (letters on every part)</label>
@@ -113,5 +115,37 @@ export function Settings() {
           <a href="https://gist.github.com/Loupau38/926b8c8db5b8bce813384c0e00611eb0" target="_blank" rel="noreferrer">savegames guide</a>.</p>
       </Card>
     </div>
+  );
+}
+
+/** What changed at the last sync, and a choice for any stat the two copies disagreed on. */
+function SyncReport() {
+  const [c, setC] = useState(lastConflict());
+  const [done, setDone] = useState<Record<string, "mine" | "theirs">>({});
+  useEffect(() => onSync(() => setC(lastConflict())), []);
+  if (!c) return null;
+  const name = (id: string) => STATS.find(x => x.id === id)?.name ?? id;
+  const pick = (id: string, v: number, which: "mine" | "theirs") => {
+    setState(x => ({ ...x, stats: { ...x.stats, [id]: { v, t: Date.now(), src: "manual" } } }));
+    setDone(d => ({ ...d, [id]: which }));
+  };
+  const line = (o: { snapshots: number; log: number; cards: number }) => [o.snapshots && `${o.snapshots} update${o.snapshots > 1 ? "s" : ""}`, o.log && `${o.log} logged entr${o.log > 1 ? "ies" : "y"}`, o.cards && `${o.cards} card${o.cards > 1 ? "s" : ""}`].filter(Boolean).join(", ") || "nothing new";
+  return (
+    <Card title="Last sync" action={<button className="linkbtn" onClick={clearConflict}>Dismiss</button>}>
+      <p className="small">At {new Date(c.t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}: from your other devices came <b>{line(c.fromCloud)}</b>; this device added <b>{line(c.fromHere)}</b>. Both were kept.</p>
+      {c.stats.length > 0 && (
+        <>
+          <p className="small">These stats had different values. The newer one was kept; pick the right one if that's wrong:</p>
+          <table className="mini wide"><thead><tr><th>Stat</th><th>This device</th><th>Other device</th></tr></thead><tbody>
+            {c.stats.map(x => (
+              <tr key={x.id}><td>{name(x.id)}</td>
+                <td><button className={`chip ${done[x.id] === "mine" ? "on" : ""}`} onClick={() => pick(x.id, x.mine, "mine")}>{x.mine.toLocaleString()} <small className="muted">{new Date(x.mineT).toLocaleDateString()}</small></button></td>
+                <td><button className={`chip ${done[x.id] === "theirs" ? "on" : ""}`} onClick={() => pick(x.id, x.theirs, "theirs")}>{x.theirs.toLocaleString()} <small className="muted">{new Date(x.theirsT).toLocaleDateString()}</small></button></td></tr>
+            ))}
+          </tbody></table>
+        </>
+      )}
+      {c.settings.length > 0 && <p className="small muted">Settings that differed (the most recently changed copy won): {c.settings.map(x => `${x.key}: ${x.mine} here vs ${x.theirs}`).join("; ")}.</p>}
+    </Card>
   );
 }

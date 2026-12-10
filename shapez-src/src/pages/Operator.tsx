@@ -1,3 +1,4 @@
+import { rateDrops } from "../alerts";
 import { useEffect, useState } from "react";
 import { useStore, setState, lineShape, latest, operatorLevel, lineRates, uid, LineState } from "../store";
 import { SCENARIOS, MILESTONES, requirement, reward, ScenarioId, LEVEL_CAP_AMOUNT } from "../data/game";
@@ -49,6 +50,7 @@ export function Operator() {
         </div>
       </div>
 
+      <RateAlerts />
       <section className="op-head card">
         <div className="op-level"><ShapeIcon code="CcCcP-P-:WwWwCcCc:----WwWw" size={84} /><div><span>Operator Level</span><b>{level}</b></div></div>
         {editing && (
@@ -143,5 +145,22 @@ function RosInput({ id, value }: { id: string; value: string }) {
       <input className={`code-in ${v && !p.ok ? "bad" : ""}`} placeholder="Type the shape this line wants right now" value={v} onChange={e => save(e.target.value)} spellCheck={false} aria-label="Current random shape" />
       {p.ok && value && <a className="btn" href={`#/shape/${encodeURIComponent(value)}`}>Recipe →</a>}
     </div>
+  );
+}
+
+export function RateAlerts() {
+  const s = useStore(x => x);
+  const drops = rateDrops(s);
+  if (!drops.length) return null;
+  return (
+    <section className="card alert-card">
+      <header className="card-h"><h2>⚠ {drops.length} goal line{drops.length > 1 ? "s" : ""} slowed down</h2><span className="muted small">since your last update</span></header>
+      {drops.map(d => (
+        <div key={d.id} className="row gap center alert-row">
+          {d.shape ? <Shape code={d.shape} size={40} /> : null}
+          <div className="grow"><b>{d.name}</b><div className="small muted">{Math.round(d.before).toLocaleString()}/min → {Math.round(d.now).toLocaleString()}/min ({Math.round(d.drop * 100)}% down). Check for a full belt, a missing colour or a stuck train.</div></div>
+        </div>
+      ))}
+    </section>
   );
 }

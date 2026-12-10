@@ -66,6 +66,7 @@ export async function pull() {
       const remote = { ...raw, scenario: d, snapshots: (raw.snapshots ?? []).filter(x => !x.scenario || x.scenario === d) };
       if (currentDifficulty() !== d) return; // switched while loading
       const mine = getState();
+      recordConflict(mine, remote, d);
       const merged = merge(mine, remote);
       setState(() => merged, { touch: false });
       if (merged.snapshots.length !== remote.snapshots.length || merged.log.length !== remote.log.length) await push();
@@ -96,3 +97,39 @@ export async function steamAchievements(profile: string) {
 
 /** Shared client for the opt-in social tables (leaderboard, community recipes). */
 export async function client_() { return sb(); }
+
+// ---------- Sync conflicts: what differed between this device and the cloud copy at the last sync ----------
+export interface Conflict {
+  t: number; difficulty: string;
+  fromCloud: { snapshots: number; log: number; cards: number };
+  fromHere: { snapshots: number; log: number; cards: number };
+  stats: { id: string; mine: number; theirs: number; mineT: number; theirsT: number }[];
+  settings: { key: string; mine: string; theirs: string }[];
+}
+let conflict: Conflict | null = null;
+export const lastConflict = () => conflict;
+export const clearConflict = () => { conflict = null; subs.forEach(f => f()); };
+
+function recordConflict(mine: State, theirs: State, d: string) {
+  const ids = (x: { id: string }[]) => new Set(x.map(e => e.id));
+  const ms = ids(mine.snapshots), ts = ids(theirs.snapshots), ml = ids(mine.log), tl = ids(theirs.log ?? []);
+  const mc = new Set(Object.keys(mine.collected ?? {})), tc = new Set(Object.keys(theirs.collected ?? {}));
+  const stats: Conflict["stats"] = [];
+  for (const [k, a] of Object.entries(mine.stats ?? {})) {
+    const b = theirs.stats?.[k];
+    if (b && b.v !== a.v) stats.push({ id: k, mine: a.v, theirs: b.v, mineT: a.t, theirsT: b.t });
+  }
+  const settings: Conflict["settings"] = [];
+  for (const k of ["theme", "displayName", "machineSpeed", "mainSave"] as const) {
+    const a = mine[k], b = theirs[k];
+    if (a !== undefined && b !== undefined && String(a) !== String(b)) settings.push({ key: k, mine: String(a), theirs: String(b) });
+  }
+  const c: Conflict = {
+    t: Date.now(), difficulty: d,
+    fromCloud: { snapshots: [...ts].filter(x => !ms.has(x)).length, log: [...tl].filter(x => !ml.has(x)).length, cards: [...tc].filter(x => !mc.has(x)).length },
+    fromHere: { snapshots: [...ms].filter(x => !ts.has(x)).length, log: [...ml].filter(x => !tl.has(x)).length, cards: [...mc].filter(x => !tc.has(x)).length },
+    stats, settings,
+  };
+  const any = stats.length || settings.length || Object.values(c.fromCloud).some(Boolean) || Object.values(c.fromHere).some(Boolean);
+  if (any) { conflict = c; subs.forEach(f => f()); }
+}
