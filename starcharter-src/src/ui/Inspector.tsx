@@ -1,0 +1,106 @@
+import { useMemo, useState } from "react";
+import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS } from "../gen/catalog";
+import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
+import { gearOf, maskTraits, setWorldMeta, sysKey, useGame } from "../game/store";
+import { PlanetViewer } from "../three/PlanetViewer";
+import { GradeMeter, Modal, TierBadge, TraitChip, dateTime, fmt1 } from "./common";
+import { pickQuality } from "../three/common";
+
+export function Inspector({ pid, onClose, onGoto }: { pid: string; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
+  const s = useGame();
+  const p = getPlanet(s.seed, pid)!;
+  const sys = getSystem(s.seed, p.g, p.s)!;
+  const gal = getGalaxies(s.seed)[p.g];
+  const rec = s.scanned[sysKey(p.g, p.s)];
+  const seenMask = rec?.seen[p.p];
+  const traits = seenMask !== undefined ? maskTraits(seenMask) : detectTraits(p, gearOf(s), 0.5);
+  const tier = rarityOf(p, traits);
+  const spec = s.specimens[p.codexId];
+  const isSpecimen = spec?.pid === pid;
+  const meta = s.worlds[pid] ?? {};
+  const [name, setName] = useState(meta.name ?? "");
+  const [note, setNote] = useState(meta.note ?? "");
+  const [editing, setEditing] = useState(false);
+  const arch = ARCH_BY_ID[p.archetype];
+  const sub = arch.subtypes.find((x) => x.key === p.subtype)!;
+  const star = STAR_BY_ID[sys.star];
+  const finds = useMemo(() => s.log.finds.filter((f) => f[1] === pid), [s.log.finds.length, pid]);
+  const firstFind = finds[0];
+  const quality = pickQuality(s.settings.quality);
+  const gravity = p.mass / (p.radius * p.radius);
+  const hidden = p.traits.length - traits.length;
+
+  return (
+    <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <span>{meta.name || p.name}</span>{p.prismatic && <span className="prism-tag inline">Prismatic</span>}</>}>
+      <div className="insp-grid">
+        <div className="insp-view" style={{ ["--c" as string]: TIERS[tier].glow }}>
+          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} />
+          <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
+        </div>
+        <div className="insp-side">
+          <div className="insp-entry">
+            <div className="eyebrow">{arch.name} · {sub.name}</div>
+            <div className="insp-blurb">{sub.blurb}</div>
+          </div>
+          {isSpecimen ? (
+            <div className="spec-note good">★ Your Codex specimen for {CODEX_BY_ID[p.codexId].name}</div>
+          ) : spec ? (
+            <div className="spec-note">Your specimen is grade {spec.grade}{firstFind ? `; this one scanned at grade ${firstFind[4]}` : ""}.</div>
+          ) : null}
+          {firstFind && (
+            <div className="insp-grade">
+              <span className="muted small">Specimen grade</span>
+              <GradeMeter grade={isSpecimen ? spec.grade : firstFind[4]} />
+            </div>
+          )}
+          <div className="kv-grid">
+            <div><span>Radius</span><b>{fmt1(p.radius)} R⊕</b></div>
+            <div><span>Mass</span><b>{p.mass < 10 ? fmt1(p.mass) : Math.round(p.mass).toLocaleString()} M⊕</b></div>
+            <div><span>Gravity</span><b>{fmt1(gravity)} g</b></div>
+            <div><span>Temperature</span><b>{p.temp} K <small>({Math.round(p.temp - 273)}°C)</small></b></div>
+            <div><span>Orbit</span><b>{p.orbit < 0.1 ? p.orbit.toFixed(3) : fmt1(p.orbit)} AU</b></div>
+            <div><span>Year</span><b>{p.period < 2 ? `${fmt1(p.period * 24)} h` : p.period > 1000 ? `${fmt1(p.period / 365.25)} yr` : `${fmt1(p.period)} days`}</b></div>
+            <div><span>Day</span><b>{fmt1(p.day)} h</b></div>
+            <div><span>Axial tilt</span><b>{Math.abs(Math.round((p.tilt * 180) / Math.PI))}°</b></div>
+            <div><span>Atmosphere</span><b>{p.atmosphere}</b></div>
+            <div><span>Moons</span><b>{p.moons.length}</b></div>
+            <div><span>Rings</span><b>{p.rings ? "Yes" : "No"}</b></div>
+            <div><span>Star</span><b>{star.name}{sys.companion ? " + companion" : ""}</b></div>
+          </div>
+          <div className="insp-traits">
+            <div className="label">Traits</div>
+            {traits.length ? <div className="chips">{traits.map((t) => <TraitChip key={t} id={t} />)}</div> : <div className="muted small">None detected.</div>}
+            {hidden > 0 && <div className="muted small hint">There may be more here. A stronger deep-field sensor might detect it on a rescan.</div>}
+          </div>
+          <div className="insp-where">
+            <div><span className="muted">System</span> {sys.name}</div>
+            <div><span className="muted">Galaxy</span> {gal.name}</div>
+            <div><span className="muted">Code</span> <code>{planetCode(p)}</code></div>
+            {firstFind && <div><span className="muted">Found</span> {dateTime(firstFind[0])}</div>}
+          </div>
+          <div className="insp-meta">
+            {editing ? (
+              <div className="col gap-s">
+                <input className="input" placeholder={p.name} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
+                <textarea className="input" placeholder="Notes" value={note} maxLength={400} rows={3} onChange={(e) => setNote(e.target.value)} />
+                <div className="row gap">
+                  <button className="btn primary sm" onClick={() => { setWorldMeta(pid, { name: name.trim() || undefined, note: note.trim() || undefined }); setEditing(false); }}>Save</button>
+                  <button className="btn ghost sm" onClick={() => setEditing(false)}>Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {meta.note && <div className="note">{meta.note}</div>}
+                <div className="row gap wrap">
+                  <button className="btn sm" onClick={() => setEditing(true)}>✎ Name &amp; notes</button>
+                  <button className={`btn sm ${meta.fav ? "fav" : ""}`} onClick={() => setWorldMeta(pid, { fav: !meta.fav })}>{meta.fav ? "★ Favourite" : "☆ Favourite"}</button>
+                  {onGoto && <button className="btn sm" onClick={() => onGoto(p.g, p.s)}>Go to system</button>}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+}

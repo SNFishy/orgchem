@@ -1,0 +1,706 @@
+// The game state and every action that changes it. Components read `store.save` and re-render
+// when `store.rev` changes (see useGame).
+import { useSyncExternalStore } from "react";
+import { newUniverseSeed } from "../gen/rng";
+import {
+  ARCHETYPES, CODEX, CODEX_BY_ID, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, pointsToTier,
+  type ArchetypeId, type Tier, type TraitId,
+} from "../gen/catalog";
+import {
+  GALAXY_COUNT, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
+  gradeOf, rarityOf, type Gear, type PlanetDef, type SystemDef,
+} from "../gen/universe";
+import {
+  ACHIEVEMENTS, CHART_REQ, CODEX_REQ, UPGRADES, UP_BY_ID, dayKey, dupDust, makeBounty, makeContracts,
+  masteryLevel, masteryReward, newDust, weekKey, type AchCtx, type UpId,
+} from "./economy";
+import { SAVE_VERSION, type PendingFind, type PendingScan, type SaveData, type Spec } from "./types";
+
+// ---------- trait masks ----------
+const TRAIT_IDX = Object.fromEntries(TRAITS.map((t, i) => [t.id, i])) as Record<TraitId, number>;
+export const traitMask = (ts: TraitId[]) => ts.reduce((m, t) => m | (1 << TRAIT_IDX[t]), 0);
+export const maskTraits = (m: number) => TRAITS.filter((_, i) => m & (1 << i)).map((t) => t.id);
+
+export function newSave(slot: number, name = "Survey Ship", seed = newUniverseSeed()): SaveData {
+  const now = Date.now();
+  return {
+    v: SAVE_VERSION, seed, slot, name, created: now, updated: now, playMs: 0,
+    stardust: 0, fragments: [0, 0, 0, 0, 0, 0],
+    up: { scanner: 0, lens: 0, deep: 0, warp: 0, telescope: 0, probes: 0, cargo: 0 },
+    unlocked: [0], galaxy: 0, scanned: {}, specimens: {}, found: {}, prismatic: {}, worlds: {}, leads: [],
+    contracts: { day: "", items: [], week: "", bounty: null },
+    ach: {}, log: { finds: [], scans: [], dust: [] }, sessions: [],
+    settings: { autoKeep: false, sound: false, reducedMotion: false, quality: "auto", showOrbits: true, scanMode: "minigame" },
+    counters: { perfect: 0, good: 0, miss: 0, streak: 0, bestStreak: 0, probes: 0, leadsUsed: 0, contracts: 0, scanId: 0, rescans: 0, warps: 0 },
+    pending: null, tutorial: 0,
+  };
+}
+
+// ---------- store ----------
+export interface Toast {
+  id: number;
+  kind: "info" | "good" | "ach" | "warn" | "mastery";
+  title: string;
+  body?: string;
+  tier?: number;
+}
+
+type Listener = () => void;
+class Store {
+  save: SaveData = newSave(0);
+  rev = 0;
+  loaded = false;
+  readOnly = false;
+  savedAt = 0;
+  dirty = false;
+  toasts: Toast[] = [];
+  private listeners = new Set<Listener>();
+  private toastId = 0;
+  subscribe = (l: Listener) => {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  };
+  emit(dirty = true) {
+    this.rev++;
+    if (dirty) {
+      this.dirty = true;
+      this.save.updated = Date.now();
+    }
+    for (const l of this.listeners) l();
+  }
+  toast(t: Omit<Toast, "id">) {
+    const id = ++this.toastId;
+    this.toasts = [...this.toasts.slice(-4), { ...t, id }];
+    this.emit(false);
+    setTimeout(() => {
+      this.toasts = this.toasts.filter((x) => x.id !== id);
+      this.emit(false);
+    }, t.kind === "ach" || t.kind === "mastery" ? 5200 : 3600);
+  }
+  dismiss(id: number) {
+    this.toasts = this.toasts.filter((x) => x.id !== id);
+    this.emit(false);
+  }
+}
+export const store = new Store();
+
+export function useGame(): SaveData {
+  useSyncExternalStore(store.subscribe, () => store.rev);
+  return store.save;
+}
+export function useStoreRev(): number {
+  return useSyncExternalStore(store.subscribe, () => store.rev);
+}
+
+function guard(): boolean {
+  if (store.readOnly) {
+    store.toast({ kind: "warn", title: "Read-only", body: "Star Charter is open in another tab. Use it there, or take over here." });
+    return false;
+  }
+  return true;
+}
+
+// ---------- helpers ----------
+export const gearOf = (s: SaveData): Gear => ({ scanner: s.up.scanner, deepField: s.up.deep, lens: s.up.lens });
+export const sysKey = (g: number, s: number) => `${g}-${s}`;
+export const codexCount = (s: SaveData) => CODEX.filter((c) => (s.found[c.id] ?? 0) > 0).length;
+
+export function galaxyScanned(s: SaveData, g: number): number {
+  let n = 0;
+  const pre = `${g}-`;
+  for (const k in s.scanned) if (k.startsWith(pre)) n++;
+  return n;
+}
+
+function addDust(s: SaveData, amount: number, source: string) {
+  if (!amount) return;
+  s.stardust += amount;
+  s.log.dust.push([Date.now(), amount, source]);
+  const sess = s.sessions[s.sessions.length - 1];
+  if (sess && amount > 0) sess.dust += amount;
+}
+
+export function contractMult(s: SaveData) {
+  const lv = Object.values(s.up).reduce((a, b) => a + b, 0);
+  return 1 + lv * 0.12 + (s.unlocked.length - 1) * 0.1;
+}
+
+export function ensureContracts(s: SaveData) {
+  const day = dayKey();
+  const week = weekKey();
+  let changed = false;
+  if (s.contracts.day !== day) {
+    const gals = getGalaxies(s.seed);
+    const seenArch = ARCHETYPES.filter((a) => a.subtypes.some((st) => s.found[`${a.id}.${st.key}`])).map((a) => a.id);
+    s.contracts.day = day;
+    s.contracts.items = makeContracts(s.seed, day, s.unlocked.map((i) => ({ index: i, name: gals[i].name })), contractMult(s), seenArch);
+    changed = true;
+  }
+  if (s.contracts.week !== week) {
+    s.contracts.week = week;
+    s.contracts.bounty = makeBounty(s.seed, week, contractMult(s));
+    changed = true;
+  }
+  return changed;
+}
+
+// ---------- telescope preview ----------
+export interface Preview {
+  count: number | null;
+  best: number | null;
+  hasNew: boolean | null;
+}
+export function systemPreview(s: SaveData, sys: SystemDef): Preview {
+  const t = s.up.telescope;
+  if (t === 0) return { count: null, best: null, hasNew: null };
+  const gear = gearOf(s);
+  const ps = detectPlanets(getPlanets(s.seed, sys), gear);
+  const count = ps.length;
+  let best: number | null = null;
+  let hasNew: boolean | null = null;
+  if (t >= 2) best = ps.reduce((b, p) => Math.max(b, rarityOf(p, detectTraits(p, gear, 0.5))), -1);
+  if (t >= 3) hasNew = ps.some((p) => !s.found[p.codexId]) || !s.found[`star.${sys.star}`];
+  return { count, best, hasNew };
+}
+
+export function canRescan(s: SaveData, g: number, sIdx: number): boolean {
+  const rec = s.scanned[sysKey(g, sIdx)];
+  if (!rec) return false;
+  return rec.sc < s.up.scanner || rec.df < s.up.deep;
+}
+
+// ---------- scanning ----------
+/** Planets that would show up as blips for the minigame. */
+export function blipsFor(s: SaveData, sys: SystemDef): PlanetDef[] {
+  return detectPlanets(getPlanets(s.seed, sys), gearOf(s));
+}
+
+/** Nearest unscanned systems to a target in the same galaxy. */
+export function nearestUnscanned(s: SaveData, sys: SystemDef, n: number): SystemDef[] {
+  if (n <= 0) return [];
+  const gal = getGalaxies(s.seed)[sys.g];
+  const all = getSystems(s.seed, gal);
+  const cands = all.filter((x) => x.s !== sys.s && !s.scanned[sysKey(x.g, x.s)]);
+  cands.sort((a, b) => dist2(a.pos, sys.pos) - dist2(b.pos, sys.pos));
+  return cands.slice(0, n);
+}
+const dist2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+
+export interface ScanInput {
+  target: SystemDef;
+  mode: 0 | 1 | 2 | 3; // minigame, quick, probe volley, rescan
+  qualities?: Record<string, number>; // pid -> 0..1 from the minigame
+  perfect?: number;
+  good?: number;
+  miss?: number;
+  duration?: number;
+  probes?: SystemDef[];
+}
+
+export function runScan(inp: ScanInput): PendingScan | null {
+  if (!guard()) return null;
+  const s = store.save;
+  const gear = gearOf(s);
+  const systems = [inp.target, ...(inp.probes ?? [])];
+  const finds: PendingFind[] = [];
+  const seenCodexThisScan = new Set<string>();
+  for (const sys of systems) {
+    const rec = s.scanned[sysKey(sys.g, sys.s)];
+    const det = detectPlanets(getPlanets(s.seed, sys), gear);
+    for (const p of det) {
+      const q = sys === inp.target && inp.qualities ? inp.qualities[p.id] ?? 0.3 : 0.5;
+      const traits = detectTraits(p, gear, q);
+      const prevMask = rec?.seen[p.p];
+      if (prevMask !== undefined) {
+        const prev = maskTraits(prevMask);
+        const added = traits.filter((t) => !prev.includes(t) && TRAIT_BY_ID[t].anomaly);
+        const merged = Array.from(new Set([...prev, ...traits]));
+        if (added.length)
+          finds.push({ pid: p.id, quality: q, grade: gradeOf(p, gear, q), traits: merged, tier: rarityOf(p, merged), isNew: false, newTraits: added, keep: false, prevGrade: null, rescanOnly: true });
+        continue;
+      }
+      const grade = gradeOf(p, gear, q);
+      const tier = rarityOf(p, traits);
+      const spec = s.specimens[p.codexId];
+      const isNew = !s.found[p.codexId] && !seenCodexThisScan.has(p.codexId);
+      seenCodexThisScan.add(p.codexId);
+      const prevGrade = spec ? spec.grade : null;
+      finds.push({
+        pid: p.id, quality: q, grade, traits, tier, isNew, newTraits: [], rescanOnly: false,
+        keep: isNew || (prevGrade !== null && grade > prevGrade) || (prevGrade === null && !isNew),
+        prevGrade,
+      });
+    }
+  }
+  // duplicates of the same entry inside one scan: only the best keeps
+  const bestBy = new Map<string, PendingFind>();
+  for (const f of finds) {
+    if (f.rescanOnly) continue;
+    const c = getPlanet(s.seed, f.pid)!.codexId;
+    const cur = bestBy.get(c);
+    if (!cur || f.grade > cur.grade) bestBy.set(c, f);
+  }
+  for (const f of finds) {
+    if (f.rescanOnly) continue;
+    const c = getPlanet(s.seed, f.pid)!.codexId;
+    if (!s.found[c]) {
+      f.isNew = bestBy.get(c) === f;
+      f.keep = f.isNew;
+    } else if (bestBy.get(c) !== f) f.keep = false;
+    else f.keep = f.prevGrade === null || f.grade > f.prevGrade;
+  }
+  finds.sort((a, b) => a.tier - b.tier || Number(a.isNew) - Number(b.isNew) || a.grade - b.grade);
+  const pending: PendingScan = {
+    id: ++s.counters.scanId,
+    at: Date.now(),
+    systems: systems.map((x) => ({ g: x.g, s: x.s })),
+    mode: inp.mode,
+    perfect: inp.perfect ?? 0,
+    good: inp.good ?? 0,
+    miss: inp.miss ?? 0,
+    duration: inp.duration ?? 0,
+    finds,
+  };
+  s.pending = pending;
+  store.emit();
+  return pending;
+}
+
+export function setDecision(idx: number, keep: boolean) {
+  const p = store.save.pending;
+  if (!p) return;
+  p.finds[idx].keep = keep;
+  store.emit();
+}
+
+/** Apply a finished scan to the collection. Returns a short summary. */
+export function commitPending(): { dust: number; newEntries: number } {
+  const s = store.save;
+  const pend = s.pending;
+  if (!pend) return { dust: 0, newEntries: 0 };
+  const gear = gearOf(s);
+  const now = Date.now();
+  let dustTotal = 0;
+  let newEntries = 0;
+  const dust = (n: number, src: string) => {
+    addDust(s, n, src);
+    dustTotal += n;
+  };
+  const sess = s.sessions[s.sessions.length - 1];
+  const bump = (codexId: string, tier: number) => {
+    const before = s.found[codexId] ?? 0;
+    s.found[codexId] = before + 1;
+    const lb = masteryLevel(before), la = masteryLevel(before + 1);
+    if (la > lb && la >= 2) {
+      const r = masteryReward(la, tier);
+      dust(r, "mastery");
+      store.toast({ kind: "mastery", title: `${la === 3 ? "Gold" : "Silver"} mastery`, body: `${CODEX_BY_ID[codexId]?.name ?? codexId} · +${r} Stardust`, tier });
+    }
+    if (before === 0) newEntries++;
+  };
+
+  // stars
+  for (const { g, s: si } of pend.systems) {
+    const key = sysKey(g, si);
+    if (s.scanned[key]) continue;
+    const sys = getSystem(s.seed, g, si)!;
+    for (const st of [sys.star, sys.companion].filter(Boolean) as string[]) {
+      const cid = `star.${st}`;
+      const t = Math.min(3, STAR_BY_ID[st as keyof typeof STAR_BY_ID].bonus) as Tier;
+      const isNew = !s.found[cid];
+      bump(cid, t);
+      if (isNew) {
+        s.specimens[cid] = { pid: key, grade: 0, traits: [], tier: t, at: now, prismatic: false };
+        dust(newDust(t), "new");
+      }
+    }
+  }
+
+  const sysBest = new Map<string, number>();
+  for (const f of pend.finds) {
+    const p = getPlanet(s.seed, f.pid)!;
+    const key = sysKey(p.g, p.s);
+    sysBest.set(key, Math.max(sysBest.get(key) ?? -1, f.tier));
+    const mask = traitMask(f.traits);
+    // anomaly entries
+    const anomalies = (f.rescanOnly ? f.newTraits : f.traits).filter((t) => TRAIT_BY_ID[t].anomaly);
+    for (const t of anomalies) {
+      const cid = `anom.${t}`;
+      const tier = pointsToTier(TRAIT_BY_ID[t].points + 2);
+      const was = s.found[cid];
+      bump(cid, tier);
+      const sp = s.specimens[cid];
+      if (!was) dust(newDust(tier), "new");
+      if (!sp || f.grade > sp.grade) s.specimens[cid] = { pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, prismatic: p.prismatic };
+    }
+    if (f.rescanOnly) {
+      const sp = s.specimens[p.codexId];
+      if (sp && sp.pid === f.pid) {
+        sp.traits = f.traits;
+        sp.tier = f.tier;
+      }
+      s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, 3, 0, mask, Math.round(f.quality * 100), pend.id]);
+      continue;
+    }
+    bump(p.codexId, f.tier);
+    if (sess) sess.finds++;
+    if (p.prismatic && !s.prismatic[p.codexId]) {
+      s.prismatic[p.codexId] = f.pid;
+      store.toast({ kind: "good", title: "Prismatic planet!", body: `${p.name} shimmers in every colour.`, tier: 5 });
+    }
+    const spec = s.specimens[p.codexId];
+    const make = (): Spec => ({ pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, prismatic: p.prismatic });
+    let outcome = 0;
+    let d = 0;
+    if (!spec) {
+      s.specimens[p.codexId] = make();
+      d = newDust(f.tier);
+      dust(d, "new");
+      outcome = 0;
+    } else if (f.keep) {
+      // old specimen is converted
+      d = dupDust(spec.tier, s.up.cargo);
+      dust(d, "dup");
+      s.fragments[spec.tier]++;
+      s.specimens[p.codexId] = make();
+      outcome = 1;
+    } else {
+      d = dupDust(f.tier, s.up.cargo);
+      dust(d, "dup");
+      s.fragments[f.tier]++;
+      outcome = 2;
+    }
+    s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, outcome, d, mask, Math.round(f.quality * 100), pend.id]);
+  }
+
+  // system records + survey dust
+  let bestOverall = -1;
+  for (const { g, s: si } of pend.systems) {
+    const key = sysKey(g, si);
+    const sys = getSystem(s.seed, g, si)!;
+    const det = detectPlanets(getPlanets(s.seed, sys), gear);
+    const rec = s.scanned[key] ?? { t: now, last: now, sc: 0, df: 0, best: -1, seen: {}, scans: 0 };
+    const first = !s.scanned[key];
+    rec.last = now;
+    rec.sc = gear.scanner;
+    rec.df = gear.deepField;
+    rec.scans++;
+    for (const p of det) {
+      const f = pend.finds.find((x) => x.pid === p.id);
+      const prev = rec.seen[p.p] ?? 0;
+      const q = f ? f.quality : 0.5;
+      rec.seen[p.p] = prev | traitMask(f ? f.traits : detectTraits(p, gear, q));
+    }
+    rec.best = Math.max(rec.best, sysBest.get(key) ?? -1);
+    bestOverall = Math.max(bestOverall, rec.best);
+    s.scanned[key] = rec;
+    if (first) dust(2 + det.length, "survey");
+    // leads
+    const li = s.leads.findIndex((l) => l.g === g && l.s === si);
+    if (li >= 0) {
+      s.leads.splice(li, 1);
+      s.counters.leadsUsed++;
+    }
+    if (sess) sess.scans++;
+  }
+
+  // scan log & counters
+  const mainKey = pend.systems[0];
+  s.log.scans.push([pend.at, mainKey.g, mainKey.s, pend.finds.length, pend.perfect, pend.good, pend.miss, pend.mode, pend.duration, bestOverall, newEntries]);
+  for (let i = 1; i < pend.systems.length; i++) {
+    const x = pend.systems[i];
+    s.log.scans.push([pend.at, x.g, x.s, 0, 0, 0, 0, 2, 0, s.scanned[sysKey(x.g, x.s)]?.best ?? -1, 0]);
+  }
+  if (pend.mode === 3) s.counters.rescans++;
+  if (pend.systems.length > 1) s.counters.probes++;
+
+  // contracts
+  ensureContracts(s);
+  const items = [...s.contracts.items, ...(s.contracts.bounty ? [s.contracts.bounty] : [])];
+  const newFinds = pend.finds.filter((f) => !f.rescanOnly);
+  for (const c of items) {
+    if (c.done) continue;
+    let inc = 0;
+    switch (c.kind) {
+      case "scan": inc = pend.systems.length; break;
+      case "tier": inc = newFinds.filter((f) => f.tier >= Number(c.arg)).length; break;
+      case "arch": inc = newFinds.filter((f) => getPlanet(s.seed, f.pid)!.archetype === c.arg).length; break;
+      case "perfect": inc = pend.perfect; break;
+      case "galaxy": inc = pend.systems.filter((x) => x.g === c.arg).length; break;
+      case "trait": inc = newFinds.filter((f) => f.traits.includes(c.arg as TraitId)).length; break;
+      case "star": inc = newFinds.filter((f) => { const p = getPlanet(s.seed, f.pid)!; return getSystem(s.seed, p.g, p.s)!.star === c.arg; }).length; break;
+    }
+    if (inc > 0) {
+      c.progress = Math.min(c.target, c.progress + inc);
+      if (c.progress >= c.target) {
+        c.done = true;
+        store.toast({ kind: "good", title: "Contract complete", body: `${c.text} · claim ${c.reward} Stardust` });
+      }
+    }
+  }
+
+  s.pending = null;
+  checkAchievements();
+  store.emit();
+  return { dust: dustTotal, newEntries };
+}
+
+export function recordLocks(perfect: number, good: number, miss: number, streakSeq: ("p" | "g" | "m")[]) {
+  const c = store.save.counters;
+  c.perfect += perfect;
+  c.good += good;
+  c.miss += miss;
+  for (const r of streakSeq) {
+    if (r === "p") {
+      c.streak++;
+      c.bestStreak = Math.max(c.bestStreak, c.streak);
+    } else c.streak = 0;
+  }
+}
+
+// ---------- upgrades ----------
+export function upgradeCost(id: UpId, lvl: number): number | null {
+  const u = UP_BY_ID[id];
+  return lvl < u.costs.length ? u.costs[lvl] : null;
+}
+export function buyUpgrade(id: UpId): boolean {
+  if (!guard()) return false;
+  const s = store.save;
+  const cost = upgradeCost(id, s.up[id]);
+  if (cost === null || s.stardust < cost) return false;
+  addDust(s, -cost, `up:${id}`);
+  s.up[id]++;
+  store.toast({ kind: "good", title: `${UP_BY_ID[id].name} upgraded`, body: `Level ${s.up[id]}: ${UP_BY_ID[id].levelText(s.up[id])}` });
+  checkAchievements();
+  store.emit();
+  return true;
+}
+
+// ---------- galaxies ----------
+export interface UnlockCheck {
+  ok: boolean;
+  warp: boolean;
+  chart: { need: number; have: number; via: number | null };
+  codex: { need: number; have: number };
+}
+export function unlockCheck(s: SaveData, gi: number): UnlockCheck {
+  const g = getGalaxies(s.seed)[gi];
+  const need = CHART_REQ[g.tier];
+  let have = 0;
+  let via: number | null = null;
+  for (const l of g.links) {
+    if (!s.unlocked.includes(l)) continue;
+    const n = galaxyScanned(s, l);
+    if (n >= have) {
+      have = n;
+      via = l;
+    }
+  }
+  const cc = codexCount(s);
+  const warp = s.up.warp >= g.tier;
+  const chartOk = via !== null && have >= need;
+  const codexOk = cc >= CODEX_REQ[g.tier];
+  return { ok: warp && chartOk && codexOk, warp, chart: { need, have, via }, codex: { need: CODEX_REQ[g.tier], have: cc } };
+}
+export function unlockGalaxy(gi: number): boolean {
+  if (!guard()) return false;
+  const s = store.save;
+  if (s.unlocked.includes(gi) || !unlockCheck(s, gi).ok) return false;
+  s.unlocked.push(gi);
+  s.counters.warps++;
+  s.galaxy = gi;
+  const g = getGalaxies(s.seed)[gi];
+  store.toast({ kind: "good", title: `Warp route open`, body: `${g.name} is ready to chart.` });
+  checkAchievements();
+  store.emit();
+  return true;
+}
+export function setGalaxy(gi: number) {
+  const s = store.save;
+  if (!s.unlocked.includes(gi)) return;
+  s.galaxy = gi;
+  store.emit();
+}
+
+// ---------- exchange ----------
+function findLead(s: SaveData, pred: (p: PlanetDef, tier: number) => boolean, prefer: number): SystemDef | null {
+  const gear = gearOf(s);
+  const gals = getGalaxies(s.seed);
+  const order = [prefer, ...s.unlocked.filter((x) => x !== prefer)];
+  for (const gi of order) {
+    const systems = getSystems(s.seed, gals[gi]);
+    // start from a seeded offset so leads aren't always the first systems
+    const off = (s.counters.scanId * 7919 + s.leads.length * 104729) % systems.length;
+    for (let k = 0; k < systems.length; k++) {
+      const sys = systems[(k + off) % systems.length];
+      if (s.scanned[sysKey(sys.g, sys.s)] || s.leads.some((l) => l.g === sys.g && l.s === sys.s)) continue;
+      for (const p of detectPlanets(getPlanets(s.seed, sys), gear)) {
+        if (pred(p, rarityOf(p, detectTraits(p, gear, 0.6)))) return sys;
+      }
+    }
+  }
+  return null;
+}
+
+export function tradeUp(tier: number): string | null {
+  if (!guard()) return null;
+  const s = store.save;
+  if (tier >= 5 || s.fragments[tier] < 5) return null;
+  const target = tier + 1;
+  const sys = findLead(s, (_, t) => t >= target, s.galaxy);
+  if (!sys) return "No system within reach holds that rarity yet. Upgrade your scanner or unlock a galaxy.";
+  s.fragments[tier] -= 5;
+  s.leads.push({ g: sys.g, s: sys.s, kind: "tier", label: `${TIERS[target].name}+ signal`, at: Date.now() });
+  s.log.dust.push([Date.now(), 0, `trade:${tier}`]);
+  store.toast({ kind: "good", title: "Signal Lead found", body: `${sys.name} holds a ${TIERS[target].name} or rarer planet.`, tier: target });
+  store.emit();
+  return null;
+}
+
+export const huntCost = (codexId: string) => 60 + 70 * (CODEX_BY_ID[codexId]?.tier ?? 0) ** 1.6;
+
+export function codexHunt(codexId: string): string | null {
+  if (!guard()) return null;
+  const s = store.save;
+  const cost = Math.round(huntCost(codexId));
+  if (s.stardust < cost) return "Not enough Stardust.";
+  const e = CODEX_BY_ID[codexId];
+  const sys = findLead(
+    s,
+    (p) => (e.chapter === "planets" ? p.codexId === codexId : e.trait ? detectTraits(p, gearOf(s), 0.6).includes(e.trait) : false),
+    s.galaxy,
+  );
+  if (!sys) return `No ${e.name} is detectable in your galaxies yet. A better scanner, deep-field sensor or a new galaxy may help.`;
+  addDust(s, -cost, `hunt:${codexId}`);
+  s.leads.push({ g: sys.g, s: sys.s, kind: "codex", label: e.name, at: Date.now() });
+  store.toast({ kind: "good", title: "Codex lead found", body: `Try ${sys.name} for ${e.name}.` });
+  store.emit();
+  return null;
+}
+
+export const CATEGORY_LEADS: { id: string; name: string; desc: string; arch: ArchetypeId[]; cost: number[] }[] = [
+  { id: "thermal", name: "Thermal module", desc: "Points to a lava, toxic, iron or hot giant world.", arch: ["lava", "toxic", "iron"], cost: [3, 1, 0, 0, 0, 0] },
+  { id: "gravitic", name: "Gravitic module", desc: "Points to a gas or ice giant you haven't fully collected.", arch: ["gas", "icegiant"], cost: [3, 1, 0, 0, 0, 0] },
+  { id: "bio", name: "Biosignature module", desc: "Points to a terran, jungle, ocean or living world.", arch: ["terran", "jungle", "ocean", "living"], cost: [2, 2, 1, 0, 0, 0] },
+  { id: "exotic", name: "Exotic matter module", desc: "Points to a crystal, carbon, eyeball or shattered world.", arch: ["crystal", "carbon", "eyeball", "shattered"], cost: [0, 3, 2, 0, 0, 0] },
+];
+export function categoryLead(id: string): string | null {
+  if (!guard()) return null;
+  const s = store.save;
+  const c = CATEGORY_LEADS.find((x) => x.id === id)!;
+  if (c.cost.some((n, t) => s.fragments[t] < n)) return "Not enough fragments.";
+  const sys = findLead(s, (p) => c.arch.includes(p.archetype) && (!s.found[p.codexId] || (s.found[p.codexId] ?? 0) < 5), s.galaxy) ?? findLead(s, (p) => c.arch.includes(p.archetype), s.galaxy);
+  if (!sys) return "Nothing of that kind is detectable in your galaxies yet.";
+  c.cost.forEach((n, t) => (s.fragments[t] -= n));
+  s.leads.push({ g: sys.g, s: sys.s, kind: "cat", label: c.name.replace(" module", ""), at: Date.now() });
+  store.toast({ kind: "good", title: `${c.name} lead`, body: `Scan ${sys.name}.` });
+  store.emit();
+  return null;
+}
+
+export function claimContract(id: string) {
+  if (!guard()) return;
+  const s = store.save;
+  const c = [...s.contracts.items, s.contracts.bounty].find((x) => x && x.id === id);
+  if (!c || !c.done || c.claimed) return;
+  c.claimed = true;
+  s.counters.contracts++;
+  addDust(s, c.reward, c.id.startsWith("bounty") ? "bounty" : "contract");
+  checkAchievements();
+  store.emit();
+}
+
+// ---------- worlds ----------
+export function setWorldMeta(pid: string, meta: Partial<{ name: string; note: string; fav: boolean }>) {
+  if (!guard()) return;
+  const s = store.save;
+  s.worlds[pid] = { ...(s.worlds[pid] ?? {}), ...meta };
+  store.emit();
+}
+export function worldName(s: SaveData, p: PlanetDef) {
+  return s.worlds[p.id]?.name || p.name;
+}
+
+export function updateSettings(patch: Partial<SaveData["settings"]>) {
+  Object.assign(store.save.settings, patch);
+  store.emit();
+}
+
+// ---------- achievements ----------
+export function achContext(s: SaveData): AchCtx {
+  const tiersFound = [false, false, false, false, false, false];
+  let planets = 0;
+  let bestGrade = 0;
+  for (const f of s.log.finds) {
+    if (f[5] === 3) continue;
+    tiersFound[f[3]] = true;
+    planets++;
+  }
+  for (const sp of Object.values(s.specimens)) bestGrade = Math.max(bestGrade, sp.grade);
+  const vals = CODEX.map((c) => s.found[c.id] ?? 0);
+  const gals = getGalaxies(s.seed);
+  return {
+    codex: vals.filter((v) => v > 0).length,
+    planetCodex: CODEX.filter((c) => c.chapter === "planets" && s.found[c.id]).length,
+    anomalies: CODEX.filter((c) => c.chapter === "anomalies" && s.found[c.id]).length,
+    starsFound: CODEX.filter((c) => c.chapter === "stars" && s.found[c.id]).length,
+    systems: Object.keys(s.scanned).length,
+    planets,
+    tiersFound,
+    prismatics: Object.keys(s.prismatic).length,
+    gold: vals.filter((v) => v >= 15).length,
+    silver: vals.filter((v) => v >= 5).length,
+    unlocked: s.unlocked.length,
+    perfectTotal: s.counters.perfect,
+    bestStreak: s.counters.bestStreak,
+    dustEarned: s.log.dust.reduce((a, d) => a + (d[1] > 0 ? d[1] : 0), 0),
+    maxedUpgrades: UPGRADES.filter((u) => s.up[u.id] >= u.costs.length).length,
+    galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.systemCount).length,
+    archetypesComplete: ARCHETYPES.filter((a) => a.subtypes.every((st) => s.found[`${a.id}.${st.key}`])).length,
+    probes: s.counters.probes,
+    leadsUsed: s.counters.leadsUsed,
+    contracts: s.counters.contracts,
+    bestGrade,
+  };
+}
+
+export function checkAchievements() {
+  const s = store.save;
+  const ctx = achContext(s);
+  for (const a of ACHIEVEMENTS) {
+    if (s.ach[a.id]) continue;
+    if (a.test(ctx)) {
+      s.ach[a.id] = Date.now();
+      store.toast({ kind: "ach", title: `${a.icon} ${a.name}`, body: a.desc });
+    }
+  }
+}
+
+// ---------- sessions & play time ----------
+let lastTick = 0;
+export function startSession() {
+  const s = store.save;
+  s.sessions.push({ start: Date.now(), end: Date.now(), scans: 0, finds: 0, dust: 0 });
+  if (s.sessions.length > 400) s.sessions.splice(0, s.sessions.length - 400);
+  lastTick = Date.now();
+}
+export function tickPlay() {
+  const s = store.save;
+  const now = Date.now();
+  if (typeof document !== "undefined" && document.hidden) {
+    lastTick = now;
+    return;
+  }
+  const dt = Math.min(now - lastTick, 60_000);
+  lastTick = now;
+  s.playMs += dt;
+  const sess = s.sessions[s.sessions.length - 1];
+  if (sess) sess.end = now;
+}
+
+export function replaceSave(data: SaveData) {
+  store.save = data;
+  store.emit();
+}
+
+export { GALAXY_COUNT };

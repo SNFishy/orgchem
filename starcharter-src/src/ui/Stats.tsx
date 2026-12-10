@@ -1,0 +1,641 @@
+// The statistics centre: everything the game logs, broken down every useful way.
+import { useMemo, useState } from "react";
+import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STARS, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID } from "../gen/catalog";
+import {
+  detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems, planetCode, rarityOf, type PlanetDef,
+} from "../gen/universe";
+import { UPGRADES, UP_BY_ID } from "../game/economy";
+import { codexCount, galaxyScanned, gearOf, maskTraits, useGame, worldName } from "../game/store";
+import type { SaveData } from "../game/types";
+import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
+import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
+
+type Tab = "overview" | "discoveries" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+
+const DAY = 86400000;
+const dayStart = (t: number) => {
+  const d = new Date(t);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+};
+const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+const SOURCE_NAMES: Record<string, string> = {
+  dup: "Converted duplicates", new: "First discoveries", mastery: "Mastery rewards", contract: "Daily contracts", bounty: "Weekly bounties", survey: "Survey data",
+};
+
+function computeStats(s: SaveData) {
+  const pc = new Map<string, PlanetDef>();
+  const P = (pid: string) => {
+    let p = pc.get(pid);
+    if (!p) {
+      p = getPlanet(s.seed, pid)!;
+      pc.set(pid, p);
+    }
+    return p;
+  };
+  const finds = s.log.finds.filter((f) => f[5] !== 3);
+  const scans = s.log.scans;
+  const dust = s.log.dust;
+
+  // ---- overview ----
+  const earned = dust.filter((d) => d[1] > 0).reduce((a, d) => a + d[1], 0);
+  const spent = -dust.filter((d) => d[1] < 0).reduce((a, d) => a + d[1], 0);
+  const systems = Object.keys(s.scanned).length;
+  const days = new Set([...scans.map((x) => dayStart(x[0])), ...s.sessions.map((x) => dayStart(x.start))]);
+  const daySorted = [...days].sort((a, b) => a - b);
+  let longest = 0, run = 0, prev = -Infinity;
+  for (const d of daySorted) {
+    run = d - prev <= DAY * 1.5 ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prev = d;
+  }
+  let current = 0;
+  for (let d = dayStart(Date.now()); days.has(d); d = dayStart(d - DAY / 2)) current++;
+  const emptySystems = Object.values(s.scanned).filter((r) => Object.keys(r.seen).length === 0).length;
+
+  // ---- cumulative timelines ----
+  const cumPlanets: [number, number][] = [];
+  const cumCodex: [number, number][] = [];
+  const seenCodex = new Set<string>();
+  finds.forEach((f, i) => {
+    cumPlanets.push([f[0], i + 1]);
+    if (!seenCodex.has(f[2])) {
+      seenCodex.add(f[2]);
+      cumCodex.push([f[0], seenCodex.size]);
+    }
+  });
+  if (cumCodex.length) cumCodex.push([finds[finds.length - 1][0], seenCodex.size]);
+  const balance: [number, number][] = [];
+  let bal = 0;
+  for (const d of dust) {
+    bal += d[1];
+    balance.push([d[0], bal]);
+  }
+
+  // ---- per-day ----
+  const today = dayStart(Date.now());
+  const perDay = (arr: number[], n: number) => {
+    const out = new Array(n).fill(0);
+    for (const t of arr) {
+      const k = Math.round((today - dayStart(t)) / DAY);
+      if (k >= 0 && k < n) out[n - 1 - k]++;
+    }
+    return out;
+  };
+  const dayLabels = (n: number) => Array.from({ length: n }, (_, i) => shortDate(today - (n - 1 - i) * DAY));
+
+  // ---- discoveries ----
+  const byTier = [0, 0, 0, 0, 0, 0];
+  const byArch = new Map<string, { n: number; g: number; best: number; bestG: number }>();
+  const byStar = new Map<string, number>();
+  const byTrait = new Map<string, number>();
+  const gradeBins = new Array(10).fill(0);
+  const outcomes = [0, 0, 0];
+  for (const f of finds) {
+    byTier[f[3]]++;
+    const p = P(f[1]);
+    const a = byArch.get(p.archetype) ?? { n: 0, g: 0, best: 0, bestG: 0 };
+    a.n++;
+    a.g += f[4];
+    a.best = Math.max(a.best, f[3]);
+    a.bestG = Math.max(a.bestG, f[4]);
+    byArch.set(p.archetype, a);
+    const sys = getSystem(s.seed, p.g, p.s)!;
+    byStar.set(sys.star, (byStar.get(sys.star) ?? 0) + 1);
+    for (const t of maskTraits(f[7])) byTrait.set(t, (byTrait.get(t) ?? 0) + 1);
+    gradeBins[Math.min(9, Math.floor((f[4] - 1) / 10))]++;
+    outcomes[f[5]]++;
+  }
+  const firsts: { t: number; id: string; tier: number }[] = [];
+  const firstSeen = new Set<string>();
+  for (const f of s.log.finds) {
+    if (!firstSeen.has(f[2])) {
+      firstSeen.add(f[2]);
+      firsts.push({ t: f[0], id: f[2], tier: f[3] });
+    }
+  }
+  const topGrades = [...finds].sort((a, b) => b[4] - a[4] || b[3] - a[3]).slice(0, 10);
+  const rarest = [...finds].sort((a, b) => b[3] - a[3] || b[4] - a[4]).slice(0, 10);
+
+  // ---- scanning ----
+  const modeCounts = [0, 0, 0, 0];
+  const perScanPlanets = new Array(10).fill(0);
+  const accTrend: [number, number][] = [];
+  const rolling: [number, number][] = [];
+  let durSum = 0, durN = 0, fastestPerfect = Infinity;
+  const window: number[] = [];
+  scans.forEach((x, i) => {
+    modeCounts[x[7]]++;
+    if (x[7] !== 2) perScanPlanets[Math.min(9, x[3])]++;
+    if (x[7] === 0 && x[4] + x[5] + x[6] > 0) {
+      const acc = ((x[4] + x[5] * 0.6) / (x[4] + x[5] + x[6])) * 100;
+      accTrend.push([i, acc]);
+      window.push(acc);
+      if (window.length > 10) window.shift();
+      rolling.push([i, window.reduce((a, b) => a + b, 0) / window.length]);
+      durSum += x[8];
+      durN++;
+      if (x[6] === 0 && x[4] > 0 && x[5] === 0) fastestPerfect = Math.min(fastestPerfect, x[8]);
+    }
+  });
+  const sysTotals = Object.entries(s.scanned).map(([k, r]) => {
+    const [g, si] = k.split("-").map(Number);
+    const sys = getSystem(s.seed, g, si)!;
+    const ps = getPlanets(s.seed, sys).filter((p) => r.seen[p.p] !== undefined);
+    const score = ps.reduce((a, p) => a + Math.pow(3, rarityOf(p, maskTraits(r.seen[p.p]))), 0);
+    return { k, sys, n: ps.length, score, best: r.best };
+  });
+  const bestSystems = [...sysTotals].sort((a, b) => b.score - a.score).slice(0, 6);
+
+  // ---- economy ----
+  const bySource = new Map<string, number>();
+  const bySpend = new Map<string, number>();
+  let biggest = 0;
+  for (const d of dust) {
+    if (d[1] > 0) {
+      bySource.set(d[2], (bySource.get(d[2]) ?? 0) + d[1]);
+      biggest = Math.max(biggest, d[1]);
+    } else if (d[1] < 0) {
+      const key = d[2].startsWith("up:") ? UP_BY_ID[d[2].slice(3) as keyof typeof UP_BY_ID]?.name ?? d[2] : d[2].startsWith("hunt:") ? "Codex hunts" : d[2];
+      bySpend.set(key, (bySpend.get(key) ?? 0) - d[1]);
+    }
+  }
+  const upgradeLog = dust.filter((d) => d[2].startsWith("up:")).map((d) => ({ t: d[0], id: d[2].slice(3), cost: -d[1] }));
+  const levelAt = new Map<string, number>();
+  const upgradeTimeline = upgradeLog.map((u) => {
+    const l = (levelAt.get(u.id) ?? 0) + 1;
+    levelAt.set(u.id, l);
+    return { ...u, level: l };
+  });
+  const fragEarned = [0, 0, 0, 0, 0, 0];
+  for (const f of finds) if (f[5] === 2) fragEarned[f[3]]++;
+  const trades = dust.filter((d) => d[2].startsWith("trade:")).length;
+
+  // ---- galaxies ----
+  const gals = getGalaxies(s.seed);
+  const galRows = s.unlocked.map((gi) => {
+    const g = gals[gi];
+    const fs = finds.filter((f) => f[1].startsWith(`${gi}-`));
+    const n = galaxyScanned(s, gi);
+    return {
+      g, n, planets: fs.length, entries: new Set(fs.map((f) => f[2])).size,
+      best: fs.reduce((b, f) => Math.max(b, f[3]), -1),
+      avgGrade: fs.length ? fs.reduce((a, f) => a + f[4], 0) / fs.length : 0,
+      rarePlus: fs.filter((f) => f[3] >= 2).length,
+    };
+  });
+  const starScanned = new Map<string, number>();
+  const starPop = new Map<string, number>();
+  for (const gi of s.unlocked) {
+    for (const sys of getSystems(s.seed, gals[gi])) {
+      starPop.set(sys.star, (starPop.get(sys.star) ?? 0) + 1);
+      if (s.scanned[`${gi}-${sys.s}`]) starScanned.set(sys.star, (starScanned.get(sys.star) ?? 0) + 1);
+    }
+  }
+  const popTotal = [...starPop.values()].reduce((a, b) => a + b, 0);
+
+  // ---- physical records ----
+  const kept = finds.map((f) => P(f[1]));
+  const uniq = [...new Map(kept.map((p) => [p.id, p])).values()];
+  const rec = (label: string, fn: (p: PlanetDef) => number, show: (p: PlanetDef) => string, max = true) => {
+    if (!uniq.length) return null;
+    const p = uniq.reduce((b, x) => ((max ? fn(x) > fn(b) : fn(x) < fn(b)) ? x : b));
+    return { label, p, value: show(p) };
+  };
+  const records = [
+    rec("Largest", (p) => p.radius, (p) => `${fmt1(p.radius)} R⊕`),
+    rec("Smallest", (p) => p.radius, (p) => `${fmt1(p.radius)} R⊕`, false),
+    rec("Heaviest", (p) => p.mass, (p) => `${fmt(p.mass)} M⊕`),
+    rec("Hottest", (p) => p.temp, (p) => `${p.temp} K`),
+    rec("Coldest", (p) => p.temp, (p) => `${p.temp} K`, false),
+    rec("Most moons", (p) => p.moons.length, (p) => `${p.moons.length}`),
+    rec("Strongest gravity", (p) => p.mass / p.radius ** 2, (p) => `${fmt1(p.mass / p.radius ** 2)} g`),
+    rec("Weakest gravity", (p) => p.mass / p.radius ** 2, (p) => `${fmt1(p.mass / p.radius ** 2)} g`, false),
+    rec("Longest year", (p) => p.period, (p) => (p.period > 1000 ? `${fmt1(p.period / 365.25)} yr` : `${fmt1(p.period)} d`)),
+    rec("Shortest year", (p) => p.period, (p) => (p.period < 2 ? `${fmt1(p.period * 24)} h` : `${fmt1(p.period)} d`), false),
+    rec("Longest day", (p) => p.day, (p) => `${fmt1(p.day)} h`),
+    rec("Shortest day", (p) => p.day, (p) => `${fmt1(p.day)} h`, false),
+    rec("Widest orbit", (p) => p.orbit, (p) => `${fmt1(p.orbit)} AU`),
+    rec("Tightest orbit", (p) => p.orbit, (p) => `${p.orbit.toFixed(3)} AU`, false),
+    rec("Most tilted", (p) => Math.abs(p.tilt), (p) => `${Math.round((Math.abs(p.tilt) * 180) / Math.PI)}°`),
+  ].filter(Boolean) as { label: string; p: PlanetDef; value: string }[];
+  const tempBins = [0, 100, 200, 250, 300, 400, 600, 900, 1300, Infinity];
+  const tempHist = new Array(tempBins.length - 1).fill(0);
+  const radBins = [0, 0.5, 1, 1.5, 2, 4, 6, 9, Infinity];
+  const radHist = new Array(radBins.length - 1).fill(0);
+  const moonHist = new Array(7).fill(0);
+  let ringed = 0;
+  const atm = new Map<string, number>();
+  for (const p of uniq) {
+    tempHist[tempBins.findIndex((b, i) => p.temp >= b && p.temp < tempBins[i + 1])]++;
+    radHist[radBins.findIndex((b, i) => p.radius >= b && p.radius < radBins[i + 1])]++;
+    moonHist[Math.min(6, p.moons.length)]++;
+    if (p.rings) ringed++;
+    atm.set(p.atmosphere, (atm.get(p.atmosphere) ?? 0) + 1);
+  }
+
+  // ---- time ----
+  const heat = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  const hours = new Array(24).fill(0);
+  for (const x of scans) {
+    const d = new Date(x[0]);
+    heat[(d.getDay() + 6) % 7][d.getHours()]++;
+    hours[d.getHours()]++;
+  }
+
+  // ---- luck ----
+  const gear = gearOf(s);
+  const expected = [0, 0, 0, 0, 0, 0];
+  let expectedPrism = 0, expectedAnom = 0;
+  const findsPerGal = new Map<number, number>();
+  for (const f of finds) {
+    const g = Number(f[1].split("-")[0]);
+    findsPerGal.set(g, (findsPerGal.get(g) ?? 0) + 1);
+  }
+  for (const [gi, n] of findsPerGal) {
+    const dist = [0, 0, 0, 0, 0, 0];
+    let tot = 0, prism = 0, anom = 0;
+    for (const sys of getSystems(s.seed, gals[gi])) {
+      for (const p of detectPlanets(getPlanets(s.seed, sys), gear)) {
+        const tr = detectTraits(p, gear, 0.6);
+        dist[rarityOf(p, tr)]++;
+        tot++;
+        if (p.prismatic) prism++;
+        if (tr.some((t) => TRAIT_BY_ID[t].anomaly)) anom++;
+      }
+    }
+    if (!tot) continue;
+    for (let t = 0; t < 6; t++) expected[t] += (dist[t] / tot) * n;
+    expectedPrism += (prism / tot) * n;
+    expectedAnom += (anom / tot) * n;
+  }
+  const actualAnom = finds.filter((f) => maskTraits(f[7]).some((t) => TRAIT_BY_ID[t].anomaly)).length;
+  const rarePlusA = byTier.slice(2).reduce((a, b) => a + b, 0);
+  const rarePlusE = expected.slice(2).reduce((a, b) => a + b, 0);
+
+  return {
+    earned, spent, systems, days: days.size, longest, current, emptySystems, cumPlanets, cumCodex, balance, perDay, dayLabels,
+    finds, byTier, byArch, byStar, byTrait, gradeBins, outcomes, firsts, topGrades, rarest, P,
+    modeCounts, perScanPlanets, accTrend, rolling, avgDur: durN ? durSum / durN : 0, fastestPerfect, bestSystems,
+    bySource, bySpend, biggest, upgradeTimeline, fragEarned, trades,
+    galRows, starScanned, starPop, popTotal, records, tempHist, tempBins, radHist, radBins, moonHist, ringed, atm, uniq,
+    heat, hours, expected, expectedPrism, expectedAnom, actualAnom, rarePlusA, rarePlusE,
+  };
+}
+
+export function Stats({ onInspect }: { onInspect: (pid: string) => void }) {
+  const s = useGame();
+  const [tab, setTab] = useState<Tab>("overview");
+  const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "overview", label: "Overview" }, { id: "discoveries", label: "Discoveries" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
+    { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
+  ];
+  const dx = (t: number) => shortDate(t);
+  const tot = st.finds.length;
+  const locks = s.counters.perfect + s.counters.good + s.counters.miss;
+  return (
+    <div className="page stats-page">
+      <div className="page-head">
+        <h1>Statistics</h1>
+        <button className="btn sm" onClick={() => exportCsv(s)}>Export CSV</button>
+      </div>
+      <div className="tab-scroll"><Seg value={tab} onChange={setTab} options={tabs} /></div>
+
+      {tab === "overview" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Play time" value={dur(s.playMs)} sub={`${s.sessions.length} sessions · avg ${dur(s.playMs / Math.max(1, s.sessions.length))}`} />
+            <Stat label="Systems charted" value={fmt(st.systems)} sub={`${st.emptySystems} with no planets`} />
+            <Stat label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
+            <Stat label="Codex" value={`${codexCount(s)}/${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} accent="#7cf7c8" />
+            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(st.spent)} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
+            <Stat label="Stardust per hour" value={fmt(st.earned / Math.max(1 / 60, s.playMs / 3600000))} />
+            <Stat label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
+            <Stat label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} accent={TIERS[2].color} />
+            <Stat label="Prismatics" value={Object.keys(s.prismatic).length} accent={TIERS[5].color} />
+            <Stat label="Days played" value={st.days} sub={`streak ${st.current} · longest ${st.longest}`} />
+            <Stat label="Galaxies open" value={`${s.unlocked.length}/12`} sub={`${s.counters.warps} warps`} />
+            <Stat label="Achievements" value={Object.keys(s.ach).length} />
+          </div>
+          <div className="card">
+            <h3>Collection over time</h3>
+            <LineChart series={[{ name: "Planets catalogued", color: "#5ec8ff", points: st.cumPlanets }, { name: "Codex entries", color: "#7cf7c8", points: st.cumCodex }]} xFmt={dx} />
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Planets per day (last 30 days)</h3>
+              <Columns values={st.perDay(st.finds.map((f) => f[0]), 30)} labels={st.dayLabels(30)} />
+            </div>
+            <div className="card">
+              <h3>Rarity mix</h3>
+              <StackBar parts={TIERS.map((t) => ({ label: t.name, value: st.byTier[t.id], color: t.color }))} />
+              <div className="muted small" style={{ marginTop: 10 }}>Rarest find: {st.rarest[0] ? <button className="link" onClick={() => onInspect(st.rarest[0][1])}>{worldName(s, st.P(st.rarest[0][1]))}</button> : "none yet"}</div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "discoveries" && (
+        <>
+          <div className="stat-grid">
+            {TIERS.map((t) => <Stat key={t.id} label={t.name} value={fmt(st.byTier[t.id])} sub={pct(st.byTier[t.id], tot, 1)} accent={t.color} />)}
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>By archetype</h3>
+              <HBars rows={ARCHETYPES.filter((a) => st.byArch.has(a.id)).sort((a, b) => st.byArch.get(b.id)!.n - st.byArch.get(a.id)!.n).map((a) => {
+                const x = st.byArch.get(a.id)!;
+                return { label: <>{a.icon} {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG}`, value: x.n, color: TIERS[x.best].color };
+              })} />
+            </div>
+            <div className="card">
+              <h3>By star class</h3>
+              <HBars rows={STARS.filter((x) => st.byStar.has(x.id)).map((x) => ({ label: x.name, value: st.byStar.get(x.id)!, color: x.color }))} />
+              <h3 style={{ marginTop: 18 }}>Traits detected</h3>
+              <HBars rows={TRAITS.filter((t) => st.byTrait.has(t.id)).sort((a, b) => st.byTrait.get(b.id)! - st.byTrait.get(a.id)!).map((t) => ({ label: <>{t.icon} {t.name}</>, value: st.byTrait.get(t.id)!, color: t.anomaly ? "#ff8ad8" : "#8fb8ff", sub: pct(st.byTrait.get(t.id)!, tot, 1) }))} />
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Grade distribution</h3>
+              <Columns values={st.gradeBins} labels={st.gradeBins.map((_, i) => `${i * 10 + 1}–${i * 10 + 10}`)} color="#b27cff" />
+            </div>
+            <div className="card">
+              <h3>What happened to each find</h3>
+              <StackBar parts={[{ label: "New entries", value: st.outcomes[0], color: "#7cf7c8" }, { label: "Kept (replaced specimen)", value: st.outcomes[1], color: "#5ec8ff" }, { label: "Converted", value: st.outcomes[2], color: "#ffd36b" }]} />
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Highest-grade finds</h3>
+              <FindTable rows={st.topGrades} s={s} P={st.P} onInspect={onInspect} />
+            </div>
+            <div className="card">
+              <h3>Rarest finds</h3>
+              <FindTable rows={st.rarest} s={s} P={st.P} onInspect={onInspect} />
+            </div>
+          </div>
+          <div className="card">
+            <h3>First discoveries</h3>
+            <div className="log-table">
+              {[...st.firsts].reverse().slice(0, 40).map((f) => (
+                <div key={f.id} className="log-row"><span className="muted small">{dateTime(f.t)}</span><span>{CODEX_BY_ID[f.id]?.name ?? f.id}</span><TierBadge tier={f.tier} small /></div>
+              ))}
+              {!st.firsts.length && <div className="muted small">Nothing yet.</div>}
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "scanning" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Scans" value={fmt(s.log.scans.length)} sub={`${st.modeCounts[0]} minigame · ${st.modeCounts[1]} quick · ${st.modeCounts[2]} by probe · ${st.modeCounts[3]} rescans`} />
+            <Stat label="Lock accuracy" value={pct(s.counters.perfect + s.counters.good * 0.6, locks, 1)} sub={`${fmt(s.counters.perfect)} perfect · ${fmt(s.counters.good)} good · ${fmt(s.counters.miss)} missed`} />
+            <Stat label="Best perfect streak" value={s.counters.bestStreak} sub={`current ${s.counters.streak}`} />
+            <Stat label="Average scan time" value={st.avgDur ? `${fmt1(st.avgDur / 1000)}s` : "—"} sub={st.fastestPerfect < Infinity ? `fastest flawless ${fmt1(st.fastestPerfect / 1000)}s` : undefined} />
+            <Stat label="Probe volleys" value={s.counters.probes} />
+            <Stat label="Leads followed" value={s.counters.leadsUsed} />
+          </div>
+          <div className="card">
+            <h3>Lock breakdown</h3>
+            <StackBar parts={[{ label: "Perfect", value: s.counters.perfect, color: "#7cf7c8" }, { label: "Good", value: s.counters.good, color: "#5ec8ff" }, { label: "Missed", value: s.counters.miss, color: "#ff6b81" }]} />
+          </div>
+          <div className="card">
+            <h3>Accuracy per minigame scan</h3>
+            <LineChart series={[{ name: "Each scan", color: "#5a6c94", points: st.accTrend }, { name: "10-scan average", color: "#7cf7c8", points: st.rolling }]} xFmt={(x) => `Scan ${Math.round(x) + 1}`} yFmt={(y) => `${Math.round(y)}%`} />
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Planets detected per scan</h3>
+              <Columns values={st.perScanPlanets} labels={st.perScanPlanets.map((_, i) => (i === 9 ? "9+" : String(i)))} color="#5ec8ff" />
+            </div>
+            <div className="card">
+              <h3>Richest systems</h3>
+              <div className="log-table">
+                {st.bestSystems.map((b) => (
+                  <div key={b.k} className="log-row"><span>{b.sys.name}</span><span className="muted small">{b.n} planets</span>{b.best >= 0 ? <TierBadge tier={b.best} small /> : <span />}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "economy" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Banked" value={`✦ ${fmt(s.stardust)}`} accent="#ffd36b" />
+            <Stat label="Earned" value={fmt(st.earned)} />
+            <Stat label="Spent" value={fmt(st.spent)} />
+            <Stat label="Biggest single gain" value={fmt(st.biggest)} />
+            <Stat label="Upgrades bought" value={st.upgradeTimeline.length} sub={`of ${UPGRADES.reduce((a, u) => a + u.costs.length, 0)}`} />
+            <Stat label="Trade-ups" value={st.trades} />
+          </div>
+          <div className="card">
+            <h3>Stardust balance over time</h3>
+            <LineChart series={[{ name: "Balance", color: "#ffd36b", points: st.balance }]} xFmt={dx} step />
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Earned by source</h3>
+              <HBars rows={[...st.bySource.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: SOURCE_NAMES[k] ?? k, value: v, color: "#ffd36b", sub: pct(v, st.earned, 1) }))} />
+            </div>
+            <div className="card">
+              <h3>Spent on</h3>
+              <HBars rows={[...st.bySpend.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, value: v, color: "#b27cff", sub: pct(v, st.spent, 1) }))} />
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Fragments</h3>
+              <HBars rows={TIERS.map((t) => ({ label: t.name, value: st.fragEarned[t.id], color: t.color, right: `${s.fragments[t.id]} held · ${st.fragEarned[t.id]} earned` }))} />
+            </div>
+            <div className="card">
+              <h3>Upgrade history</h3>
+              <div className="log-table">
+                {[...st.upgradeTimeline].reverse().map((u, i) => (
+                  <div key={i} className="log-row"><span className="muted small">{dateTime(u.t)}</span><span>{UP_BY_ID[u.id as keyof typeof UP_BY_ID]?.name} → {u.level}</span><span className="muted small">✦ {fmt(u.cost)}</span></div>
+                ))}
+                {!st.upgradeTimeline.length && <div className="muted small">No upgrades yet.</div>}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "galaxies" && (
+        <>
+          <div className="card">
+            <h3>Galaxy breakdown</h3>
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>Galaxy</th><th>Charted</th><th>Planets</th><th>Entries</th><th>Rare+</th><th>Avg grade</th><th>Best</th></tr></thead>
+                <tbody>
+                  {st.galRows.map((r) => (
+                    <tr key={r.g.index}>
+                      <td><b>{r.g.name}</b><div className="muted small">Tier {r.g.tier}</div></td>
+                      <td>{fmt(r.n)} <span className="muted small">/ {fmt(r.g.systemCount)} ({pct(r.n, r.g.systemCount, 1)})</span></td>
+                      <td>{fmt(r.planets)}</td>
+                      <td>{r.entries}</td>
+                      <td>{r.rarePlus} <span className="muted small">({pct(r.rarePlus, r.planets, 1)})</span></td>
+                      <td>{r.avgGrade ? Math.round(r.avgGrade) : "—"}</td>
+                      <td>{r.best >= 0 ? <TierBadge tier={r.best} small /> : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="card">
+            <h3>Star classes: charted vs. population</h3>
+            <p className="muted small">Bars show systems you've charted; the tick shows how many you'd expect from each class if you scanned at random in your open galaxies.</p>
+            <HBars rows={STARS.filter((x) => st.starPop.has(x.id)).map((x) => ({
+              label: x.name, value: st.starScanned.get(x.id) ?? 0, color: x.color,
+              compare: (st.starPop.get(x.id)! / st.popTotal) * st.systems,
+              right: `${st.starScanned.get(x.id) ?? 0} / ${fmt(st.starPop.get(x.id)!)}`,
+            }))} />
+          </div>
+        </>
+      )}
+
+      {tab === "worlds" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Distinct worlds" value={fmt(st.uniq.length)} />
+            <Stat label="Ringed" value={fmt(st.ringed)} sub={pct(st.ringed, st.uniq.length, 1)} />
+            <Stat label="Total moons" value={fmt(st.uniq.reduce((a, p) => a + p.moons.length, 0))} />
+            <Stat label="Avg temperature" value={st.uniq.length ? `${Math.round(st.uniq.reduce((a, p) => a + p.temp, 0) / st.uniq.length)} K` : "—"} />
+          </div>
+          <div className="card">
+            <h3>Records</h3>
+            <div className="records">
+              {st.records.map((r) => (
+                <button key={r.label} className="record" onClick={() => onInspect(r.p.id)}>
+                  <span className="muted small">{r.label}</span>
+                  <b>{r.value}</b>
+                  <span className="small">{worldName(s, r.p)}</span>
+                  <span className="muted small">{ARCH_BY_ID[r.p.archetype].name}</span>
+                </button>
+              ))}
+              {!st.records.length && <div className="muted small">Scan some planets first.</div>}
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Surface temperature</h3>
+              <Columns values={st.tempHist} labels={st.tempBins.slice(0, -1).map((b, i) => (st.tempBins[i + 1] === Infinity ? `${b}+` : `${b}`))} color="#ff9a6a" fmtV={(v) => `${v} worlds`} />
+              <div className="muted small">Kelvin</div>
+            </div>
+            <div className="card">
+              <h3>Radius</h3>
+              <Columns values={st.radHist} labels={st.radBins.slice(0, -1).map((b, i) => (st.radBins[i + 1] === Infinity ? `${b}+` : `${b}`))} color="#5ec8ff" fmtV={(v) => `${v} worlds`} />
+              <div className="muted small">Earth radii</div>
+            </div>
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Moons per world</h3>
+              <Columns values={st.moonHist} labels={["0", "1", "2", "3", "4", "5", "6+"]} color="#c8c2b8" />
+            </div>
+            <div className="card">
+              <h3>Atmospheres</h3>
+              <HBars rows={[...st.atm.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => ({ label: k, value: v, color: "#8fd0ff" }))} />
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "time" && (
+        <>
+          <div className="card">
+            <h3>When you scan</h3>
+            <Heatmap grid={st.heat} rowLabels={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]} colLabels={Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))} />
+          </div>
+          <div className="two-col">
+            <div className="card">
+              <h3>Scans per day (last 60 days)</h3>
+              <Columns values={st.perDay(s.log.scans.map((x) => x[0]), 60)} labels={st.dayLabels(60)} color="#7cf7c8" />
+            </div>
+            <div className="card">
+              <h3>Scans by hour of day</h3>
+              <Columns values={st.hours} labels={st.hours.map((_, i) => String(i))} color="#b27cff" />
+            </div>
+          </div>
+          <div className="card">
+            <h3>Recent sessions</h3>
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>Started</th><th>Length</th><th>Scans</th><th>Planets</th><th>Stardust</th></tr></thead>
+                <tbody>
+                  {[...s.sessions].reverse().slice(0, 25).map((x, i) => (
+                    <tr key={i}><td>{dateTime(x.start)}</td><td>{dur(x.end - x.start)}</td><td>{x.scans}</td><td>{x.finds}</td><td>{fmt(x.dust)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === "luck" && (
+        <>
+          <div className="stat-grid">
+            <Stat label="Luck index" value={st.rarePlusE > 0.5 ? `${(st.rarePlusA / st.rarePlusE).toFixed(2)}×` : "—"} sub="Rare+ finds vs expected with your gear" accent="#7cf7c8" />
+            <Stat label="Rare+ found" value={fmt(st.rarePlusA)} sub={`expected ≈ ${fmt1(st.rarePlusE)}`} />
+            <Stat label="Prismatics" value={Object.keys(s.prismatic).length} sub={`expected ≈ ${fmt1(st.expectedPrism)}`} accent={TIERS[5].color} />
+            <Stat label="Planets with anomalies" value={st.actualAnom} sub={`expected ≈ ${fmt1(st.expectedAnom)}`} />
+          </div>
+          <div className="card">
+            <h3>Rarity: actual vs expected</h3>
+            <p className="muted small">Expected counts come from every detectable planet in the galaxies where you found yours, using your current gear. The tick is what an average surveyor would have found.</p>
+            <HBars rows={TIERS.map((t) => ({ label: t.name, value: st.byTier[t.id], compare: st.expected[t.id], color: t.color, right: `${st.byTier[t.id]} vs ${fmt1(st.expected[t.id])}` }))} />
+          </div>
+          <div className="card">
+            <h3>Still out there</h3>
+            <p className="muted small">Codex entries you haven't found, by rarity.</p>
+            <HBars rows={TIERS.map((t) => {
+              const missing = CODEX.filter((e) => e.tier === t.id && !s.found[e.id]).length;
+              return { label: t.name, value: missing, color: t.color };
+            })} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function FindTable({ rows, s, P, onInspect }: { rows: SaveData["log"]["finds"]; s: SaveData; P: (pid: string) => PlanetDef; onInspect: (pid: string) => void }) {
+  if (!rows.length) return <div className="muted small">Nothing yet.</div>;
+  return (
+    <div className="log-table">
+      {rows.map((f, i) => (
+        <button key={i} className="log-row" onClick={() => onInspect(f[1])}>
+          <span>{worldName(s, P(f[1]))}</span>
+          <span className="muted small">{CODEX_BY_ID[f[2]]?.name} · G{f[4]}</span>
+          <TierBadge tier={f[3]} small />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function exportCsv(s: SaveData) {
+  const outcome = ["new entry", "kept (replaced)", "converted", "trait update"];
+  const lines = [["time", "planet", "code", "codex entry", "rarity", "grade", "outcome", "stardust", "traits", "galaxy", "system", "star", "archetype", "radius", "temp_K", "moons"].join(",")];
+  const gals = getGalaxies(s.seed);
+  for (const f of s.log.finds) {
+    const p = getPlanet(s.seed, f[1]);
+    if (!p) continue;
+    const sys = getSystem(s.seed, p.g, p.s)!;
+    const row = [new Date(f[0]).toISOString(), worldName(s, p), planetCode(p), CODEX_BY_ID[f[2]]?.name ?? f[2], TIERS[f[3]].name, f[4], outcome[f[5]], f[6], maskTraits(f[7]).map((t) => TRAIT_BY_ID[t].name).join("; "), gals[p.g].name, sys.name, STAR_BY_ID[sys.star].name, p.archetype, p.radius.toFixed(2), p.temp, p.moons.length];
+    lines.push(row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `star-charter-discoveries-${dateStr(Date.now()).replace(/\s/g, "-")}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
