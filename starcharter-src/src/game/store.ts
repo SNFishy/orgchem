@@ -1,7 +1,7 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
 import { useSyncExternalStore } from "react";
-import { newUniverseSeed } from "../gen/rng";
+import { hash32, newUniverseSeed } from "../gen/rng";
 import {
   ARCHETYPES, CODEX, CODEX_BY_ID, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, pointsToTier,
   type ArchetypeId, type Tier, type TraitId,
@@ -15,6 +15,10 @@ import {
   masteryLevel, masteryReward, newDust, weekKey, type AchCtx, type UpId,
 } from "./economy";
 import { SAVE_VERSION, type PendingFind, type PendingScan, type SaveData, type Spec } from "./types";
+
+// Converted duplicates sometimes leave a fragment; rarer ones more often.
+const FRAG_CHANCE = [0.15, 0.25, 0.4, 0.6, 1, 1];
+const fragDrop = (tier: number, pid: string, salt: number) => (hash32(pid, "frag", salt) % 1000) / 1000 < FRAG_CHANCE[tier];
 
 // ---------- trait masks ----------
 const TRAIT_IDX = Object.fromEntries(TRAITS.map((t, i) => [t.id, i])) as Record<TraitId, number>;
@@ -361,13 +365,13 @@ export function commitPending(): { dust: number; newEntries: number } {
       // old specimen is converted
       d = dupDust(spec.tier, s.up.cargo);
       dust(d, "dup");
-      s.fragments[spec.tier]++;
+      if (fragDrop(spec.tier, spec.pid, pend.id)) s.fragments[spec.tier]++;
       s.specimens[p.codexId] = make();
       outcome = 1;
     } else {
       d = dupDust(f.tier, s.up.cargo);
       dust(d, "dup");
-      s.fragments[f.tier]++;
+      if (fragDrop(f.tier, f.pid, pend.id)) s.fragments[f.tier]++;
       outcome = 2;
     }
     s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, outcome, d, mask, Math.round(f.quality * 100), pend.id]);

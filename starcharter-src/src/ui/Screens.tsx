@@ -76,7 +76,7 @@ export function Exchange({ huntFor, onGoto }: { huntFor: string | null; onGoto: 
         <h1>Exchange</h1>
         <div className="dust-big">✦ {fmt(s.stardust)}</div>
       </div>
-      <p className="muted lead">Every duplicate you convert leaves a fragment of its rarity. Trade fragments and Stardust for leads: marked systems that hold what you're after.</p>
+      <p className="muted lead">Converted duplicates sometimes leave a fragment of their rarity (rarer ones more often). Trade fragments and Stardust for leads: marked systems that hold what you're after.</p>
       {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
       <section className="card">
         <h3>Trade-up</h3>

@@ -5,6 +5,6 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   base: "./",
   plugins: [react()],
-  build: { outDir: "../starcharter", emptyOutDir: true, chunkSizeWarningLimit: 900 },
+  build: { outDir: "../starcharter", emptyOutDir: true, chunkSizeWarningLimit: 1200 },
   test: { globals: true },
 });

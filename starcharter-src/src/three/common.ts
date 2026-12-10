@@ -81,7 +81,7 @@ export function ringPointsMaterial(opts: { scale?: number; pulse?: boolean } = {
         vColor = color;
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         float p = 1.0 + uPulse * 0.25 * sin(uTime * 4.0);
-        gl_PointSize = clamp(size * p * uPixel * (uScale / -mv.z), 6.0 * uPixel, 54.0 * uPixel);
+        gl_PointSize = clamp(size * p * uPixel * (uScale / -mv.z), 9.0 * uPixel, 30.0 * uPixel);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `

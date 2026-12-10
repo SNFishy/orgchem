@@ -19,8 +19,9 @@ export function Reveal({ onReveal, onClose, onInspect }: { onReveal: (pid: strin
     if (!pend) return;
     if (shown >= finds.length) return;
     const f = finds[shown];
-    const big = f.isNew || f.tier >= 3;
-    const delay = reduced ? 120 : shown === 0 ? 500 : big ? 1100 : 520;
+    const p0 = getPlanet(s.seed, f.pid)!;
+    const big = f.tier >= 2 || p0.prismatic || f.traits.some((t) => TRAIT_BY_ID[t].anomaly) || (f.isNew && finds.filter((x) => x.isNew).indexOf(f) === 0 && Object.keys(s.found).length < 3);
+    const delay = reduced ? 120 : shown === 0 ? 500 : big ? 900 : 420;
     const t = setTimeout(() => {
       const p = getPlanet(s.seed, f.pid)!;
       onReveal(f.pid, f.tier, s.worlds[f.pid]?.name || p.name);

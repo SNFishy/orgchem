@@ -1,5 +1,18 @@
 // Small hand-rolled SVG charts with hover readouts.
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+
+function useWidth(ref: React.RefObject<HTMLElement | null>, fallback = 640) {
+  const [w, setW] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setW(Math.max(200, Math.round(el.clientWidth))));
+    ro.observe(el);
+    setW(Math.max(200, Math.round(el.clientWidth)));
+    return () => ro.disconnect();
+  }, []);
+  return w;
+}
 
 export interface Series {
   name: string;
@@ -18,9 +31,9 @@ function niceMax(v: number) {
 export function LineChart({ series, height = 200, xFmt, yFmt, step }: { series: Series[]; height?: number; xFmt: (x: number) => string; yFmt?: (y: number) => string; step?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [hx, setHx] = useState<number | null>(null);
-  const W = 640, H = height, L = 44, R = 12, T = 12, B = 26;
+  const W = useWidth(ref), H = height, L = 48, R = 12, T = 12, B = 26;
   const all = series.flatMap((s) => s.points);
-  if (all.length < 2) return <div className="chart-empty">Not enough data yet. Keep exploring.</div>;
+  if (all.length < 2) return <div className="chart" ref={ref}><div className="chart-empty">Not enough data yet. Keep exploring.</div></div>;
   const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]));
   const yMin = Math.min(0, ...all.map((p) => p[1]));
   const yMax = niceMax(Math.max(...all.map((p) => p[1])));
@@ -45,7 +58,7 @@ export function LineChart({ series, height = 200, xFmt, yFmt, step }: { series: 
   }) : null;
   return (
     <div className="chart" ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" onMouseMove={(e) => {
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} onMouseMove={(e) => {
         const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * W;
         setHx(x0 + ((x - L) / (W - L - R)) * (x1 - x0));
@@ -60,7 +73,7 @@ export function LineChart({ series, height = 200, xFmt, yFmt, step }: { series: 
         {series.map((s) => (
           <g key={s.name}>
             {!s.dashed && series.length === 1 && <path d={`${path(s.points)}V${sy(yMin)}H${sx(s.points[0][0])}Z`} fill={s.color} opacity={0.12} />}
-            <path d={path(s.points)} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? "5 4" : undefined} vectorEffect="non-scaling-stroke" />
+            <path d={path(s.points)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeDasharray={s.dashed ? "5 4" : undefined} />
           </g>
         ))}
         {hx !== null && hx >= x0 && hx <= x1 && <line x1={sx(hx)} x2={sx(hx)} y1={T} y2={H - B} className="cursor" />}

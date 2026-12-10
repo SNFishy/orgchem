@@ -169,6 +169,7 @@ function computeStats(s: SaveData) {
   });
   const fragEarned = [0, 0, 0, 0, 0, 0];
   for (const f of finds) if (f[5] === 2) fragEarned[f[3]]++;
+  // (counts duplicates converted per rarity; fragments drop from a share of them)
   const trades = dust.filter((d) => d[2].startsWith("trade:")).length;
 
   // ---- galaxies ----
@@ -310,7 +311,7 @@ export function Stats({ onInspect }: { onInspect: (pid: string) => void }) {
             <Stat label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
             <Stat label="Codex" value={`${codexCount(s)}/${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} accent="#7cf7c8" />
             <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(st.spent)} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
-            <Stat label="Stardust per hour" value={fmt(st.earned / Math.max(1 / 60, s.playMs / 3600000))} />
+            <Stat label="Stardust per hour" value={s.playMs > 5 * 60000 ? fmt(st.earned / (s.playMs / 3600000)) : "—"} sub={s.playMs > 5 * 60000 ? undefined : "after 5 minutes of play"} />
             <Stat label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
             <Stat label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} accent={TIERS[2].color} />
             <Stat label="Prismatics" value={Object.keys(s.prismatic).length} accent={TIERS[5].color} />
@@ -346,7 +347,7 @@ export function Stats({ onInspect }: { onInspect: (pid: string) => void }) {
               <h3>By archetype</h3>
               <HBars rows={ARCHETYPES.filter((a) => st.byArch.has(a.id)).sort((a, b) => st.byArch.get(b.id)!.n - st.byArch.get(a.id)!.n).map((a) => {
                 const x = st.byArch.get(a.id)!;
-                return { label: <>{a.icon} {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG}`, value: x.n, color: TIERS[x.best].color };
+                return { label: <>{a.icon} {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG} · best ${TIERS[x.best].name}`, value: x.n, color: "#5ec8ff" };
               })} />
             </div>
             <div className="card">
@@ -449,8 +450,8 @@ export function Stats({ onInspect }: { onInspect: (pid: string) => void }) {
           </div>
           <div className="two-col">
             <div className="card">
-              <h3>Fragments</h3>
-              <HBars rows={TIERS.map((t) => ({ label: t.name, value: st.fragEarned[t.id], color: t.color, right: `${s.fragments[t.id]} held · ${st.fragEarned[t.id]} earned` }))} />
+              <h3>Duplicates converted and fragments held</h3>
+              <HBars rows={TIERS.map((t) => ({ label: t.name, value: st.fragEarned[t.id], color: t.color, right: `${s.fragments[t.id]} held · ${st.fragEarned[t.id]} converted` }))} />
             </div>
             <div className="card">
               <h3>Upgrade history</h3>

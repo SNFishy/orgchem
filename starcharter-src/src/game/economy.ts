@@ -12,13 +12,13 @@ export interface Upgrade {
   levelText: (lvl: number) => string;
 }
 export const UPGRADES: Upgrade[] = [
-  { id: "scanner", name: "Scanner array", icon: "📡", costs: [80, 180, 380, 700, 1200, 2000, 3300, 5200], blurb: "Picks up fainter planets. Rare worlds give off the faintest signals.", levelText: (l) => `Detects signals down to ${Math.round((0.5 + 0.07 * l) * 100)}% faintness` },
-  { id: "lens", name: "Resolution lens", icon: "🔭", costs: [60, 150, 320, 650, 1200, 2100], blurb: "Sharper readings raise every planet's specimen grade.", levelText: (l) => `+${(l * 2.6).toFixed(1)} grade on every scan` },
-  { id: "deep", name: "Deep-field sensor", icon: "🛰️", costs: [120, 320, 700, 1400, 2600], blurb: "Detects traits. Anomalies cannot be detected at all until level 1.", levelText: (l) => (l === 0 ? "Common traits only, no anomalies" : `Trait sensitivity ${Math.round((0.3 + 0.14 * l) * 100)}%, anomalies on`) },
-  { id: "warp", name: "Warp drive", icon: "🌀", costs: [150, 400, 900, 1700, 3000, 5000], blurb: "Each level reaches one tier further along the warp routes.", levelText: (l) => `Reaches tier ${l} galaxies` },
-  { id: "telescope", name: "Long-range telescope", icon: "🔍", costs: [100, 300, 800, 1800], blurb: "Read a system before you scan it.", levelText: (l) => ["Nothing before scanning", "Shows planet count", "Shows best rarity", "Flags new Codex entries", "Marks rarity on the map"][l] },
-  { id: "probes", name: "Survey probes", icon: "🚀", costs: [200, 500, 1100, 2200, 4000], blurb: "Quick-scan nearby systems at the same time as your target.", levelText: (l) => (l === 0 ? "No probes" : `${l} extra system${l > 1 ? "s" : ""} per probe launch`) },
-  { id: "cargo", name: "Cargo hold", icon: "📦", costs: [150, 450, 1100, 2400], blurb: "More Stardust from every converted duplicate.", levelText: (l) => `+${l * 15}% Stardust from duplicates` },
+  { id: "scanner", name: "Scanner array", icon: "📡", costs: [100, 250, 600, 1200, 2200, 3800, 6000, 9500], blurb: "Picks up fainter planets. Rare worlds give off the faintest signals.", levelText: (l) => `Detects signals down to ${Math.round((0.5 + 0.07 * l) * 100)}% faintness` },
+  { id: "lens", name: "Resolution lens", icon: "🔭", costs: [80, 220, 500, 1000, 1900, 3400], blurb: "Sharper readings raise every planet's specimen grade.", levelText: (l) => `+${(l * 2.6).toFixed(1)} grade on every scan` },
+  { id: "deep", name: "Deep-field sensor", icon: "🛰️", costs: [150, 450, 1000, 2000, 3800], blurb: "Detects traits. Anomalies cannot be detected at all until level 1.", levelText: (l) => (l === 0 ? "Common traits only, no anomalies" : `Trait sensitivity ${Math.round((0.3 + 0.14 * l) * 100)}%, anomalies on`) },
+  { id: "warp", name: "Warp drive", icon: "🌀", costs: [200, 600, 1400, 2800, 5000, 8500], blurb: "Each level reaches one tier further along the warp routes.", levelText: (l) => `Reaches tier ${l} galaxies` },
+  { id: "telescope", name: "Long-range telescope", icon: "🔍", costs: [120, 400, 1100, 2500], blurb: "Read a system before you scan it.", levelText: (l) => ["Nothing before scanning", "Shows planet count", "Shows best rarity", "Flags new Codex entries", "Marks rarity on the map"][l] },
+  { id: "probes", name: "Survey probes", icon: "🚀", costs: [300, 800, 1800, 3600, 6500], blurb: "Quick-scan nearby systems at the same time as your target.", levelText: (l) => (l === 0 ? "No probes" : `${l} extra system${l > 1 ? "s" : ""} per probe launch`) },
+  { id: "cargo", name: "Cargo hold", icon: "📦", costs: [200, 650, 1600, 3500], blurb: "More Stardust from every converted duplicate.", levelText: (l) => `+${l * 15}% Stardust from duplicates` },
 ];
 export const UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<UpId, Upgrade>;
 
@@ -29,7 +29,7 @@ export const dupDust = (tier: number, cargo: number) => Math.round(TIERS[tier].d
 export const newDust = (tier: number) => 10 * (tier + 1) + (tier >= 3 ? 40 * (tier - 2) : 0);
 export const MASTERY = [1, 5, 15];
 export const masteryLevel = (n: number) => (n >= 15 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0);
-export const masteryReward = (lvl: number, tier: number) => (lvl === 2 ? 50 : lvl === 3 ? 150 : 0) * (tier + 1);
+export const masteryReward = (lvl: number, tier: number) => (lvl === 2 ? 25 : lvl === 3 ? 80 : 0) * (tier + 1);
 
 // ---------- contracts ----------
 export type ContractKind = "scan" | "tier" | "arch" | "perfect" | "galaxy" | "trait" | "star";

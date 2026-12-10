@@ -123,11 +123,19 @@ export class MapEngine {
     this.labels.remove();
   }
 
+  private insetRight = 0;
+  setInset(px: number) {
+    this.insetRight = px;
+    this.resize();
+  }
   resize() {
     const w = this.host.clientWidth || 1;
     const h = this.host.clientHeight || 1;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    if (this.insetRight > 0 && w > 820) this.camera.setViewOffset(w, h, this.insetRight / 2, 0, w, h);
+    else if (w <= 820) this.camera.setViewOffset(w, h, 0, h * 0.2, w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
 
@@ -300,7 +308,7 @@ export class MapEngine {
       const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
       const core = new THREE.Color(g.core), arm = new THREE.Color(g.arm), dust = new THREE.Color(g.dust);
       const c = new THREE.Color();
-      const sc = g.scale / 100;
+      const sc = (g.scale / 100) * 2.3;
       for (let i = 0; i < n; i++) {
         const p = shapePoint(g, r, 1.2);
         pos.set([p[0] * sc, p[1] * sc, p[2] * sc], i * 3);
@@ -315,13 +323,13 @@ export class MapEngine {
       geo.setAttribute("size", new THREE.BufferAttribute(size, 1));
       const mat = softPointsMaterial({ alpha: open ? 0.9 : reachable ? 0.45 : 0.18, bright: open ? 1 : 0.55, scale: 900 });
       grp.add(new THREE.Points(geo, mat));
-      grp.add(glowSprite(g.core, g.scale * 0.7, open ? 0.85 : 0.3));
+      grp.add(glowSprite(g.core, g.scale * 1.5, open ? 0.85 : 0.3));
       this.root.add(grp);
       const spin = 0.02 + (g.seed % 10) / 400;
       this.tickers.push((dt) => (grp.children[0].rotation.y += spin * dt));
       const p = new THREE.Vector3(...g.pos);
-      this.pickables.push({ pos: p, id: g.index, r: 30 });
-      const lbl = this.addLabel(g.name, p.clone().add(new THREE.Vector3(0, -g.scale * 0.55, 0)), `galaxy ${open ? "open" : reachable ? "reachable" : "locked"} ${g.index === current ? "current" : ""}`);
+      this.pickables.push({ pos: p, id: g.index, r: 40 });
+      const lbl = this.addLabel(g.name, p.clone().add(new THREE.Vector3(0, -g.scale * 1.15, 0)), `galaxy ${open ? "open" : reachable ? "reachable" : "locked"} ${g.index === current ? "current" : ""}`);
       lbl.dataset.tier = String(g.tier);
     }
     // warp routes
@@ -345,7 +353,7 @@ export class MapEngine {
     this.controls.minDistance = 120;
     this.controls.maxDistance = 3800;
     this.controls.autoRotate = false;
-    this.flyTo(c.clone().add(new THREE.Vector3(420, 900, 1500)), new THREE.Vector3(c.x * 0.5 + 300, 0, c.z * 0.5), 1.4);
+    this.flyTo(c.clone().add(new THREE.Vector3(260, 620, 980)), c.clone(), 1.4);
   }
 
   // ---------- galaxy ----------
@@ -374,7 +382,7 @@ export class MapEngine {
     dg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     dg.setAttribute("color", new THREE.BufferAttribute(col, 3));
     dg.setAttribute("size", new THREE.BufferAttribute(size, 1));
-    const dustPts = new THREE.Points(dg, softPointsMaterial({ alpha: 0.32, bright: 0.55, scale: 260, maxSize: 40 }));
+    const dustPts = new THREE.Points(dg, softPointsMaterial({ alpha: 0.4, bright: 0.7, scale: 260, maxSize: 40 }));
     this.root.add(dustPts);
     this.root.add(glowSprite(g.core, g.shape === "ring" ? 30 : 70, 0.9));
     this.root.add(glowSprite("#ffffff", 14, 0.8));
@@ -395,7 +403,7 @@ export class MapEngine {
     sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
     sg.setAttribute("color", new THREE.BufferAttribute(sc, 3));
     sg.setAttribute("size", new THREE.BufferAttribute(ss, 1));
-    this.root.add(new THREE.Points(sg, softPointsMaterial({ alpha: 1, bright: 1.25, scale: 220, maxSize: 30 })));
+    this.root.add(new THREE.Points(sg, softPointsMaterial({ alpha: 1, bright: 1.7, scale: 260, maxSize: 34 })));
 
     this.setMarks(marks);
     this.select(selected);
@@ -438,8 +446,8 @@ export class MapEngine {
       grp.add(pts);
       if (pulse) this.tickers.push((_, t) => (mat.uniforms.uTime.value = t));
     };
-    build(marks.filter((m) => m.tier >= 0 && !m.lead), (m) => TIERS[m.tier].color, 7, false);
-    build(marks.filter((m) => m.tier === -1 && !m.lead && m.previewTier === undefined), () => "#4a5878", 6, false);
+    build(marks.filter((m) => m.tier >= 0 && !m.lead), (m) => TIERS[m.tier].color, 10, false);
+    build(marks.filter((m) => m.tier === -1 && !m.lead && m.previewTier === undefined), () => "#5a6c94", 8, false);
     build(marks.filter((m) => m.previewTier !== undefined && m.previewTier !== null && m.previewTier >= 2 && !m.lead), (m) => TIERS[m.previewTier!].color + "", 5, false);
     build(marks.filter((m) => m.lead), () => "#ffffff", 12, true);
     for (const m of marks.filter((x) => x.lead)) this.addLabel("Lead", new THREE.Vector3(...systems[m.s].pos), "lead", true);
@@ -588,7 +596,7 @@ export class MapEngine {
     this.controls.enablePan = false;
     this.controls.minDistance = 4;
     this.controls.maxDistance = Math.max(60, maxR * 3.5);
-    const d = Math.max(22, maxR * 1.55);
+    const d = Math.max(22, maxR * 1.55) * (this.camera.aspect < 1 ? Math.min(2.2, 1 / this.camera.aspect) : 1);
     this.camera.position.set(0, d * 2, d * 3.2);
     this.controls.target.set(0, 0, 0);
     this.flyTo(new THREE.Vector3(0, d * 0.6, d * 1.15), new THREE.Vector3(0, 0, 0), 1.3);

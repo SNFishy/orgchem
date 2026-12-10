@@ -35,7 +35,9 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
   useEffect(() => {
     const e = new MapEngine(host.current!, s.seed, pickQuality(s.settings.quality));
     engine.current = e;
+    (window as unknown as { __scEngine?: MapEngine }).__scEngine = e;
     e.setReducedMotion(s.settings.reducedMotion);
+    e.setInset(400);
     return () => {
       e.dispose();
       engine.current = null;
@@ -339,11 +341,8 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       {hover && <div className="map-tip" style={{ transform: `translate(${hover.x + 14}px, ${hover.y + 10}px)` }}>{hover.text}</div>}
       <div className="map-top">
         {crumbs}
-        <div className="map-top-right">
-          <span className="pill">{codexCount(s)} / {CODEX.length} Codex</span>
-        </div>
       </div>
-      <aside className={`map-panel ${sheetOpen ? "open" : "closed"}`}>
+      <aside className={`map-panel ${sheetOpen ? "open" : "closed"} ${layer.kind === "galaxy" && selected !== null ? "has-sel" : ""}`}>
         <button className="sheet-grip" onClick={() => setSheetOpen((o) => !o)} aria-label="Toggle panel"><span /></button>
         <div className="map-panel-inner">{panel}</div>
       </aside>

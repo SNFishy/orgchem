@@ -9,6 +9,8 @@ import { Stats } from "./ui/Stats";
 import { Inspector } from "./ui/Inspector";
 import { Modal, fmt } from "./ui/common";
 import { ACHIEVEMENTS } from "./game/economy";
+import * as actions from "./game/store";
+import * as universe from "./gen/universe";
 
 type Tab = "map" | "atlas" | "exchange" | "shipyard" | "goals" | "stats" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
@@ -20,6 +22,8 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
+
+(window as unknown as { __sc?: unknown }).__sc = { store, actions, universe };
 
 export function App() {
   const [ready, setReady] = useState(false);
