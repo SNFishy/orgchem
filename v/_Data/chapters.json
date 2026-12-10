@@ -11,7 +11,7 @@
   "equations": 13,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "2": {
   "title": "Polar Covalent Bonds; Acids and Bases",
@@ -25,7 +25,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "3": {
   "title": "Organic Compounds: Alkanes and Their Stereochemistry",
@@ -39,7 +39,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "4": {
   "title": "Organic Compounds: Cycloalkanes and Their Stereochemistry",
@@ -53,7 +53,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "5": {
   "title": "Stereochemistry at Tetrahedral Centers",
@@ -67,7 +67,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "6": {
   "title": "An Overview of Organic Reactions",
@@ -81,7 +81,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "7": {
   "title": "Alkenes: Structure and Reactivity",
@@ -95,7 +95,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "8": {
   "title": "Alkenes: Reactions and Synthesis",
@@ -109,7 +109,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "9": {
   "title": "Alkynes: An Introduction to Organic Synthesis",
@@ -123,7 +123,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "10": {
   "title": "Organohalides",
@@ -137,7 +137,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "11": {
   "title": "Reactions of Alkyl Halides: Nucleophilic Substitutions and Eliminations",
@@ -151,7 +151,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "12": {
   "title": "Structure Determination: Mass Spectrometry and Infrared Spectroscopy",
@@ -165,7 +165,7 @@
   "equations": 14,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "13": {
   "title": "Structure Determination: Nuclear Magnetic Resonance Spectroscopy",
@@ -179,7 +179,7 @@
   "equations": 14,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "14": {
   "title": "Conjugated Compounds and Ultraviolet Spectroscopy",
@@ -193,7 +193,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "15": {
   "title": "Benzene and Aromaticity",
@@ -207,7 +207,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "16": {
   "title": "Chemistry of Benzene: Electrophilic Aromatic Substitution",
@@ -221,7 +221,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "17": {
   "title": "Alcohols and Phenols",
@@ -235,7 +235,7 @@
   "equations": 13,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "18": {
   "title": "Ethers and Epoxides; Thiols and Sulfides",
@@ -249,7 +249,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "19": {
   "title": "Aldehydes and Ketones: Nucleophilic Addition Reactions",
@@ -263,7 +263,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "20": {
   "title": "Carboxylic Acids and Nitriles",
@@ -277,7 +277,7 @@
   "equations": 13,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "21": {
   "title": "Carboxylic Acid Derivatives: Nucleophilic Acyl Substitution Reactions",
@@ -291,7 +291,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "22": {
   "title": "Carbonyl Alpha-Substitution Reactions",
@@ -305,7 +305,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "23": {
   "title": "Carbonyl Condensation Reactions",
@@ -319,7 +319,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "24": {
   "title": "Amines and Heterocycles",
@@ -333,7 +333,7 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "25": {
   "title": "Biomolecules: Carbohydrates",
@@ -347,7 +347,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "26": {
   "title": "Biomolecules: Amino Acids, Peptides, and Proteins",
@@ -361,7 +361,7 @@
   "equations": 12,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "27": {
   "title": "Biomolecules: Lipids",
@@ -375,7 +375,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "28": {
   "title": "Biomolecules: Nucleic Acids",
@@ -389,7 +389,7 @@
   "equations": 9,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "29": {
   "title": "The Organic Chemistry of Metabolic Pathways",
@@ -403,7 +403,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "30": {
   "title": "Orbitals and Organic Chemistry: Pericyclic Reactions",
@@ -417,7 +417,7 @@
   "equations": 10,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  },
  "31": {
   "title": "Synthetic Polymers",
@@ -431,6 +431,6 @@
   "equations": 11,
   "paper": true,
   "simple": true,
-  "built": "2026-12-10 1158"
+  "built": "2026-12-10 2322"
  }
 }

@@ -108,7 +108,6 @@ R({
   read(P) { return `<span>${P.m === "glc_b" ? "<b>β</b>: C1–OH equatorial" : "<b>α</b>: C1–OH axial"}</span><span>equilibrium ≈ <b>37 α : 63 β</b></span>`; }
 });
 
-
 // ================================================================ website additions: shapes, forces, IR and more
 {
 const V = H.V, K = 0.36, DG = Math.PI / 180, LPC = "#a78bfa";

@@ -657,7 +657,6 @@ R({
   read(P, t, S) { return `<span><b>${S.stage}</b></span>${(S.d || []).map(([l, d]) => `<span>${l} <b>${d.toFixed(2)} Å</b></span>`).join("")}`; }
 });
 
-
 // ================================================================ website additions: more mechanisms (OCR A level)
 {
 // ---------------------------------------------------------------- nitration / Friedel–Crafts acylation of benzene
