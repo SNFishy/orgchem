@@ -1,0 +1,7 @@
+.pe-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.pe .qf-n { min-width: 30px; height: 26px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--background-modifier-border); background: transparent; cursor: pointer; font-size: .8em; color: var(--text-muted); }
+.pe .qf-n.is-done { background: rgba(45,212,191,.18); color: #2dd4bf; border-color: transparent; }
+.pe .qf-n.is-part { background: rgba(245,197,66,.16); color: var(--oc-gold, #f5c542); border-color: transparent; }
+.pe .qf-n.is-cur { outline: 2px solid var(--oc-gold, #f5c542); color: var(--text-normal); }
+.pe-sec { cursor: pointer; font-size: .82em; }
+.pe-ims { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; } .pe-ims img { max-height: 140px; background: #fff; border-radius: 8px; padding: 4px; }

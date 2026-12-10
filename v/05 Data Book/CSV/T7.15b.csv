@@ -1,0 +1,45 @@
+part,Code or value,Meaning
+3-core flex colour code (international),brown,live
+3-core flex colour code (international),blue,neutral
+3-core flex colour code (international),yellow/green,earth
+3-core flex colour code (old British standard),red,live
+3-core flex colour code (old British standard),black,neutral
+3-core flex colour code (old British standard),green (sometimes brown),earth
+resistor code: 1st letter (position of decimal point),R,ohms
+resistor code: 1st letter (position of decimal point),K,kilohms
+resistor code: 1st letter (position of decimal point),M,megohms
+resistor code: 2nd letter (tolerance),F,± 1%
+resistor code: 2nd letter (tolerance),G,± 2%
+resistor code: 2nd letter (tolerance),J,± 5%
+resistor code: 2nd letter (tolerance),K,± 10%
+resistor code: 2nd letter (tolerance),M,± 20%
+resistor code example,1R0M,1.0 ohm ± 20%
+resistor code example,100K0K,100 kohm ± 10%
+resistor code example,6K8G,6.8 kohm ± 2%
+resistor code example,4R7J,4.7 ohm ± 5%
+resistor code example,4M7F,4.7 Mohm ± 1%
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),10,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),11,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),12,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),13,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),15,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),16,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),18,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),20,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),22,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),24,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),27,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),30,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),33,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),36,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),39,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),43,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),47,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),51,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),56,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),62,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),68,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),75,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),82,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),91,tolerance range (bold/normal/italic typeface) not recoverable from OCR
+preferred values for resistors (repeated each decade from 0.22 ohm to 22 Mohm),100,tolerance range (bold/normal/italic typeface) not recoverable from OCR

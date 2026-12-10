@@ -1,0 +1,2 @@
+.m3-mini{border-radius:14px;overflow:hidden;border:1px solid var(--background-modifier-border);background:#10131b}
+.m3-mini-hint{position:absolute;left:10px;bottom:8px;font-size:.72em;color:rgba(255,255,255,.45);pointer-events:none}

@@ -1,0 +1,449 @@
+[
+ {
+  "code": "OC01",
+  "paper": "01 Chapters/01 Structure and Bonding/01 Exam Paper.md",
+  "ms": "01 Chapters/01 Structure and Bonding/01 Mark Scheme.md",
+  "title": "Chapter 1: Structure and Bonding",
+  "chapter": 1,
+  "marks": 100,
+  "chapters": [
+   1
+  ]
+ },
+ {
+  "code": "OC02",
+  "paper": "01 Chapters/02 Polar Covalent Bonds, Acids and Bases/02 Exam Paper.md",
+  "ms": "01 Chapters/02 Polar Covalent Bonds, Acids and Bases/02 Mark Scheme.md",
+  "title": "Chapter 2: Polar Covalent Bonds; Acids and Bases",
+  "chapter": 2,
+  "marks": 100,
+  "chapters": [
+   2
+  ]
+ },
+ {
+  "code": "OC03",
+  "paper": "01 Chapters/03 Organic Compounds - Alkanes and Their Stereochemistry/03 Exam Paper.md",
+  "ms": "01 Chapters/03 Organic Compounds - Alkanes and Their Stereochemistry/03 Mark Scheme.md",
+  "title": "Chapter 3: Organic Compounds: Alkanes and Their Stereochemistry",
+  "chapter": 3,
+  "marks": 100,
+  "chapters": [
+   3
+  ]
+ },
+ {
+  "code": "OC04",
+  "paper": "01 Chapters/04 Organic Compounds - Cycloalkanes and Their Stereochemistry/04 Exam Paper.md",
+  "ms": "01 Chapters/04 Organic Compounds - Cycloalkanes and Their Stereochemistry/04 Mark Scheme.md",
+  "title": "Chapter 4: Organic Compounds: Cycloalkanes and Their Stereochemistry",
+  "chapter": 4,
+  "marks": 100,
+  "chapters": [
+   4
+  ]
+ },
+ {
+  "code": "OC05",
+  "paper": "01 Chapters/05 Stereochemistry at Tetrahedral Centers/05 Exam Paper.md",
+  "ms": "01 Chapters/05 Stereochemistry at Tetrahedral Centers/05 Mark Scheme.md",
+  "title": "Chapter 5: Stereochemistry at Tetrahedral Centers",
+  "chapter": 5,
+  "marks": 100,
+  "chapters": [
+   5
+  ]
+ },
+ {
+  "code": "OC06",
+  "paper": "01 Chapters/06 An Overview of Organic Reactions/06 Exam Paper.md",
+  "ms": "01 Chapters/06 An Overview of Organic Reactions/06 Mark Scheme.md",
+  "title": "Chapter 6: An Overview of Organic Reactions",
+  "chapter": 6,
+  "marks": 100,
+  "chapters": [
+   6
+  ]
+ },
+ {
+  "code": "OC07",
+  "paper": "01 Chapters/07 Alkenes - Structure and Reactivity/07 Exam Paper.md",
+  "ms": "01 Chapters/07 Alkenes - Structure and Reactivity/07 Mark Scheme.md",
+  "title": "Chapter 7: Alkenes: Structure and Reactivity",
+  "chapter": 7,
+  "marks": 100,
+  "chapters": [
+   7
+  ]
+ },
+ {
+  "code": "OC08",
+  "paper": "01 Chapters/08 Alkenes - Reactions and Synthesis/08 Exam Paper.md",
+  "ms": "01 Chapters/08 Alkenes - Reactions and Synthesis/08 Mark Scheme.md",
+  "title": "Chapter 8: Alkenes: Reactions and Synthesis",
+  "chapter": 8,
+  "marks": 100,
+  "chapters": [
+   8
+  ]
+ },
+ {
+  "code": "OC09",
+  "paper": "01 Chapters/09 Alkynes - An Introduction to Organic Synthesis/09 Exam Paper.md",
+  "ms": "01 Chapters/09 Alkynes - An Introduction to Organic Synthesis/09 Mark Scheme.md",
+  "title": "Chapter 9: Alkynes: An Introduction to Organic Synthesis",
+  "chapter": 9,
+  "marks": 100,
+  "chapters": [
+   9
+  ]
+ },
+ {
+  "code": "OC10",
+  "paper": "01 Chapters/10 Organohalides/10 Exam Paper.md",
+  "ms": "01 Chapters/10 Organohalides/10 Mark Scheme.md",
+  "title": "Chapter 10: Organohalides",
+  "chapter": 10,
+  "marks": 100,
+  "chapters": [
+   10
+  ]
+ },
+ {
+  "code": "OC11",
+  "paper": "01 Chapters/11 Reactions of Alkyl Halides - Nucleophilic Substitutions and Eliminations/11 Exam Paper.md",
+  "ms": "01 Chapters/11 Reactions of Alkyl Halides - Nucleophilic Substitutions and Eliminations/11 Mark Scheme.md",
+  "title": "Chapter 11: Reactions of Alkyl Halides: Nucleophilic Substitutions and Eliminations",
+  "chapter": 11,
+  "marks": 100,
+  "chapters": [
+   11
+  ]
+ },
+ {
+  "code": "OC12",
+  "paper": "01 Chapters/12 Structure Determination - Mass Spectrometry and Infrared Spectroscopy/12 Exam Paper.md",
+  "ms": "01 Chapters/12 Structure Determination - Mass Spectrometry and Infrared Spectroscopy/12 Mark Scheme.md",
+  "title": "Chapter 12: Structure Determination: Mass Spectrometry and Infrared Spectroscopy",
+  "chapter": 12,
+  "marks": 100,
+  "chapters": [
+   12
+  ]
+ },
+ {
+  "code": "OC13",
+  "paper": "01 Chapters/13 Structure Determination - Nuclear Magnetic Resonance Spectroscopy/13 Exam Paper.md",
+  "ms": "01 Chapters/13 Structure Determination - Nuclear Magnetic Resonance Spectroscopy/13 Mark Scheme.md",
+  "title": "Chapter 13: Structure Determination: Nuclear Magnetic Resonance Spectroscopy",
+  "chapter": 13,
+  "marks": 100,
+  "chapters": [
+   13
+  ]
+ },
+ {
+  "code": "OC14",
+  "paper": "01 Chapters/14 Conjugated Compounds and Ultraviolet Spectroscopy/14 Exam Paper.md",
+  "ms": "01 Chapters/14 Conjugated Compounds and Ultraviolet Spectroscopy/14 Mark Scheme.md",
+  "title": "Chapter 14: Conjugated Compounds and Ultraviolet Spectroscopy",
+  "chapter": 14,
+  "marks": 100,
+  "chapters": [
+   14
+  ]
+ },
+ {
+  "code": "OC15",
+  "paper": "01 Chapters/15 Benzene and Aromaticity/15 Exam Paper.md",
+  "ms": "01 Chapters/15 Benzene and Aromaticity/15 Mark Scheme.md",
+  "title": "Chapter 15: Benzene and Aromaticity",
+  "chapter": 15,
+  "marks": 100,
+  "chapters": [
+   15
+  ]
+ },
+ {
+  "code": "OC16",
+  "paper": "01 Chapters/16 Chemistry of Benzene - Electrophilic Aromatic Substitution/16 Exam Paper.md",
+  "ms": "01 Chapters/16 Chemistry of Benzene - Electrophilic Aromatic Substitution/16 Mark Scheme.md",
+  "title": "Chapter 16: Chemistry of Benzene: Electrophilic Aromatic Substitution",
+  "chapter": 16,
+  "marks": 100,
+  "chapters": [
+   16
+  ]
+ },
+ {
+  "code": "OC17",
+  "paper": "01 Chapters/17 Alcohols and Phenols/17 Exam Paper.md",
+  "ms": "01 Chapters/17 Alcohols and Phenols/17 Mark Scheme.md",
+  "title": "Chapter 17: Alcohols and Phenols",
+  "chapter": 17,
+  "marks": 100,
+  "chapters": [
+   17
+  ]
+ },
+ {
+  "code": "OC18",
+  "paper": "01 Chapters/18 Ethers and Epoxides, Thiols and Sulfides/18 Exam Paper.md",
+  "ms": "01 Chapters/18 Ethers and Epoxides, Thiols and Sulfides/18 Mark Scheme.md",
+  "title": "Chapter 18: Ethers and Epoxides; Thiols and Sulfides",
+  "chapter": 18,
+  "marks": 100,
+  "chapters": [
+   18
+  ]
+ },
+ {
+  "code": "OC19",
+  "paper": "01 Chapters/19 Aldehydes and Ketones - Nucleophilic Addition Reactions/19 Exam Paper.md",
+  "ms": "01 Chapters/19 Aldehydes and Ketones - Nucleophilic Addition Reactions/19 Mark Scheme.md",
+  "title": "Chapter 19: Aldehydes and Ketones: Nucleophilic Addition Reactions",
+  "chapter": 19,
+  "marks": 100,
+  "chapters": [
+   19
+  ]
+ },
+ {
+  "code": "OC20",
+  "paper": "01 Chapters/20 Carboxylic Acids and Nitriles/20 Exam Paper.md",
+  "ms": "01 Chapters/20 Carboxylic Acids and Nitriles/20 Mark Scheme.md",
+  "title": "Chapter 20: Carboxylic Acids and Nitriles",
+  "chapter": 20,
+  "marks": 100,
+  "chapters": [
+   20
+  ]
+ },
+ {
+  "code": "OC21",
+  "paper": "01 Chapters/21 Carboxylic Acid Derivatives - Nucleophilic Acyl Substitution Reactions/21 Exam Paper.md",
+  "ms": "01 Chapters/21 Carboxylic Acid Derivatives - Nucleophilic Acyl Substitution Reactions/21 Mark Scheme.md",
+  "title": "Chapter 21: Carboxylic Acid Derivatives: Nucleophilic Acyl Substitution Reactions",
+  "chapter": 21,
+  "marks": 100,
+  "chapters": [
+   21
+  ]
+ },
+ {
+  "code": "OC22",
+  "paper": "01 Chapters/22 Carbonyl Alpha-Substitution Reactions/22 Exam Paper.md",
+  "ms": "01 Chapters/22 Carbonyl Alpha-Substitution Reactions/22 Mark Scheme.md",
+  "title": "Chapter 22: Carbonyl Alpha-Substitution Reactions",
+  "chapter": 22,
+  "marks": 100,
+  "chapters": [
+   22
+  ]
+ },
+ {
+  "code": "OC23",
+  "paper": "01 Chapters/23 Carbonyl Condensation Reactions/23 Exam Paper.md",
+  "ms": "01 Chapters/23 Carbonyl Condensation Reactions/23 Mark Scheme.md",
+  "title": "Chapter 23: Carbonyl Condensation Reactions",
+  "chapter": 23,
+  "marks": 100,
+  "chapters": [
+   23
+  ]
+ },
+ {
+  "code": "OC24",
+  "paper": "01 Chapters/24 Amines and Heterocycles/24 Exam Paper.md",
+  "ms": "01 Chapters/24 Amines and Heterocycles/24 Mark Scheme.md",
+  "title": "Chapter 24: Amines and Heterocycles",
+  "chapter": 24,
+  "marks": 100,
+  "chapters": [
+   24
+  ]
+ },
+ {
+  "code": "OC25",
+  "paper": "01 Chapters/25 Biomolecules - Carbohydrates/25 Exam Paper.md",
+  "ms": "01 Chapters/25 Biomolecules - Carbohydrates/25 Mark Scheme.md",
+  "title": "Chapter 25: Biomolecules: Carbohydrates",
+  "chapter": 25,
+  "marks": 100,
+  "chapters": [
+   25
+  ]
+ },
+ {
+  "code": "OC26",
+  "paper": "01 Chapters/26 Biomolecules - Amino Acids, Peptides, and Proteins/26 Exam Paper.md",
+  "ms": "01 Chapters/26 Biomolecules - Amino Acids, Peptides, and Proteins/26 Mark Scheme.md",
+  "title": "Chapter 26: Biomolecules: Amino Acids, Peptides, and Proteins",
+  "chapter": 26,
+  "marks": 100,
+  "chapters": [
+   26
+  ]
+ },
+ {
+  "code": "OC27",
+  "paper": "01 Chapters/27 Biomolecules - Lipids/27 Exam Paper.md",
+  "ms": "01 Chapters/27 Biomolecules - Lipids/27 Mark Scheme.md",
+  "title": "Chapter 27: Biomolecules: Lipids",
+  "chapter": 27,
+  "marks": 100,
+  "chapters": [
+   27
+  ]
+ },
+ {
+  "code": "OC28",
+  "paper": "01 Chapters/28 Biomolecules - Nucleic Acids/28 Exam Paper.md",
+  "ms": "01 Chapters/28 Biomolecules - Nucleic Acids/28 Mark Scheme.md",
+  "title": "Chapter 28: Biomolecules: Nucleic Acids",
+  "chapter": 28,
+  "marks": 100,
+  "chapters": [
+   28
+  ]
+ },
+ {
+  "code": "OC29",
+  "paper": "01 Chapters/29 The Organic Chemistry of Metabolic Pathways/29 Exam Paper.md",
+  "ms": "01 Chapters/29 The Organic Chemistry of Metabolic Pathways/29 Mark Scheme.md",
+  "title": "Chapter 29: The Organic Chemistry of Metabolic Pathways",
+  "chapter": 29,
+  "marks": 100,
+  "chapters": [
+   29
+  ]
+ },
+ {
+  "code": "OC30",
+  "paper": "01 Chapters/30 Orbitals and Organic Chemistry - Pericyclic Reactions/30 Exam Paper.md",
+  "ms": "01 Chapters/30 Orbitals and Organic Chemistry - Pericyclic Reactions/30 Mark Scheme.md",
+  "title": "Chapter 30: Orbitals and Organic Chemistry: Pericyclic Reactions",
+  "chapter": 30,
+  "marks": 100,
+  "chapters": [
+   30
+  ]
+ },
+ {
+  "code": "OC31",
+  "paper": "01 Chapters/31 Synthetic Polymers/31 Exam Paper.md",
+  "ms": "01 Chapters/31 Synthetic Polymers/31 Mark Scheme.md",
+  "title": "Chapter 31: Synthetic Polymers",
+  "chapter": 31,
+  "marks": 100,
+  "chapters": [
+   31
+  ]
+ },
+ {
+  "code": "OCS1",
+  "paper": "06 Exam Prep/Synoptic Papers/Synoptic Paper 1.md",
+  "ms": "06 Exam Prep/Synoptic Papers/Synoptic Paper 1 Mark Scheme.md",
+  "title": "Synoptic Paper 1: Foundations, stereochemistry and alkenes",
+  "chapter": 0,
+  "marks": 100,
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   12,
+   13
+  ]
+ },
+ {
+  "code": "OCS2",
+  "paper": "06 Exam Prep/Synoptic Papers/Synoptic Paper 2.md",
+  "ms": "06 Exam Prep/Synoptic Papers/Synoptic Paper 2 Mark Scheme.md",
+  "title": "Synoptic Paper 2: Alkynes, organohalides, substitution, elimination and spectroscopy",
+  "chapter": 0,
+  "marks": 100,
+  "chapters": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ]
+ },
+ {
+  "code": "OCS3",
+  "paper": "06 Exam Prep/Synoptic Papers/Synoptic Paper 3.md",
+  "ms": "06 Exam Prep/Synoptic Papers/Synoptic Paper 3 Mark Scheme.md",
+  "title": "Synoptic Paper 3: Aromatics, alcohols, ethers, carbonyls and carboxylic acids",
+  "chapter": 0,
+  "marks": 100,
+  "chapters": [
+   12,
+   13,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ]
+ },
+ {
+  "code": "OCS4",
+  "paper": "06 Exam Prep/Synoptic Papers/Synoptic Paper 4.md",
+  "ms": "06 Exam Prep/Synoptic Papers/Synoptic Paper 4 Mark Scheme.md",
+  "title": "Synoptic Paper 4: Carbonyl reactions, amines, pericyclic reactions and polymers",
+  "chapter": 0,
+  "marks": 100,
+  "chapters": [
+   14,
+   21,
+   22,
+   23,
+   24,
+   30,
+   31
+  ]
+ },
+ {
+  "code": "OCS5",
+  "paper": "06 Exam Prep/Synoptic Papers/Synoptic Paper 5.md",
+  "ms": "06 Exam Prep/Synoptic Papers/Synoptic Paper 5 Mark Scheme.md",
+  "title": "Synoptic Paper 5: Whole course with biomolecules and metabolism",
+  "chapter": 0,
+  "marks": 100,
+  "chapters": [
+   2,
+   5,
+   6,
+   8,
+   12,
+   13,
+   15,
+   17,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ]
+ }
+]

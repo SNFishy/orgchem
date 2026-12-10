@@ -1,0 +1,6 @@
+.tb { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--background-modifier-border); border-left: 4px solid #2d3340; background: var(--background-secondary); gap: 8px; }
+.tb-t { font-weight: 800; } .tb-ta { width: 100%; border-radius: 12px; padding: 10px 14px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); font-size: .95em; line-height: 1.5; resize: vertical; }
+.tb-out { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--background-modifier-border); }
+.tb-one { padding: 8px 12px; border-radius: 10px; background: rgba(45,212,191,.08); font-size: .92em; }
+.tb-terms { display: flex; flex-wrap: wrap; gap: 4px; } .tb-terms span { font-size: .76em; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--background-modifier-border); color: var(--text-muted); }
+.tb-terms span.is-on { background: rgba(45,212,191,.16); color: #2dd4bf; border-color: transparent; }

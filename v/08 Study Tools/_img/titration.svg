@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Acid–base titration">
+<title>Acid–base titration</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<line x1="70" y1="40" x2="70" y2="440" stroke-width="3"/>
+<rect x="35" y="440" width="110" height="9" rx="2"/>
+<line x1="70" y1="116" x2="268" y2="116" stroke-width="1.6"/><line x1="70" y1="124" x2="268" y2="124" stroke-width="1.6"/><rect x="64" y="113" width="12" height="14" rx="2" stroke-width="1.6"/>
+<rect x="262" y="40" width="24" height="250" rx="3"/>
+<path d="M264,70 L284,70 L284,290 L264,290 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="264" y1="70" x2="284" y2="70" stroke="#60a5fa" stroke-width="1.2"/>
+<line x1="262" y1="80" x2="276" y2="80" stroke-width="1"/>
+<line x1="262" y1="104" x2="272" y2="104" stroke-width="1"/>
+<line x1="262" y1="128" x2="276" y2="128" stroke-width="1"/>
+<line x1="262" y1="152" x2="272" y2="152" stroke-width="1"/>
+<line x1="262" y1="176" x2="276" y2="176" stroke-width="1"/>
+<line x1="262" y1="200" x2="272" y2="200" stroke-width="1"/>
+<line x1="262" y1="224" x2="276" y2="224" stroke-width="1"/>
+<line x1="262" y1="248" x2="272" y2="248" stroke-width="1"/>
+<line x1="262" y1="272" x2="276" y2="272" stroke-width="1"/>
+<path d="M266,290 L270,310 L278,310 L282,290"/>
+<rect x="258" y="310" width="32" height="10" rx="3"/><line x1="290" y1="315" x2="306" y2="315" stroke-width="3"/>
+<line x1="272" y1="320" x2="272" y2="352"/><line x1="276" y1="320" x2="276" y2="352"/>
+<path d="M216.0,428 L236.74193548387098,397.0 L311.258064516129,397.0 L332.0,428 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="236.74193548387098" y1="397.0" x2="311.258064516129" y2="397.0" stroke="#60a5fa" stroke-width="1.2"/>
+<path d="M261.0,320 L261.0,361.8 L214.0,430 L334.0,430 L287.0,361.8 L287.0,320"/>
+<rect x="190" y="430" width="168" height="10" rx="1" stroke-width="1.6"/>
+<line x1="356" y1="116" x2="286" y2="160" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="286" cy="160" r="2" fill="#9ca3af" stroke="none"/>
+<text x="360" y="120" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">burette: read the bottom of</text>
+<text x="360" y="136" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">meniscus at eye level (±0.05 cm³)</text>
+<line x1="356" y1="258" x2="300" y2="315" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="300" cy="315" r="2" fill="#9ca3af" stroke="none"/>
+<text x="360" y="262" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">tap: add dropwise near the</text>
+<text x="360" y="278" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">end point, swirling all the time</text>
+<line x1="356" y1="368" x2="312" y2="400" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="312" cy="400" r="2" fill="#9ca3af" stroke="none"/>
+<text x="360" y="372" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">conical flask: pipetted volume</text>
+<text x="360" y="388" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">+ 2–3 drops of indicator</text>
+<line x1="356" y1="458" x2="352" y2="435" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="352" cy="435" r="2" fill="#9ca3af" stroke="none"/>
+<text x="360" y="462" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">white tile: see colour change</text>
+<text x="274" y="28" fill="#9ca3af" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">remove the filling funnel before reading</text>
+</g>
+</svg>

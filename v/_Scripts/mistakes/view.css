@@ -1,0 +1,9 @@
+.mk { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 20px; }
+.mk-form { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr; gap: 10px; padding: 16px; border-radius: 18px; border: 1px solid var(--background-modifier-border); border-top: 3px solid #fb7185; background: var(--background-secondary); }
+.mk-f { display: flex; flex-direction: column; gap: 4px; } .mk-f label { font-size: .68em; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); }
+.mk-wrong, .mk-right { grid-column: span 2; } .mk-add { grid-column: 1 / -1; justify-self: start; height: auto; padding: 8px 18px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+.mk-n { font-size: .85em; color: var(--text-muted); }
+.mk-item { padding: 10px 14px; border-radius: 12px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-left: 3px solid #fb7185; margin-bottom: 8px; }
+.mk-h { display: flex; gap: 10px; align-items: center; } .mk-h span { font-size: .75em; padding: 1px 8px; border-radius: 99px; background: rgba(245,197,66,.18); color: #f5c542; } .mk-h em { font-style: normal; flex: 1; color: var(--text-muted); font-size: .88em; } .mk-h small { color: var(--text-faint); }
+.mk-h button { height: auto; padding: 2px 8px; box-shadow: none; cursor: pointer; } .mk-w { color: #fb7185; font-size: .9em; } .mk-r { color: #2dd4bf; font-size: .9em; }
+@media (max-width: 800px) { .mk-form { grid-template-columns: 1fr; } .mk-wrong, .mk-right { grid-column: auto; } }

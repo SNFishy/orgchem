@@ -1,0 +1,16 @@
+.pr-hero { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 16px 18px; border-radius: 16px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); margin-bottom: 12px; }
+@media (max-width: 800px) { .pr-hero { grid-template-columns: 1fr; } }
+.pr-big { font-size: 2.4em; font-weight: 900; line-height: 1.1; } .pr-big small { font-size: .4em; color: var(--text-muted); margin-left: 6px; }
+.pr-dots { display: flex; gap: 6px; justify-content: center; }
+.pr-dot { width: 42px; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--background-primary); border: 1px solid var(--background-modifier-border); }
+.pr-dot b { font-size: .75em; color: var(--text-faint); } .pr-dot span { font-weight: 800; } .pr-dot.is-on { background: rgba(45,212,191,.18); border-color: #2dd4bf; }
+.pr-cards { display: flex; gap: 16px; } .pr-cards div { display: flex; flex-direction: column; } .pr-cards b { font-size: 1.5em; } .pr-cards span { font-size: .75em; color: var(--text-muted); }
+.pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.pr-t { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); } .pr-t.is-off { opacity: .55; }
+.pr-i { font-size: 1.4em; } .pr-tt { font-size: .78em; color: var(--text-muted); } .pr-n { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .pr-n b { font-size: 1.3em; }
+.pr-n em { font-style: normal; font-size: .78em; } .pr-up { color: #2dd4bf; } .pr-dn { color: #fb7185; } .pr-eq { color: var(--text-faint); } .pr-acc { font-size: .85em; font-weight: 700; } .pr-acc small { color: var(--text-faint); font-weight: 400; }
+.pr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 12px 0; }
+.pr-ch { display: grid; grid-template-columns: 26px 1fr 100px 42px 24px; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; color: var(--text-normal); text-decoration: none; }
+.pr-ch span { font-weight: 900; color: var(--oc-gold, #f5c542); } .pr-ch em { font-style: normal; font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pr-ch small { color: var(--text-faint); }
+.pr-todo { margin: 4px 0 0; padding-left: 18px; } .pr-todo li { margin: 4px 0; }
+.pr-cal { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; } .pr-cal i { border-radius: 3px; }

@@ -1,0 +1,23 @@
+.ex.pk .pk-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .ex.pk .pk-wrap { grid-template-columns: 1fr; } }
+.ex.pk .pk-lad { position: relative; padding: 0; overflow: hidden; }
+.ex.pk .pk-axis { position: absolute; left: 44px; top: 20px; bottom: 20px; width: 4px; border-radius: 2px; background: linear-gradient(#ef4444, #f97316 12%, #facc15 22%, #4ade80 40%, #22d3ee 55%, #818cf8); }
+.ex.pk .pk-tick { position: absolute; left: 8px; transform: translateY(-50%); font-size: .7em; color: var(--text-muted); width: 30px; text-align: right; }
+.ex.pk .pk-lines { position: absolute; left: 46px; top: 0; }
+.ex.pk .pk-r { position: absolute; left: 108px; right: 10px; transform: translateY(-50%); display: flex; gap: 8px; align-items: baseline; padding: 2px 10px; border-radius: 8px; cursor: pointer; font-size: .85em; border: 1px solid transparent; white-space: nowrap; overflow: hidden; }
+.ex.pk .pk-r:hover { background: var(--background-modifier-hover); }
+.ex.pk .pk-r b { color: var(--c); min-width: 40px; }
+.ex.pk .pk-r .pk-f { font-weight: 700; }
+.ex.pk .pk-r .pk-n { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+.ex.pk .pk-r.is-a { border-color: #f472b6; background: rgba(244, 114, 182, .12); }
+.ex.pk .pk-r.is-b { border-color: #22d3ee; background: rgba(34, 211, 238, .12); }
+.ex.pk .pk-end { position: absolute; right: 10px; font-size: .7em; color: var(--text-muted); }
+.ex.pk .pk-end.is-top { top: 2px; } .ex.pk .pk-end.is-bot { bottom: 2px; }
+.ex.pk .pk-out select { max-width: 100%; }
+.ex.pk .pk-eqn { font-size: 1.15em; font-weight: 700; margin: 10px 0; padding: 10px; border-radius: 10px; background: var(--background-primary); text-align: center; }
+.ex.pk .pk-verd { margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: var(--background-primary); line-height: 1.5; }
+.ex.pk .pk-verd.is-y { background: rgba(52, 211, 153, .14); }
+.ex.pk .pk-verd.is-n { background: rgba(244, 63, 94, .14); }
+.ex.pk .pk-notes { font-size: .88em; display: grid; gap: 6px; }
+.ex.pk .pk-tab { width: 100%; border-collapse: collapse; font-size: .88em; }
+.ex.pk .pk-tab td, .ex.pk .pk-tab th { padding: 4px 8px; border-bottom: 1px solid var(--background-modifier-border); text-align: left; }

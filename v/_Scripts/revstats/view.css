@@ -1,0 +1,16 @@
+.rs { display: flex; flex-direction: column; gap: 10px; margin: 6px 0; }
+.rs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rs-t { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 16px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); color: var(--text-normal) !important; text-decoration: none !important; cursor: pointer; transition: border-color .15s, transform .15s; }
+.rs-t:hover { border-color: var(--oc-gold, #f5c542); transform: translateY(-2px); }
+.rs-h { display: flex; align-items: center; gap: 8px; font-size: .8em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.rs-go { margin-left: auto; }
+.rs-big { font-size: 2em; font-weight: 900; line-height: 1.1; color: var(--oc-gold, #f5c542); }
+.rs-big small { font-size: .45em; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+.rs-sub { font-size: .84em; color: var(--text-muted); }
+.rs-split { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .78em; color: var(--text-muted); } .rs-split b { color: var(--text-normal); }
+.rs-pb { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; } .rs-pb i { display: block; height: 100%; background: var(--oc-teal, #2dd4bf); border-radius: 99px; }
+.rs-spark { display: flex; gap: 4px; align-items: flex-end; height: 34px; } .rs-spark i { flex: 1; max-width: 16px; border-radius: 3px 3px 1px 1px; background: var(--oc-teal, #2dd4bf); }
+.rs-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .82em; }
+.rs-strip div { display: flex; gap: 4px; } .rs-strip i { width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,.06); } .rs-strip i.is-on { background: #2dd4bf; }
+@media (max-width: 1000px) { .rs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .rs-grid { gap: 8px; } .rs-t { padding: 12px; } .rs-big { font-size: 1.6em; } .rs-strip i { width: 13px; height: 13px; } }

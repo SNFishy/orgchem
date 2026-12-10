@@ -1,0 +1,25 @@
+part,Material,Composition,Initial relative permeability (10^3),Maximum relative permeability (10^3),Saturation flux density Bs (T),Coercivity Hc (A m-1),Remanence Br (T),Remanence Br (T) [permanent],Coercivity Hc (kA m-1) [permanent],(BH)max (kJ m-3),H at (BH)max (kA m-1),Hysteresis loss W (J m-3),Curie temperature (K),Electrical resistivity (10^-8 ohm m),unplaced values (column uncertain),note
+soft,Fe (single crystal),,,1500,2.16,12,,,,,,30 (Bmax 0.5 T),1043,10,,
+soft,Fe (99% pure),,0.25,7,2.16,80,1.3,,,,,500,1043,11,,
+soft,Fe (1% C steel),,,,2.00,,,,,,,,,,600,
+soft,Fe (cast annealed),,,,1.70,,,,,,,,,,400 | 1000,
+soft,Fe (2% Si dynamo),,1.0,6,2.10,60,,,,,,250,1003,35,,
+soft,Fe (3% Si grain oriented),,5.0,40,1.98,8,,,,,,30,993,48,,
+soft,Ni (99% pure),,0.25,2,0.61,120,0.3,,,,,,631,7,,
+soft,Co,,,,1.76,,,,,,,,1388,9,950,
+soft,NiFeMo (79:16:5),,100,1000,0.79,0.16,0.55,,,,,0.8 (Bmax 0.5 T),673,60,,A (Supermalloy)
+soft,NiFeMo (79:17:4),,20,100,0.87,0.16,0.5,,,,,20,733,55,,B (4-79 permalloy)
+soft,NiFe (45:55),,2.5,2.5,1.60,24,,,,,,120,673,45,,C (45 permalloy)
+soft,NiFeCo (45:30:25),,0.4,2.0,1.55,96,,,,,,250,988,19,,D (Perminvar)
+soft,NiFeCu (30:59:11),,0.06,0.065,,,,,,,,,573,70,240,E (36 Isoperm)
+soft,CuMnAl (61:26:13),,,,,,,,,,,,603,7,0.8 | 0.48 | 550,F (Heusler alloy)
+soft,MnZn(Fe2O4)2,,1.5,2.5,0.34,16,0.1,,,,,10,423,2 x 10^7,,G (Ferroxcube type ferrite)
+soft,NiZn(Fe2O4)2,,0.8,2.5,0.37,80,0.2,,,,,14,523,10^11,,G (Ferroxcube type ferrite)
+permanent,Carbon steel,Fe(1%C),,,,,,0.9,4.4,1.6,2.7,,,,,
+permanent,Cobalt steel,"Fe(2% Co, 4% Cr, 0.9% C)",,,,,,1.0,6.0,2.9,4.2,,,,,
+permanent,Alnico 1,FeNiAlCo(62:21:12:5),,,,,,0.65,43,11.0,25,,,,,
+permanent,Magnadur,BaFe12O19 anisotropic,,,,,,0.36,110,20,86,,,,,
+permanent,Ticonal C,FeCoNiAlTiCu(41.5:29:14:7:4.5:4),,,,,,0.85,95,32,59.5,,,,,
+permanent,Hycomax II,,,,,,,,,,,,,,,no data in OCR
+permanent,"Columax (Ticonal GX, columnar grain orientation)",FeCoNiAlCu(51:24:14:8:3),,,,,,1.35,58,59.5,51,,,,,
+permanent,Cobalt platinum,PtCo(77:23),,,,,,0.65,360,72,206,,,,,

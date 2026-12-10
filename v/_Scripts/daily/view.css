@@ -1,0 +1,16 @@
+.dy-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dy-dots { display: flex; gap: 4px; } .dy-dot { width: 30px; height: 30px; border-radius: 50%; padding: 0; font-weight: 800; font-size: .8em; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); cursor: pointer; }
+.dy-dot.is-cur { outline: 2px solid var(--oc-gold); } .dy-dot.is-ok { background: rgba(45,212,191,.25); color: #2dd4bf; } .dy-dot.is-bad { background: rgba(251,113,133,.25); color: #fb7185; }
+.dy-st { font-size: .9em; color: var(--text-muted); }
+.dy-card { display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--oc-gold); }
+.dy-h { display: flex; gap: 8px; align-items: center; } .dy-q { line-height: 1.55; } .dy-q ul { margin: 4px 0; padding-left: 20px; } .dy-r { color: var(--text-muted); font-size: .85em; }
+.dy-inl { max-height: 140px; vertical-align: middle; } .dy-img img { max-height: 240px; }
+.dy-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dy-o { height: auto; min-height: 42px; padding: 8px 12px; border-radius: 12px; white-space: normal; background: var(--background-primary); border: 1px solid var(--background-modifier-border); cursor: pointer; text-align: left; }
+.dy-opts.is-img .dy-o { min-height: 110px; display: grid; place-items: center; } .dy-o img { max-height: 110px; max-width: 100%; }
+.dy-o:hover:not([disabled]) { border-color: var(--oc-gold); } .dy-o.is-right { border-color: #2dd4bf; background: rgba(45,212,191,.14); } .dy-o.is-wrong { border-color: #fb7185; background: rgba(251,113,133,.14); }
+.dy-ex { padding: 8px 12px; border-radius: 10px; background: rgba(45,212,191,.07); border-left: 3px solid #f5c542; font-size: .92em; } .dy-ex.is-bad { background: rgba(251,113,133,.07); border-left-color: #fb7185; }
+.dy-end { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; } .dy-big { font-size: 3em; font-weight: 900; color: var(--oc-gold); }
+.dy-days { display: flex; gap: 4px; } .dy-day { width: 26px; height: 26px; border-radius: 6px; background: var(--background-modifier-border); font-size: .72em; font-weight: 800; display: grid; place-items: center; color: #111; }
+.dy-day.is-g { background: #2dd4bf; } .dy-day.is-a { background: #f5c542; } .dy-day.is-r { background: #fb7185; }
+.dy-m3 { width: 100%; max-width: 680px; margin: 8px auto 10px; } .dy-m3 .m3-mini { border-radius: 10px; overflow: hidden; background: #0f1219; }

@@ -1,0 +1,26 @@
+pH (298 K),x (cm3),Composition of solution
+1.0,67.0,25 cm3 of 0.2 mol dm-3 KCl + x cm3 of 0.2 mol dm-3 HCl
+1.5,20.7,25 cm3 of 0.2 mol dm-3 KCl + x cm3 of 0.2 mol dm-3 HCl
+2.0,6.5,25 cm3 of 0.2 mol dm-3 KCl + x cm3 of 0.2 mol dm-3 HCl
+2.5,38.8,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 HCl
+3.0,22.3,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 HCl
+3.5,8.2,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 HCl
+4.0,0.1,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 HCl
+4.5,8.7,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 NaOH
+5.0,22.6,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 NaOH
+5.5,36.6,50 cm3 of 0.1 mol dm-3 potassium hydrogen phthalate (KHC8H4O4) + x cm3 of 0.1 mol dm-3 NaOH
+6.0,5.6,50 cm3 of 0.1 mol dm-3 potassium dihydrogen phosphate (KH2PO4) + x cm3 of 0.1 mol dm-3 NaOH
+6.5,13.9,50 cm3 of 0.1 mol dm-3 potassium dihydrogen phosphate (KH2PO4) + x cm3 of 0.1 mol dm-3 NaOH
+7.0,29.1,50 cm3 of 0.1 mol dm-3 potassium dihydrogen phosphate (KH2PO4) + x cm3 of 0.1 mol dm-3 NaOH
+7.5,41.1,50 cm3 of 0.1 mol dm-3 potassium dihydrogen phosphate (KH2PO4) + x cm3 of 0.1 mol dm-3 NaOH
+8.0,46.7,50 cm3 of 0.1 mol dm-3 potassium dihydrogen phosphate (KH2PO4) + x cm3 of 0.1 mol dm-3 NaOH
+8.5,15.2,50 cm3 of 0.025 mol dm-3 borax (Na2B4O7.10H2O) + x cm3 of 0.1 mol dm-3 HCl
+9.0,4.6,50 cm3 of 0.025 mol dm-3 borax (Na2B4O7.10H2O) + x cm3 of 0.1 mol dm-3 HCl
+9.5,8.8,50 cm3 of 0.025 mol dm-3 borax (Na2B4O7.10H2O) + x cm3 of 0.1 mol dm-3 NaOH
+10.0,18.3,50 cm3 of 0.025 mol dm-3 borax (Na2B4O7.10H2O) + x cm3 of 0.1 mol dm-3 NaOH
+10.5,22.7,50 cm3 of 0.025 mol dm-3 borax (Na2B4O7.10H2O) + x cm3 of 0.1 mol dm-3 NaOH
+11.0,4.1,50 cm3 of 0.05 mol dm-3 disodium hydrogen phosphate (Na2HPO4) + x cm3 of 0.1 mol dm-3 NaOH
+11.5,11.1,50 cm3 of 0.05 mol dm-3 disodium hydrogen phosphate (Na2HPO4) + x cm3 of 0.1 mol dm-3 NaOH
+12.0,26.9,50 cm3 of 0.05 mol dm-3 disodium hydrogen phosphate (Na2HPO4) + x cm3 of 0.1 mol dm-3 NaOH
+12.5,20.4,25 cm3 of 0.2 mol dm-3 KCl + x cm3 of 0.2 mol dm-3 NaOH
+13.0,66.0,25 cm3 of 0.2 mol dm-3 KCl + x cm3 of 0.2 mol dm-3 NaOH

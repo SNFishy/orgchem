@@ -1,0 +1,205 @@
+Section,Quantity,Equation,Notes
+Motion and forces,Linear motion,a = dv/dt = d2s/dt2,
+Motion and forces,Linear motion,v = u + at,Constant a only.
+Motion and forces,Linear motion,v^2 = u^2 + 2as,Constant a only.
+Motion and forces,Circular motion,v = rω,
+Motion and forces,Circular motion,a = v^2/r,
+Motion and forces,Force = rate of change of momentum,F = d(mv)/dt,
+Motion and forces,Force = mass x acceleration,F = ma,
+Motion and forces,Work = component of force x displacement,W = FΔs,
+Motion and forces,Kinetic energy,Ek = (1/2)mv^2,
+Motion and forces,Gravitational force,F = Gm1m2/r^2,"Gravitational constant G, masses m1 and m2, distance r. Magnitudes only are given, not directions or signs."
+Motion and forces,Gravitational field,g = Gm/r^2,"Magnitudes only are given, not directions or signs."
+Motion and forces,Gravitational potential energy,Ep = Gm1m2/r,"Magnitudes only are given, not directions or signs."
+Motion and forces,Gravitational potential,φ = Gm/r,"Magnitudes only are given, not directions or signs."
+Motion and forces,Gravitational potential energy difference,ΔEp = mgh,"Uniform field strength g, height h."
+Motion and forces,Kepler's laws,R^3ω^2 = constant,"Average distance from central body R, angular velocity ω, period of revolution about central body T."
+Motion and forces,Kepler's laws,GmT^2 = 4π^2R^3,"Average distance from central body R, angular velocity ω, period of revolution about central body T."
+Motion and forces,Hubble's law,v ∝ r,"Speed of recession of distant galaxy v, distance of galaxy r."
+Motion and forces,Rotational motion: moments of inertia,I = Σmr^2 = Mk^2,In general.
+Motion and forces,Rotational motion: moments of inertia,I = mr^2/2,For disc about perpendicular axis through centre.
+Motion and forces,Rotational motion: moments of inertia,I = mr^2/4,For disc about diameter.
+Motion and forces,Rotational motion: moments of inertia,I = ml^2/12,For bar about perpendicular axis through centre.
+Motion and forces,Rotational motion: moments of inertia,I = 2mr^2/3,For hollow sphere about diameter.
+Motion and forces,Rotational motion: moments of inertia,I = 2mr^2/5,For solid sphere about diameter.
+Motion and forces,Rotational motion: perpendicular axes theorem,Iz = Ix + Iy,For plane lamina.
+Motion and forces,Rotational motion: parallel axes theorem,Ia = Ic + Mh^2,Ic relates to parallel axis through centre of mass.
+Motion and forces,Rotational motion: kinetic energy,Ek = Iω^2/2,
+Motion and forces,Rotational motion: torque,T = Fr = d(Iω)/dt,
+Motion and forces,Simple harmonic motion,a = -ω^2x,"Acceleration a = d2x/dt2, displacement x, time t."
+Motion and forces,Simple harmonic motion: period (frequency = 1/T),ω^2 = k/m; T = 2π/ω,"Force per unit displacement k, mass m."
+Motion and forces,Simple harmonic motion: period,T = 2π√(l/g),For simple pendulum.
+Motion and forces,Simple harmonic motion: period,T = 2π√(I/c),For torsional oscillations (symbol for torsion constant not legible in OCR).
+Motion and forces,Simple harmonic motion: period,T = 2π√(m/k),For mass on spring.
+Motion and forces,Simple harmonic motion,ω = 2πf,Frequency f.
+Motion and forces,Simple harmonic motion: displacement,x = A cos ωt,Amplitude A.
+Motion and forces,Spring obeying Hooke's law,F = kx,"Restoring force F, force constant k, displacement x."
+Motion and forces,Spring obeying Hooke's law: stored energy,E = (1/2)kx^2 = (1/2)Fx,
+Motion and forces,Stress,σ = F/A,
+Motion and forces,Strain,ε = Δx/x0,
+Motion and forces,Tensile (Young) modulus,E = σ/ε,
+Motion and forces,Stored energy density,Ep = σε/2 = E(Δx)^2/2x0^2,
+Motion and forces,Poisson ratio,μ = ε(lateral)/ε(longitudinal),
+Motion and forces,Shear stress,τ = F/A,F acts parallel to 'surface'.
+Motion and forces,Shear strain,γ = Δx(parallel to F)/x(perpendicular to F) = Δθ,θ is angle of shear.
+Motion and forces,Shear modulus,G = τ/γ,
+Motion and forces,Bulk modulus,K = -p/(ΔV/V0),
+Electricity,Ohm's law relation,V = IR,"Potential difference V, current I, resistance R."
+Electricity,Power,P = IV = I^2R = V^2/R,
+Electricity,Resistance,R = ρL/A,"Resistivity ρ, length L, area A."
+Electricity,Resistance: series connection,R = R1 + R2 + ...,
+Electricity,Resistance: parallel connection,1/R = 1/R1 + 1/R2 + ...,
+Electricity,Capacitance,C = Q/V,"Capacitance C, charge Q."
+Electricity,Capacitance,C = εA/d = εrε0A/d,"Parallel plates, area A, spacing d, permittivity ε, permittivity of vacuum ε0, relative permittivity εr."
+Electricity,Capacitance: parallel connection,C = C1 + C2 + ...,
+Electricity,Capacitance: series connection,1/C = 1/C1 + 1/C2 + ...,
+Electricity,Decay of charge,Q = Q0 e^(-t/RC),"Initial charge Q0, time t."
+Electricity,Energy stored by capacitor,E = (1/2)QV (= (1/2)CV^2 = (1/2)Q^2/C),
+Electricity,Electric field,E = force per unit charge = -(potential gradient); E = -ΔV/Δx,"Potential difference ΔV, distance Δx."
+Electricity,Electric field: uniform field only,E = V/d,"Potential difference V, distance d."
+Electricity,Point charges in vacuum: field,E = Q/4πε0r^2,
+Electricity,Point charges in vacuum: force,F = Q1Q2/4πε0r^2,
+Electricity,Point charges in vacuum: potential,V = Q/4πε0r,
+Electricity,Point charges in vacuum: potential energy,Ep = Q1Q2/4πε0r,
+Electricity,Conductance,G = 1/R = κA/L,"Conductivity κ, length L, area A."
+Electricity,Reactive circuits: time constant,τ = RC,"Resistance R, capacitance C."
+Electricity,Reactive circuits: time constant,τ = L/R,Inductance L.
+Electricity,Reactance,X = 1/2πfC = 1/ωC,"Frequency f, angular frequency ω."
+Electricity,Reactance,X = 2πfL = ωL,"Frequency f, angular frequency ω."
+Electricity,Resonant frequency,2πf = ω = 1/√(LC),
+Electricity,Force on current,F = BIL sin θ,"Flux density B, length L, angle θ."
+Electricity,Force on moving charge,F = BQv sin θ,"Charge Q, velocity v."
+Electricity,Force between 2 parallel wires carrying electric current in vacuum,F = I1I2μ0l/2πd,"Currents I1, I2, wire lengths l, separation d, permeability of vacuum μ0."
+Electricity,Induced e.m.f. = rate of change of flux linked,E = -dΦ/dt,Flux Φ.
+Electricity,Round a closed loop,∮B ds = μ0I,Length along field s.
+Electricity,Flux x reluctance = current turns,ΦR = n,"Reluctance R, current turns n."
+Electricity,Flux,Φ = LI,"Flux Φ, self inductance L."
+Electricity,Self inductance,V = L dI/dt,Voltage V needed to maintain rate of change of current dI/dt.
+Electricity,Flux density in vacuum from currents: long solenoid,B = μ0NI/L,"Turns N, length L."
+Electricity,Flux density in vacuum from currents: long straight wire,B = μ0I/2πr,Radial distance r.
+Electricity,Flux density in vacuum from currents: circular coil,B = μ0NI/2r,"Radius r, B at centre of coil."
+Electricity,Torque on dipole,T = mB sin θ,Magnetic moment m.
+Electricity,Torque on coil,T = ANIB sin θ,Angle between normal to coil (RH screw +ve) and field θ.
+Electricity,Mutual inductance,Φ2 = M12I1 = M21I1,Flux linking circuit 2 Φ2.
+Electricity,Stored energy (inductor),Ep = LI^2/2,
+Varying currents and a.c.,RC circuit,Q = CV0(1 - e^(-t/RC)),"Growth of charge, constant V0."
+Varying currents and a.c.,RC circuit,Q = CV0 e^(-t/RC) = CV0 e^(-t/τ),"Decay of charge, initial V0."
+Varying currents and a.c.,RL circuit,I = (V0/R)(1 - e^(-Rt/L)),"Growth of current, constant V0."
+Varying currents and a.c.,RL circuit,I = I0 e^(-Rt/L) = I0 e^(-t/τ),"Decay of current, initial I0."
+Varying currents and a.c.,LRC circuit,V = L(dI/dt) + RI + Q/C,
+Varying currents and a.c.,a.c. series circuit,E = E0 cos ωt; I = (E0/Z) cos(ωt - φ),"Impedance Z = (R^2 + (ωL - 1/ωC)^2)^(1/2), phase angle φ, tan φ = (ωL - 1/ωC)/R."
+Varying currents and a.c.,r.m.s. values,I(r.m.s.) = E(r.m.s.)/Z; E(r.m.s.) = E0/√2 = 0.707E0,E and I are often used to denote r.m.s. values without subscript. Peak value e.m.f. E0.
+Varying currents and a.c.,Resonant frequency,f0 = 1/2π√(LC); Z(f0) = R,
+Waves and light,Wave equation,c = fλ,"Wave speed c, frequency f, wavelength λ."
+Waves and light,Wave speed: electromagnetic,c = 1/√(ε0μ0),
+Waves and light,"Wave speed: sound, solid rod",c = √(E/ρ),"Young modulus E, density ρ."
+Waves and light,"Wave speed: sound, gas",c = √(γp/ρ),"Pressure p, constant γ."
+Waves and light,Wave speed: row of equal masses and springs,c = x√(k/m),"Spacing x, force per unit displacement k, mass m."
+Waves and light,Wave speed: transverse wave on string,c = √(F/μ),"Tension F, mass per unit length μ."
+Waves and light,Diffraction: narrow slit,sin θ = λ/d,"Angle of first minimum θ, width d."
+Waves and light,Diffraction: circular hole,sin θ = 1.22λ/d,Diameter d.
+Waves and light,Diffraction grating,nλ = s sin θ,"Order n, slit spacing s, angles of maxima θ."
+Waves and light,Diffraction grating: resolution,Δλ/λ = 1/nN,"Wavelength difference resolved Δλ, order n, number of slits N."
+Waves and light,Young's fringes,Δx/λ = D/d,"Separation of fringes Δx, distance from slits to screen D, distance between slits d."
+Waves and light,Bragg diffraction (first order),λ = 2d sin θ,"Layer spacing d, angle of strong 'reflection' θ."
+Waves and light,Doppler effect: moving source,f1/f2 = c/(c - vs),vs and vo in same direction as c.
+Waves and light,Doppler effect: moving observer,f1/f2 = (c - vo)/c,vs and vo in same direction as c.
+Radiation,Wien's law for black body,λmax T = 2.9 x 10^-3 m K,
+Radiation,Kirchhoff's law,ε(λ)/a(λ) = dQ/dλ = C,C constant.
+Radiation,Planck's law,Eλ dλ = C1 λ^-5 dλ (e^(C2/λT) - 1)^-1,C1 = 2πhc^2 = 3.74 x 10^-16 W m2; C2 = hc/k = 1.44 x 10^-2 m K.
+Atomic physics,Radioactivity,dN/dt = -λN,"Number N, time t, decay constant λ."
+Atomic physics,Radioactivity,N = N0 e^(-λt),Initial number N0.
+Atomic physics,Half-life,T1/2 = (ln 2)/λ = 0.693/λ,
+Atomic physics,Photon energy,E = hf,"Planck constant h, frequency f."
+Atomic physics,Maximum kinetic energy of photo-electron,Emax = hf - φ,Work function φ.
+Atomic physics,De Broglie wavelength,λ = h/p = h/mv,Momentum p = mv.
+Atomic physics,Mass-energy relation,E = mc^2,"Speed of light c, mass associated with this energy m."
+Atomic physics,Heisenberg uncertainty relation,Δx Δp ≈ h/2π,"Δx displacement uncertainty, Δp momentum uncertainty."
+Gas laws,Ideal gas (molecular formula X),pV = nRT,"Gas constant R (A), amount of X n."
+Gas laws,Ideal gas,pV = nLkT,"Avogadro constant L, Boltzmann constant k (A)."
+Gas laws,Ideal gas (kinetic theory),pV = (1/3)Nm<c^2>,"Number of molecules N, mass of molecule m, mean square speed <c^2>."
+Gas laws,Van der Waals equation,(p + an^2/V^2)(V/n - b) = RT,"a, b are constants."
+Gas laws,Dalton's law of partial pressure,p = pA + pB + ...,"Pressures of gases existing on own pA, pB ..."
+Gas laws,Raoult's law,,"Vapour pressure of solution p, of pure solvent p0; amount of solvent N, of involatile solute n. (Equation not legible in OCR.)"
+Gas laws,Osmotic pressure,ΠV = nRT or Π = RT[B],Concentration of solute B [B].
+"Entropy, energy, enthalpy",Entropy,S = k ln W,"Boltzmann constant k, number of molecular arrangements W."
+"Entropy, energy, enthalpy",Entropy,ΔS = Q(reversible)/T,
+"Entropy, energy, enthalpy",System at equilibrium,ΔS(total) = 0; ΔS(system) + ΔS(surroundings) = 0,For any process involving a single isothermal (OCR text incomplete).
+"Entropy, energy, enthalpy",Entropy change of surroundings,ΔS(surroundings) = -ΔH(system)/T,
+"Entropy, energy, enthalpy",Trouton's rule,ΔHb/Tb ≈ 82 J mol-1 K-1,For normal non-associated liquids. (Value as OCRed; poorly legible.)
+"Entropy, energy, enthalpy",Ideal gases,ΔS = -Lk ln(p2/p1),Change of pressure from p1 to p2.
+"Entropy, energy, enthalpy",When a system changes at constant temperature,ΔS(total) = ΔS(surroundings) + ΔS(system); ΔG = ΔH - TΔS,
+"Entropy, energy, enthalpy",Specific heat capacity,c = Q/mΔT,"Heat exchanged Q, mass m, temperature change ΔT."
+"Entropy, energy, enthalpy",Average energy of molecule,E(average) is of the order kT,Detailed dependence of E(average) upon T depends on molecules concerned.
+"Entropy, energy, enthalpy",Boltzmann equation (factor),ln x = -E/kT,"Ratio of number of molecules in one state to number in another state (lower in energy by E) x, Boltzmann constant k (1.38 x 10^-23 J K-1)."
+Physical chemistry,Gibbs free energy changes,ΔG = -zFE(cell),e.m.f. of cell E(cell).
+Physical chemistry,Gibbs free energy changes: ideal systems,ΔG⊖ = -RT ln(Kc/c⊖),"Standard Gibbs free energy change at concentration c⊖, ΔG⊖."
+Physical chemistry,Gibbs free energy changes: ideal systems,ΔG⊖ = -RT ln(Kp/p⊖),"Standard Gibbs free energy change at pressure p⊖, ΔG⊖."
+Physical chemistry,Equilibrium law,Kc = [C]eqm^p [D]eqm^q / [A]eqm^m [B]eqm^n,For mA + nB <=> pC + qD.
+Physical chemistry,Equilibrium law,Kc/c⊖ = Kc/(c⊖)^(p+q-m-n),
+Physical chemistry,Gas phase equilibrium,Kp = Kc(RT)^(p+q-m-n),
+Physical chemistry,Gas phase equilibrium,Kp/p⊖ = Kp/(p⊖)^(p+q-m-n),
+Physical chemistry,pH of a solution,pH = -lg([H+]/mol dm-3),
+Physical chemistry,pH of a buffer solution,pH = pKa + lg([base]eqm/[acid]eqm),
+Physical chemistry,Nernst equation,E = E⊖ + (RT/zF) ln([oxidized form]/[reduced form]),"Electrode and standard electrode potential E and E⊖, number of electrons transferred z, gas constant R (8.314 J K-1 mol-1), Faraday constant F (9.648 x 10^4 C mol-1)."
+Physical chemistry,Reaction rates: zero order,-d[A]/dt = k0 or k0t = [A]0 - [A]t,Zero order.
+Physical chemistry,Reaction rates: first order,-d[A]/dt = k1[A] or k1t = ln([A]0/[A]) and t1/2 = ln2/k1 = 0.69/k1,First order.
+Physical chemistry,Reaction rates: second order,-d[A]/dt = k2[A]^2 or k2t = 1/[A] - 1/[A]0 and t1/2 = 1/[A]0k2,Second order.
+Physical chemistry,Arrhenius equation,k = A e^(-Ea/RT); ln(k/u) = ln(A/u) - Ea/RT,"Activation energy Ea, pre-exponential factor A, gas constant R (8.314 J K-1 mol-1), any unit of k u."
+Physical chemistry,Molar conductivity,Λ = κ/c,"Electrolytic conductivity κ, concentration of electrolyte c."
+Physical chemistry,Degree of ionization,α = Λ/Λ0,Limiting molar conductivity Λ0.
+Physical chemistry,Ostwald dilution law,K = α^2c/(1 - α),"Acid/base ionization constant K, concentration c."
+Physical chemistry,Limiting molar conductivity,Λ0 = mλ0(C) + nλ0(A),Limiting molar ionic conductivities λ0.
+Mathematics: differentials and integrals,d/dx of ax^n,anx^(n-1),Column A (differential) of column B function ax^n.
+Mathematics: differentials and integrals,integral of ax^n,ax^(n+1)/(n+1),Integration constants omitted; a = constant.
+Mathematics: differentials and integrals,integral of x^-1,ln ax,
+Mathematics: differentials and integrals,integral of ae^(ax),e^(ax),B entry missing in OCR; standard result.
+Mathematics: differentials and integrals,integral of cos x,sin x,
+Mathematics: differentials and integrals,integral of a cos(ax),sin(ax),
+Mathematics: differentials and integrals,integral of sin x,-cos x,
+Mathematics: differentials and integrals,integral of a sin(ax),-cos(ax),
+Mathematics: differentials and integrals,integral of sec^2 x,tan x,
+Mathematics: differentials and integrals,integral of a sec^2(ax),tan(ax),
+Mathematics: differentials and integrals,integral of (1 - x^2)^(-1/2),sin^-1 x or -cos^-1 x,
+Mathematics: differentials and integrals,integral of (1 + x^2)^-1,tan^-1 x,
+Mathematics: differentials and integrals,integral of u(dv/dx) + v(du/dx),uv,
+Mathematics: differentials and integrals,integral of {v(du/dx) - u(dv/dx)}/v^2,u/v,
+Mathematics: differentials and integrals,integral of sin^2 x,x/2 - (sin 2x)/4,
+Mathematics: differentials and integrals,integral of cos^2 x,x/2 + (sin 2x)/4,
+Mathematics: trigonometric functions,Definitions,sin θ = y/r = 1/cosec θ; cos θ = x/r = 1/sec θ; tan θ = y/x = sin θ/cos θ = 1/cot θ,
+Mathematics: trigonometric functions,Identities,cos^2θ + sin^2θ = 1; 1 + tan^2θ = sec^2θ; 1 + cot^2θ = cosec^2θ,
+Mathematics: trigonometric functions,Compound angles,sin(θ ± φ) = sin θ cos φ ± cos θ sin φ,
+Mathematics: trigonometric functions,Compound angles,cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ,
+Mathematics: trigonometric functions,Compound angles,tan(θ ± φ) = (tan θ ± tan φ)/(1 ∓ tan θ tan φ),
+Mathematics: trigonometric functions,Sum formulae,sin θ + sin φ = 2 sin((θ+φ)/2) cos((θ-φ)/2),Reconstructed: OCR of the sum/difference formulae is garbled (difference forms not recoverable).
+Mathematics: trigonometric functions,Sum formulae,cos θ + cos φ = 2 cos((θ+φ)/2) cos((θ-φ)/2),Reconstructed: OCR garbled.
+Mathematics: trigonometric functions,Double angles,sin 2θ = 2 sin θ cos θ,
+Mathematics: trigonometric functions,Double angles,cos 2θ = cos^2θ - sin^2θ = 2cos^2θ - 1 = 1 - 2sin^2θ,
+Mathematics: trigonometric functions,Double angles,tan 2θ = 2 tan θ/(1 - tan^2θ),
+Mathematics: trigonometric functions,Cosine rule,a^2 = b^2 + c^2 - 2bc cos A,For any triangle.
+Mathematics: trigonometric functions,Sine rule,a/sin A = b/sin B = c/sin C,For any triangle.
+Mathematics: series,Exponential,e^x = 1 + x + x^2/2! + x^3/3! + ...,
+Mathematics: series,Sine,sin x = x - x^3/3! + x^5/5! - ...,
+Mathematics: series,Cosine,cos x = 1 - x^2/2! + x^4/4! - ...,
+Mathematics: series,Logarithm,ln(1 + x) = x - x^2/2 + x^3/3 - ...,-1 < x ≤ 1.
+Mathematics: series,Binomial,(1 + x)^n = 1 + nx + n(n-1)x^2/2! + n(n-1)(n-2)x^3/3! + ...,abs(x) < 1. Series terminates for any x if n is a positive integer.
+Mathematics: coordinate geometry,Straight line,y = mx + c,
+Mathematics: coordinate geometry,Straight line,y - y0 = m(x - x0),"Through (x0, y0)."
+Mathematics: coordinate geometry,Circle,(x - a)^2 + (y - b)^2 = R^2,"Centre at a, b."
+Mathematics: algebra,Quadratic equation,ax^2 + bx + c = 0 => x = {-b ± √(b^2 - 4ac)}/2a,
+Mathematics: algebra,Difference of squares,a^2 - b^2 = (a + b)(a - b),
+Mathematics: algebra,Square of sum,(a ± b)^2 = a^2 ± 2ab + b^2,
+Mathematics: geometry,Perimeter of circle,L = 2πr,
+Mathematics: geometry,Area of triangle,S = (1/2)ah = (1/2)bc sin A,a = base.
+Mathematics: geometry,Area of circle,S = πr^2,
+Mathematics: geometry,Surface area of sphere,S = 4πr^2,
+Mathematics: geometry,Surface area of cone,S = πr(r + l),l = slant height.
+Mathematics: geometry,Volume of sphere,V = 4πr^3/3,
+Mathematics: geometry,Volume of cone,V = πr^2h/3,
+Mathematics: centres of gravity,Circular arc,CG = (r sin θ)/θ,Along radius of symmetry; θ is angle subtended at C.
+Mathematics: centres of gravity,Circular sector lamina,CG = (2r sin θ)/3θ,Along radius of symmetry; θ is angle subtended at C.
+Mathematics: centres of gravity,Triangular lamina (ABC),AG = 2AM/3,M is midpoint of BC.
+Mathematics: centres of gravity,Semicircular lamina,CG = 4r/3π,Along radius of symmetry.
+Mathematics: centres of gravity,Hollow cone (without base),VG = 2h/3,On axis. V is vertex.
+Mathematics: centres of gravity,Solid cone,VG = 3h/4,On axis. V is vertex.
+Mathematics: centres of gravity,Hemisphere,CG = 3r/8,Along radius of symmetry.

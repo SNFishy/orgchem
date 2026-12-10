@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Enthalpy change in a polystyrene cup">
+<title>Enthalpy change in a polystyrene cup</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60,180 L60,420 L240,420 L240,180"/>
+<path d="M90,200 L102,410 L198,410 L210,200 Z" stroke-width="2"/>
+<path d="M96,250 L102,410 L198,410 L204,250 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="96" y1="250" x2="204" y2="250" stroke="#60a5fa" stroke-width="1.2"/>
+<rect x="80" y="186" width="140" height="12" rx="2" fill="#151922"/>
+<rect x="136" y="60" width="10" height="320" rx="5"/><circle cx="141" cy="384" r="9"/>
+<line x1="141" y1="330" x2="141" y2="378" stroke="#f87171" stroke-width="4"/>
+<path d="M172,100 L172,370 M156,370 L188,370"/>
+<line x1="256" y1="106" x2="146" y2="130" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="146" cy="130" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="110" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">thermometer (±0.1 or ±0.5 °C)</text>
+<text x="260" y="126" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">or temperature probe</text>
+<line x1="256" y1="156" x2="172" y2="150" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="172" cy="150" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="160" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">stirrer: even temperature</text>
+<line x1="256" y1="196" x2="220" y2="192" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="220" cy="192" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="200" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">lid: less heat lost</text>
+<line x1="256" y1="256" x2="204" y2="300" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="204" cy="300" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="260" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">polystyrene cup: good insulator,</text>
+<text x="260" y="276" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">low heat capacity</text>
+<line x1="256" y1="316" x2="236" y2="400" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="236" cy="400" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="320" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">beaker: keeps the cup</text>
+<text x="260" y="336" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">from tipping over</text>
+<line x1="300" y1="520" x2="530" y2="520" stroke-width="1.4"/><line x1="300" y1="520" x2="300" y2="410" stroke-width="1.4"/>
+<text x="415.0" y="536" fill="#9ca3af" stroke="none" font-size="11" text-anchor="middle" font-weight="normal">time / min</text>
+<text x="294" y="404" fill="#9ca3af" stroke="none" font-size="11" text-anchor="start" font-weight="normal">T / °C</text>
+<path d="M307,497 L313,503 M307,503 L313,497" stroke-width="1.3"/>
+<path d="M321,497 L327,503 M321,503 L327,497" stroke-width="1.3"/>
+<path d="M335,497 L341,503 M335,503 L341,497" stroke-width="1.3"/>
+<path d="M349,497 L355,503 M349,503 L355,497" stroke-width="1.3"/>
+<path d="M397,427 L403,433 M397,433 L403,427" stroke-width="1.3"/>
+<path d="M417,431 L423,437 M417,437 L423,431" stroke-width="1.3"/>
+<path d="M437,435 L443,441 M437,441 L443,435" stroke-width="1.3"/>
+<path d="M457,439 L463,445 M457,445 L463,439" stroke-width="1.3"/>
+<path d="M477,443 L483,449 M477,449 L483,443" stroke-width="1.3"/>
+<path d="M497,447 L503,453 M497,453 L503,447" stroke-width="1.3"/>
+<line x1="380" y1="423" x2="510" y2="449" stroke="#f5c542" stroke-width="1.4" stroke-dasharray="4 3"/>
+<line x1="380" y1="500" x2="380" y2="423" stroke="#f5c542" stroke-width="2" marker-end="url(#ah)"/>
+<text x="386" y="470" fill="#f5c542" stroke="none" font-size="11" text-anchor="start" font-weight="normal">ΔT (extrapolate</text>
+<text x="386" y="484" fill="#f5c542" stroke="none" font-size="11" text-anchor="start" font-weight="normal">back to mixing time)</text>
+</g>
+</svg>

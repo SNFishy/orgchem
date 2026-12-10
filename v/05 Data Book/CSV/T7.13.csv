@@ -1,0 +1,13 @@
+Range No.,Range and standard thermometer,Saturated vapour pressure of helium (Pa),T58(4He) (K),T62(3He) (K)
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^-2,0.549,0.228
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^-1,0.643,0.276
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),1.0,0.771,0.345
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10,0.953,0.452
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^2,1.23,0.632
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^3,1.67,0.966
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^4,2.48,1.66
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),10^5,4.20,3.18
+1,Below 5 K: helium vapour pressure (1958 4He and 1962 3He scales),1.01 x 10^5,4.125,3.190
+2,13.81 K to 903.89 K: platinum resistance thermometer (4 different formulae used over different ranges),,,
+3,"903.89 K to 1337.58 K: Pt/Pt90Rh10 thermocouple; E(T68) = a + bT68 + cT68^2 (a, b, c constants)",,,
+4,Above 1337.58 K: disappearing filament optical pyrometer,,,

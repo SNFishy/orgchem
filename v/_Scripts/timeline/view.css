@@ -1,0 +1,10 @@
+.ex.tl .tl-bar { display: flex; gap: 4px; margin-bottom: 16px; position: sticky; top: 0; z-index: 2; background: var(--background-primary); padding: 6px 0; }
+.ex.tl .tl-era { padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c) 18%, transparent); border-top: 3px solid var(--c); font-size: .75em; color: var(--text-muted); cursor: pointer; text-decoration: none; min-width: 0; }
+.ex.tl .tl-era b { display: block; color: var(--c); font-size: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex.tl .tl-h { margin: 22px 0 8px 96px; font-weight: 800; font-size: 1.05em; color: var(--c); scroll-margin-top: 70px; }
+.ex.tl .tl-ev { display: grid; grid-template-columns: 70px 26px minmax(0, 1fr); align-items: start; position: relative; }
+.ex.tl .tl-ev::before { content: ""; position: absolute; left: 82px; top: 0; bottom: 0; width: 2px; background: color-mix(in srgb, var(--c) 45%, transparent); }
+.ex.tl .tl-y { text-align: right; font-weight: 800; font-size: 1.05em; padding: 12px 8px 0 0; color: var(--c); font-variant-numeric: tabular-nums; }
+.ex.tl .tl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); margin: 16px 0 0 6px; position: relative; z-index: 1; box-shadow: 0 0 0 4px var(--background-primary); }
+.ex.tl .tl-card { margin: 6px 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); }
+.ex.tl .tl-card p { margin: 4px 0 6px; line-height: 1.45; font-size: .92em; }

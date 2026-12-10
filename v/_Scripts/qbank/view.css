@@ -1,0 +1,19 @@
+.qb select { height: 34px; border-radius: 10px; max-width: 260px; }
+.qb-card { display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #f5c542; }
+.qb-h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; } .qb-t { font-weight: 800; }
+.qb-q { font-size: 1.05em; line-height: 1.6; }
+.qb-fig { margin: 8px 0; display: inline-flex; flex-direction: column; align-items: center; background: rgba(255,255,255,.03); border-radius: 12px; padding: 6px 10px; }
+.qb-fig img { max-height: 220px; } .qb-fig figcaption { font-size: .8em; color: var(--text-muted); }
+.qb-opts { display: grid; gap: 8px; }
+.qb-opt { display: flex; gap: 12px; align-items: center; text-align: left; height: auto; padding: 10px 14px; border-radius: 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); cursor: pointer; white-space: normal; }
+.qb-opt b { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; background: rgba(96,165,250,.15); color: #f5c542; }
+.qb-opt:hover:not([disabled]) { border-color: #f5c542; }
+.qb-opt.is-right { border-color: #2dd4bf; background: rgba(45,212,191,.12); } .qb-opt.is-wrong { border-color: #fb7185; background: rgba(251,113,133,.12); }
+.qb-ans { width: 100%; border-radius: 12px; padding: 10px 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); }
+.qb-ms { padding: 12px 14px; border-radius: 12px; background: rgba(45,212,191,.06); border-left: 3px solid #f5c542; display: flex; flex-direction: column; gap: 6px; }
+.qb-ms.is-bad { background: rgba(251,113,133,.07); border-left-color: #fb7185; }
+.qb-pt { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 4px 6px; border-radius: 8px; } .qb-pt:hover { background: rgba(255,255,255,.04); }
+.qb-box { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-faint); display: grid; place-items: center; font-weight: 900; color: #0b0b10; }
+.qb-pt.is-on .qb-box { background: #2dd4bf; border-color: #2dd4bf; }
+.qb-g { font-size: .88em; color: var(--text-muted); margin-top: 4px; }
+.qb-score { font-size: 1.3em; font-weight: 900; color: var(--oc-gold, #f5c542); }

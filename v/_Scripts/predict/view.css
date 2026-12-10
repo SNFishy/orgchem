@@ -1,0 +1,11 @@
+.pp select { height: 32px; border-radius: 10px; }
+.pp-card { display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #f5c542; }
+.pp-h { display: flex; justify-content: space-between; gap: 10px; }
+.pp-eq { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.03); }
+.pp-eq figure { margin: 0; text-align: center; } .pp-eq img { max-height: 160px; max-width: 300px; } .pp-eq figcaption { font-size: .78em; color: var(--text-muted); }
+.pp-arrow { display: flex; flex-direction: column; align-items: center; max-width: 260px; text-align: center; } .pp-arrow b { font-size: 2em; color: var(--oc-gold); line-height: 1; } .pp-arrow span { font-weight: 700; font-size: .85em; } .pp-arrow small { color: var(--text-muted); font-size: .75em; }
+.pp-q { font-size: 2.4em; font-weight: 900; color: var(--text-faint); width: 90px; text-align: center; }
+.pp-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.pp-o { height: auto; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; border-radius: 12px; background: var(--background-primary); border: 2px solid var(--background-modifier-border); cursor: pointer; }
+.pp-o img { max-height: 120px; max-width: 100%; } .pp-o span { font-size: .75em; color: var(--text-muted); white-space: normal; }
+.pp-o:hover:not([disabled]) { border-color: #f5c542; } .pp-o.is-right { border-color: #2dd4bf; background: rgba(45,212,191,.12); } .pp-o.is-wrong { border-color: #fb7185; background: rgba(251,113,133,.12); }

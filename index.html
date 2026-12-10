@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>OrgChem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Organic chemistry revision: chapters, mechanisms, flashcards, question banks, exam papers, 3D models and a game layer.">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OrgChem">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="app/vendor/katex.min.css?7d92f5c2d1-cd8d28ba6a">
+<link rel="stylesheet" href="app/base.css?7d92f5c2d1-cd8d28ba6a">
+<link rel="stylesheet" href="app/vault.css?7d92f5c2d1-cd8d28ba6a">
+<link rel="stylesheet" href="app/web.css?7d92f5c2d1-cd8d28ba6a">
+<link rel="stylesheet" href="app/polish.css?7d92f5c2d1-cd8d28ba6a">
+</head>
+<body class="theme-dark oc-web">
+<div id="oc-splash"><div class="oc-splash-in"><svg class="oc-logo" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><polygon points="32,6 54.5,19 54.5,45 32,58 9.5,45 9.5,19" fill="none" stroke="#f5c542" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="32" r="10" fill="none" stroke="#f5c542" stroke-width="4"/></svg><div class="oc-splash-name">OrgChem</div><div id="oc-splash-msg">Loading…</div></div></div>
+<main id="oc-page"></main>
+<nav id="oc-tabbar" aria-label="Sections">
+  <a href="#/00 Home" data-sec="⌬ OrgChem"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="#/Chapters" data-sec="Chapters"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0A2 2 0 0 0 6 22h13"/></svg><span>Chapters</span></a>
+  <a href="#/Trainers" data-sec="Trainers"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Trainers</span></a>
+  <a href="#/Search" data-sec="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></a>
+  <a href="#/Progress" data-sec="Progress"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg><span>Progress</span></a>
+  <a href="#!more" data-sec="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></a>
+</nav>
+<script src="app/vendor/markdown-it.min.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/vendor/katex.min.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/vendor/mhchem.min.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/config.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/store.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/vault.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/obsidian.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/render.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/main.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/review.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/sync.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/pages.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script src="app/offline.js?7d92f5c2d1-cd8d28ba6a"></script>
+<script>
+  OC.boot().catch(function (e) { console.error(e); });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+.us-bar { display: flex; flex-direction: column; gap: 6px; }
+.us-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.us-lab { font-size: .72em; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); width: 46px; }
+.us-n { margin-left: auto; font-size: .78em; color: var(--text-muted); }
+.us-lvs { display: flex; flex-direction: column; gap: 3px; min-width: 170px; }
+.us-lvbar { position: relative; height: 12px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+.us-lvbar i { position: absolute; inset: 0 auto 0 0; background: var(--oc-gold, #f5c542); opacity: .75; }
+.us-lvbar span { position: relative; font-size: 9px; padding-left: 4px; font-weight: 700; color: #111; }
+.us-card { display: flex; flex-direction: column; gap: 12px; }
+.us-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .82em; }
+.us-pill { padding: 1px 8px; border-radius: 999px; border: 1px solid var(--background-modifier-border); color: var(--text-muted); font-size: .9em; }
+.us-pill.lv1, .us-pill.lv2, .us-pill.lv3, .us-pill.lv4, .us-pill.lv5 { border-color: var(--oc-gold, #f5c542); color: var(--oc-gold, #f5c542); }
+.us-ch { color: var(--text-faint); } .us-last { margin-left: auto; font-size: .9em; } .us-last.s2 { color: #4ade80; } .us-last.s1 { color: var(--oc-gold, #f5c542); } .us-last.s0 { color: #fb7185; }
+.us-q { font-size: .95em; line-height: 1.5; }
+.us-sm { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); }
+.us-mol { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+.us-mol img { max-height: 150px; max-width: 260px; } .us-mol.sm img { max-height: 110px; max-width: 220px; }
+.us-mol.is-t { border-color: var(--oc-gold, #f5c542); }
+.us-mol em { position: absolute; top: -9px; font-size: .62em; font-style: normal; text-transform: uppercase; letter-spacing: .08em; background: var(--background-secondary); padding: 0 6px; border-radius: 6px; color: var(--text-muted); }
+.us-mol figcaption { font-size: .78em; font-weight: 600; text-align: center; display: flex; flex-direction: column; } .us-mol figcaption small { font-weight: 400; color: var(--text-muted); }
+.us-arrow { display: flex; flex-direction: column; align-items: center; } .us-arrow b { font-size: 2em; color: var(--oc-gold, #f5c542); line-height: 1; } .us-arrow span { font-size: .75em; color: var(--text-muted); }
+.us-plan summary { cursor: pointer; font-size: .82em; color: var(--text-muted); } .us-ta { width: 100%; min-height: 90px; margin-top: 6px; font-family: var(--font-monospace); font-size: .82em; }
+.us-hint { padding: 8px 12px; border-left: 3px solid var(--oc-gold, #f5c542); background: rgba(245,197,66,.06); border-radius: 8px; font-size: .88em; }
+.us-ans h4 { margin: 4px 0 6px; } .us-sg p { margin: 4px 0; font-size: .9em; line-height: 1.5; }
+.us-steps { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 10px; }
+.us-step { display: grid; grid-template-columns: minmax(260px, 1fr) 1.4fr; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid var(--background-modifier-border); }
+.us-sl { display: flex; align-items: center; gap: 10px; }
+.us-no { flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--oc-gold, #f5c542); color: #111; font-weight: 800; }
+.us-rg { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: .85em; } .us-rg small { color: var(--text-muted); }
+.us-ex { font-size: .84em; line-height: 1.45; } .us-ex p { margin: 0 0 4px; }
+.us-note { padding: 4px 8px; border-radius: 8px; background: rgba(245,197,66,.08); border-left: 3px solid var(--oc-gold, #f5c542); }
+.us-sec { font-size: .9em; cursor: pointer; }
+.us-alt { font-size: .8em; color: var(--text-muted); }
+.us-mark { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .us-mark > span { font-size: .85em; color: var(--text-muted); }
+.us-opts { display: flex; gap: 6px; } .us-m { cursor: pointer; border-radius: 10px; padding: 6px 12px; height: auto; }
+.us-m.s2:hover { border-color: #4ade80; } .us-m.s1:hover { border-color: var(--oc-gold, #f5c542); } .us-m.s0:hover { border-color: #fb7185; }
+@media (max-width: 700px) { .us-step { grid-template-columns: 1fr; } }

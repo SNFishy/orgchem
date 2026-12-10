@@ -1,0 +1,6 @@
+.ex.mo .mo-card { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: center; padding: 14px; border-radius: 18px; border: 1px solid rgba(34, 211, 238, .35); background: linear-gradient(135deg, rgba(34, 211, 238, .08), rgba(167, 139, 250, .06)); }
+@media (max-width: 760px) { .ex.mo .mo-card { grid-template-columns: 1fr; } }
+.ex.mo .mo-name { font-size: 1.6em; font-weight: 800; margin: 2px 0 6px; text-transform: none; }
+.ex.mo .mo-meta { margin-bottom: 6px; }
+.ex.mo .mo-blurb { margin: 6px 0 12px; line-height: 1.5; }
+.ex.mo .ot-btn { padding: 5px 14px; }

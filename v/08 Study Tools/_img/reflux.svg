@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Heating under reflux">
+<title>Heating under reflux</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<line x1="80" y1="40" x2="80" y2="520" stroke-width="3"/>
+<rect x="45" y="520" width="110" height="9" rx="2"/>
+<line x1="80" y1="316" x2="208" y2="316" stroke-width="1.6"/><line x1="80" y1="324" x2="208" y2="324" stroke-width="1.6"/>
+<rect x="74" y="313" width="12" height="14" rx="2" stroke-width="1.6"/>
+<line x1="80" y1="176" x2="196" y2="176" stroke-width="1.6"/><line x1="80" y1="184" x2="196" y2="184" stroke-width="1.6"/>
+<rect x="74" y="173" width="12" height="14" rx="2" stroke-width="1.6"/>
+<path d="M162.8,418 A60,60 0 0 0 277.2,418 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="162.8" y1="418" x2="277.2" y2="418" stroke="#60a5fa" stroke-width="1.2" opacity="0.8"/>
+<path d="M208,341.2 A60,60 0 1 0 232,341.2"/>
+<line x1="208" y1="341.2" x2="208" y2="300"/>
+<line x1="232" y1="341.2" x2="232" y2="300"/>
+<circle cx="208" cy="451" r="3" stroke-width="1.4"/>
+<circle cx="224" cy="453" r="3" stroke-width="1.4"/>
+<circle cx="236" cy="449" r="3" stroke-width="1.4"/>
+<circle cx="218" cy="445" r="3" stroke-width="1.4"/>
+<path d="M152,392 A68,68 0 0 0 288,392"/>
+<path d="M152,392 L142,392 L142,488 L298,488 L298,392 L288,392"/>
+<path d="M156,398 A64,64 0 0 0 284,398" stroke="#f5c542" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="213" y1="310" x2="213" y2="52"/><line x1="227" y1="310" x2="227" y2="52"/>
+<line x1="208" y1="300" x2="213" y2="306"/><line x1="232" y1="300" x2="227" y2="306"/>
+<path d="M213,282 L196,268 L196,96 L213,82"/>
+<path d="M227,282 L244,268 L244,96 L227,82"/>
+<line x1="244" y1="106" x2="282" y2="106"/><line x1="244" y1="118" x2="282" y2="118"/>
+<line x1="244" y1="246" x2="282" y2="246"/><line x1="244" y1="258" x2="282" y2="258"/>
+<line x1="332" y1="252" x2="288" y2="252" stroke="#f5c542" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="288" y1="112" x2="332" y2="112" stroke="#f5c542" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="340" y="257" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">water in (bottom)</text>
+<text x="340" y="117" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">water out (top)</text>
+<path d="M220,300 q-3,-10 0,-20 q3,-10 0,-20" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="220" y="36" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="middle" font-weight="normal">open to the air – never stopper</text>
+<line x1="220" y1="40" x2="220" y2="50" stroke="#e5e7eb" stroke-width="1.2" marker-end="url(#ahd)"/>
+<line x1="336.0" y1="176" x2="244" y2="180" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="244" cy="180" r="2" fill="#9ca3af" stroke="none"/>
+<text x="340" y="180" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">Liebig condenser, vertical:</text>
+<text x="340" y="196" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">vapour condenses and drips back</text>
+<line x1="336.0" y1="326" x2="270" y2="370" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="270" cy="370" r="2" fill="#9ca3af" stroke="none"/>
+<text x="340" y="330" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">round-bottomed flask</text>
+<text x="340" y="346" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">(no more than half full)</text>
+<line x1="336.0" y1="408" x2="260" y2="430" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="260" cy="430" r="2" fill="#9ca3af" stroke="none"/>
+<text x="340" y="412" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">reaction mixture</text>
+<line x1="336.0" y1="448" x2="236" y2="449" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="236" cy="449" r="2" fill="#9ca3af" stroke="none"/>
+<text x="340" y="452" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">anti-bumping granules</text>
+<line x1="336.0" y1="488" x2="302" y2="480" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="302" cy="480" r="2" fill="#9ca3af" stroke="none"/>
+<text x="340" y="492" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">electric heating mantle</text>
+<text x="340" y="508" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">(or water bath)</text>
+<path d="M194.0,528 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M189.0,506 L194.0,498 L199.0,506" stroke="#f5c542" stroke-width="2.2"/>
+<path d="M220.0,528 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M215.0,506 L220.0,498 L225.0,506" stroke="#f5c542" stroke-width="2.2"/>
+<path d="M246.0,528 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M241.0,506 L246.0,498 L251.0,506" stroke="#f5c542" stroke-width="2.2"/>
+<text x="220" y="548" fill="#f5c542" stroke="none" font-size="13" text-anchor="middle" font-weight="normal">heat</text>
+<text x="92" y="312" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">clamp</text>
+</g>
+</svg>

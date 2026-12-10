@@ -1,0 +1,7 @@
+.dbt { margin: 8px 0 18px; border: 1px solid var(--background-modifier-border); border-top: 3px solid #2d3340; border-radius: 14px; background: var(--background-secondary); overflow: hidden; }
+.dbt-bar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; } .dbt-bar b { font-size: .85em; color: #2dd4bf; }
+.dbt-search { flex: 1; height: 32px; border-radius: 999px !important; } .dbt-n { font-size: .78em; color: var(--text-muted); }
+.dbt-wrap { max-height: 70vh; overflow: auto; } .dbt table { width: 100%; border-collapse: collapse; font-size: .82em; margin: 0; }
+.dbt th { position: sticky; top: 0; background: var(--background-primary); cursor: pointer; white-space: nowrap; text-align: left; padding: 6px 8px; }
+.dbt th.is-sort { color: #f5c542; } .dbt td { padding: 4px 8px; border-top: 1px solid var(--background-modifier-border); }
+.dbt tr:hover td { background: rgba(45,212,191,.07); }

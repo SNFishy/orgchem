@@ -1,0 +1,9 @@
+.dr select { height: 34px; border-radius: 10px; }
+.dr-card { display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--oc-gold); }
+.dr-h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .dr-t { font-size: 1.15em; font-weight: 800; }
+.dr .ot-img { min-height: 180px; align-items: center; } .dr .ot-img img { max-height: 340px; }
+.dr-desc { padding: 10px 14px; border-radius: 12px; background: rgba(45,212,191,.08); border-left: 3px solid #f5c542; font-size: .92em; }
+.dr-note { width: 100%; border-radius: 12px; padding: 8px 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); }
+.dr-open { margin-left: auto; font-size: .85em; } .ot-stat small { font-size: .55em; color: var(--text-faint); }
+.dr-auto { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--background-secondary); font-size: .88em; }
+.dr .ot-btn.is-sug { outline: 2px solid var(--oc-gold, #f5c542); }

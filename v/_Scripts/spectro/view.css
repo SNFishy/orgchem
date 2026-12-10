@@ -1,0 +1,9 @@
+.sp-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 18px; margin-top: 8px; }
+.sp-b { display: grid; grid-template-columns: 78px 1fr 40px; gap: 8px; align-items: center; font-size: .85em; } .sp-b b { text-align: right; }
+.sp-card { display: flex; flex-direction: column; gap: 12px; border-top: 3px solid #2d3340; }
+.sp-h { display: flex; justify-content: space-between; align-items: center; } .sp-f { font-size: 1.6em; font-weight: 800; color: #2dd4bf; letter-spacing: .02em; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.sp-blk { padding: 10px 12px; border-radius: 12px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); display: flex; flex-direction: column; gap: 6px; }
+.sp-hints { display: flex; flex-direction: column; gap: 6px; } .sp-hint { padding: 8px 12px; border-radius: 10px; background: rgba(245,197,66,.08); border-left: 3px solid #f5c542; font-size: .9em; }
+.sp-ans { display: grid; grid-template-columns: 260px 1fr; gap: 14px; align-items: start; } .sp-name { font-size: 1.25em; font-weight: 800; color: #2dd4bf; }
+@media (max-width: 800px) { .sp-ans { grid-template-columns: 1fr; } }

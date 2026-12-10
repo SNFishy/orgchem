@@ -1,0 +1,38 @@
+/* Collectable molecule card (_Scripts/molcard) */
+.oc-cardov { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(5, 7, 12, .72); backdrop-filter: blur(6px); animation: oc-mc-in .2s ease-out; }
+.oc-cardov.is-out { opacity: 0; transition: opacity .18s; }
+@keyframes oc-mc-in { from { opacity: 0; } }
+.oc-mcard { position: relative; width: min(380px, 100%); max-height: calc(100vh - 40px); overflow: auto; padding: 16px 16px 14px; border-radius: 22px; color: var(--text-normal);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 22%, #121722), #0d1018 55%);
+  border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06) inset, 0 24px 60px rgba(0, 0, 0, .55), 0 0 40px color-mix(in srgb, var(--c) 30%, transparent);
+  animation: oc-mc-flip .45s cubic-bezier(.2, .8, .3, 1.15); }
+@keyframes oc-mc-flip { from { transform: perspective(900px) rotateY(-70deg) scale(.9); opacity: 0; } }
+.oc-mc-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px !important; padding: 0 !important; border-radius: 50% !important; background: rgba(255, 255, 255, .06) !important; border: 0 !important; box-shadow: none !important; color: var(--text-muted) !important; cursor: pointer; }
+.oc-mc-x:hover { color: #fff !important; background: rgba(255, 255, 255, .14) !important; }
+.oc-mc-k { font-size: .66em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.oc-mc-n { font-size: 1.25em; font-weight: 900; line-height: 1.2; margin: 3px 34px 2px 0; }
+.oc-mc-f { font-family: var(--font-monospace); font-size: .86em; color: var(--text-muted); }
+.oc-mc-art { margin: 12px 0 10px; height: 190px; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1d2435, #080a10); border: 1px solid rgba(255, 255, 255, .07); }
+.oc-mc-art img { max-width: 88%; max-height: 88%; object-fit: contain; }
+.oc-mc-art.is-3d { display: block; height: 200px; }
+.oc-mc-noimg { font-size: 1.6em; font-weight: 800; color: var(--c); }
+.oc-mc-g { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.oc-mc-g span { font-size: .72em; font-weight: 700; padding: 2px 9px; border-radius: 99px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.oc-mc-fact { padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); }
+.oc-mc-fk { display: flex; justify-content: space-between; font-size: .72em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #f5c542; margin-bottom: 5px; }
+.oc-mc-i { color: var(--text-faint); font-weight: 600; }
+.oc-mc-ft { font-size: .9em; line-height: 1.5; min-height: 2.9em; }
+.oc-mc-ft.is-new { animation: oc-mc-fade .3s ease-out; }
+@keyframes oc-mc-fade { from { opacity: 0; transform: translateY(4px); } }
+.oc-mc-next { margin-top: 8px; height: auto !important; padding: 4px 12px !important; border-radius: 99px !important; font-size: .78em; font-weight: 700; cursor: pointer; color: #f5c542 !important; background: rgba(245, 197, 66, .1) !important; border: 1px solid rgba(245, 197, 66, .35) !important; box-shadow: none !important; }
+.oc-mc-ch { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.oc-mc-ch a { font-size: .74em; padding: 2px 9px; border-radius: 8px; cursor: pointer; color: var(--text-muted); background: rgba(255, 255, 255, .05); text-decoration: none; }
+.oc-mc-ch a:hover { color: var(--text-normal); background: rgba(255, 255, 255, .1); }
+.oc-mc-own { margin-top: 10px; font-size: .78em; color: var(--text-faint); }
+.oc-mc-own.is-on { color: #f5c542; font-weight: 700; }
+.oc-mc-act { display: flex; gap: 8px; margin-top: 12px; }
+.oc-mc-act button { flex: 1; height: auto !important; padding: 8px 10px !important; border-radius: 12px !important; font-weight: 700; font-size: .84em; cursor: pointer; box-shadow: none !important; }
+.oc-mc-3d { color: #0b0d14 !important; background: var(--c) !important; border: 0 !important; }
+.oc-mc-3d:disabled { opacity: .7; }
+.oc-mc-open { color: var(--text-normal) !important; background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(255, 255, 255, .12) !important; }

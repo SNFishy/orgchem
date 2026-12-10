@@ -1,0 +1,6 @@
+.chq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 12px; }
+.chq-c { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); cursor: pointer; text-decoration: none; color: var(--text-normal); }
+.chq-c:hover { border-color: var(--interactive-accent); }
+.chq-n { flex: 0 0 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: var(--background-primary); color: var(--oc-gold, #f5c542); }
+.chq-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; } .chq-t b { font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .chq-t em { font-style: normal; font-size: .76em; color: var(--text-muted); }
+.chq-bar { display: block; height: 4px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; } .chq-bar u { display: block; height: 100%; background: #2dd4bf; text-decoration: none; }

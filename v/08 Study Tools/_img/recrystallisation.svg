@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Recrystallisation steps">
+<title>Recrystallisation steps</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="10" y="60" width="112" height="120" rx="10"/>
+<text x="66.0" y="50" fill="#f5c542" stroke="none" font-size="14" text-anchor="middle" font-weight="bold">1</text>
+<text x="66.0" y="104" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">dissolve in the</text>
+<text x="66.0" y="120" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">MINIMUM volume</text>
+<text x="66.0" y="136" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">of HOT solvent</text>
+<line x1="123" y1="120" x2="135" y2="120" stroke="#f5c542" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="136" y="60" width="112" height="120" rx="10"/>
+<text x="192.0" y="50" fill="#f5c542" stroke="none" font-size="14" text-anchor="middle" font-weight="bold">2</text>
+<text x="192.0" y="96" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">filter HOT</text>
+<text x="192.0" y="112" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">(gravity, fluted</text>
+<text x="192.0" y="128" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">paper): removes</text>
+<text x="192.0" y="144" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">insoluble impurities</text>
+<line x1="249" y1="120" x2="261" y2="120" stroke="#f5c542" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="262" y="60" width="112" height="120" rx="10"/>
+<text x="318.0" y="50" fill="#f5c542" stroke="none" font-size="14" text-anchor="middle" font-weight="bold">3</text>
+<text x="318.0" y="88" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">cool slowly,</text>
+<text x="318.0" y="104" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">then ice bath:</text>
+<text x="318.0" y="120" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">crystals form;</text>
+<text x="318.0" y="136" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">soluble impurities</text>
+<text x="318.0" y="152" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">stay in solution</text>
+<line x1="375" y1="120" x2="387" y2="120" stroke="#f5c542" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="388" y="60" width="112" height="120" rx="10"/>
+<text x="444.0" y="50" fill="#f5c542" stroke="none" font-size="14" text-anchor="middle" font-weight="bold">4</text>
+<text x="444.0" y="96" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">filter under</text>
+<text x="444.0" y="112" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">reduced pressure;</text>
+<text x="444.0" y="128" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">wash with a little</text>
+<text x="444.0" y="144" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">ICE-COLD solvent</text>
+<line x1="501" y1="120" x2="513" y2="120" stroke="#f5c542" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="514" y="60" width="112" height="120" rx="10"/>
+<text x="570.0" y="50" fill="#f5c542" stroke="none" font-size="14" text-anchor="middle" font-weight="bold">5</text>
+<text x="570.0" y="96" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">dry (filter paper,</text>
+<text x="570.0" y="112" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">low oven or</text>
+<text x="570.0" y="128" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">desiccator);</text>
+<text x="570.0" y="144" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">check melting point</text>
+<text x="320.0" y="220" fill="#9ca3af" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">Step 2 is needed only if insoluble impurities are present.</text>
+</g>
+</svg>

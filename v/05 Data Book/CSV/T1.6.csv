@@ -1,0 +1,37 @@
+part,Quantity,Symbol,Value,Unit,note
+fundamental,speed of light in vacuum,c,299792458 (D),m s-1,unit not in OCR
+fundamental,permeability of vacuum,μ0,4π x 10-7 = 12.5663706144 x 10-7 (D),H m-1,A
+fundamental,permittivity of vacuum,ε0,8.85418782(7) x 10-12,F m-1,A
+fundamental,Faraday constant,F,9.648456(27) x 104,C mol-1,
+fundamental,Avogadro constant,"L, NA",6.022045(31) x 1023,mol-1,
+fundamental,unified atomic mass unit,mu,1.6605655(86) x 10-27,kg,
+fundamental,Boltzmann constant,k,1.380662(44) x 10-23,J K-1,
+fundamental,elementary charge,e,1.6021892(46) x 10-19,C,
+fundamental,rest mass of electron,me,0.9109534(47) x 10-30,kg,
+fundamental,charge:mass ratio of electron,e/me,1.7588047(49) x 1011,C kg-1,
+fundamental,mass of proton,mp,1.6726485(86) x 10-27,kg,
+fundamental,mass ratio proton:electron,mp/me,1836.15152(70),,
+fundamental,rest mass of neutron,mn,1.6749543(86) x 10-27,kg,
+fundamental,rest mass of hydrogen atom,mH,1.6735595(86) x 10-27,kg,
+fundamental,Rydberg constant,R∞,1.097373177(83) x 107,m-1,
+fundamental,Rydberg constant (hydrogen),RH,1.09677578(11) x 107,m-1,
+fundamental,Planck constant,h,6.626176(36) x 10-34,J Hz-1,
+fundamental,Planck constant / 2π,h/2π = ħ,1.0545887(57) x 10-34,J s,quantity name not in OCR
+fundamental,Bohr magneton,μB = eh/2me,9.274078(36) x 10-24,J T-1,
+fundamental,nuclear magneton,μN = eh/2mp,5.050824(20) x 10-27,J T-1,
+fundamental,Bohr radius,a0,0.52917706(44) x 10-10,m,
+fundamental,gravitational constant,G,6.6720(41) x 10-11,N m2 kg-2,
+fundamental,standard gravity,gn,9.80665 (D),m s-2 or N kg-1,B
+fundamental,standard density of mercury,ρ(Hg),1.35951 x 104,kg m-3,B
+fundamental,molar volume of ideal gas,Vm,0.02241383(70),m3 mol-1,C
+fundamental,gas constant,R,8.31441(26),J K-1 mol-1,
+fundamental,speed of sound in air,c(273 K),3.3136,m s-1,"OCR value ""3.3136"": power of ten probably lost (331.36 m s-1 expected)"
+other,radius of Earth,rE,6.370949 x 106,m,D
+other,mass of Earth,mE,5.9763 x 1024,kg,
+other,mean distance Earth to Sun,AU or A,1.49599 x 1011,m,D
+other,solar constant,,1.40 (± 0.03) x 103,W m-2,E; symbol not readable
+other,Earth's horizontal magnetic field,H,1.87 x 10-5,T,F
+other,Earth's vertical magnetic field,Z,4.36 x 10-5,T,F
+other,Earth's equivalent dipole,m,8.1 x 1022,A m2,
+other,maximum density of water,"ρ(H2O, 277.13 K)",0.999973 x 103,kg m-3,
+other,temperature of 'ice point',Tice,273.1500(1),K,

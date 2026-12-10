@@ -1,0 +1,11 @@
+.fo-main { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); }
+.fo-ring { --c: #2dd4bf; width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--background-modifier-border) 0); }
+.fo-main.break .fo-ring { --c: #f5c542; }
+.fo-ring > div { width: 150px; height: 150px; border-radius: 50%; background: var(--background-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.fo-ring b { font-size: 2.3em; font-variant-numeric: tabular-nums; } .fo-ring span { font-size: .75em; text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); }
+.fo-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 6px; } .fo-side select { height: 34px; border-radius: 10px; }
+.fo-r { display: grid; grid-template-columns: 130px 70px 1fr; gap: 8px; font-size: .85em; padding: 3px 0; } .fo-r em { color: var(--text-muted); font-style: normal; }
+.fo-mini { display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); flex-wrap: wrap; }
+.fo-mini b { font-variant-numeric: tabular-nums; } .fo-mini .ot-muted { font-size: .82em; flex: 1; }
+.fo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-faint); } .fo-dot.is-run { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; } .fo-dot.is-run.break { background: #f5c542; }
+.fo.is-mini { margin: 4px 0 10px; }

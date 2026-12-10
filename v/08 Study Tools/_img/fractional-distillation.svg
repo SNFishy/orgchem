@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 620" width="690" height="620" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Fractional distillation">
+<title>Fractional distillation</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M135.9,490 A55,55 0 0 0 244.1,490 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="135.9" y1="490" x2="244.1" y2="490" stroke="#60a5fa" stroke-width="1.2" opacity="0.8"/>
+<path d="M178,426.3 A55,55 0 1 0 202,426.3"/>
+<line x1="178" y1="426.3" x2="178" y2="400"/>
+<line x1="202" y1="426.3" x2="202" y2="400"/>
+<circle cx="178" cy="526" r="3" stroke-width="1.4"/>
+<circle cx="194" cy="528" r="3" stroke-width="1.4"/>
+<circle cx="206" cy="524" r="3" stroke-width="1.4"/>
+<circle cx="188" cy="520" r="3" stroke-width="1.4"/>
+<path d="M127,472 A63,63 0 0 0 253,472"/>
+<path d="M127,472 L117,472 L117,560 L263,560 L263,472 L253,472"/>
+<path d="M131,478 A59,59 0 0 0 249,478" stroke="#f5c542" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M164.0,600 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M159.0,578 L164.0,570 L169.0,578" stroke="#f5c542" stroke-width="2.2"/>
+<path d="M190.0,600 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M185.0,578 L190.0,570 L195.0,578" stroke="#f5c542" stroke-width="2.2"/>
+<path d="M216.0,600 c-6,-5 6,-9 0,-14 c-6,-5 4,-8 0,-13" stroke="#f5c542" stroke-width="2.2"/><path d="M211.0,578 L216.0,570 L221.0,578" stroke="#f5c542" stroke-width="2.2"/>
+<text x="190" y="614" fill="#f5c542" stroke="none" font-size="13" text-anchor="middle" font-weight="normal">heat</text>
+<line x1="178" y1="400" x2="178" y2="250"/><line x1="202" y1="400" x2="202" y2="250"/>
+<circle cx="185" cy="266" r="4" stroke-width="1.2"/>
+<circle cx="195" cy="266" r="4" stroke-width="1.2"/>
+<circle cx="190" cy="279" r="4" stroke-width="1.2"/>
+<circle cx="185" cy="292" r="4" stroke-width="1.2"/>
+<circle cx="195" cy="292" r="4" stroke-width="1.2"/>
+<circle cx="190" cy="305" r="4" stroke-width="1.2"/>
+<circle cx="185" cy="318" r="4" stroke-width="1.2"/>
+<circle cx="195" cy="318" r="4" stroke-width="1.2"/>
+<circle cx="190" cy="331" r="4" stroke-width="1.2"/>
+<circle cx="185" cy="344" r="4" stroke-width="1.2"/>
+<circle cx="195" cy="344" r="4" stroke-width="1.2"/>
+<circle cx="190" cy="357" r="4" stroke-width="1.2"/>
+<circle cx="185" cy="370" r="4" stroke-width="1.2"/>
+<circle cx="195" cy="370" r="4" stroke-width="1.2"/>
+<circle cx="190" cy="383" r="4" stroke-width="1.2"/>
+<line x1="121.2" y1="356" x2="178" y2="340" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="178" cy="340" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="360" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">fractionating</text>
+<text x="10" y="376" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">column packed</text>
+<text x="10" y="392" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">with glass beads</text>
+<text x="320" y="540" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">Many condense–re-boil cycles on the beads:</text>
+<text x="320" y="556" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">the temperature falls going up the column, so</text>
+<text x="320" y="572" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">the vapour reaching the thermometer is almost</text>
+<text x="320" y="588" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">pure lowest-boiling component. Collect each</text>
+<text x="320" y="604" fill="#9ca3af" stroke="none" font-size="12" text-anchor="start" font-weight="normal">fraction over a narrow temperature range.</text>
+<line x1="178" y1="250" x2="178" y2="140"/>
+<line x1="202" y1="250" x2="202" y2="183"/>
+<line x1="202" y1="167" x2="202" y2="140"/>
+<rect x="186" y="60" width="8" height="107" rx="4" stroke-width="1.6"/>
+<ellipse cx="190" cy="175" rx="5" ry="8" fill="#e5e7eb" fill-opacity="0.25" stroke-width="1.6"/>
+<rect x="178" y="136" width="24" height="8" rx="2" stroke-width="1.6"/>
+<line x1="87.7" y1="81" x2="185" y2="90" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="185" cy="90" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="85" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">thermometer</text>
+<line x1="141.3" y1="159" x2="184" y2="175" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="184" cy="175" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="163" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">bulb level with the</text>
+<text x="10" y="179" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">side arm: reads the</text>
+<text x="10" y="195" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">vapour temperature</text>
+<line x1="81.0" y1="251" x2="178" y2="215" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="178" cy="215" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="255" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">still head</text>
+<line x1="205.3" y1="167.7" x2="506.7" y2="301.9" />
+<line x1="198.7" y1="182.3" x2="500.2" y2="316.5" />
+<line x1="247.3" y1="186.4" x2="265.8" y2="179.3" />
+<line x1="265.8" y1="179.3" x2="466.7" y2="268.8" />
+<line x1="466.7" y1="268.8" x2="473.8" y2="287.3" />
+<line x1="240.8" y1="201.0" x2="247.9" y2="219.5" />
+<line x1="247.9" y1="219.5" x2="448.8" y2="309.0" />
+<line x1="448.8" y1="309.0" x2="467.3" y2="301.9" />
+<line x1="420.5" y1="296.4" x2="409.1" y2="322.0" />
+<line x1="431.5" y1="301.3" x2="420.1" y2="326.8" />
+<line x1="283.1" y1="187.0" x2="294.5" y2="161.5" />
+<line x1="294.1" y1="191.9" x2="305.5" y2="166.3" />
+<line x1="396.31411060666215" y1="365.50466246037615" x2="412.1768396866184" y2="329.8763896123147" stroke="#f5c542" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="388.31411060666215" y="381.50466246037615" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="end" font-weight="normal">water in (lower end)</text>
+<line x1="302.42861591186585" y1="158.4140690334574" x2="317.0711350625947" y2="125.52643255832375" stroke="#f5c542" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="327.0711350625947" y="123.52643255832375" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">water out (upper end)</text>
+<line x1="393.3" y1="180.14522932288605" x2="362.3027277992421" y2="232.14522932288605" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="362.3027277992421" cy="232.14522932288605" r="2" fill="#9ca3af" stroke="none"/>
+<text x="397.3027277992421" y="184.14522932288605" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">Liebig condenser (sloping down)</text>
+<path d="M500.2,316.5 q12,6 12,30" />
+<path d="M506.7,301.9 q26,6 26,40" />
+<path d="M503.47000102205834,345.22309221501405 L503.47000102205834,375.22309221501405 L457.47000102205834,465.22309221501405 L577.4700010220583,465.22309221501405 L531.4700010220583,375.22309221501405 L531.4700010220583,345.22309221501405"/>
+<path d="M468.47000102205834,443.22309221501405 L566.4700010220583,443.22309221501405 L577.4700010220583,465.22309221501405 L457.47000102205834,465.22309221501405 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="517.4700010220583" y1="385.22309221501405" x2="517.4700010220583" y2="415.22309221501405" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="2 6"/>
+<path d="M437.47000102205834,395.22309221501405 L437.47000102205834,480.22309221501405 L597.4700010220583,480.22309221501405 L597.4700010220583,395.22309221501405"/>
+<line x1="437.47000102205834" y1="415.22309221501405" x2="597.4700010220583" y2="415.22309221501405" stroke="#60a5fa" stroke-width="1" stroke-dasharray="5 4"/>
+<line x1="421.5" y1="451.22309221501405" x2="487.47000102205834" y2="455.22309221501405" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="487.47000102205834" cy="455.22309221501405" r="2" fill="#9ca3af" stroke="none"/>
+<text x="417.47000102205834" y="455.22309221501405" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="end" font-weight="normal">distillate</text>
+<line x1="421.5" y1="411.22309221501405" x2="437.47000102205834" y2="417.22309221501405" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="437.47000102205834" cy="417.22309221501405" r="2" fill="#9ca3af" stroke="none"/>
+<text x="417.47000102205834" y="415.22309221501405" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="end" font-weight="normal">ice–water bath</text>
+<text x="417.47000102205834" y="431.22309221501405" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="end" font-weight="normal">(volatile products)</text>
+<line x1="543.5" y1="265.22309221501405" x2="508.4700010220583" y2="317.22309221501405" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="508.4700010220583" cy="317.22309221501405" r="2" fill="#9ca3af" stroke="none"/>
+<text x="547.4700010220583" y="269.22309221501405" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">receiver adapter</text>
+<line x1="94.4" y1="516" x2="160" y2="512" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="160" cy="512" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="520" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">mixture +</text>
+<text x="10" y="536" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">anti-bumping</text>
+<text x="10" y="552" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">granules</text>
+</g>
+</svg>

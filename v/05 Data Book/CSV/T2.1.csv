@@ -1,0 +1,21 @@
+part,Element,Value,note
+"solar abundance relative to Si (Q(Sun), Si = 100)",H,110000,
+"solar abundance relative to Si (Q(Sun), Si = 100)",He,91000,
+"solar abundance relative to Si (Q(Sun), Si = 100)",C,730,
+"solar abundance relative to Si (Q(Sun), Si = 100)",N,150,
+"solar abundance relative to Si (Q(Sun), Si = 100)",O,1700,
+"solar abundance relative to Si (Q(Sun), Si = 100)",Mg,68,
+"solar abundance relative to Si (Q(Sun), Si = 100)",Fe,24,
+"variability in A (g mol-1), marked * in table",H,±0.00001,note (i): variable isotopic composition
+"variability in A (g mol-1), marked * in table",B,±0.003,note (i): variable isotopic composition
+"variability in A (g mol-1), marked * in table",C,±0.00005,note (i): variable isotopic composition
+"variability in A (g mol-1), marked * in table",O,±0.0001,note (i): variable isotopic composition
+"variability in A (g mol-1), marked * in table",Si,±0.001,note (i): variable isotopic composition
+"variability in A (g mol-1), marked * in table",S,±0.003,note (i): variable isotopic composition
+"uncertainty in A (g mol-1), marked * in table",Ne,±0.003,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Cl,±0.001,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Cr,±0.001,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Fe,±0.003,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Cu,±0.001,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Br,±0.002,note (ii): large experimental uncertainty
+"uncertainty in A (g mol-1), marked * in table",Ag,±0.003,note (ii): large experimental uncertainty

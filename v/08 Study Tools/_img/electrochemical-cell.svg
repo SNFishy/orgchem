@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" width="560" height="480" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Measuring a cell potential">
+<title>Measuring a cell potential</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M60,200 L60,400 L230,400 L230,200"/>
+<path d="M62,250 L228,250 L228,398 L62,398 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="62" y1="250" x2="228" y2="250" stroke="#60a5fa" stroke-width="1.2"/>
+<path d="M330,200 L330,400 L500,400 L500,200"/>
+<path d="M332,250 L498,250 L498,398 L332,398 Z" fill="#60a5fa" fill-opacity="0.22" stroke="none"/>
+<line x1="332" y1="250" x2="498" y2="250" stroke="#60a5fa" stroke-width="1.2"/>
+<rect x="100" y="150" width="22" height="210" fill="#9ca3af" fill-opacity="0.35"/>
+<rect x="438" y="150" width="22" height="210" fill="#d97706" fill-opacity="0.45"/>
+<path d="M180,330 L180,170 Q180,150 200,150 L360,150 Q380,150 380,170 L380,330" stroke-width="16" stroke-opacity="0.35"/>
+<path d="M111,150 L111,80 L250,80 M310,80 L449,80 L449,150"/>
+<circle cx="280" cy="80" r="30"/><text x="280" y="86" fill="#e5e7eb" stroke="none" font-size="18" text-anchor="middle" font-weight="bold">V</text>
+<text x="280" y="40" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="middle" font-weight="normal">high-resistance voltmeter</text>
+<text x="280" y="125" fill="#9ca3af" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">salt bridge: filter paper soaked in saturated KNO₃(aq)</text>
+<text x="145" y="430" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">Zn(s) in 1.00 mol dm⁻³ Zn²⁺(aq)</text>
+<text x="415" y="430" fill="#e5e7eb" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">Cu(s) in 1.00 mol dm⁻³ Cu²⁺(aq)</text>
+<text x="280" y="460" fill="#f5c542" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">298 K; electrodes cleaned with emery paper; E(cell) = 1.10 V</text>
+</g>
+</svg>

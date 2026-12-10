@@ -1,0 +1,9 @@
+.ex.cr .cr-pair { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.ex.cr .cr-mirror { position: relative; display: flex; align-items: center; justify-content: center; }
+.ex.cr .cr-mirror::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; background: linear-gradient(#93c5fd, #e0f2fe, #93c5fd); opacity: .55; box-shadow: 0 0 12px #93c5fd; }
+.ex.cr .cr-mirror span { position: relative; writing-mode: vertical-rl; font-size: .7em; letter-spacing: .2em; text-transform: uppercase; background: var(--background-secondary); padding: 6px 0; color: var(--text-muted); }
+.ex.cr .cr-cap { text-align: center; margin-top: 8px; }
+.ex.cr .cr-lab { font-weight: 800; font-size: 1.1em; }
+.ex.cr .cr-eff { color: #f9a8d4; font-weight: 600; }
+.ex.cr .cr-ctl { margin-top: 12px; }
+.ex.cr .cr-note p { line-height: 1.5; margin: 10px 0 6px; }

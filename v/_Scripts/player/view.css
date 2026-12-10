@@ -1,0 +1,9 @@
+.pl select { height: 32px; border-radius: 10px; } .pl-m { flex: 1 1 300px; } .pl:focus { outline: none; }
+.pl-stage { display: flex; flex-direction: column; gap: 10px; border-top: 3px solid #f5c542; }
+.pl-h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .pl-h b { font-size: 1.1em; }
+.pl-dots { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .pl-dots .ot-muted { margin-left: 8px; font-size: .88em; }
+.pl-dot { width: 28px; height: 28px; border-radius: 50%; padding: 0; font-size: .78em; font-weight: 800; background: var(--background-primary); border: 1px solid var(--background-modifier-border); cursor: pointer; }
+.pl-dot.is-done { background: rgba(244,114,182,.2); color: #f5c542; } .pl-dot.is-cur { background: #f5c542; color: #111; border-color: #f5c542; }
+.pl-img { min-height: 220px; align-items: center; } .pl-img img { max-height: 360px; }
+.pl-desc { padding: 8px 12px; border-radius: 10px; background: rgba(244,114,182,.07); border-left: 3px solid #f5c542; font-size: .93em; }
+.pl-nav { display: flex; gap: 8px; align-items: center; } .pl-keys { margin-left: auto; font-size: .75em; }

@@ -1,0 +1,30 @@
+---
+type: "compound"
+name: "Cs2S"
+formula: "Cs2S"
+kind: "inorganic"
+tables: ["T5.9"]
+tags: ["oc/databook", "oc/inorganic"]
+"Lattice energy -U experimental (kJ mol-1) (T5.9)": "1850"
+cssclasses: ["oc-site"]
+---
+
+> [!site]
+> [[00 Home|⌬ OrgChem]] [[Search|Search chapters, reagents, molecules…]] [[Chapters|Chapters]] [[Trainers|Trainers]] **[[Look Up|Look Up]]** [[3D Models|3D]] [[Explore|Explore]] [[Exam Prep|Exams]] [[Progress|Progress]]
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", "Look Up"], ["Data Book Home", "Data Book"], [null, "Cs2S"]]})
+```
+
+# Cs2S
+
+> [!lede]
+> Formula **Cs2S** · inorganic · tables: [[T5.9 Lattice energies|T5.9]]
+
+| Property (table) | Value |
+|---|---|
+| Lattice energy -U experimental (kJ mol-1) ([[T5.9 Lattice energies\|T5.9]]) | 1850 |
+
+> [!pagefoot]
+> [[Data Book Home|← Back to Data Book]] [[00 Home|⌂ Home]]

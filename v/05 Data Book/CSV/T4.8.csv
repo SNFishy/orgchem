@@ -1,0 +1,24 @@
+part,Name,Abbreviation or example,Coordination,Structure type,note
+crystal system,cubic,CUB,,,
+crystal system,rhombohedral,RBL,,,derived from cube by pulling out along a body diagonal (angle 60° shown)
+crystal system,hexagonal,HEX,,,three rhombic prisms fit together to form a hexagonal prism
+crystal system,tetragonal,TET,,,cube pulled out by one pair of opposite faces
+crystal system,orthorhombic,ORH,,,cube pulled out by the other pair of opposite faces
+crystal system,(monoclinic / triclinic),,,,obtained by pushing over (one / all angles different); names not readable in OCR
+crystal structure,lead,FCC,,,FCC = face-centred cubic
+crystal structure,zinc,HCP,,,HCP = hexagonal close-packed
+crystal structure,iron,BCC,,,BCC = body-centred cubic
+crystal structure,sodium chloride,NaCl,6:6,,
+crystal structure,nickel arsenide,NiAs,6:6,,
+crystal structure,caesium chloride,CsCl,8:8,,
+crystal structure,iodine,I2,,molecular structure,
+crystal structure,rutile,TiO2,6:3,,
+crystal structure,graphite,C,,layer structure,
+crystal structure,wurtzite,ZnS,4:4,,
+crystal structure,cadmium iodide,CdI2,,layer structure,
+crystal structure,palladium chloride,PdCl2,,chain structure,
+crystal structure,zinc blende,ZnS,4:4,,
+crystal structure,diamond,C,4,,
+crystal structure,fluorite,CaF2,8:4,,
+crystal structure,carbon dioxide,CO2,,molecular structure,
+crystal structure,α-helix,,,,"label only (OCR ""(X-helix"")"

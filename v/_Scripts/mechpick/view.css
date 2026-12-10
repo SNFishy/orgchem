@@ -1,0 +1,6 @@
+.mp { padding: 10px 12px; border-radius: 14px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); margin: 6px 0 12px; }
+.mp-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .mp-head select { flex: 1 1 260px; height: 32px; border-radius: 10px; }
+.mp-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; } .mp-chips small { color: var(--text-faint); font-size: .75em; }
+.mp-stage { position: relative; min-height: 220px; border-radius: 12px; overflow: hidden; background: #15151c; }
+.mp-ph { height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; } .mp-ph img { max-height: 180px; max-width: 90%; }
+.mp-gl { height: 280px; position: relative; } .mp-bar { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 8px; align-items: center; }

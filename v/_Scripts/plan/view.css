@@ -1,0 +1,15 @@
+.pl input[type=date] { height: 34px; border-radius: 10px; padding: 0 10px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); color: var(--text-normal); }
+.pl-top { display: grid; grid-template-columns: 220px 1fr; gap: 14px; }
+.pl-count { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-top: 3px solid var(--oc-gold); }
+.pl-count b { font-size: 3em; font-weight: 800; color: var(--oc-gold); line-height: 1; } .pl-count span { font-size: .7em; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
+.pl-today { display: flex; flex-direction: column; gap: 6px; border-top: 3px solid #2d3340; }
+.pl-task { height: auto; text-align: left; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--background-modifier-border); border-left: 4px solid var(--c); background: var(--background-primary); font-weight: 600; }
+.pl-task:hover { border-color: var(--c); } .pl-note { margin-top: 2px; }
+.pl-cal { display: flex; flex-direction: column; gap: 4px; padding: 12px; }
+.pl-wd, .pl-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .pl-wd span { font-size: .68em; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); text-align: center; }
+.pl-day { min-height: 64px; border-radius: 10px; padding: 4px 6px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.pl-day.is-past { opacity: .35; } .pl-day.is-today { border-color: #2dd4bf; box-shadow: 0 0 0 1px #2dd4bf inset; } .pl-day.is-final { background: rgba(167,139,250,.07); }
+.pl-day.is-exam { background: rgba(251,113,133,.18); border-color: #fb7185; }
+.pl-dn { font-size: .72em; color: var(--text-muted); font-weight: 700; } .pl-exam { font-weight: 800; color: #fb7185; font-size: .85em; }
+.pl-day i { font-style: normal; font-size: .66em; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 800px) { .pl-top { grid-template-columns: 1fr; } }

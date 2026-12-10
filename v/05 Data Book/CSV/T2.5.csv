@@ -1,0 +1,15 @@
+part,Nuclide,E (MeV),Range R,Range unit
+alpha-particles in air,232Th,4.00,2.59,"R(air, 288 K, 1 atm)/cm"
+alpha-particles in air,238U,4.20,2.67,"R(air, 288 K, 1 atm)/cm"
+alpha-particles in air,226Ra,4.77,3.39,"R(air, 288 K, 1 atm)/cm"
+alpha-particles in air,210Po,5.30,3.84,"R(air, 288 K, 1 atm)/cm"
+alpha-particles in air,214Po,7.68,6.95,"R(air, 288 K, 1 atm)/cm"
+alpha-particles in air,212Po,8.78,8.57,"R(air, 288 K, 1 atm)/cm"
+electrons in aluminium,,0.01,0.16,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,0.05,4.0,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,0.1,13.5,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,0.4,120,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,1.0,420,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,2.0,950,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,5.0,2540,R/g cm-2 (range x mass concentration of Al)
+electrons in aluminium,,10.0,5200,R/g cm-2 (range x mass concentration of Al)

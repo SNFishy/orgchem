@@ -1,0 +1,19 @@
+.ex.pt .pt-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .ex.pt .pt-wrap { grid-template-columns: 1fr; } }
+.ex.pt .pt-grid { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 10px auto auto; gap: 3px; }
+.ex.pt .pt-el { aspect-ratio: 1 / 1.08; border-radius: 6px; background: var(--bg, #1e293b); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; min-width: 0; transition: transform .1s; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.ex.pt .pt-el:hover { transform: scale(1.12); z-index: 2; box-shadow: 0 0 0 2px #fff; }
+.ex.pt .pt-el.is-none { background: #1e2433; color: #64748b; text-shadow: none; }
+.ex.pt .pt-el.is-sel { box-shadow: 0 0 0 3px #f5c542; z-index: 3; }
+.ex.pt .pt-el b { font-size: clamp(9px, 1.15vw, 16px); line-height: 1; }
+.ex.pt .pt-z { position: absolute; top: 2px; left: 4px; font-size: clamp(6px, .55vw, 9px); opacity: .85; }
+.ex.pt .pt-v { font-size: clamp(6px, .55vw, 9px); opacity: .95; margin-top: 2px; }
+.ex.pt .pt-fl { font-size: .7em; color: var(--text-muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+.ex.pt .pt-legend { display: flex; gap: 10px; align-items: center; margin: 10px 0; font-size: .85em; flex-wrap: wrap; }
+.ex.pt .pt-bar { width: 220px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, rgb(30, 58, 138), rgb(34, 211, 238), rgb(250, 204, 21), rgb(239, 68, 68)); }
+.ex.pt .pt-sw { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+.ex.pt .pt-big { width: 70px; height: 74px; border-radius: 10px; background: var(--bg); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.ex.pt .pt-big b { font-size: 1.9em; line-height: 1; }
+.ex.pt .pt-big span { font-size: .75em; }
+.ex.pt .pt-org, .ex.pt .pt-bond { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--background-modifier-border); }
+.ex.pt .pt-org p, .ex.pt .pt-bond p { margin: 4px 0 8px; font-size: .9em; line-height: 1.45; }

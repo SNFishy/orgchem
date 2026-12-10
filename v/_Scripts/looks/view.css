@@ -1,0 +1,9 @@
+.ex.lk .lk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.ex.lk .lk-sw { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.ex.lk .lk-c { width: 34px; height: 34px; border-radius: 50% !important; background: var(--c) !important; border: 3px solid transparent !important; padding: 0 !important; box-shadow: none !important; cursor: pointer; }
+.ex.lk .lk-c.is-on { border-color: #fff !important; box-shadow: 0 0 0 2px var(--c) !important; }
+.ex.lk .lk-tog { display: grid; gap: 10px; }
+.ex.lk .lk-tog label { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; cursor: pointer; }
+.ex.lk .lk-prev p { font-size: var(--oc-lk-size, 16px); font-family: var(--s-font); }
+.ex.lk .lk-bar { height: 8px; border-radius: 4px; background: var(--background-modifier-border); margin-top: 10px; overflow: hidden; }
+.ex.lk .lk-bar i { display: block; height: 100%; width: 62%; background: var(--oc-accent); border-radius: 4px; }

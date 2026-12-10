@@ -1,0 +1,13 @@
+.ex.ss .ss-pick .ex-k { margin-top: 8px; }
+.ex.ss .ss-heat { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font-weight: 700; }
+.ex.ss .ss-out { margin-top: 12px; }
+.ex.ss .ss-eq { font-size: 1.05em; margin-bottom: 10px; }
+.ex.ss .ss-bars { display: grid; gap: 6px; margin: 8px 0 12px; }
+.ex.ss .ss-bar { display: grid; grid-template-columns: 48px minmax(0, 1fr) 60px; gap: 10px; align-items: center; }
+.ex.ss .ss-bar.is-zero { opacity: .45; }
+.ex.ss .ss-m { font-weight: 800; }
+.ex.ss .ss-track { height: 16px; border-radius: 8px; background: var(--background-modifier-border); overflow: hidden; }
+.ex.ss .ss-fill { height: 100%; border-radius: 8px; transition: width .35s; }
+.ex.ss .ss-p { font-size: .8em; color: var(--text-muted); }
+.ex.ss .ss-prod { display: grid; gap: 6px; margin: 6px 0; }
+.ex.ss .ss-why { margin: 10px 0; padding-left: 18px; line-height: 1.5; }

@@ -1,0 +1,22 @@
+part,Symbol,Meaning,note
+superscript,,pure substance,"symbol unreadable (OCR ""0*"")"
+superscript,id,ideal,
+superscript,,excited electronic state,symbol unreadable
+superscript,,"transition state, activated complex",symbol unreadable
+superscript,+ -,positive or negative ion or electrode,
+superscript,⊖,standard (see note 4: standard pressure 1 atm; temperature usually 298 K),
+subscript,∞,limiting value at infinite dilution,
+subscript,"g, l, s, aq","gas, liquid, solid, aqueous states",
+subscript,,atomization,symbol unreadable
+subscript,,combustion,symbol unreadable (book uses ΔHc elsewhere)
+subscript,,formation,symbol unreadable (book uses ΔHf elsewhere)
+subscript,sub,sublimation,
+subscript,tr,transition (usually solid state),
+subscript,m,melting,
+subscript,b,boiling,
+subscript,m,molar quantity (e.g. Vm = V/n),from note 5
+subscript,B,partial molar quantity of species B in a mixture,from note 5
+convention,Δ,change of a quantity when a designated process occurs,
+convention,[X],dimension of quantity X; or concentration of chemical species X,
+convention,capital letter,"total quantity (e.g. H, C)",
+convention,lower case letter,"specific quantity, i.e. divided by mass (e.g. h, c)",

@@ -1,0 +1,43 @@
+.fc { --fc-ink: #e6e8ee; --fc-mute: #8b93a3; --fc-line: #2a303c; --fc-soft: #1c2029; --fc-acc: #f5c542; --fc-red: #fb7185; --fc-bg: #151922;
+  font-family: "IBM Plex Sans", system-ui, sans-serif; color: inherit; outline: none; margin: 6px 0 18px; }
+.fc button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--fc-line); background: var(--fc-bg); color: var(--fc-ink); padding: 6px 12px; box-shadow: none; height: auto; }
+.fc button:hover { border-color: #b9c0cc; }
+.fc button.is-on { background: var(--fc-ink) !important; color: #12151c !important; border-color: var(--fc-ink) !important; }
+.fc-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.fc-prog { display: flex; align-items: center; gap: 6px; font-size: .9em; } .fc-prog span { opacity: .7; }
+.fc-meter { width: 110px; height: 6px; border-radius: 6px; background: var(--fc-line); overflow: hidden; } .fc-meter i { display: block; height: 100%; background: #16a34a; }
+.fc-seg { display: flex; } .fc-seg button { border-radius: 0; } .fc-seg button:first-child { border-radius: 8px 0 0 8px; } .fc-seg button:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.fc-tools { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; } .fc-tools button { font-size: .85em; padding: 5px 10px; }
+.fc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.fc .fc-chip { border-radius: 999px; font-size: .85em; padding: 4px 12px; display: inline-flex; gap: 6px; align-items: center; }
+.fc-chip em { font-style: normal; color: var(--fc-mute); font-size: .9em; } .fc-chip.is-on em { color: #3a4150 !important; }
+.fc-card, .fc-list { color: var(--fc-ink); }
+.fc-card { position: relative; min-height: 220px; border: 1px solid var(--fc-line); border-radius: 16px; background: var(--fc-bg); padding: 22px 28px 24px; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); display: flex; flex-direction: column; }
+.fc-top { display: flex; justify-content: space-between; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--fc-mute); margin-bottom: 14px; }
+.fc-q { font-size: 1.35em; font-weight: 600; line-height: 1.45; font-family: "IBM Plex Serif", Georgia, serif; }
+.fc-a { margin-top: auto; padding-top: 18px; }
+.fc-card.is-open .fc-a { border-top: 1px dashed var(--fc-line); margin-top: 18px; font-size: 1.08em; line-height: 1.55; }
+.fc-hint { color: var(--fc-mute); font-size: .9em; text-align: center; }
+.fc-md > p:first-child { margin-top: 0; } .fc-md > p:last-child { margin-bottom: 0; } .fc-md ul { margin: 0; padding-left: 1.2em; }
+.fc-md img { max-height: 220px; display: block; margin: 8px 0; }
+.fc-nav { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.fc .fc-show { background: #f5c542 !important; color: #1b1405 !important; border-color: #f5c542 !important; min-width: 160px; }
+.fc .fc-got { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; min-width: 110px; } .fc .fc-again { color: var(--fc-red) !important; min-width: 110px; }
+.fc .fc-arrow { min-width: 44px; } .fc .fc-reset { color: var(--fc-mute); font-size: .8em; margin-left: 12px; }
+.fc-list { border: 1px solid var(--fc-line); border-radius: 12px; overflow: hidden; background: var(--fc-bg); }
+.fc-row { padding: 10px 16px; border-top: 1px solid var(--fc-line); cursor: pointer; } .fc-row:first-child { border-top: 0; }
+.fc-row:hover { background: var(--fc-soft); } .fc-row.is-known .fc-rq { color: var(--fc-mute); }
+.fc-rq { display: flex; gap: 12px; font-weight: 600; } .fc-n { color: var(--fc-mute); min-width: 24px; font-weight: 400; font-size: .85em; padding-top: 2px; }
+.fc-ra { display: none; margin: 6px 0 2px 36px; color: #c4cad6; } .fc-row.is-open .fc-ra { display: block; }
+.fc-empty { padding: 30px; text-align: center; color: var(--fc-mute); border: 1px dashed var(--fc-line); border-radius: 12px; }
+/* spaced repetition (7 Dec) */
+.fc-due { margin-left: 10px; font-size: .92em; color: var(--fc-mute); } .fc-due b { color: var(--fc-ink); }
+.fc-tools .fc-seg button { font-size: .85em; padding: 5px 12px; }
+.fc-nav { flex-wrap: wrap; }
+.fc .fc-rate { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 92px; padding: 7px 14px; border-radius: 10px; }
+.fc .fc-rate small { font-size: .72em; color: var(--fc-mute); font-weight: 500; }
+.fc .fc-rate span { font-weight: 600; }
+.fc .fc-again span { color: #fb7185; } .fc .fc-hard span { color: #fbbf24; } .fc .fc-good span { color: #4ade80; } .fc .fc-easy span { color: #60a5fa; }
+.fc .fc-rate:hover { border-color: rgba(255,255,255,.35); background: rgba(255,255,255,.04); }
+.fc-q { font-family: "Inter", "IBM Plex Sans", system-ui, sans-serif !important; }

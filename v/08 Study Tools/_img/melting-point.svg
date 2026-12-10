@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480" font-family="Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="Melting point determination">
+<title>Melting point determination</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5c542"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5e7eb"/></marker></defs>
+<g fill="none" stroke="#e5e7eb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="60" y="210" width="250" height="200" rx="12"/>
+<rect x="120" y="250" width="140" height="80" rx="4" stroke="#9ca3af" stroke-dasharray="5 4" stroke-width="1.5"/>
+<path d="M130,318 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8 l10,-8 l10,8" stroke="#f5c542" stroke-width="1.6"/>
+<rect x="146" y="40" width="10" height="170" rx="5" stroke-width="1.6"/>
+<line x1="151" y1="210" x2="151" y2="280" stroke="#9ca3af" stroke-dasharray="4 3" stroke-width="1.4"/>
+<ellipse cx="151" cy="285" rx="6" ry="9" stroke="#9ca3af" stroke-dasharray="3 3" stroke-width="1.4"/>
+<line x1="156" y1="60" x2="161" y2="60" stroke-width="1"/>
+<line x1="156" y1="74" x2="161" y2="74" stroke-width="1"/>
+<line x1="156" y1="88" x2="161" y2="88" stroke-width="1"/>
+<line x1="156" y1="102" x2="161" y2="102" stroke-width="1"/>
+<line x1="156" y1="116" x2="161" y2="116" stroke-width="1"/>
+<line x1="156" y1="130" x2="161" y2="130" stroke-width="1"/>
+<line x1="156" y1="144" x2="161" y2="144" stroke-width="1"/>
+<line x1="156" y1="158" x2="161" y2="158" stroke-width="1"/>
+<line x1="156" y1="172" x2="161" y2="172" stroke-width="1"/>
+<line x1="156" y1="186" x2="161" y2="186" stroke-width="1"/>
+<line x1="194" y1="120" x2="194" y2="210" stroke-width="1.4"/><line x1="198" y1="120" x2="198" y2="210" stroke-width="1.4"/>
+<path d="M194,210 L194,290 Q196,294 198,290 L198,210" stroke="#9ca3af" stroke-dasharray="3 3" stroke-width="1.2"/>
+<line x1="210" y1="120" x2="210" y2="210" stroke-width="1.4"/><line x1="214" y1="120" x2="214" y2="210" stroke-width="1.4"/>
+<path d="M210,210 L210,290 Q212,294 214,290 L214,210" stroke="#9ca3af" stroke-dasharray="3 3" stroke-width="1.2"/>
+<circle cx="230" cy="275" r="26"/>
+<circle cx="230" cy="275" r="18" stroke-width="1"/>
+<circle cx="100" cy="370" r="14"/><line x1="100" y1="370" x2="108" y2="360" stroke-width="1.6"/>
+<rect x="150" y="355" width="90" height="30" rx="4" stroke-width="1.6"/>
+<text x="195" y="375" fill="#f5c542" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">heat</text>
+<line x1="94.4" y1="66" x2="146" y2="90" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="146" cy="90" r="2" fill="#9ca3af" stroke="none"/>
+<text x="10" y="70" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">thermometer</text>
+<text x="10" y="86" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">(bulb inside</text>
+<text x="10" y="102" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">the block)</text>
+<line x1="246.0" y1="116" x2="214" y2="150" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="214" cy="150" r="2" fill="#9ca3af" stroke="none"/>
+<text x="250" y="120" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">capillary tubes</text>
+<text x="250" y="136" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">(sample at the bottom)</text>
+<line x1="116.0" y1="441" x2="100" y2="384" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="100" cy="384" r="2" fill="#9ca3af" stroke="none"/>
+<text x="120" y="445" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">heating control: fast to ~10 °C below the expected mp,</text>
+<text x="120" y="461" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">then only 1–2 °C per minute</text>
+<line x1="256.0" y1="186" x2="238" y2="252" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="238" cy="252" r="2" fill="#9ca3af" stroke="none"/>
+<text x="260" y="190" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">magnifier: watch the solid</text>
+<line x1="326.0" y1="331" x2="260" y2="320" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="260" cy="320" r="2" fill="#9ca3af" stroke="none"/>
+<text x="330" y="335" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">heated metal block</text>
+<rect x="410" y="40" width="160" height="380" rx="8" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="490" y="62" fill="#9ca3af" stroke="none" font-size="12" text-anchor="middle" font-weight="normal">capillary (enlarged)</text>
+<path d="M462,90 L462,360 Q470,376 478,360 L478,90"/>
+<path d="M463,330 L477,330 L477,360 Q470,373 463,360 Z" fill="#e5e7eb" fill-opacity="0.45" stroke="none"/>
+<line x1="488.0" y1="96" x2="478" y2="95" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="478" cy="95" r="2" fill="#9ca3af" stroke="none"/>
+<text x="492" y="100" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">open end</text>
+<line x1="488.0" y1="326" x2="478" y2="345" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="478" cy="345" r="2" fill="#9ca3af" stroke="none"/>
+<text x="492" y="330" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">dry, finely</text>
+<text x="492" y="346" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">powdered solid</text>
+<text x="492" y="362" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">packed 2–3 mm</text>
+<line x1="488.0" y1="391" x2="474" y2="368" stroke="#9ca3af" stroke-width="1"/>
+<circle cx="474" cy="368" r="2" fill="#9ca3af" stroke="none"/>
+<text x="492" y="395" fill="#e5e7eb" stroke="none" font-size="13" text-anchor="start" font-weight="normal">sealed end</text>
+</g>
+</svg>

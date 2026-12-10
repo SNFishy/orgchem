@@ -1,0 +1,27 @@
+part,R (%),T (K),W(C) (%),W(Cu) (%),W(Zn) (%),Yield stress (10^8 Pa),0.1% proof stress (10^8 Pa),Tensile strength (10^8 Pa),Elongation e (%)
+Cold working of rolled copper strip annealed initially,0,,,,,,0.6,2.1,58
+Cold working of rolled copper strip annealed initially,10,,,,,,1.8,2.4,38
+Cold working of rolled copper strip annealed initially,20,,,,,,2.4,2.7,23
+Cold working of rolled copper strip annealed initially,30,,,,,,2.7,3.2,15
+Cold working of rolled copper strip annealed initially,40,,,,,,3.0,3.3,10
+Cold working of rolled copper strip annealed initially,50,,,,,,3.2,3.5,8
+Cold working of rolled copper strip annealed initially,60,,,,,,3.3,3.8,7
+Cold working of rolled copper strip annealed initially,70,,,,,,3.5,3.9,6
+Cold working of rolled copper strip annealed initially,80,,,,,,3.6,4.1,5
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,Initial condition,,,,,7.1,9.8,12
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,573,,,,,6.6,9.8,15
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,673,,,,,6.9,9.6,17
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,773,,,,,6.3,9.0,21
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,873,,,,,5.4,7.8,25
+"Tempering of plain carbon steel (0.45% C, initially hardened by quenching)",,973,,,,,4.7,6.8,28
+Iron-carbon alloy (plain carbon steel),,,0.10,,,2.6,,3.7,45
+Iron-carbon alloy (plain carbon steel),,,0.22,,,3.3,,4.8,36
+Iron-carbon alloy (plain carbon steel),,,0.39,,,3.2,,5.4,34
+Iron-carbon alloy (plain carbon steel),,,0.54,,,3.6,,6.9,25
+Iron-carbon alloy (plain carbon steel),,,0.81,,,3.7,,7.9,19
+Iron-carbon alloy (plain carbon steel),,,1.04,,,4.1,,8.4,15
+Copper-zinc alloy (brasses),,,,100,0,,0.45,2.3,50
+Copper-zinc alloy (brasses),,,,90,10,,0.75,2.6,63
+Copper-zinc alloy (brasses),,,,80,20,,0.90,3.0,67
+Copper-zinc alloy (brasses),,,,70,30,,1.05,3.3,70
+Copper-zinc alloy (brasses),,,,60,40,,1.35,3.6,85

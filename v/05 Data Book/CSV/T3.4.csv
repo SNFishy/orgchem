@@ -1,0 +1,31 @@
+part,Compound or substituent,Proton environment,δ (ppm from TMS),"δ 1,2- (ppm)","δ 1,3- (ppm)","δ 1,4- (ppm)",note
+reference compounds (chart),TMS (tetramethylsilane),(CH3)4Si,0,,,,
+reference compounds (chart),CH3OH,H-C-O,3.39,,,,
+reference compounds (chart),benzene,Ar-H,7.27,,,,
+reference compounds (chart),ethene,H-C=C,5.28,,,,
+reference compounds (chart),propanone,H-C-C=O,2.10,,,,
+chemical shift chart,,COO-H carboxylic acid,10.0–12.0,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,Ar-O-H phenol,4.0–7.6,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,CON-H amide,5.1–8.6,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,Ar-N-H phenylamines,3.1–4.9,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,C-N-H amine,0.5–2.9,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,-O-H alcohol,2.0–4.0,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,aldehyde protons,9.0–10.0,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,Ar-H arene ring,6.6–8.6,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,H-C=C alkenyl protons,4.5–6.5,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,H-C-halogen (R2CHF > R2CHCl > R2CHBr > R2CHI),2.1–4.2,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,"H-C-O alcohol, ether, ester",3.0–4.2,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,"H-C-N amine, amide",2.5–3.6,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,"H-C-C=O aldehyde, ketone, ester, amide, acid",1.9–3.0,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,"H-C-C=C alkenes, arenes",1.8–2.8,,,,range read from the chart (±0.1 ppm)
+chemical shift chart,,H-C-C alkane (R3CH > R2CH2 > RCH3),0.2–1.9,,,,range read from the chart (±0.1 ppm)
+arene hydrogens of substituted benzenes,-NH2,ring H,,6.5,7.0,6.6,
+arene hydrogens of substituted benzenes,-OH,ring H,,6.8,7.1,6.9,
+arene hydrogens of substituted benzenes,-Br,ring H,,7.0,7.4,7.3,
+arene hydrogens of substituted benzenes,-Cl,ring H,,7.2,7.3,7.3,
+arene hydrogens of substituted benzenes,-CH3,ring H,,7.1,7.2,7.1,
+arene hydrogens of substituted benzenes,-CH2X,ring H,,7.3,7.3,7.3,
+arene hydrogens of substituted benzenes,-CHO,ring H,,7.8,7.5,7.6,
+arene hydrogens of substituted benzenes,-COCH3,ring H,,7.9,7.4,7.6,
+arene hydrogens of substituted benzenes,-COOH,ring H,,8.1,7.4,7.5,
+arene hydrogens of substituted benzenes,-NO2,ring H,,8.2,7.4,7.6,

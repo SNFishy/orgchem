@@ -1,0 +1,10 @@
+.ox-grp { display: inline-flex; align-items: stretch; border-radius: 999px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c, #f5c542) 40%, transparent); background: color-mix(in srgb, var(--c, #f5c542) 12%, transparent); vertical-align: middle; }
+.ox-grp button { font: inherit; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: var(--c, #f5c542); cursor: pointer; height: auto; margin: 0; }
+.ox-main { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: .8em !important; font-weight: 700; }
+.ox-main i { font-style: normal; }
+.ox-alt { padding: 4px 9px; font-size: .82em !important; border-left: 1px solid color-mix(in srgb, var(--c, #f5c542) 30%, transparent) !important; opacity: .8; }
+.ox-grp button:hover { background: color-mix(in srgb, var(--c, #f5c542) 26%, transparent); opacity: 1; }
+.ox-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 14px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); --c: #34d399; }
+.ox-bar .ox-main { font-size: .88em !important; padding: 6px 14px; }
+.ox-lead { font-size: .88em; color: var(--text-muted); margin-right: 4px; }
+.ox-key { margin-left: auto; font-size: .74em; color: var(--text-faint); }

@@ -1,0 +1,13 @@
+Species,Element,Electron affinity ΔU (kJ mol-1),Uncertainty (kJ mol-1),note
+H,H,-72.774,±0.001,
+C,C,-122.3,±0.5,
+N,N,0,±19,"OCR ""~0"" (approximately zero; sign unclear)"
+O,O,-141.1,±0.3,
+O-,O,+798,,OCR '~798'; sign read as + (process O-(g) + e- -> O2-(g) is endothermic)
+F,F,-328.0,±0.3,
+P,P,-72,±1,
+S,S,-200.42,±0.05,OCR '-200A2'
+S-,S,+640,,OCR '640'; process S-(g) + e- → S2-(g)
+Cl,Cl,-348.8,±0.4,
+Br,Br,-324.6,±0.4,
+I,I,-295.4,±0.4,OCR '-295A'

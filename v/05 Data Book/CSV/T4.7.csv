@@ -1,0 +1,46 @@
+Compound,Angle (°),Sequence,Length (nm),Bond,note
+CCl4,109.5,Cl-C-Cl,0.177,Cl-C,
+CH4,109.5,H-C-H,0.109,H-C,
+CH3Cl,110.5,H-C-H,0.110,H-C,
+CH3Cl,108.0,Cl-C-H,0.178,Cl-C,
+CH2Cl2,112.0,H-C-H,0.107,H-C,
+CH2Cl2,111.8,Cl-C-Cl,0.177,Cl-C,
+CHCl3,110.9,Cl-C-Cl,0.107,C-H,
+CHCl3,,,0.176,Cl-C,
+C2H4,117.3,H-C-H,0.109,H-C,
+C2H4,,,0.134,C-C,C=C double bond
+C3H6 cyclopropane,120.0,H-C-H,0.153,C-C,
+C3H6 cyclopropane,120.0,H-C-C,0.107,C-H,
+C6H6 benzene,120.0,C-C-C,0.1084,C-H,
+C6H6 benzene,,,0.1397,C-C,
+CH3OH,109,C-O-H,0.143,C-O,
+CH3OH,,,0.096,O-H,
+CH3COOH (CH3C(=O')OH),122.0,O-C-O',0.131,C-O,formula drawn as structure; O' is the carbonyl oxygen
+CH3COOH (CH3C(=O')OH),119.5,C-C-O',0.125,C-O',
+CH3COOH (CH3C(=O')OH),116.0,C-C-O,0.095,O-H,
+CH3COOH (CH3C(=O')OH),106.8,H-C-H,0.108,H-C,
+CH3CHO,123.9,C-C-O,0.109,H-C,
+CH3CHO,108.3,H-C-H,0.150,C-C,
+CH3CHO,,,0.122,C-O,C=O
+(CH3)2O,111.5,C-O-C,0.142,C-O,
+CH3NH2,109.5,H-C-H,,,methyl axis makes angle 3.5° with C-N axis
+CH3NH2,112.2,H-N-C,0.109,H-C,
+CH3NH2,105.8,H-N-H,,,
+(CH3)2NH,111.0,C-N-C,0.108,H-C,
+(CH3)2NH,,,0.146,C-N,
+(CH3)3N,108.7,C-N-C,0.147,C-N,
+(CH3)3N,107.1,H-C-H,0.109,H-C,
+CO3^2-,120.0,O-C-O,0.129,O-C,
+COCl2,111.3,Cl-C-Cl,0.175,Cl-C,
+H2O,104.5,H-O-H,0.096,H-O,
+H2S,92.2,H-S-H,0.134,H-S,
+H2Se,91.0,H-Se-H,0.146,H-Se,
+H2Te,89.5,H-Te-H,0.17,H-Te,
+NH3,107.0,H-N-H,0.101,H-N,
+NO2,134.0,O-N-O,0.120,N-O,
+NO3,120.0,O-N-O,0.124,N-O,charge (NO3^-) not visible in OCR
+PCl3,100.1,Cl-P-Cl,0.204,Cl-P,
+PCl5,120.0,Cl-P-Cl,0.204,Cl-P,equatorial
+PCl5,90.0,Cl-P-Cl,0.219,Cl-P,axial
+SF6,90.0,F-S-F,0.156,F-S,
+SO3,120.0,O-S-O,0.143,S-O,

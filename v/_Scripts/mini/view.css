@@ -1,0 +1,30 @@
+.mp { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 16px; }
+.mp button { cursor: pointer; border-radius: 8px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); padding: 6px 12px; height: auto; box-shadow: none; }
+.mp .mp-main { background: #f5c542; color: #1b1405; border-color: #f5c542; font-weight: 700; padding: 9px 18px; }
+.mp-hero { display: flex; gap: 18px; align-items: center; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--background-modifier-border); background: linear-gradient(135deg, rgba(245,197,66,.12), rgba(96,165,250,.06)), var(--background-secondary); }
+.mp-hero b { display: block; font-size: 1.25em; } .mp-hero span { color: var(--text-muted); }
+.mp-clock { width: 76px; height: 76px; border-radius: 50%; border: 3px solid #f5c542; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.6em; font-weight: 900; color: #f5c542; flex: none; }
+.mp-clock small { font-size: .4em; font-weight: 600; } .mp-go { display: flex; justify-content: center; margin: 12px 0; }
+.mp-h { display: grid; grid-template-columns: 80px 1fr 60px 120px 70px; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--background-modifier-border); }
+.mp-bar { height: 6px; border-radius: 6px; background: var(--background-modifier-border); overflow: hidden; } .mp-bar i { display: block; height: 100%; background: #2dd4bf; }
+.mp-h em { font-style: normal; font-size: .8em; color: var(--text-muted); } .mp-h button { font-size: .8em; padding: 3px 8px; }
+.mp-head { position: sticky; top: 60px; z-index: 3; display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); }
+.mp-timer { font-size: 1.3em; font-weight: 800; font-variant-numeric: tabular-nums; color: #2dd4bf; } .mp-timer.is-low { color: #fb7185; }
+.mp-title { flex: 1; color: var(--text-muted); font-size: .9em; }
+.mp-q { padding: 14px 18px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); }
+.mp-qh { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; } .mp-qh b { font-size: 1.1em; } .mp-qh em { margin-left: auto; font-style: normal; font-weight: 700; }
+.mp-ch { font-size: .72em; padding: 1px 7px; border-radius: 999px; background: rgba(245,197,66,.14); color: #f5c542; }
+.mp-md > p:first-child { margin-top: 0; }
+.mp-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; } @media (max-width: 700px) { .mp-opts { grid-template-columns: 1fr; } }
+.mp .mp-o { display: flex; gap: 10px; align-items: center; text-align: left; white-space: normal; padding: 8px 10px; }
+.mp-o b { min-width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--text-muted); }
+.mp .mp-o.is-on { border-color: #f5c542; } .mp-o.is-on b { background: #f5c542; color: #1b1405; border-color: #f5c542; }
+.mp .mp-o.is-right { border-color: #2dd4bf; background: rgba(45,212,191,.1); } .mp .mp-o.is-wrong { border-color: #fb7185; background: rgba(251,113,133,.1); }
+.mp-ta { width: 100%; margin-top: 6px; resize: vertical; background: transparent !important; color: var(--text-normal); border: 0 !important; font-size: 15px; line-height: 30px; padding: 5px 2px 0;
+  background-image: repeating-linear-gradient(transparent 0 29px, var(--background-modifier-border) 29px 30px) !important; background-position: 0 5px !important; background-attachment: local !important; }
+.mp-ms { margin-top: 10px; padding: 10px 12px; border-radius: 10px; border-left: 3px solid #f5c542; background: rgba(45,212,191,.06); }
+.mp-mk { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: .85em; color: var(--text-muted); } .mp-mk button { min-width: 34px; padding: 4px 8px; }
+.mp .mp-mk button.is-on { background: #2dd4bf; color: #0c0e13; border-color: #2dd4bf; font-weight: 800; }
+.mp-foot { display: flex; gap: 14px; align-items: center; justify-content: center; padding: 10px 0; } .mp-score { font-size: 1.2em; font-weight: 800; }
+.mp-pt { display: flex; gap: 8px; align-items: flex-start; } .mp-pt .mp-md p { margin: 2px 0; }
+.mp-pbox { flex: 0 0 18px; font-weight: 700; color: #fb7185; } .mp-pt.is-on .mp-pbox { color: #4ade80; }

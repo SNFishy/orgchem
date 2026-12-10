@@ -1,0 +1,7 @@
+.qg { padding: 14px 18px; border-radius: 18px; border: 1px solid var(--background-modifier-border); border-top: 3px solid #f5c542; background: var(--background-secondary); margin: 6px 0 18px; }
+.qg-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .qg-top b { font-size: 1.3em; color: #f5c542; } .qg-top span { color: var(--text-muted); font-size: .85em; }
+.qg-track { flex: 1; height: 7px; border-radius: 99px; background: rgba(245,197,66,.15); overflow: hidden; margin-left: 10px; } .qg-track i { display: block; height: 100%; background: #f5c542; }
+.qg-lab { font-size: .66em; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin: 8px 0 4px; }
+.qg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 5px; }
+.qg-b { height: 32px; padding: 0; border-radius: 9px; font-weight: 700; font-size: .85em; cursor: pointer; box-shadow: none; border: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+.qg-b:hover { border-color: #f5c542; } .qg-b.is-on { background: #2dd4bf; color: #111; border-color: #2dd4bf; }
