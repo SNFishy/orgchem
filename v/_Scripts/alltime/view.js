@@ -34,44 +34,57 @@ if (typeof dv !== "undefined") {
   const hrs = G ? G.hours : null;
   const qAns = Object.keys(qb).length, qTot = Array.isArray(qbank) ? qbank.length : (qbank.q || []).length || 341;
   const bestPaper = papers.filter(p => p.v != null).sort((a, b) => b.v - a.v)[0];
-  let h = `<div class="at-hero">
-    <div class="at-lv">${G ? `<b>${G.lv.L}</b><span>level</span>` : `<b>–</b><span>level</span>`}</div>
-    <div class="at-ht"><div class="at-title">${G ? atEsc(G.lv.title) : "All time"}</div><div class="at-sub">${G ? `${G.xp.toLocaleString()} XP` : ""}${days.length ? ` · studying since ${fmtD(days[0])}` : " · nothing logged yet"}</div></div>
-    <div class="at-big">${[[days.length, "days studied"], [hrs != null ? (hrs < 10 ? hrs.toFixed(1) : Math.round(hrs)) : "–", "hours"], [past.length.toLocaleString(), "things done"], [pc(acc), "overall accuracy"], [`${longest}`, `best streak${cur ? ` · now ${cur}` : ""}`]]
-      .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div></div>`;
-  // milestones
-  const ms = [["🃏", "Flashcards learned", `${cs.learned.toLocaleString()}`, `of ${cs.total.toLocaleString()} · ${cs.mature} mature · ${cs.due} due`, cs.total ? cs.learned / cs.total : 0],
-    ["❓", "Question bank", `${qAns}`, `of ${qTot} answered`, qTot ? qAns / qTot : 0],
-    ["📝", "Papers sat", `${papers.length}`, bestPaper ? `best ${pc(bestPaper.v)}` : "no score yet", null],
-    ["🏅", "Badges", `${badges}`, G ? `of ${G.B.length} started` : "", G && G.B.length ? badges / G.B.length : 0],
-    ["✨", "Achievements", `${achieved}`, G ? `of ${G.A.length}` : "", G && G.A.length ? achieved / G.A.length : 0]];
-  h += `<div class="at-ms">${ms.map(([i, t, v, s, f]) => `<div class="at-m"><span class="at-i">${i}</span><div><div class="at-mt">${t}</div><div class="at-mv"><b>${v}</b><small>${s}</small></div>${f != null ? `<div class="at-bar"><i style="width:${Math.min(100, Math.round(100 * f))}%"></i></div>` : ""}</div></div>`).join("")}</div>`;
-  // every trainer, all time
+  // ================= Overview (website redesign) =================
   const tool = k => { const x = past.filter(e => e.k === k), s = x.filter(e => e.s != null); return { n: x.length, acc: s.length ? s.reduce((t, e) => t + e.s, 0) / s.length : null }; };
-  h += `<div class="ot-panel at-p"><div class="ot-k">Every trainer, all time</div><div class="at-grid">${AT_TOOLS.map(([k, i, t]) => { const a = tool(k); return `<div class="at-t ${a.n ? "" : "is-off"}"><span class="at-i">${i}</span><div><div class="at-tt">${t}</div><div class="at-tn"><b>${a.n.toLocaleString()}</b>${a.acc != null ? `<em style="color:${a.acc >= .75 ? "#2dd4bf" : a.acc >= .5 ? "#f5c542" : "#fb7185"}">${pc(a.acc)}</em>` : ""}</div></div></div>`; }).join("")}</div></div>`;
-  // chapters
-  const byCh = {}; for (const e of past) if (e.c && e.s != null) { const x = byCh[e.c] = byCh[e.c] || { n: 0, s: 0 }; x.n++; x.s += e.s; }
   const chs = Object.keys(chapters).map(Number).sort((a, b) => a - b);
-  const done = chs.filter(c => byCh[c]).length;
-  h += `<div class="at-two"><div class="ot-panel at-p"><div class="ot-k">Chapters · ${done}/${chs.length} practised</div><div class="at-chs">${chs.map(c => { const x = byCh[c], v = x ? x.s / x.n : null;
-      return `<a class="at-ch ${x ? "" : "is-off"}" data-l="${String(c).padStart(2, "0")} Simple Notes"><span>${c}</span><em>${atEsc((chapters[c] || {}).title || "")}</em><div class="at-bar"><i style="width:${v == null ? 0 : Math.round(100 * v)}%;background:${v == null ? "transparent" : v >= .75 ? "#2dd4bf" : v >= .5 ? "#f5c542" : "#fb7185"}"></i></div><b>${pc(v)}</b><small>${x ? x.n : ""}</small></a>`; }).join("")}</div></div>`;
-  // right column: personal bests + months
+  const byCh = {}; for (const e of past) if (e.c && e.s != null) { const x = byCh[e.c] = byCh[e.c] || { n: 0, s: 0 }; x.n++; x.s += e.s; }
+  const colr = v => v == null ? "rgba(255,255,255,.12)" : v >= .75 ? "#2dd4bf" : v >= .5 ? "#f5c542" : "#fb7185";
+  const lvPct = G && G.lv && G.lv.hi > G.lv.lo ? Math.max(0, Math.min(1, (G.xp - G.lv.lo) / (G.lv.hi - G.lv.lo))) : 0;
+  let h = `<div class="at2-hero">
+    <div class="at2-id"><div class="at2-lv"><b>${G ? G.lv.L : "–"}</b><span>LEVEL</span></div>
+      <div class="at2-who"><div class="at2-title">${G ? atEsc(G.lv.title) : "All time"}</div><div class="at2-sub">${G ? `${G.xp.toLocaleString()} XP` : ""}${days.length ? ` · studying since ${fmtD(days[0])}` : " · nothing logged yet"}</div>
+      ${G ? `<div class="at2-xp"><i style="width:${(100 * lvPct).toFixed(1)}%"></i></div><div class="at2-xpl">${Math.max(0, G.lv.hi - G.xp).toLocaleString()} XP to level ${G.lv.L + 1}</div>` : ""}</div></div>
+    <div class="at2-kpis">${[["📅", days.length, "days studied"], ["⏱️", hrs != null ? (hrs < 10 ? hrs.toFixed(1) : Math.round(hrs)) : "–", "hours"], ["✅", past.length.toLocaleString(), "things done"], ["🎯", pc(acc), "accuracy"], ["🔥", longest, cur ? `best streak · now ${cur}` : "best streak"]]
+      .map(([i, v, l]) => `<div class="at2-kpi"><span>${i}</span><b>${v}</b><em>${l}</em></div>`).join("")}</div></div>`;
+  // year heatmap, full width, with month labels
+  { const startW = today - (52 * 7 + ((D0.getDay() + 6) % 7)) * DAY, mx = Math.max(1, ...Object.values(per)), cells = Math.round((today - startW) / DAY) + 1, weeks = Math.ceil(cells / 7);
+    const lvl = n => n === 0 ? 0 : n <= mx * .25 ? 1 : n <= mx * .5 ? 2 : n <= mx * .75 ? 3 : 4;
+    let ml = "", lastM = -1; for (let w = 0; w < weeks; w++) { const m = new Date(startW + w * 7 * DAY).getMonth(); ml += `<span>${m !== lastM ? new Date(startW + w * 7 * DAY).toLocaleDateString(undefined, { month: "short" }) : ""}</span>`; lastM = m; }
+    const active = Object.keys(per).filter(d => Number(d) >= startW).length;
+    h += `<div class="at2-card at2-year"><div class="at2-h"><b>Your year</b><span>${active} active day${active === 1 ? "" : "s"} in the last 12 months</span><span class="at2-leg">less ${[0, 1, 2, 3, 4].map(l => `<i class="l${l}"></i>`).join("")} more</span></div>
+      <div class="at2-cal-wrap"><div class="at2-ml" style="grid-template-columns:repeat(${weeks},1fr)">${ml}</div><div class="at2-cal" style="grid-template-columns:repeat(${weeks},1fr)">${Array.from({ length: cells }, (_, i) => { const d = startW + i * DAY, n = per[d] || 0; return `<i class="l${lvl(n)}${d === today ? " is-today" : ""}" title="${new Date(d).toLocaleDateString()}: ${n}"></i>`; }).join("")}</div></div></div>`; }
+  // milestones
+  const ms = [["🃏", "Flashcards learned", cs.learned, `of ${cs.total.toLocaleString()} · ${cs.mature} mature · ${cs.due} due`, cs.total ? cs.learned / cs.total : 0],
+    ["❓", "Question bank", qAns, `of ${qTot} answered`, qTot ? qAns / qTot : 0],
+    ["📝", "Papers sat", papers.length, bestPaper ? `best ${pc(bestPaper.v)}` : "no score yet", null],
+    ["🏅", "Badges", badges, G ? `of ${G.B.length} started` : "", G && G.B.length ? badges / G.B.length : 0],
+    ["✨", "Achievements", achieved, G ? `of ${G.A.length}` : "", G && G.A.length ? achieved / G.A.length : 0]];
+  const ring = f => { const r = 22, c = 2 * Math.PI * r; return `<svg viewBox="0 0 56 56" class="at2-ring"><circle cx="28" cy="28" r="${r}" class="bg"/><circle cx="28" cy="28" r="${r}" class="fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, f || 0))}"/></svg>`; };
+  h += `<div class="at2-ms">${ms.map(([i, t, v, s, f]) => `<div class="at2-m">${f != null ? `<div class="at2-rw">${ring(f)}<span>${i}</span></div>` : `<div class="at2-rw is-plain"><span>${i}</span></div>`}<div><em>${t}</em><b>${Number(v).toLocaleString()}</b><small>${s}</small></div></div>`).join("")}</div>`;
+  // trainers: used ones as bars, unused as chips
+  const T = AT_TOOLS.map(([k, i, t]) => ({ k, i, t, ...tool(k) })), used = T.filter(x => x.n).sort((a, b) => b.n - a.n), unused = T.filter(x => !x.n), tmax = Math.max(1, ...used.map(x => x.n));
+  const trainers = `<div class="at2-card"><div class="at2-h"><b>Trainers</b><span>${used.length} of ${T.length} used · bar = answers, % = accuracy</span></div>
+    ${used.length ? `<div class="at2-tl">${used.map(x => `<div class="at2-tr"><span class="at2-ti">${x.i}</span><span class="at2-tn">${atEsc(x.t)}</span><div class="at2-tb"><i style="width:${(100 * x.n / tmax).toFixed(1)}%"></i><b>${x.n.toLocaleString()}</b></div><span class="at2-ta" style="color:${colr(x.acc)}">${pc(x.acc)}</span></div>`).join("")}</div>` : `<div class="ot-muted">Nothing yet: try the Daily 10.</div>`}
+    ${unused.length ? `<div class="at2-un"><span>Not tried yet</span>${unused.map(x => `<i>${x.i} ${atEsc(x.t)}</i>`).join("")}</div>` : ""}</div>`;
+  // personal bests + months
   const mon = {}; for (const e of past) { const d = new Date(e.t), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; mon[k] = (mon[k] || 0) + 1; }
   const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(D0.getFullYear(), D0.getMonth() - 11 + i, 1); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, d.toLocaleDateString(undefined, { month: "short" })]; });
   const mmax = Math.max(1, ...months.map(([k]) => mon[k] || 0));
   const bestDay = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
-  const pbs = (G ? G.pbs : []).filter(p => p[2] !== "–");
+  const pbs = (G ? G.pbs : []).filter(p => p[2] !== "–" && p[2] !== "0" && p[2] !== 0);
   if (bestDay) pbs.unshift(["📅", "Busiest day", `${bestDay[1]} things`, fmtD(Number(bestDay[0]))]);
-  h += `<div class="at-col"><div class="ot-panel at-p"><div class="ot-k">Personal bests</div>${pbs.length ? `<div class="at-pbs">${pbs.map(([i, t, v, s]) => `<div class="at-pb"><span>${i}</span><div><small>${atEsc(t)}</small><b>${atEsc(v)}</b>${s ? `<em>${atEsc(s)}</em>` : ""}</div></div>`).join("")}</div>` : `<div class="ot-muted">Your records appear here as you study.</div>`}</div>
-    <div class="ot-panel at-p"><div class="ot-k">Last 12 months</div><div class="at-months">${months.map(([k, l]) => `<div title="${mon[k] || 0}"><i style="height:${Math.round(100 * (mon[k] || 0) / mmax)}%"></i><span>${l[0]}</span></div>`).join("")}</div></div></div></div>`;
-  // year heatmap
-  const startW = today - (52 * 7 + ((D0.getDay() + 6) % 7)) * DAY, mx = Math.max(1, ...Object.values(per));
-  const cells = Math.round((today - startW) / DAY) + 1;
-  h += `<div class="ot-panel at-p"><div class="ot-k">Every day this year</div><div class="at-cal">${Array.from({ length: cells }, (_, i) => { const d = startW + i * DAY, n = per[d] || 0; return `<i title="${new Date(d).toLocaleDateString()}: ${n}" style="background:${n ? `rgba(45,212,191,${0.25 + 0.75 * n / mx})` : "var(--background-modifier-border)"}"></i>`; }).join("")}</div></div>`;
+  const side = `<div class="at2-col"><div class="at2-card"><div class="at2-h"><b>Personal bests</b></div>${pbs.length ? `<div class="at2-pbs">${pbs.map(([i, t, v, s]) => `<div class="at2-pb"><span>${i}</span><div><em>${atEsc(t)}</em><b>${atEsc(v)}</b>${s ? `<small>${atEsc(s)}</small>` : ""}</div></div>`).join("")}</div>` : `<div class="ot-muted">Your records appear here.</div>`}</div>
+    <div class="at2-card"><div class="at2-h"><b>Last 12 months</b></div><div class="at2-mon">${months.map(([k, l]) => `<div title="${mon[k] || 0} things"><small>${mon[k] || ""}</small><i style="height:${Math.max(mon[k] ? 4 : 0, Math.round(100 * (mon[k] || 0) / mmax))}%"></i><span>${l}</span></div>`).join("")}</div></div></div>`;
+  h += `<div class="at2-two">${trainers}${side}</div>`;
+  // chapters as tiles
+  const done = chs.filter(c => byCh[c]).length;
+  h += `<div class="at2-card"><div class="at2-h"><b>Chapters</b><span>${done}/${chs.length} practised · tap one to open it</span><span class="at2-leg"><i style="background:#fb7185"></i>&lt;50% <i style="background:#f5c542"></i>50–74% <i style="background:#2dd4bf"></i>75%+</span></div>
+    <div class="at2-chs">${chs.map(c => { const x = byCh[c], v = x ? x.s / x.n : null; return `<a class="at2-ch ${x ? "" : "is-off"}" data-l="${String(c).padStart(2, "0")} Simple Notes" style="--c:${colr(v)}" title="${atEsc((chapters[c] || {}).title || "")}"><div class="at2-cht"><b>${c}</b><span>${x ? pc(v) : "–"}</span></div><em>${atEsc((chapters[c] || {}).title || "")}</em><div class="at2-chb"><i style="width:${v == null ? 0 : Math.round(100 * v)}%"></i></div><small>${x ? `${x.n} answer${x.n === 1 ? "" : "s"}` : "not started"}</small></a>`; }).join("")}</div></div>`;
   // ---- sub-tabs: Overview | Questions
-  const wrap = dv.container.createDiv({ cls: "ot at" });
+  const wrap = dv.container.createDiv({ cls: "ot at at2" });
   const tabs = wrap.createDiv({ cls: "at-tabs" });
   const box = wrap.createDiv({ cls: "at-pane" }); box.innerHTML = h;
+  requestAnimationFrame(() => box.querySelectorAll(".at2-cal-wrap").forEach(w => { w.scrollLeft = w.scrollWidth; }));
   box.querySelectorAll("[data-l]").forEach(a => a.onclick = () => app.workspace.openLinkText(a.dataset.l, "", false));
   const qpane = wrap.createDiv({ cls: "at-pane" });
   let qDone = false;

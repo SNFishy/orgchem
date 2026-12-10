@@ -102,3 +102,50 @@ html { scrollbar-color: #2b313d transparent; }
   html body .oc-site .xm-part { padding: 10px !important; margin: 8px -4px 18px !important; }
 }
 @media print { html body .oc-site textarea { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.1em - 1px), #999 calc(2.1em - 1px), #999 2.1em) !important; } }
+
+/* ---------- Molecule Collection header on tablets and phones ---------- */
+@media (max-width: 1000px) {
+  html body .ex.co .co-hero { grid-template-columns: 130px minmax(0, 1fr) !important; }
+  html body .ex.co .co-hero > .co-info { min-width: 0; }
+  html body .ex.co .co-hero > .co-shop { grid-column: 1 / -1; width: auto; }
+}
+@media (max-width: 700px) {
+  html body .ex.co .co-hero { grid-template-columns: minmax(0, 1fr) !important; gap: 14px !important; padding: 16px !important; justify-items: stretch; }
+  html body .ex.co .co-hero > .co-ringbox { justify-self: center; }
+  html body .ex.co .co-ring { width: 120px; }
+  html body .ex.co .co-rank { text-align: center; }
+  html body .ex.co .co-hero .ot-k, html body .ex.co .co-hero > .co-info > :first-child { text-align: center; }
+}
+html body .ex.co .co-pack { white-space: normal !important; width: 100%; min-width: 0; line-height: 1.3; }
+html body .ex.co .co-pk-n, html body .ex.co .co-pk-b { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- phone tab bar: bigger, coloured, clear active tab ---------- */
+@media (max-width: 700px) {
+  #oc-tabbar { background: rgba(12, 14, 19, .97) !important; border-top: 1px solid rgba(255, 255, 255, .1) !important; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); padding-left: 4px; padding-right: 4px; }
+  #oc-tabbar a { --tc: #f5c542; position: relative; color: #a3abb9 !important; font-size: 11px !important; font-weight: 700 !important; gap: 3px !important; padding: 6px 0 7px !important; min-height: 56px !important; }
+  #oc-tabbar a[data-sec="Chapters"] { --tc: #60a5fa; } #oc-tabbar a[data-sec="Trainers"] { --tc: #34d399; } #oc-tabbar a[data-sec="Look Up"] { --tc: #a78bfa; }
+  #oc-tabbar a[data-sec="Progress"] { --tc: #f5c542; } #oc-tabbar a[data-sec="More"] { --tc: #22d3ee; }
+  #oc-tabbar a svg { width: 24px !important; height: 24px !important; padding: 3px 14px; box-sizing: content-box; border-radius: 99px; transition: background .2s, color .2s; color: color-mix(in srgb, var(--tc) 55%, #a3abb9); }
+  #oc-tabbar a.is-on { color: var(--tc) !important; }
+  #oc-tabbar a.is-on svg { color: var(--tc); background: color-mix(in srgb, var(--tc) 18%, transparent); stroke-width: 2.1; }
+  #oc-tabbar a:active svg { background: color-mix(in srgb, var(--tc) 12%, transparent); }
+  #oc-page { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* ---------- laptop header: section links as tinted pills ---------- */
+@media (min-width: 701px) {
+  .callout[data-callout="site"] .callout-content p { gap: 6px !important; }
+  .callout[data-callout="site"] .callout-content p > a[data-href]:not(:first-child):not([data-href="Search"]) {
+    padding: 7px 14px !important; border-radius: 999px !important; font-weight: 700 !important;
+    color: color-mix(in srgb, var(--nc, #9aa3b2) 80%, #fff) !important;
+    background: color-mix(in srgb, var(--nc, #9aa3b2) 10%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--nc, #9aa3b2) 28%, transparent) !important;
+  }
+  .callout[data-callout="site"] .callout-content p > a[data-href]:not(:first-child):not([data-href="Search"]):hover {
+    background: color-mix(in srgb, var(--nc, #9aa3b2) 20%, transparent) !important; border-color: color-mix(in srgb, var(--nc, #9aa3b2) 55%, transparent) !important; color: #fff !important;
+  }
+  .callout[data-callout="site"] .callout-content p > a[data-href]:not(:first-child):not([data-href="Search"])::before { display: none !important; }
+  .callout[data-callout="site"] .callout-content strong a[data-href] { padding: 7px 16px !important; border-radius: 999px !important; font-weight: 800 !important; box-shadow: 0 4px 14px color-mix(in srgb, var(--nc, #f5c542) 35%, transparent); }
+}
+/* the sub-page tabs under the header */
+.callout[data-callout="subnav"] .callout-content strong { color: var(--text-normal) !important; }
