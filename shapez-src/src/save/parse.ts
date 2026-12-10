@@ -25,7 +25,7 @@ export interface ShapeHit { code: string; path: string; numbers: Record<string, 
 export interface ParsedSave {
   name: string; lastModified: number; files: SaveFile[];
   version?: string; seed?: string; scenario?: string; operatorLevel?: number; milestone?: number;
-  shapeHits: ShapeHit[]; levelHits: Found[]; interesting: Found[];
+  shapeHits: ShapeHit[]; levelHits: Found[]; interesting: Found[]; numbers: Found[];
 }
 
 const isGzip = (b: Uint8Array) => b.length > 2 && b[0] === 0x1f && b[1] === 0x8b;
@@ -65,7 +65,7 @@ export async function readSave(file: Blob & { name?: string; lastModified?: numb
 const match = (key: string, res: RegExp[]) => res.some(r => r.test(key));
 
 export function analyse(name: string, lastModified: number, files: SaveFile[]): ParsedSave {
-  const out: ParsedSave = { name, lastModified, files, shapeHits: [], levelHits: [], interesting: [] };
+  const out: ParsedSave = { name, lastModified, files, shapeHits: [], levelHits: [], interesting: [], numbers: [] };
   const fullCode = (v: string) => { const m = v.match(SHAPE_CODE_RE); return m && m[0] === v && parse(v).ok ? v : null; };
   const walk = (v: unknown, path: string, parent?: Record<string, unknown>) => {
     if (out.interesting.length > 4000) return;
@@ -74,6 +74,7 @@ export function analyse(name: string, lastModified: number, files: SaveFile[]): 
       const o = v as Record<string, unknown>;
       for (const [k, x] of Object.entries(o)) {
         const p = `${path}.${k}`;
+        if (typeof x === "number" && out.numbers.length < 20000) out.numbers.push({ path: p, key: k, value: x });
         if (typeof x === "number" || typeof x === "string" || typeof x === "boolean") {
           if (match(k, MAPPING.operatorLevel) && typeof x === "number") { out.operatorLevel ??= x; out.levelHits.push({ path: p, key: k, value: x }); }
           else if (match(k, MAPPING.level) && typeof x === "number") out.levelHits.push({ path: p, key: k, value: x });
@@ -154,4 +155,17 @@ export async function listSaves(dir: DirHandle, ask = false): Promise<File[]> {
   const files: File[] = [];
   for await (const h of dir.values()) if (h.kind === "file" && h.name.toLowerCase().endsWith(".spz2")) files.push(await (h as FileSystemFileHandle).getFile());
   return files.sort((a, b) => b.lastModified - a.lastModified);
+}
+
+/** Guess game stats (see data/stats.ts) from number fields whose key names match. */
+export function guessStats(p: ParsedSave, defs: { id: string; save?: RegExp[] }[]): Record<string, { value: number; path: string }> {
+  const out: Record<string, { value: number; path: string }> = {};
+  for (const d of defs) {
+    if (!d.save) continue;
+    const hit = p.numbers.find(n => d.save!.some(r => r.test(n.key)));
+    if (hit) out[d.id] = { value: hit.value as number, path: hit.path };
+  }
+  const islands = p.files.filter(f => /islands\/[^/]+\.bin$/i.test(f.path)).length;
+  if (islands) out.islands = { value: islands, path: "maps/*/islands/*.bin (file count)" };
+  return out;
 }

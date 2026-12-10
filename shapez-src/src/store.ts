@@ -22,10 +22,16 @@ export interface State {
   steamId?: string;
   plan?: { target: number; by: string; hoursPerDay: number };
   machineSpeed: number;
+  /** Every other game stat: latest value and its history (for records and charts). */
+  stats: Record<string, { v: number; t: number; src: "save" | "manual" }>;
+  statHistory: Record<string, [number, number][]>;
+  shop: Record<string, boolean>;
+  achieved: Record<string, boolean>;
+  seenXp: number;
 }
 
 const KEY = "s2:state";
-const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60 });
+const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0 });
 
 function load(): State {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* ignore */ }
@@ -58,7 +64,38 @@ export function merge(a: State, b: State): State {
     [...x, ...y].forEach(e => m.set(e.id, e));
     return [...m.values()].sort((p, q) => p.t - q.t);
   };
-  return { ...blank(), ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...(a.favourites ?? []), ...(b.favourites ?? [])])], challenges: { ...(a.challenges ?? {}), ...(b.challenges ?? {}) }, ros: { ...(a.ros ?? {}), ...(b.ros ?? {}) } };
+  return { ...blank(), ...newer, snapshots: byId(a.snapshots, b.snapshots), log: byId(a.log, b.log), favourites: [...new Set([...(a.favourites ?? []), ...(b.favourites ?? [])])], challenges: { ...(a.challenges ?? {}), ...(b.challenges ?? {}) }, ros: { ...(a.ros ?? {}), ...(b.ros ?? {}) },
+    stats: mergeStats(a.stats ?? {}, b.stats ?? {}), shop: { ...(a.shop ?? {}), ...(b.shop ?? {}) }, achieved: { ...(a.achieved ?? {}), ...(b.achieved ?? {}) },
+    statHistory: mergeHist(a.statHistory ?? {}, b.statHistory ?? {}) };
+}
+
+function mergeStats(a: State["stats"], b: State["stats"]) {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) if (!out[k] || v.t > out[k].t) out[k] = v;
+  return out;
+}
+function mergeHist(a: State["statHistory"], b: State["statHistory"]) {
+  const out: State["statHistory"] = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const m = new Map<number, number>();
+    [...(a[k] ?? []), ...(b[k] ?? [])].forEach(([t, v]) => m.set(t, v));
+    out[k] = [...m.entries()].sort((x, y) => x[0] - y[0]).slice(-200);
+  }
+  return out;
+}
+
+/** Record new stat values (keeps history for personal records). */
+export function setStats(values: Record<string, number>, src: "save" | "manual") {
+  const t = Date.now();
+  setState(st => {
+    const stats = { ...st.stats }, hist = { ...st.statHistory };
+    for (const [k, v] of Object.entries(values)) {
+      if (!isFinite(v)) continue;
+      stats[k] = { v, t, src };
+      hist[k] = [...(hist[k] ?? []), [t, v] as [number, number]].slice(-200);
+    }
+    return { ...st, stats, statHistory: hist };
+  });
 }
 
 // ---------- derived numbers ----------

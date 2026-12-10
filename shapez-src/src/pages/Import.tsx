@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { readSave, ParsedSave, guessCounts, MAPPING, folderSupported, pickFolder, savedFolder, listSaves } from "../save/parse";
-import { useStore, setState, uid, latest, LineState } from "../store";
+import { readSave, ParsedSave, guessCounts, guessStats, MAPPING, folderSupported, pickFolder, savedFolder, listSaves } from "../save/parse";
+import { useStore, setState, setStats, uid, latest, LineState } from "../store";
+import { STATS } from "../data/stats";
 import { SCENARIOS, ScenarioId } from "../data/game";
 import { Card, Shape, fmt, ago, toast, go } from "../ui/common";
 
@@ -99,6 +100,8 @@ function Review({ parsed, onDone, onCancel }: { parsed: ParsedSave; onDone: () =
   const [lines, setLines] = useState<Record<string, LineState>>(() => Object.fromEntries(SCENARIOS[scn].lines.map(l => [l.id, fromSave(parsed, l.shape) ?? prev?.lines[l.id] ?? { level: 0, progress: 0 }])));
   const [opLevel, setOpLevel] = useState<string>(parsed.operatorLevel !== undefined ? String(parsed.operatorLevel) : "");
   const [tab, setTab] = useState<"review" | "inspect">("review");
+  const statGuess = guessStats(parsed, STATS);
+  const [useStats, setUseStats] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.keys(statGuess).map(k => [k, true])));
 
   const save = () => {
     setState(st => ({
@@ -106,6 +109,10 @@ function Review({ parsed, onDone, onCancel }: { parsed: ParsedSave; onDone: () =
       snapshots: [...st.snapshots, { id: uid(), t: Date.now(), source: "save", saveName: parsed.name, gameVersion: parsed.version, scenario: scn,
         operatorLevel: opLevel === "" ? undefined : Number(opLevel), milestone: parsed.milestone, lines, shapeCounts: useCounts ? counts : {} }],
     }));
+    const picked = Object.fromEntries(Object.entries(statGuess).filter(([k]) => useStats[k]).map(([k, v]) => [k, v.value]));
+    if (opLevel !== "") picked.operatorLevel = Number(opLevel);
+    if (parsed.milestone !== undefined) picked.milestone = parsed.milestone;
+    setStats(picked, "save");
     toast("Progress imported");
     onDone();
   };
@@ -153,6 +160,19 @@ function Review({ parsed, onDone, onCancel }: { parsed: ParsedSave; onDone: () =
                 {Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([c, v]) => <div key={c} className="tile"><Shape code={c} size={44} /><code>{c}</code><b>{fmt(v)}</b></div>)}
               </div>
             ) : <p className="muted small">No counts next to shape codes were found. You can still log shapes on the Totals page.</p>}
+          </Card>
+          <Card title={`4 · Other stats found (${Object.keys(statGuess).length})`}>
+            {Object.keys(statGuess).length ? (
+              <div className="lines-edit">
+                {Object.entries(statGuess).map(([k, g]) => (
+                  <label key={k} className="row gap-s center small">
+                    <input type="checkbox" checked={!!useStats[k]} onChange={e => setUseStats(u => ({ ...u, [k]: e.target.checked }))} />
+                    <span className="grow">{STATS.find(d => d.id === k)?.name ?? k} <span className="muted">· {g.path}</span></span>
+                    <b>{g.value.toLocaleString()}</b>
+                  </label>
+                ))}
+              </div>
+            ) : <p className="muted small">None matched. You can type any stat in on the Stats page.</p>}
           </Card>
           <div className="row gap end sticky-actions">
             <button className="btn" onClick={onCancel}>Cancel</button>
