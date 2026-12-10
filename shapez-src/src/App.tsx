@@ -28,47 +28,74 @@ import { playerLevel } from "./progress";
 import { levelFromXp } from "./data/stats";
 import { useMemo } from "react";
 import { ShapeIcon } from "./shape/ShapeIcon";
+import { DifficultyPicker } from "./ui/DifficultyPicker";
 import { syncStatus, onSync } from "./sync";
 
-const NAV = [
-  { path: "", label: "Home", icon: "CuCuCuCu" },
-  { path: "collection", label: "Collection", icon: "cmRmcmCm:SyScSySc" },
-  { path: "stats", label: "Stats & progress", icon: "CcCcP-P-:WwWwCcCc:----WwWw" },
-  { path: "difficulty", label: "Difficulties", icon: "RrRrRrRr:SwSwSwSw" },
-  { path: "operator", label: "Operator", icon: "RbRbRbRb:CrCrCrCr" },
-  { path: "totals", label: "Totals", icon: "WyWyWyWy" },
-  { path: "make", label: "Generator", icon: "SrSgSbSy" },
-  { path: "index", label: "Index", icon: "RuCuRuCu" },
-  { path: "daily", label: "Daily challenge", icon: "CrCgCbCy" },
-  { path: "plan", label: "Goal planner", icon: "RyP-RyP-:SwRuSwRu" },
-  { path: "history", label: "History", icon: "Cw--Cw--" },
-  { path: "steam", label: "Achievements", icon: "SySySySy" },
-  { path: "quests", label: "Weekly quests", icon: "CgCgCgCg:Sy--Sy--" },
-  { path: "quiz", label: "Shape quiz", icon: "RmRmRmRm" },
-  { path: "compare", label: "Compare shapes", icon: "CrCr----:----CbCb" },
-  { path: "recipes", label: "Recipe library", icon: "SbSbRbRb" },
-  { path: "blueprints", label: "Blueprints", icon: "RbRbRbRb" },
-  { path: "platforms", label: "Platform planner", icon: "CwCwCwCw:RuRuRuRu" },
-  { path: "wires", label: "Wires helper", icon: "WgWgWgWg" },
-  { path: "leaderboard", label: "Leaderboard", icon: "SySySySy:CyCyCyCy" },
-  { path: "profile", label: "Profile card", icon: "CmCmCmCm:RwRwRwRw" },
+type Item = { path: string; label: string; icon: string };
+type Group = { id: string; label: string; icon: string; items: Item[] };
+/** Broad sections; each has its own pages, shown as sub-tabs. */
+export const GROUPS: Group[] = [
+  { id: "home", label: "Home", icon: "CuCuCuCu", items: [{ path: "", label: "Home", icon: "CuCuCuCu" }] },
+  { id: "cards", label: "Collection", icon: "cmRmcmCm:SyScSySc", items: [
+    { path: "collection", label: "Cards", icon: "cmRmcmCm:SyScSySc" },
+    { path: "quests", label: "Weekly quests", icon: "CgCgCgCg:Sy--Sy--" },
+    { path: "daily", label: "Daily challenge", icon: "CrCgCbCy" },
+    { path: "quiz", label: "Shape quiz", icon: "RmRmRmRm" },
+  ] },
+  { id: "progress", label: "Progress", icon: "CcCcP-P-:WwWwCcCc:----WwWw", items: [
+    { path: "difficulty", label: "Overview", icon: "RrRrRrRr:SwSwSwSw" },
+    { path: "stats", label: "Stats & level", icon: "CcCcP-P-:WwWwCcCc:----WwWw" },
+    { path: "operator", label: "Operator", icon: "RbRbRbRb:CrCrCrCr" },
+    { path: "totals", label: "Shape totals", icon: "WyWyWyWy" },
+    { path: "history", label: "History", icon: "Cw--Cw--" },
+    { path: "plan", label: "Goal planner", icon: "RyP-RyP-:SwRuSwRu" },
+    { path: "steam", label: "Achievements", icon: "SySySySy" },
+  ] },
+  { id: "shapes", label: "Shapes", icon: "SrSgSbSy", items: [
+    { path: "make", label: "Generator", icon: "SrSgSbSy" },
+    { path: "index", label: "Index", icon: "RuCuRuCu" },
+    { path: "compare", label: "Compare", icon: "CrCr----:----CbCb" },
+    { path: "recipes", label: "Recipe library", icon: "SbSbRbRb" },
+  ] },
+  { id: "factory", label: "Factory", icon: "CwCwCwCw:RuRuRuRu", items: [
+    { path: "blueprints", label: "Blueprints", icon: "RbRbRbRb" },
+    { path: "platforms", label: "Platform planner", icon: "CwCwCwCw:RuRuRuRu" },
+    { path: "wires", label: "Wires helper", icon: "WgWgWgWg" },
+  ] },
+  { id: "friends", label: "Friends", icon: "SySySySy:CyCyCyCy", items: [
+    { path: "leaderboard", label: "Leaderboard", icon: "SySySySy:CyCyCyCy" },
+    { path: "profile", label: "Profile card", icon: "CmCmCmCm:RwRwRwRw" },
+  ] },
+  { id: "data", label: "Save & settings", icon: "P-P-P-P-:CuCuCuCu", items: [
+    { path: "import", label: "Import save", icon: "P-P-P-P-:CuCuCuCu" },
+    { path: "settings", label: "Settings", icon: "cwcwcwcw" },
+  ] },
 ];
-const MORE = [
-  { path: "import", label: "Import save", icon: "P-P-P-P-:CuCuCuCu" },
-  { path: "settings", label: "Settings", icon: "cwcwcwcw" },
-];
-const TABS = ["", "collection", "stats", "make", "more"];
+const groupOf = (path: string) => GROUPS.find(g => g.items.some(i => i.path === path)) ?? GROUPS[0];
+const TABS = ["home", "cards", "progress", "shapes", "more"];
 
 function More() {
   return (
     <div className="page">
       <h1>More</h1>
-      <div className="more-grid">
-        {[...NAV, ...MORE].filter(n => !TABS.includes(n.path)).map(n => (
-          <a key={n.path} href={`#/${n.path}`} className="more-item"><ShapeIcon code={n.icon} size={44} /><span>{n.label}</span></a>
-        ))}
-      </div>
+      {GROUPS.filter(g => !TABS.includes(g.id)).map(g => (
+        <section key={g.id} className="more-sec">
+          <h2 className="eyebrow">{g.label}</h2>
+          <div className="more-grid">
+            {g.items.map(n => <a key={n.path} href={`#/${n.path}`} className="more-item"><ShapeIcon code={n.icon} size={44} /><span>{n.label}</span></a>)}
+          </div>
+        </section>
+      ))}
     </div>
+  );
+}
+
+function SubNav({ g, cur }: { g: Group; cur: string }) {
+  if (g.items.length < 2) return null;
+  return (
+    <nav className="subnav" aria-label={g.label}>
+      {g.items.map(i => <a key={i.path} href={`#/${i.path}`} className={cur === i.path ? "on" : ""}><ShapeIcon code={i.icon} size={20} />{i.label}</a>)}
+    </nav>
   );
 }
 
@@ -76,7 +103,8 @@ export function App() {
   const [page, arg, arg2] = useRoute();
   const [sync, setSync] = useState(syncStatus());
   useEffect(() => onSync(() => setSync(syncStatus())), []);
-  const cur = page === "shape" ? "index" : page;
+  const cur = page === "shape" ? "index" : page === "more" ? "more" : (page ?? "");
+  const grp = cur === "more" ? { id: "more", label: "More", icon: "", items: [] } as Group : groupOf(cur);
   const st = useStore(x => x);
   const lv = useMemo(() => playerLevel(st), [st]);
   const seen = levelFromXp(st.seenXp ?? 0).level;
@@ -134,25 +162,34 @@ export function App() {
     <div className="app">
       <nav className="side">
         <a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={36} /><span>Factory&nbsp;Log<small>for shapez 2</small></span></a>
-        {[...NAV, ...MORE].map(n => (
-          <a key={n.path} href={`#/${n.path}`} className={cur === n.path ? "on" : ""}><ShapeIcon code={n.icon} size={26} />{n.label}</a>
-        ))}
+        <DifficultyPicker />
+        <div className="side-groups">
+          {GROUPS.map(g => {
+            const on = grp.id === g.id;
+            return (
+              <div key={g.id} className={`sgroup ${on ? "open" : ""}`}>
+                <a href={`#/${g.items[0].path}`} className={`sg-h ${on ? "on" : ""}`}><ShapeIcon code={g.icon} size={26} />{g.label}{g.items.length > 1 && <span className="sg-n">{g.items.length}</span>}</a>
+                {on && g.items.length > 1 && <div className="sg-items">{g.items.map(i => <a key={i.path} href={`#/${i.path}`} className={cur === i.path ? "on" : ""}>{i.label}</a>)}</div>}
+              </div>
+            );
+          })}
+        </div>
         <div className="side-foot">{chip}<div className={`sync-dot s-${sync.state}`} title={sync.msg}>{sync.user ? "Synced" : "Not syncing"}</div></div>
       </nav>
       <header className="top">
-        <a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={30} /><span>Factory Log</span></a>
+        <div className="row gap-s center"><a className="brand" href="#/"><ShapeIcon code="cwRwcwCw:cwcwcwcw:CcCcCcCc:CcCcCcCc" size={30} /></a><DifficultyPicker compact /></div>
         <div className="row gap-s center">
           {chip}
           <a className="icon-btn" href="#/import" aria-label="Import save">⬆</a>
           <a className={`icon-btn sync-${sync.state}`} href="#/settings" aria-label="Settings">⚙</a>
         </div>
       </header>
-      <main>{body}</main>
+      <main key={st.scenario}><SubNav g={grp} cur={cur} />{body}</main>
       <nav className="tabbar">
-        {TABS.map(p => {
-          const n = p === "more" ? { path: "more", label: "More", icon: "cwcwcwcw" } : NAV.find(x => x.path === p)!;
-          const on = p === "more" ? !TABS.slice(0, 4).includes(cur) : cur === p;
-          return <a key={p} href={`#/${p}`} className={on ? "on" : ""}><ShapeIcon code={n.icon} size={24} /><span>{p === "make" ? "Make" : p === "stats" ? "Stats" : p === "collection" ? "Cards" : n.label}</span></a>;
+        {TABS.map(id => {
+          const g = GROUPS.find(x => x.id === id);
+          const on = id === "more" ? !TABS.includes(grp.id) : grp.id === id;
+          return <a key={id} href={`#/${g ? g.items[0].path : "more"}`} className={on ? "on" : ""}><ShapeIcon code={g?.icon ?? "cwcwcwcw"} size={24} /><span>{id === "cards" ? "Cards" : g?.label ?? "More"}</span></a>;
         })}
       </nav>
       <Toast />

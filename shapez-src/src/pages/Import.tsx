@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { readSave, ParsedSave, guessCounts, guessStats, MAPPING, folderSupported, pickFolder, savedFolder, listSaves } from "../save/parse";
-import { useStore, setState, setStats, uid, latest, LineState } from "../store";
+import { useStore, setState, setStats, uid, latest, LineState, currentDifficulty, switchDifficulty } from "../store";
 import { STATS } from "../data/stats";
 import { SCENARIOS, ScenarioId } from "../data/game";
 import { Card, Shape, fmt, ago, toast, go } from "../ui/common";
@@ -104,6 +104,7 @@ function Review({ parsed, onDone, onCancel }: { parsed: ParsedSave; onDone: () =
   const [useStats, setUseStats] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.keys(statGuess).map(k => [k, true])));
 
   const save = () => {
+    if (scn !== currentDifficulty()) { switchDifficulty(scn); toast(`Switched to ${SCENARIOS[scn].name}`); }
     setState(st => ({
       ...st, scenario: scn, mainSave: st.mainSave ?? parsed.name,
       snapshots: [...st.snapshots, { id: uid(), t: Date.now(), source: "save", saveName: parsed.name, gameVersion: parsed.version, scenario: scn,

@@ -4,7 +4,7 @@
 
 export type StatKind = "count" | "level" | "bool" | "rate";
 export interface Tier { at: number; name: string; achievement?: boolean }
-export interface StatDef { id: string; name: string; group: string; kind: StatKind; unit?: string; max?: number; tiers: Tier[]; save?: RegExp[]; help?: string; derived?: boolean }
+export interface StatDef { id: string; name: string; group: string; kind: StatKind; unit?: string; max?: number; tiers: Tier[]; save?: RegExp[]; help?: string; derived?: boolean; /** Only tracked on this difficulty. */ only?: "regular" | "hard" | "insane" | "hexagonal" }
 
 const t = (at: number, name: string, achievement = true): Tier => ({ at, name, achievement });
 
@@ -28,7 +28,7 @@ export const STATS: StatDef[] = [
   { id: "peakRate", name: "Peak valid shapes per second", group: "vortex", kind: "rate", unit: "/s", tiers: [t(10, "Warming up", false), t(100, "Rolling", false), t(300, "Emerging Operator")], save: [/peak.*(rate|per.?sec)/i] },
   { id: "burst", name: "Most shapes delivered in 5 seconds", group: "vortex", kind: "count", tiers: [t(2500, "What happens to the Driver?")] },
   { id: "logo", name: "Delivered the shapez 2 logo", group: "vortex", kind: "bool", tiers: [t(1, "The Logo!")] },
-  { id: "yellowBug", name: "Yellow Bug shapes delivered (Regular)", group: "vortex", kind: "count", tiers: [t(5000, "Yellow Bug")] },
+  { id: "yellowBug", name: "Yellow Bug shapes delivered", only: "regular", group: "vortex", kind: "count", tiers: [t(5000, "Yellow Bug")] },
   // Operator (mostly worked out from goal lines)
   { id: "operatorLevel", name: "Operator Level", group: "operator", kind: "level", tiers: [t(1, "Certified"), t(10, "Promotion"), t(50, "Career"), t(100, "Marathon"), t(250, "Can't Stop")], derived: true },
   { id: "bestLine", name: "Highest goal-line level", group: "operator", kind: "level", tiers: [t(10, "Specialist"), t(20, "Min Maxer"), t(30, "Peak")], derived: true },
@@ -74,10 +74,10 @@ export const STATS: StatDef[] = [
   { id: "manufactureMilestone", name: "Manufacture milestone", group: "manufacture", kind: "level", tiers: [t(4, "Acceptance"), t(6, "Searching"), t(9, "Hope")] },
   { id: "challengeMilestone", name: "Challenge difficulty milestone", group: "manufacture", kind: "level", tiers: [t(5, "As you Wish")] },
   // Classic
-  { id: "msRegular", name: "Regular: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(9, "I'm gonna be"), t(11, "Regular cleared", false)] },
-  { id: "msHard", name: "Hard: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(7, "Lucky number Slevin"), t(11, "Hard cleared", false)] },
-  { id: "msInsane", name: "Insane: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(6, "Life is pain, Highness."), t(7, "Lucky number Slevin"), t(11, "Insane cleared", false)] },
-  { id: "msHex", name: "Hexagonal: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(6, "Hexagons are Bestagons"), t(11, "Hexagonal cleared", false)] },
+  { id: "msRegular", only: "regular", name: "Regular: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(9, "I'm gonna be"), t(11, "Regular cleared", false)] },
+  { id: "msHard", only: "hard", name: "Hard: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(7, "Lucky number Slevin"), t(11, "Hard cleared", false)] },
+  { id: "msInsane", only: "insane", name: "Insane: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(6, "Life is pain, Highness."), t(7, "Lucky number Slevin"), t(11, "Insane cleared", false)] },
+  { id: "msHex", only: "hexagonal", name: "Hexagonal: best milestone", group: "classic", kind: "level", max: 11, tiers: [t(6, "Hexagons are Bestagons"), t(11, "Hexagonal cleared", false)] },
   // Time
   { id: "playHours", name: "Hours played", group: "time", kind: "count", unit: "h", tiers: [t(10, "Getting started", false), t(50, "Hooked", false), t(100, "Centurion", false), t(500, "Lifer", false), t(1000, "Shapez for life", false)], save: [/play.?time/i, /time.?played/i, /totaltime/i] },
   { id: "saves", name: "Save files", group: "time", kind: "count", tiers: [t(5, "Multi-factory", false)] },

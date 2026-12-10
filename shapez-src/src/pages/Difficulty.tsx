@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useStore, setState, operatorLevel, operatorDelivered, lineDelivered, Snapshot } from "../store";
+import { useMemo } from "react";
+import { useStore, setState, operatorLevel, operatorDelivered, lineDelivered, Snapshot, DIFFICULTIES, peekDifficulty, switchDifficulty, shapeTotals } from "../store";
 import { SCENARIOS, MILESTONES_BY, ScenarioId, requirement } from "../data/game";
 import { allStats } from "../progress";
 import { collection } from "../collection";
@@ -7,11 +7,11 @@ import { Card, Bar, Shape, fmt, ago } from "../ui/common";
 import { ShapeIcon } from "../shape/ShapeIcon";
 
 const MS_STAT: Record<ScenarioId, string> = { regular: "msRegular", hard: "msHard", insane: "msInsane", hexagonal: "msHex" };
-const ICON: Record<ScenarioId, string> = { regular: "CuCuCuCu", hard: "RrRuRrRu:RuRrRuRr:SrSgSrSg", insane: "CuRbCuRb:CrRuCrRu:CuRbCuRb:CuRuCuRu", hexagonal: "HrHgHbHyHcHm" };
+export const ICON: Record<ScenarioId, string> = { regular: "CuCuCuCu", hard: "RrRuRrRu:RuRrRuRr:SrSgSrSg", insane: "CuRbCuRb:CrRuCrRu:CuRbCuRb:CuRuCuRu", hexagonal: "HrHgHbHyHcHm" };
 
 export function Difficulty() {
   const s = useStore(x => x);
-  const [scn, setScn] = useState<ScenarioId>(s.scenario);
+  const scn = s.scenario;
   const def = SCENARIOS[scn];
   const snaps: Snapshot[] = s.snapshots.filter(x => x.scenario === scn);
   const snap = snaps.at(-1);
@@ -25,16 +25,17 @@ export function Difficulty() {
   return (
     <div className="page">
       <div className="page-h">
-        <div><h1>Difficulties</h1><p className="muted">Your progress and stats for each Classic scenario.</p></div>
-        {scn !== s.scenario ? <button className="btn primary" onClick={() => setState(x => ({ ...x, scenario: scn }))}>Make {def.name} my main scenario</button> : <span className="pill good">Main scenario</span>}
+        <div><h1>{def.name} overview</h1><p className="muted">Each difficulty is tracked separately, like its own site. Everything in the app now shows {def.name} only.</p></div>
       </div>
       <div className="diff-tabs">
-        {(Object.keys(SCENARIOS) as ScenarioId[]).map(id => {
-          const sn = s.snapshots.filter(x => x.scenario === id).at(-1);
+        {DIFFICULTIES.map(id => {
+          const other = peekDifficulty(id);
+          const sn = other.snapshots.at(-1);
+          const shapes = shapeTotals(other).reduce((a, t) => a + t.total, 0);
           return (
-            <button key={id} className={`diff-tab d-${id} ${scn === id ? "on" : ""}`} onClick={() => setScn(id)}>
+            <button key={id} className={`diff-tab d-${id} ${scn === id ? "on" : ""}`} onClick={() => switchDifficulty(id)}>
               <ShapeIcon code={ICON[id]} size={44} />
-              <span><b>{SCENARIOS[id].name}</b><small>{sn ? `Operator ${operatorLevel(sn)}` : "Not started"}</small></span>
+              <span><b>{SCENARIOS[id].name}</b><small>{sn ? `Operator ${operatorLevel(sn)} · ${fmt(shapes)} shapes` : "Not started"}</small></span>
             </button>
           );
         })}

@@ -2,11 +2,12 @@
 // The tracker uses one row with key "s2:state" (OrgChem only reads keys starting "f:" and "k:", so they never clash),
 // and the same login storage key, so signing in on one site signs you in on the other.
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { getState, setState, merge, onStateChange, State } from "./store";
+import { getState, setState, merge, onStateChange, State, currentDifficulty, keyFor, onDifficulty } from "./store";
 
 const URL = "https://iptvwnhminvoeakzgpmk.supabase.co";
 const KEY = "sb_publishable_NI0galbsXFzD0JV_918HWA_TfpnvCGQ";
-const ROW = "s2:state";
+/** One sync row per difficulty: "s2:state" (Regular), "s2:state:hard", and so on. */
+const row = () => keyFor(currentDifficulty());
 
 type Status = { state: "off" | "busy" | "ok" | "err"; msg: string; user: User | null; last: number };
 let status: Status = { state: "off", msg: "Not signed in", user: null, last: 0 };
@@ -32,6 +33,7 @@ export async function initSync() {
   let timer: number | undefined;
   onStateChange(() => { if (!status.user) return; clearTimeout(timer); timer = window.setTimeout(push, 1500); });
   window.addEventListener("focus", () => { if (status.user) pull(); });
+  onDifficulty(() => { if (status.user) pull(); });
 }
 
 export async function signIn(email: string, password: string, create = false) {
@@ -55,11 +57,14 @@ export async function pull() {
   if (!status.user) return;
   const c = await sb();
   set({ state: "busy", msg: "Syncing…" });
-  const { data, error } = await c.from("progress").select("value,t").eq("key", ROW).maybeSingle();
+  const d = currentDifficulty();
+  const { data, error } = await c.from("progress").select("value,t").eq("key", keyFor(d)).maybeSingle();
   if (error) { set({ state: "err", msg: error.message }); return; }
   if (data?.value) {
     try {
-      const remote = JSON.parse(data.value) as State;
+      const raw = JSON.parse(data.value) as State;
+      const remote = { ...raw, scenario: d, snapshots: (raw.snapshots ?? []).filter(x => !x.scenario || x.scenario === d) };
+      if (currentDifficulty() !== d) return; // switched while loading
       const mine = getState();
       const merged = merge(mine, remote);
       setState(() => merged, { touch: false });
@@ -73,7 +78,7 @@ export async function push() {
   if (!status.user) return;
   const c = await sb();
   const s = getState();
-  const { error } = await c.from("progress").upsert({ user_id: status.user.id, key: ROW, value: JSON.stringify(s), t: s.t || Date.now() }, { onConflict: "user_id,key" });
+  const { error } = await c.from("progress").upsert({ user_id: status.user.id, key: row(), value: JSON.stringify(s), t: s.t || Date.now() }, { onConflict: "user_id,key" });
   if (error) set({ state: "err", msg: error.message }); else set({ state: "ok", msg: "Synced", last: Date.now() });
 }
 

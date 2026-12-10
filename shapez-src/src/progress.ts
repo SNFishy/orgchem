@@ -60,7 +60,7 @@ export function derived(s: State): Record<string, number | undefined> {
 
 export function allStats(s: State): StatValue[] {
   const d = derived(s);
-  return STATS.map(def => {
+  return STATS.filter(def => !def.only || def.only === s.scenario).map(def => {
     const stored = s.stats?.[def.id];
     const dv = d[def.id];
     const value = def.derived || (stored === undefined && dv !== undefined) ? dv : stored?.v;

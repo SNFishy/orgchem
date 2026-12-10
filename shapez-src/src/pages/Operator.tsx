@@ -44,9 +44,6 @@ export function Operator() {
           <p className="muted">Each goal line levels up on its own. Every level you finish adds 1 to your Operator Level.</p>
         </div>
         <div className="row gap">
-          <select value={s.scenario} onChange={e => setState(st => ({ ...st, scenario: e.target.value as ScenarioId }))} aria-label="Scenario">
-            {Object.values(SCENARIOS).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
-          </select>
           {editing ? <><button className="btn" onClick={() => setEditing(false)}>Cancel</button><button className="btn primary" onClick={save}>Save progress</button></>
             : <button className="btn primary" onClick={() => setEditing(true)}>Update by hand</button>}
         </div>

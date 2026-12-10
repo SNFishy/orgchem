@@ -1,7 +1,7 @@
 // Live mode: while the app is open on a PC that has the savegames folder connected,
 // check the newest save every minute and import it automatically when it changes.
 import { savedFolder, listSaves, readSave, guessCounts, guessStats, ParsedSave } from "./save/parse";
-import { getState, setState, setStats, uid, latest } from "./store";
+import { getState, setState, setStats, uid, latest, currentDifficulty, switchDifficulty } from "./store";
 import { STATS } from "./data/stats";
 import { SCENARIOS, ScenarioId } from "./data/game";
 import { fromSave } from "./pages/Import";
@@ -20,7 +20,8 @@ export function autoImport(parsed: ParsedSave) {
   const s = getState();
   const t = (parsed.scenario ?? "").toLowerCase();
   const scn: ScenarioId = t.includes("insane") ? "insane" : t.includes("hex") ? "hexagonal" : t.includes("hard") ? "hard" : s.scenario;
-  const prev = latest(s);
+  if (scn !== currentDifficulty()) switchDifficulty(scn);
+  const prev = latest(getState());
   const lines = Object.fromEntries(SCENARIOS[scn].lines.map(l => [l.id, fromSave(parsed, l.shape) ?? prev?.lines[l.id] ?? { level: 0, progress: 0 }]));
   setState(st => ({
     ...st, scenario: scn,

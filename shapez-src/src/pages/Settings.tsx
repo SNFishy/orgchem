@@ -58,7 +58,7 @@ export function Settings() {
         )}
       </Card>
       <Card title="Game">
-        <label className="field">Scenario<select value={s.scenario} onChange={e => setState(x => ({ ...x, scenario: e.target.value as ScenarioId }))}>{Object.values(SCENARIOS).map(x => <option key={x.id} value={x.id}>{x.name} ({x.maxLayers} layers, {x.parts} parts)</option>)}</select></label>
+        <p className="small">Tracking <b>{SCENARIOS[s.scenario].name}</b>. Use the difficulty menu at the top left to switch; each difficulty keeps its own progress.</p>
         <label className="check"><input type="checkbox" checked={s.colorBlind} onChange={e => setState(x => ({ ...x, colorBlind: e.target.checked }))} /> Colour-blind mode (letters on every part)</label>
       </Card>
       <Card title="Theme">

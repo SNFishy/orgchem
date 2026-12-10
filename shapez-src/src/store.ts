@@ -45,21 +45,67 @@ export interface State {
   friends?: string[];
 }
 
-const KEY = "s2:state";
+// Each difficulty is tracked as its own separate site: its own saved state, its own sync row.
+// Regular keeps the original key so earlier data carries over.
+export const DIFFICULTIES: ScenarioId[] = ["regular", "hard", "insane", "hexagonal"];
+export const keyFor = (d: ScenarioId) => (d === "regular" ? "s2:state" : `s2:state:${d}`);
+const ACTIVE = "s2:difficulty";
+/** Preferences that follow you between difficulties. */
+const SHARED = ["theme", "colorBlind", "displayName", "notify", "live", "machineSpeed", "friends", "steamId", "shareStats"] as const;
+let difficulty: ScenarioId = (() => { const d = localStorage.getItem(ACTIVE) as ScenarioId | null; return d && DIFFICULTIES.includes(d) ? d : "regular"; })();
+let KEY = keyFor(difficulty);
+export const currentDifficulty = () => difficulty;
 const blank = (): State => ({ v: 1, t: 0, scenario: "regular", colorBlind: false, snapshots: [], log: [], favourites: [], ros: {}, challenges: {}, machineSpeed: 60, stats: {}, statHistory: {}, shop: {}, achieved: {}, seenXp: 0, collected: {}, bonusXp: 0, quests: {}, quiz: { best: 0, played: 0, right: 0 }, theme: "vortex", blueprints: [], layouts: [], myRecipes: {}, live: false, notify: false });
 
-function load(): State {
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return { ...blank(), ...s }; } catch { /* ignore */ }
-  return blank();
+function loadKey(d: ScenarioId): State {
+  try { const s = JSON.parse(localStorage.getItem(keyFor(d)) || "null"); if (s && s.v === 1) return { ...blank(), ...s, scenario: d }; } catch { /* ignore */ }
+  return { ...blank(), scenario: d };
 }
+const load = () => loadKey(difficulty);
+
+/** One-off: older versions kept every difficulty in one store. Move other difficulties' updates into their own stores. */
+function splitOld() {
+  if (localStorage.getItem("s2:split")) return;
+  localStorage.setItem("s2:split", "1");
+  try {
+    const old = JSON.parse(localStorage.getItem("s2:state") || "null") as State | null;
+    if (!old?.snapshots?.length) return;
+    for (const d of DIFFICULTIES) {
+      if (d === "regular") continue;
+      const mine = old.snapshots.filter(x => x.scenario === d);
+      if (!mine.length) continue;
+      const cur = loadKey(d);
+      localStorage.setItem(keyFor(d), JSON.stringify({ ...cur, t: Date.now(), snapshots: [...cur.snapshots, ...mine] }));
+    }
+    localStorage.setItem("s2:state", JSON.stringify({ ...old, scenario: "regular", snapshots: old.snapshots.filter(x => x.scenario === "regular" || !x.scenario) }));
+    if (old.scenario && old.scenario !== "regular" && !localStorage.getItem(ACTIVE)) { difficulty = old.scenario; KEY = keyFor(difficulty); }
+  } catch { /* leave it */ }
+}
+splitOld();
 
 let state = load();
+/** Read another difficulty's data without switching to it. */
+export const peekDifficulty = (d: ScenarioId): State => (d === difficulty ? state : loadKey(d));
+const diffSubs = new Set<(d: ScenarioId) => void>();
+export const onDifficulty = (f: (d: ScenarioId) => void) => { diffSubs.add(f); return () => { diffSubs.delete(f); }; };
+
+/** Switch the whole app to another difficulty. Preferences come along; progress stays separate. */
+export function switchDifficulty(d: ScenarioId) {
+  if (d === difficulty) return;
+  const prefs = Object.fromEntries(SHARED.map(k => [k, state[k]]));
+  difficulty = d; KEY = keyFor(d);
+  localStorage.setItem(ACTIVE, d);
+  state = { ...loadKey(d), ...prefs, scenario: d } as State;
+  localStorage.setItem(KEY, JSON.stringify(state));
+  subs.forEach(f => f());
+  diffSubs.forEach(f => f(d));
+}
 const subs = new Set<() => void>();
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 export function getState() { return state; }
 export function setState(fn: (s: State) => State, opts: { touch?: boolean } = {}) {
-  state = fn(state);
+  state = { ...fn(state), scenario: difficulty };
   if (opts.touch !== false) state = { ...state, t: Date.now() };
   localStorage.setItem(KEY, JSON.stringify(state));
   subs.forEach(f => f());
