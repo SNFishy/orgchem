@@ -5,6 +5,7 @@ import { useId, type CSSProperties, type ReactNode } from "react";
 import { ARCH_BY_ID, STRAINS, type ArchetypeId } from "../gen/catalog";
 import { COLLECTORS, CREATURES, MINERALS, MOON_TYPES, RING_STYLES, SEEDS, mutationOf } from "../gen/collect";
 import { hash32 } from "../gen/rng";
+import { ING_BY_ID, POTION_BY_ID, type IngId, type PotionType } from "../game/potions";
 
 // ---------------------------------------------------------------- glyphs
 const F = { fill: "currentColor", fillOpacity: 0.22, stroke: "none" } as const;
@@ -492,6 +493,48 @@ export function StrainSwatch({ id, size = 16 }: { id: number; size?: number }) {
   return <span className="strain-sw" style={{ width: size, height: size, background: id === 0 ? "conic-gradient(#9fb3c8,#5a6478,#9fb3c8)" : `radial-gradient(circle at 35% 30%, ${lighter(s.color, 0.5)}, ${s.color} 60%, ${darker(s.color, 0.4)})` }} title={`${s.name} form`} />;
 }
 
+// ---------------------------------------------------------------- potions and ingredients
+/** A flask in the potion's colour. Minor is a round flask, Greater a tall one, Supreme a crowned decanter. */
+export function PotionArt({ type, str = 0, size = 36 }: { type: PotionType; str?: number; size?: number }) {
+  const uid = useId().replace(/:/g, "");
+  const p = POTION_BY_ID[type];
+  if (!p) return null;
+  const c = p.color, d = darker(c, 0.5), l = lighter(c, 0.5);
+  const body = str === 0
+    ? "M15 8h6v7c4.5 1.6 7 5.4 7 9.5C28 30 23.5 34 18 34S8 30 8 24.5c0-4.1 2.5-7.9 7-9.5V8Z"
+    : str === 1
+      ? "M15 6h6v8l4.5 5.5c.9 1.1 1.5 2.6 1.5 4V30a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4v-6.5c0-1.4.6-2.9 1.5-4L15 14V6Z"
+      : "M14.5 9h7v4c3.6 1.7 6.5 5.6 6.5 10.5 0 6-4.5 10.5-10 10.5S8 29.5 8 23.5C8 18.6 10.9 14.7 14.5 13V9Z";
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <linearGradient id={`pl${uid}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={l} /><stop offset="1" stopColor={d} /></linearGradient>
+        <clipPath id={`pc${uid}`}><path d={body} /></clipPath>
+      </defs>
+      <path d={body} fill="rgba(200,220,255,0.10)" stroke="rgba(220,235,255,0.65)" strokeWidth="1.2" />
+      <g clipPath={`url(#pc${uid})`}>
+        <rect x="0" y={str === 1 ? 17 : 18} width="36" height="20" fill={`url(#pl${uid})`} />
+        <path d={`M0 ${str === 1 ? 17 : 18} q4.5 -2 9 0 t9 0 t9 0 t9 0`} fill={l} opacity=".6" />
+        <circle cx="14" cy="26" r="1.6" fill="#fff" opacity=".55" /><circle cx="20" cy="23" r="1" fill="#fff" opacity=".5" /><circle cx="17" cy="29.5" r="1.2" fill="#fff" opacity=".4" />
+      </g>
+      <rect x={str === 2 ? 13.5 : 14} y={str === 1 ? 3.5 : str === 2 ? 6 : 5.5} width={str === 2 ? 9 : 8} height="3" rx="1.2" fill={d} />
+      {str === 2 && <path d="M12.5 5.5 14 2l2 2.4L18 1l2 3.4L22 2l1.5 3.5Z" fill="#ffd36b" />}
+      <path d={str === 1 ? "M12.5 21v7" : "M12 21.5c-.8 1.4-1 3-.6 4.6"} stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity=".45" fill="none" />
+    </svg>
+  );
+}
+export function IngArt({ id, size = 36 }: { id: IngId; size?: number }) {
+  const g = ING_BY_ID[id];
+  if (!g) return null;
+  return (
+    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="18" r="15" fill={g.color} opacity=".12" />
+      <circle cx="18" cy="18" r="15" fill="none" stroke={g.color} strokeOpacity=".45" />
+      <g transform="translate(7.5 7.5) scale(0.875)" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ color: g.color }}>{GLYPHS[g.glyph]}</g>
+    </svg>
+  );
+}
+
 // ---------------------------------------------------------------- refs: one string names any icon
 // "g:planet" glyph, "g:planet:#hex" tinted glyph, "arch:terran", "mut:12", "seed:3", "moon:4", "cr:9", "min:2", "ring:1", "col:3", "phen:belt", "trait:rings"
 const PHEN_GLYPH: Record<string, string> = { belt: "belt", debris: "ring", kuiper: "echo", flare: "sun", comet: "comet", nebula: "nebula", trojans: "belt", proto: "orrery", pneb: "flower", cluster: "sparkle", icefall: "snow", rmoon: "moon", lens: "target", jets: "jets", remnant: "radiation", maser: "signal", wreck: "wreck", runaway: "comet", dswarm: "hex", halo: "ring" };
@@ -510,6 +553,8 @@ export function Ico({ i, size = 18, className, title }: { i: string | undefined;
     case "ring": return <RingArt id={+a} size={size} />;
     case "col": return <CollectorArt id={+a} size={size} />;
     case "strain": return <StrainSwatch id={+a} size={size} />;
+    case "pot": return <PotionArt type={a as PotionType} str={b ? +b : 0} size={size} />;
+    case "ing": return <IngArt id={a as IngId} size={size} />;
     case "phen": return <Glyph name={PHEN_GLYPH[a] ?? "sparkle"} size={size} className={className} />;
     case "trait": return <Glyph name={TRAIT_GLYPH[a] ?? "sparkle"} size={size} className={className} />;
     default: return <span className={className} title={title}>{i}</span>;

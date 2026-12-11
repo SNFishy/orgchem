@@ -14,7 +14,7 @@ import { samplePlanet } from "./Atlas";
 import { downloadCard } from "./card";
 import { BADGES, colStats } from "../game/collect";
 
-export function Profile({ onInspect, onNav, initial }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings" | "shipyard" | "goals") => void; initial?: string }) {
+export function Profile({ onInspect, onNav, initial }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings" | "shipyard" | "goals" | "vault") => void; initial?: string }) {
   const s = useGame();
   const [book, setBook] = useState<"badges" | "passport" | "binder">((initial as "badges") || "badges");
   const r = rankOf(s.xp);
@@ -38,6 +38,7 @@ export function Profile({ onInspect, onNav, initial }: { onInspect: (pid: string
     <div className="page">
       {onNav && (
         <div className="profile-links">
+          <button className="btn sm" onClick={() => onNav("vault")}>Vault</button>
           <button className="btn sm" onClick={() => onNav("goals")}>Goals</button>
           <button className="btn sm" onClick={() => onNav("shipyard")}>Ship</button>
           <button className="btn sm" onClick={() => onNav("stats")}>Statistics</button>

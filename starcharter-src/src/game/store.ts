@@ -1,5 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { POTION_BY_ID, tickPotions } from "./potions";
 import { colStats, collectOnCommit, newCollect } from "./collect";
 import { useSyncExternalStore } from "react";
 import { hash32, newUniverseSeed } from "../gen/rng";
@@ -866,6 +867,7 @@ export function tickPlay() {
   const dt = Math.min(now - lastTick, 60_000);
   lastTick = now;
   s.playMs += dt;
+  for (const t of tickPotions(s, dt)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name} wore off`, body: "Brew or drink another from your Bag", icon: `pot:${t}:0` });
   const sess = s.sessions[s.sessions.length - 1];
   if (sess) sess.end = now;
 }

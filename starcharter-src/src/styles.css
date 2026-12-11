@@ -1771,3 +1771,33 @@ button.disc-card.disc-main { border: 1px solid var(--hair); }
 .mut-grid.size-l .mut-ph { width: 120px; height: 120px; }
 .size-seg button { min-width: 30px; }
 @media (max-width: 820px) { .mut-grid.size-s { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mut-grid.size-l { grid-template-columns: 1fr; } .cat-sort select { min-width: 0; } }
+/* potions, bag, active effects */
+.fx-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 99px; border: 1px solid var(--hair-2); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.fx-pill:hover { border-color: var(--accent); }
+.fx-dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+.fx-card { background: var(--surface); border: 1px solid var(--hair); }
+.fx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.fx-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--c); min-width: 0; }
+.fx-row b { display: block; font-size: 13px; }
+.fx-bar { height: 3px; border-radius: 2px; background: var(--surface-3); margin-top: 4px; overflow: hidden; }
+.fx-bar i { display: block; height: 100%; background: var(--c); }
+.fx-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--c); white-space: nowrap; }
+.bag-sec { margin-top: 16px; }
+.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.bag-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 10px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--hair); border-top: 2px solid var(--c); min-width: 0; }
+.bag-card b { font-size: 13.5px; }
+.bag-card .btn { margin-top: auto; }
+.bag-card.none { opacity: .45; }
+.bag-n { position: absolute; top: 8px; right: 10px; font-weight: 700; font-size: 13px; color: var(--c); font-variant-numeric: tabular-nums; }
+.ing-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ing-chip { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--hair); }
+.ing-chip span { display: flex; flex-direction: column; line-height: 1.15; }
+.ing-chip small { font-size: 11px; color: var(--muted); }
+.ing-chip.none { opacity: .5; }
+.pot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.pot-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--hair); border-top: 2px solid var(--c); min-width: 0; }
+.pot-recipe { display: flex; flex-wrap: wrap; gap: 4px; }
+.rc { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 99px; font-size: 12px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.rc.ok { color: var(--good); }
+.rc.short { color: var(--danger); }
+@media (max-width: 820px) { .bag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pot-grid { grid-template-columns: 1fr; } .fx-pill span:not(.fx-dot) { display: none; } .fx-pill { padding: 0 8px; } }

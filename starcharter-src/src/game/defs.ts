@@ -4,6 +4,7 @@
 import { hash32, Rng } from "../gen/rng";
 import { CODEX, MATERIALS, SHINY_ODDS, VARIANT_ENTRIES, type CodexEntry } from "../gen/catalog";
 import type { SaveData } from "./types";
+import { pm } from "./potions";
 
 // ---------- items ----------
 export type ItemKind = "boost" | "crate" | "shard" | "garden";
@@ -166,7 +167,11 @@ export function luckOf(s: SaveData, g: number | null, t = Date.now()): Luck {
   const b = s.boosts;
   const rank = rankOf(s.xp).rank;
   const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1);
-  const L: Luck = { all, m: [1, b.b_silver ? 2 : 1, b.b_gold ? 2 : 1, b.b_rainbow ? 2 : 1], shiny: b.b_shiny ? 2 : 1, dust: b.b_dust ? 2 : 1, xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0 };
+  const L: Luck = {
+    all,
+    m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold"), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],
+    shiny: (b.b_shiny ? 2 : 1) * pm(s, "shiny"), dust: (b.b_dust ? 2 : 1) * pm(s, "dust"), xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0,
+  };
   if (g !== null) {
     const ev = eventAt(s, t);
     if (ev.g === g) {

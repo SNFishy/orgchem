@@ -15,6 +15,7 @@ import { Profile } from "./ui/Profile";
 import { Stats } from "./ui/Stats";
 import { Inspector } from "./ui/Inspector";
 import { Workshop } from "./ui/Workshop";
+import { ActiveEffects, Bag } from "./ui/Bag";
 import { Garden } from "./ui/Garden";
 import { Museum } from "./ui/Museum";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
@@ -25,13 +26,14 @@ import * as features from "./game/features";
 import * as collect from "./game/collect";
 import * as universe from "./gen/universe";
 
-type Tab = "map" | "atlas" | "workshop" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
+type Tab = "map" | "atlas" | "workshop" | "bag" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
   { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
   { id: "garden", label: "Garden", icon: "M12 22v-8.2C9.6 13.4 7 11.6 7 8V6c3.3 0 5 1.6 5 4.5C12 6.6 14.3 4 18 4v2.5c0 3.6-2.5 5.6-5 6.1V22h-1Zm-8 0h16v-2H4v2Z" },
   { id: "museum", label: "Museum", icon: "M12 2 2 7v2h20V7L12 2Zm-7 9v7h2v-7H5Zm4 0v7h2v-7H9Zm4 0v7h2v-7h-2Zm4 0v7h2v-7h-2ZM3 20v2h18v-2H3Z" },
   { id: "vault", label: "Vault", icon: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" },
+  { id: "bag", label: "Bag", icon: "M9 4a3 3 0 0 1 6 0v1h3.5a1.5 1.5 0 0 1 1.5 1.4l1 13A1.5 1.5 0 0 1 19.5 21h-15A1.5 1.5 0 0 1 3 19.4l1-13A1.5 1.5 0 0 1 5.5 5H9V4Zm2 1h2V4a1 1 0 0 0-2 0v1ZM8 9a4 4 0 0 0 8 0h-2a2 2 0 0 1-4 0H8Z" },
   { id: "workshop", label: "Workshop", icon: "M21.7 18.6 13.4 10.3c.8-2.1.4-4.6-1.3-6.3-1.8-1.8-4.4-2.2-6.6-1.2l3.9 3.9-2.7 2.7-3.9-3.9C1.8 7.7 2.2 10.3 4 12.1c1.7 1.7 4.2 2.1 6.3 1.3l8.3 8.3c.4.4.9.4 1.3 0l1.8-1.8c.4-.4.4-1 0-1.3Z" },
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
@@ -131,7 +133,7 @@ function Game() {
       <nav className="nav">
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
-          const phoneHide = n.id === "shipyard" || n.id === "goals";
+          const phoneHide = n.id === "shipyard" || n.id === "goals" || n.id === "vault";
           const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
           return (
             <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
@@ -148,6 +150,7 @@ function Game() {
         </div>
         {tab === "atlas" && <Atlas key={sub ?? ""} initial={sub} onGoto={gotoSystem} onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
         {tab === "workshop" && <Workshop key={sub ?? ""} initial={sub} />}
+        {tab === "bag" && <Bag key={sub ?? ""} initial={sub} onGo={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "garden" && <Garden initial={sub} />}
         {tab === "museum" && <Museum onGoto={gotoSystem} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
@@ -182,6 +185,7 @@ function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
         </div>
       </button>
       <div className="top-stats">
+        <ActiveEffects compact onGo={() => onNav("bag")} />
         <FeedBell />
         {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready"><Glyph name="gift" size={18} /><i /></button>}
         <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>

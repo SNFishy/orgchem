@@ -332,6 +332,14 @@ export async function boot() {
     store.dirty = true;
     scheduleSave();
   }, 15_000);
+  // potions count down in play time; tick more often while any is active so timers stay smooth
+  setInterval(() => {
+    if (store.readOnly) return;
+    const pot = (store.save as { pot?: { active: Record<string, unknown> } }).pot;
+    if (!pot || !Object.keys(pot.active).length) return;
+    tickPlay();
+    store.emit(false);
+  }, 5_000);
   const flush = () => {
     if (!store.readOnly) {
       tickPlay();

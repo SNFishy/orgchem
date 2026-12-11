@@ -1,4 +1,6 @@
 // The Market: caches to open, boosts to use, the daily Wandering Trader, and the old Exchange (leads).
+import { POTIONS, ensurePot, potionPrice } from "../game/potions";
+import { buyPotion } from "../game/potionActions";
 import { Ico, Glyph } from "./icons";
 import { useEffect, useState } from "react";
 import { CODEX_BY_ID, TIERS, VARIANTS } from "../gen/catalog";
@@ -86,7 +88,7 @@ function Auctions() {
   );
 }
 
-type Tab = "caches" | "boosts" | "trader" | "collectors" | "auctions" | "leads";
+type Tab = "caches" | "boosts" | "potions" | "trader" | "collectors" | "auctions" | "leads";
 
 export function Market({ huntFor, onGoto, initial }: { huntFor: string | null; onGoto: (g: number, s: number) => void; initial?: string }) {
   const s = useGame();
@@ -102,10 +104,11 @@ export function Market({ huntFor, onGoto, initial }: { huntFor: string | null; o
           <div className="eyebrow">Spend Stardust and fragments</div>
           <h1>Market</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "caches", label: `Caches${crates ? ` · ${crates}` : ""}` }, { id: "boosts", label: "Boosts" }, { id: "trader", label: "Trader" }, { id: "collectors", label: "Collectors" }, { id: "auctions", label: "Auctions" }, { id: "leads", label: "Leads" }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "caches", label: `Caches${crates ? ` · ${crates}` : ""}` }, { id: "boosts", label: "Boosts" }, { id: "potions", label: "Potions" }, { id: "trader", label: "Trader" }, { id: "collectors", label: "Collectors" }, { id: "auctions", label: "Auctions" }, { id: "leads", label: "Leads" }]} />
       </div>
       {tab === "caches" && <Caches />}
       {tab === "boosts" && <Boosts />}
+      {tab === "potions" && <PotionShop />}
       {tab === "trader" && <Trader />}
       {tab === "collectors" && <Collectors />}
       {tab === "auctions" && <Auctions />}
@@ -259,6 +262,33 @@ function Trader() {
             </div>
           );
         })}
+      </div>
+    </>
+  );
+}
+
+function PotionShop() {
+  const s = useGame();
+  const p = ensurePot(s);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <>
+      <p className="muted lead">The apothecary sells Minor potions. Greater and Supreme ones can only be brewed, in the Workshop's Potion Lab.</p>
+      {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
+      <div className="boost-grid">
+        {POTIONS.map((d) => (
+          <div key={d.id} className={`boost-card ${p.active[d.id] ? "active" : ""}`} style={{ ["--c" as string]: d.color }}>
+            <div className="bc-i"><Ico i={`pot:${d.id}:0`} size={36} /></div>
+            <div className="grow">
+              <div className="bc-n">Minor {d.name}</div>
+              <div className="muted small">{d.id === "elixir" ? "×1.25 to all luck and potion effects" : `×1.5 ${d.effect.toLowerCase()}`} for 10 min</div>
+            </div>
+            <div className="bc-side">
+              <b>×{p.inv[`${d.id}:0`] ?? 0}</b>
+              <button className="btn primary sm" disabled={s.stardust < potionPrice(d.id)} onClick={() => { const e = buyPotion(d.id); if (e) setMsg(e); else sfx.coin(); }}>✦ {fmt(potionPrice(d.id))}</button>
+            </div>
+          </div>
+        ))}
       </div>
     </>
   );

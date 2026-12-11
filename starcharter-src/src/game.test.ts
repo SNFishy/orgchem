@@ -305,3 +305,36 @@ describe("seeds, minis, museum and mutations", () => {
     expect(c.collectMuseum()).toBeGreaterThan(0);
   });
 });
+
+describe("potions", () => {
+  test("brew, drink, stack and wear off", async () => {
+    const { ensurePot, pm, recipe, tickPotions } = await import("./game/potions");
+    const { brew, drink } = await import("./game/potionActions");
+    store.save = newSave(7);
+    const s = store.save;
+    const p = ensurePot(s);
+    const r = recipe("gold", 0);
+    for (const [k, n] of Object.entries(r.ings)) p.mats[k as "crystal"] = n! * 2;
+    s.stardust = r.dust * 2;
+    expect(brew("gold", 0, 5)).toBe(2);
+    expect(p.inv["gold:0"]).toBe(2);
+    const before = luckOf(s, null).m[2];
+    expect(drink("gold", 0)).toBe(true);
+    expect(pm(s, "gold")).toBe(1.5);
+    expect(luckOf(s, null).m[2]).toBeCloseTo(before * 1.5);
+    drink("gold", 0);
+    expect(p.active.gold!.left).toBe(20 * 60000);
+    expect(tickPotions(s, 19 * 60000)).toEqual([]);
+    expect(tickPotions(s, 2 * 60000)).toEqual(["gold"]);
+    expect(pm(s, "gold")).toBe(1);
+  });
+  test("elixir multiplies every other potion", async () => {
+    const { ensurePot, pm } = await import("./game/potions");
+    store.save = newSave(8);
+    const p = ensurePot(store.save);
+    p.active.shiny = { str: 1, m: 2, left: 1000 };
+    p.active.elixir = { str: 2, m: 2, left: 1000 };
+    expect(pm(store.save, "shiny")).toBe(4);
+    expect(pm(store.save, "mutation")).toBe(2);
+  });
+});

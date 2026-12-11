@@ -130,10 +130,10 @@ export const MUT_BASE_COUNT = MUT_BASE.length;
 export const mutationOf = (id: number | undefined) => (id ? MUTATIONS[id - 1] : undefined);
 /** Base chance any find is mutated. */
 export const MUTATION_ODDS = 30;
-export function rollMutation(rng: Rng, luck = 1, forced = false): number {
+export function rollMutation(rng: Rng, luck = 1, forced = false, tilt = luck): number {
   if (!forced && rng.next() > luck / MUTATION_ODDS) return 0;
-  // luck tilts the weights toward rarer mutations a little
-  return rarityPick(rng, MUTATIONS, (r) => MUT_W[r] * (r >= 2 ? Math.min(3, luck) : 1)).id;
+  // luck tilts the weights toward rarer mutations a little (a Strange Serum tilts them more)
+  return rarityPick(rng, MUTATIONS, (r) => MUT_W[r] * (r >= 2 ? Math.min(9, tilt) * (r >= 4 ? Math.min(3, tilt / Math.max(1, luck)) : 1) : 1)).id;
 }
 /** A planet, seed or mini can be any of 8 variants with any of the mutations (or none). */
 export const COMBOS_PER = 8 * (MUTATIONS.length + 1);
