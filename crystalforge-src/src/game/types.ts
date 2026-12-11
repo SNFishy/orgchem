@@ -79,13 +79,34 @@ export interface Agg {
   tint: number[]; // 40
   family: number[]; // 11
   hourWeek: number[]; // 168 crystals forged by weekday×hour
-  days: Record<string, [number, number, number, number]>; // day -> forges, crystals, new entries, shards earned
+  /** day -> forges, crystals, new entries, shards earned, variants found, ms played */
+  days: Record<string, number[]>;
   temper: [number, number, number]; // perfect, good, miss
   shardsIn: Record<string, number>;
   shardsOut: Record<string, number>;
   fusions: number;
   bestCarats: number;
   bestClarity: number;
+  /** variants rolled by the forge only (geodes and Starshine excluded), for honest luck stats */
+  forgeVar: number[]; // 8
+  /** expected counts at the odds in force when each crystal was forged */
+  expVar: number[]; // 8
+  expTier: number[]; // 6
+  /** crystals forged since the last Silver-or-better, Gold-or-better, Rainbow, Shiny; and the longest such droughts */
+  since: number[]; // 4
+  dry: number[]; // 4
+  clarity: number[]; // 10 buckets of 10
+  carats: number[]; // 8 buckets, see CARAT_BUCKETS
+  batch: Record<number, number>; // batch size -> forges
+  outcome: number[]; // 4: new entry, new variant, copy kept, melted
+  /** ore by source: taps, drills while playing, drills while away */
+  oreSrc: number[]; // 3
+  /** first time each milestone was reached (codex:100, minerals:10, tier:5, var:3 …) */
+  ms: Record<string, number>;
+  /** day -> end-of-day snapshot: codex, shard balance, xp, minerals */
+  snap: Record<string, number[]>;
+  /** purchases: time, what, level reached, cost */
+  buys: [number, string, number, number][];
 }
 
 export interface SaveData {

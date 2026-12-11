@@ -11,8 +11,9 @@ type Tab = "minerals" | "all" | "recipes" | "wish";
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
-  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "minerals");
-  const [mineral, setMineral] = useState<number | null>(null);
+  const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
+  const [tab, setTab] = useState<Tab>(deep !== null ? "minerals" : ((initial as Tab) ?? "minerals"));
+  const [mineral, setMineral] = useState<number | null>(deep);
   return (
     <div className="page">
       <div className="page-head">

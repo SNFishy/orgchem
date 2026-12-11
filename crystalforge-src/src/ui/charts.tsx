@@ -1,6 +1,8 @@
 // Small hand-rolled SVG charts with hover readouts.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+const NUM = new Intl.NumberFormat();
+
 function useWidth(ref: React.RefObject<HTMLElement | null>, fallback = 640) {
   const [w, setW] = useState(fallback);
   useEffect(() => {
@@ -39,7 +41,7 @@ export function LineChart({ series, height = 200, xFmt, yFmt, step }: { series: 
   const yMax = niceMax(Math.max(...all.map((p) => p[1])));
   const sx = (x: number) => L + ((x - x0) / Math.max(1e-9, x1 - x0)) * (W - L - R);
   const sy = (y: number) => T + (1 - (y - yMin) / Math.max(1e-9, yMax - yMin)) * (H - T - B);
-  const yf = yFmt ?? ((y: number) => Math.round(y).toLocaleString());
+  const yf = yFmt ?? ((y: number) => NUM.format(Math.round(y)));
   const path = (pts: [number, number][]) => {
     let d = "";
     pts.forEach((p, i) => {
@@ -100,7 +102,7 @@ export interface BarRow {
 
 export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) => string; max?: number }) {
   const m = max ?? Math.max(1, ...rows.map((r) => Math.max(r.value, r.compare ?? 0)));
-  const f = fmtV ?? ((v: number) => Math.round(v).toLocaleString());
+  const f = fmtV ?? ((v: number) => NUM.format(Math.round(v)));
   if (!rows.length) return <div className="chart-empty">No data yet.</div>;
   return (
     <div className="hbars">
@@ -121,7 +123,7 @@ export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) 
 export function Columns({ values, labels, color = "var(--accent)", height = 140, fmtV, highlight }: { values: number[]; labels: string[]; color?: string | string[]; height?: number; fmtV?: (v: number) => string; highlight?: number }) {
   const [h, setH] = useState<number | null>(null);
   const m = Math.max(1, ...values);
-  const f = fmtV ?? ((v: number) => Math.round(v).toLocaleString());
+  const f = fmtV ?? ((v: number) => NUM.format(Math.round(v)));
   return (
     <div className="columns" style={{ height }}>
       {values.map((v, i) => (

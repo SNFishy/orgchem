@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { CODEX_SIZE, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
@@ -174,7 +174,7 @@ function Game() {
         <main className="main">
           {tab === "forge" && <Forge />}
           {tab === "mine" && <Mine />}
-          {tab === "codex" && <Codex initial={sub} />}
+          {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
           {tab === "vault" && <Vault />}
           {tab === "gallery" && <Gallery />}
           {tab === "market" && <Market />}
@@ -238,7 +238,7 @@ function SaveDot() {
 }
 
 function Toasts() {
-  useStoreRev();
+  useSyncExternalStore(store.subscribeToasts, () => store.toastRev);
   return (
     <div className="toasts" aria-live="polite">
       {store.toasts.map((t) => {

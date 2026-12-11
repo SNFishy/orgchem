@@ -5,8 +5,10 @@ import { store } from "../game/store";
 import { pickQuality } from "../three/specimen";
 import { cancelThumb, thumb, thumbCached } from "../three/thumbs";
 
-export const fmt = (n: number) => Math.floor(n).toLocaleString();
-export const fmt1 = (n: number) => (Math.round(n * 10) / 10).toLocaleString();
+const NUM_F = new Intl.NumberFormat();
+export const fmt = (n: number) => NUM_F.format(Math.floor(n));
+const NUM_F1 = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+export const fmt1 = (n: number) => NUM_F1.format(Math.round(n * 10) / 10);
 export const pct = (a: number, b: number, d = 0) => (b ? ((a / b) * 100).toFixed(d) : "0") + "%";
 export function dur(ms: number) {
   const m = Math.floor(ms / 60000);
@@ -22,14 +24,17 @@ export function ago(t: number) {
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
   return `${Math.floor(s / 86400)}d ago`;
 }
-export const dateStr = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-export const dateTime = (t: number) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// Intl formatters are slow to build, so make each once and reuse it.
+const DATE_F = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
+const DATETIME_F = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const dateStr = (t: number) => DATE_F.format(t);
+export const dateTime = (t: number) => DATETIME_F.format(t);
 export const carats = (c100: number) => `${(c100 / 100).toFixed(2)} ct`;
 export function odds(p: number) {
   if (p <= 0) return "—";
   if (p >= 0.995) return "certain";
   if (p >= 0.1) return `${Math.round(p * 100)}%`;
-  return `1 in ${Math.round(1 / p).toLocaleString()}`;
+  return `1 in ${fmt(1 / p)}`;
 }
 
 export function TierBadge({ tier }: { tier: number }) {
