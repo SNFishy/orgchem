@@ -386,7 +386,7 @@ export const slotRate = (s: SaveData, slot: number) => {
   const ref = s.col.museum[slot];
   if (!ref) return 0;
   const it = museumItem(s, ref);
-  return it ? it.value * pedestalOf(slot).mult * 0.25 : 0;
+  return it ? Math.max(1, it.value * pedestalOf(slot).mult * 0.25) : 0;
 };
 export const museumRate = (s: SaveData) => s.col.museum.reduce((a, _, i) => a + slotRate(s, i), 0);
 export function museumPending(s: SaveData, now = Date.now()) {
