@@ -21,10 +21,35 @@ export const HALL_TIERS = [
   { name: "Prismatic", at: 1, color: "#ff9fe0" },
 ] as const;
 /** 0 = not ranked yet, 1..10 = Bronze..Prismatic */
-export function tierFor(frac: number): number {
+const tCache = new Map<number, number[]>();
+/** The ten thresholds for a collection of size n: from 1 up to all n, each about n^(1/9) times the last. */
+export function thresholds(n: number): number[] {
+  const hit = tCache.get(n);
+  if (hit) return hit;
+  const out: number[] = [];
+  const K = HALL_TIERS.length;
+  for (let k = 0; k < K; k++) {
+    const t = k === K - 1 ? n : Math.round(Math.pow(n, k / (K - 1)));
+    out.push(Math.min(n, Math.max(k ? out[k - 1] + 1 : 1, t)));
+  }
+  tCache.set(n, out);
+  return out;
+}
+/** 0 = not ranked yet, 1..10 = Bronze..Prismatic, purely from how many you have found. */
+export function tierFor(found: number, total: number): number {
+  if (total <= 0) return 0;
+  const th = thresholds(total);
   let t = 0;
-  for (let i = 0; i < HALL_TIERS.length; i++) if (frac >= HALL_TIERS[i].at - 1e-9) t = i + 1;
+  for (let k = 0; k < th.length; k++) if (found >= th[k]) t = k + 1;
   return t;
+}
+/** Progress inside the current tier towards the next. */
+export function toNext(found: number, total: number): { tier: number; next: number | null; need: number; frac: number; at: number } {
+  const th = thresholds(Math.max(1, total));
+  const tier = tierFor(found, total);
+  if (tier >= HALL_TIERS.length) return { tier, next: null, need: 0, frac: 1, at: th[th.length - 1] };
+  const from = tier ? th[tier - 1] : 0, to = th[tier];
+  return { tier, next: tier + 1, need: to - found, frac: (found - from) / Math.max(1, to - from), at: to };
 }
 export const tierName = (t: number) => (t ? HALL_TIERS[t - 1].name : "Unranked");
 export const tierColor = (t: number) => (t ? HALL_TIERS[t - 1].color : "#5a6478");
@@ -132,10 +157,10 @@ export function hallFor(s: SaveData, g: number): Hall {
   const tot = sections.reduce((a, x) => a + x.total, 0);
   const fnd = sections.reduce((a, x) => a + x.found, 0);
   const frac = tot ? fnd / tot : 0;
-  return { g, name: gal.name, sections, found: fnd, total: tot, frac, tier: tierFor(frac) };
+  return { g, name: gal.name, sections, found: fnd, total: tot, frac, tier: tierFor(fnd, tot) };
 }
 
-export const sectionTier = (sec: Section) => tierFor(sec.total ? sec.found / sec.total : 0);
+export const sectionTier = (sec: Section) => tierFor(sec.found, sec.total);
 
 /** Pays out (once) for hall tiers reached. Returns the halls that ranked up. */
 export function checkHallTiers(s: SaveData, galaxies: number[], dust: (n: number, src: string) => void): { g: number; tier: number; name: string }[] {

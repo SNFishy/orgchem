@@ -6,7 +6,7 @@ import { Tap } from "./Detail";
 import { Ico } from "./icons";
 import { Progress, fmt } from "./common";
 
-export interface CatItem { ref: string; name: string; rarity: number; have: number; sub?: string; art?: ReactNode; secret?: boolean }
+export interface CatItem { ref: string; name: string; rarity: number; have: number; sub?: string; art?: ReactNode; secret?: boolean; blurb?: string; color?: string }
 
 export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: { items: CatItem[]; per?: number; unit?: string; artSize?: number }) {
   const [q, setQ] = useState("");
@@ -24,32 +24,37 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
   const rars = RARITIES.filter((r) => items.some((x) => x.rarity === r.id));
   return (
     <div className="catalog">
-      <div className="cat-top">
-        <div className="cat-count"><b>{fmt(got)}</b><span> / {fmt(items.length)} {unit}</span></div>
-        <Progress value={got} max={items.length} />
+      <div className="row between wrap gap" style={{ marginBottom: 10 }}>
+        <div className="grow" style={{ maxWidth: 420 }}>
+          <span className="muted">{fmt(got)} of {fmt(items.length)} {unit} found</span>
+          <Progress value={got} max={items.length} />
+        </div>
+        <div className="row gap-s wrap">
+          <input className="input cat-search" placeholder="Search found" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
+          <div className="seg">
+            {(["all", "have", "missing"] as const).map((o) => <button key={o} className={own === o ? "on" : ""} onClick={() => { setOwn(o); setPage(0); }}>{o === "all" ? "All" : o === "have" ? "Found" : "Missing"}</button>)}
+          </div>
+        </div>
       </div>
-      <div className="cat-filters">
-        <input className="input" placeholder="Search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
-        <div className="chips-scroll">
-          <button className={`fchip ${rar < 0 ? "on" : ""}`} onClick={() => { setRar(-1); setPage(0); }}>All</button>
+      <div className="tabs-scroll" style={{ marginBottom: 12 }}>
+        <div className="seg">
+          <button className={rar < 0 ? "on" : ""} onClick={() => { setRar(-1); setPage(0); }}>All</button>
           {rars.map((r) => {
             const n = items.filter((x) => x.rarity === r.id);
-            return <button key={r.id} className={`fchip ${rar === r.id ? "on" : ""}`} style={{ ["--c" as string]: r.color }} onClick={() => { setRar(r.id); setPage(0); }}>{r.name} <small>{n.filter((x) => x.have).length}/{n.length}</small></button>;
+            return <button key={r.id} className={rar === r.id ? "on" : ""} onClick={() => { setRar(r.id); setPage(0); }}>{r.name} <small className="muted">{n.filter((x) => x.have).length}/{n.length}</small></button>;
           })}
-        </div>
-        <div className="chips-scroll">
-          {(["all", "have", "missing"] as const).map((o) => <button key={o} className={`fchip ${own === o ? "on" : ""}`} onClick={() => { setOwn(o); setPage(0); }}>{o === "all" ? "Everything" : o === "have" ? "Found" : "Missing"}</button>)}
         </div>
       </div>
       {!shown.length ? <p className="muted">Nothing matches.</p> : (
-        <div className="cat-grid">
+        <div className="mut-grid">
           {shown.map((x) => {
-            const hidden = x.secret && !x.have;
+            const c = x.color ?? rarityColor(x.rarity);
             return (
-              <Tap key={x.ref} r={x.ref} className={`cat-cell ${x.have ? "has" : "missing"}`}>
-                <span className="cat-art" style={{ ["--c" as string]: rarityColor(x.rarity) }}>{hidden ? <span className="cat-q">?</span> : x.art ?? <Ico i={x.ref} size={artSize} />}</span>
-                <span className="cat-name">{hidden ? "???" : x.name}</span>
-                <span className="cat-sub" style={{ color: rarityColor(x.rarity) }}>{x.have ? (x.sub ?? `${x.have}×`) : RARITIES[Math.min(6, x.rarity)].name}</span>
+              <Tap key={x.ref} r={x.ref} className={`mut-card ${x.have ? "" : "unseen"}`} style={{ ["--c" as string]: c }}>
+                <span className="mut-ph" style={{ ["--c" as string]: c }}>{x.secret && !x.have ? <span className="cat-q">?</span> : <span className={x.have ? "" : "mut-dim"}>{x.art ?? <Ico i={x.ref} size={artSize} />}</span>}</span>
+                <span className="mut-name">{x.have ? x.name : "???"}</span>
+                <span className="small"><span style={{ color: rarityColor(x.rarity) }}>{RARITIES[Math.min(6, x.rarity)].name}</span>{x.have ? ` · ${x.sub ?? `found ${fmt(x.have)}×`}` : ""}</span>
+                <span className="small muted mut-blurb">{x.have ? x.blurb ?? "" : "Not found yet."}</span>
               </Tap>
             );
           })}

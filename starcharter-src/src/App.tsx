@@ -154,7 +154,7 @@ function Game() {
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
         {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
-        {tab === "stats" && <Stats onInspect={onInspect} />}
+        {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "profile" && <Profile onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
       </main>

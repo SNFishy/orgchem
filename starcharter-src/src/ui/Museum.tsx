@@ -1,387 +1,341 @@
-// The Museum. Hall map: one hall per galaxy, each with rooms (sections) and ten mastery tiers from
-// Bronze to Prismatic. Index: every collection with its own tier. Exhibits: pedestals that earn
-// Stardust from visitors.
-import { Ico, Glyph } from "./icons";
-import { useMemo, useState } from "react";
-import { CREATURES, HYBRIDS, MINERALS, MOON_TYPES, MUSEUM_CAP_H, MUTATIONS, MYTHS, PEDESTALS, RING_STYLES, SEASONAL, SEEDS, hybridRarity, rarityColor, specialPlanet } from "../gen/collect";
-import { CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANT_ENTRIES } from "../gen/catalog";
-import { getGalaxies, getSystems } from "../gen/universe";
-import { BADGES, colStats, collectMuseum, decodePlanet, museumItem, museumOptions, museumPending, museumRate, pedestalOf, placeInMuseum, slotRate, type MuseumItem } from "../game/collect";
-import { HALL_TIERS, TIER_REWARD, hallBonus, hallFor, hallHistory, sectionTier, tierColor, tierFor, tierName, type Row, type SectionId } from "../game/museum";
-import { CatalogGrid, type CatItem } from "./Catalog";
-import { Tap } from "./Detail";
-import { darker, lighter } from "./icons";
+// The Museum, laid out like Crystal Forge's: an Index of every hall (one per galaxy) and its rooms,
+// and a Hall map of each galaxy's floor. Mastery climbs from Bronze to Prismatic in ten tiers,
+// purely from what you have discovered. Nothing to donate: every discovery counts the moment you make it.
+import { useMemo, useRef, useState } from "react";
+import { CODEX_BY_ID, STAR_BY_ID } from "../gen/catalog";
+import { getGalaxies } from "../gen/universe";
+import { HALL_TIERS, TIER_REWARD, hallBonus, hallFor, sectionTier, thresholds, tierColor, tierName, toNext, type Hall, type Row, type Section, type SectionId } from "../game/museum";
 import { useGame } from "../game/store";
-import { Empty, Modal, Portrait, Progress, Seg, VariantTag, fmt, useNow } from "./common";
-import { MiniArt } from "./Garden";
-import { sfx } from "./sfx";
+import { openDetail } from "./Detail";
+import { Glyph, Ico } from "./icons";
+import { Seg, fmt } from "./common";
 
-export function ItemArt({ it, size }: { it: MuseumItem; size: number }) {
-  const [k, a] = it.ref.split(":");
-  if (it.icon) { const [sd, idx] = it.icon.split("-").map(Number); return <MiniArt seed={sd} idx={idx} size={size} v={it.v} mut={it.mut} />; }
-  if (k === "myth") return <Portrait planet={specialPlanet("myth", MYTHS[+a])} size={size} variant={it.v} mut={it.mut} />;
-  if (k === "season") return <Portrait planet={specialPlanet("season", SEASONAL[+a])} size={size} variant={it.v} mut={it.mut} />;
-  if (k === "hybrid") return <Portrait planet={specialPlanet("hybrid", HYBRIDS[+a])} size={size} variant={it.v} mut={it.mut} />;
-  return <Portrait planet={it.planet} size={size} variant={it.v} mut={it.mut} />;
-}
+type View = "index" | "map";
 
-type MTab = "halls" | "index" | "exhibits";
-export function Museum({ onGoto }: { onGoto: (g: number, s: number) => void }) {
-  const [tab, setTab] = useState<MTab>("halls");
+export function Museum(_: { onGoto?: (g: number, s: number) => void }) {
+  const s = useGame();
+  const gals = getGalaxies(s.seed);
+  const [view, setView] = useState<View>("index");
+  const [g, setG] = useState<number>(s.unlocked[0] ?? 0);
+  const [sec, setSec] = useState<SectionId | null>(null);
+  const key = `${Object.keys(s.scanned).length}:${s.log.finds.length}:${Object.keys(s.col.consts).length}`;
+  const halls = useMemo(() => new Map(s.unlocked.map((x) => [x, hallFor(s, x)] as const)), [key, s.unlocked.length]);
+  const found = [...halls.values()].reduce((a, h) => a + h.found, 0);
+  const total = [...halls.values()].reduce((a, h) => a + h.total, 0);
+  const hall = halls.get(g) ?? halls.values().next().value!;
+  const pickHall = (x: number) => { if (halls.has(x)) { setG(x); setSec(null); } };
   return (
-    <div className="page museum-page">
+    <div className="page museum">
       <div className="page-head">
-        <h1>Museum</h1>
-        <Seg value={tab} onChange={setTab} options={[{ id: "halls", label: "Hall map" }, { id: "index", label: "Index" }, { id: "exhibits", label: "Exhibits" }]} />
+        <div>
+          <h1>Museum</h1>
+          <p className="lead">Every discovery counts. Each galaxy has a hall, and halls and their rooms each climb ten mastery tiers, from Bronze to Prismatic. Each hall tier pays Stardust once and adds a permanent bonus.</p>
+        </div>
       </div>
-      {tab === "halls" && <Halls onGoto={onGoto} />}
-      {tab === "index" && <Index />}
-      {tab === "exhibits" && <Exhibits />}
+      <TierCard title="Museum mastery" found={found} total={total} unit="discoveries" />
+      <div className="tabs-scroll" style={{ marginBottom: 12 }}>
+        <Seg value={view} onChange={setView} options={[{ id: "index", label: "Index" }, { id: "map", label: "Hall map" }]} />
+      </div>
+      {view === "index"
+        ? <MuseumIndex halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />
+        : <HallMap halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />}
+      <p className="small faint" style={{ marginTop: 14 }}>
+        Overall: {tierName(toNext(found, total).tier)}, {fmt(found)} of {fmt(total)} discoveries in {halls.size} open galax{halls.size === 1 ? "y" : "ies"}. Hall bonus to Stardust from the museum: ×{hallBonus(s).toFixed(2)}.
+      </p>
     </div>
   );
 }
 
-// ---------------------------------------------------------------- tier art & charts
-export function TierGem({ tier, size = 40 }: { tier: number; size?: number }) {
-  const c = tierColor(tier);
-  const id = `tg${tier}${size}`;
+// ---------------------------------------------------------------- tier pieces
+/** A tier badge: a small faceted gem in the tier's colour. tier 0 = none yet, 1..10. */
+export function TierGem({ tier, size = 14 }: { tier: number; size?: number }) {
+  const c = tier > 0 ? tierColor(tier) : "#323a52";
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" className="tier-gem" aria-label={tierName(tier)}>
-      <defs>
-        {tier === 10 ? (
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff7aa0" /><stop offset=".25" stopColor="#ffc46b" /><stop offset=".5" stopColor="#8be0a8" /><stop offset=".75" stopColor="#7cc6ff" /><stop offset="1" stopColor="#b99bff" /></linearGradient>
-        ) : (
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={lighter(c, 0.55)} /><stop offset=".55" stopColor={c} /><stop offset="1" stopColor={darker(c, 0.45)} /></linearGradient>
-        )}
-      </defs>
-      <path d="M20 2l15 9v18l-15 9-15-9V11z" fill={tier ? `url(#${id})` : "#262c38"} stroke={tier ? lighter(c, 0.3) : "#3a4252"} strokeWidth="1.5" />
-      <path d="M20 9l8 5v12l-8 5-8-5V14z" fill="#fff" opacity={tier ? 0.22 : 0.05} />
-      <path d="M12 14l8 5 8-5M20 19v12" stroke="#fff" strokeOpacity={tier ? 0.35 : 0.08} fill="none" />
-      {tier > 0 && <text x="20" y="24.5" textAnchor="middle" fontSize="10" fontWeight="800" fill="#0b0f18" opacity=".75" fontFamily="system-ui">{tier}</text>}
+    <svg className={`tier-gem ${tier === 10 ? "prism" : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2 21 9 12 22 3 9Z" fill={c} />
+      <path d="M12 2 15 9H9ZM3 9h18L12 22Z" fill="rgba(255,255,255,.18)" />
     </svg>
   );
 }
+export function TierLabel({ tier }: { tier: number }) {
+  return <span className="tier-label" style={{ ["--c" as string]: tier > 0 ? tierColor(tier) : "#6a7390" }}><TierGem tier={tier} size={11} />{tier > 0 ? tierName(tier) : "None"}</span>;
+}
 
-/** The 10-tier progress chart: a track with every tier's threshold and where you are. */
-export function TierLadder({ frac, found, total }: { frac: number; found: number; total: number }) {
-  const t = tierFor(frac);
-  const next = HALL_TIERS[t];
-  const prevAt = t ? HALL_TIERS[t - 1].at : 0;
-  const need = next ? Math.max(0, Math.ceil(next.at * total - found)) : 0;
-  const into = next ? (frac - prevAt) / Math.max(1e-9, next.at - prevAt) : 1;
-  // the track uses a square-root scale so the early tiers aren't squashed together
-  const X = (f: number) => Math.sqrt(Math.max(0, Math.min(1, f))) * 100;
+/** The progress chart: ten segments from Bronze to Prismatic, with the current one partly filled. */
+export function TierCard({ title, found, total, unit, compact, icon }: { title: string; found: number; total: number; unit: string; compact?: boolean; icon?: string }) {
+  const n = toNext(found, total);
+  const th = thresholds(Math.max(1, total));
   return (
-    <div className="ladder">
-      <div className="ladder-track">
-        <div className="ladder-fill" style={{ width: `${X(frac)}%`, background: `linear-gradient(90deg, ${HALL_TIERS[0].color}, ${tierColor(Math.max(1, t))})` }} />
-        {HALL_TIERS.map((ht, i) => (
-          <span key={ht.name} className={`ladder-node ${t > i ? "on" : ""} ${t === i ? "next" : ""}`} style={{ left: `${X(ht.at)}%`, ["--c" as string]: ht.color }} title={`${ht.name} at ${Math.round(ht.at * 100)}%`}>
-            <i />
-            <small>{ht.name}</small>
-          </span>
-        ))}
+    <div className={`card tier-card ${compact ? "compact" : ""}`}>
+      <div className="row between wrap gap-s">
+        <div className="row gap-s">
+          {icon ? <Ico i={icon} size={22} /> : <TierGem tier={n.tier} size={22} />}
+          <div>
+            <div className="label" style={{ margin: 0 }}>{title}</div>
+            <b>{n.tier ? tierName(n.tier) : "Not started"}</b> <span className="muted small">· tier {n.tier} / {HALL_TIERS.length}</span>
+          </div>
+        </div>
+        <div className="small muted">
+          {n.next !== null ? <>Next: <b style={{ color: tierColor(n.next) }}>{tierName(n.next)}</b> at {fmt(n.at)} {unit} · {fmt(n.need)} to go</> : "Prismatic. Complete."}
+        </div>
       </div>
-      <div className="ladder-next">
-        {next ? (
-          <>
-            <span>Next: <b style={{ color: next.color }}>{next.name}</b> at {Math.round(next.at * 100)}%</span>
-            <span className="ladder-mini"><span style={{ width: `${Math.max(0, Math.min(1, into)) * 100}%`, background: next.color }} /></span>
-            <span className="muted">{fmt(need)} more to go</span>
-          </>
-        ) : <span><b style={{ color: tierColor(10) }}>Prismatic</b> · this hall is complete</span>}
+      <div className="tier-ladder" role="img" aria-label={`${fmt(found)} of ${fmt(total)} ${unit}`}>
+        {HALL_TIERS.map((t, i) => {
+          const fill = i < n.tier ? 1 : i === n.tier ? n.frac : 0;
+          return (
+            <div key={i} className={`tl-seg ${i < n.tier ? "done" : ""} ${i === n.tier ? "cur" : ""}`} title={`${t.name}: ${fmt(th[i])} ${unit}`} style={{ ["--c" as string]: t.color }}>
+              <i style={{ width: `${Math.max(0, Math.min(1, fill)) * 100}%` }} />
+            </div>
+          );
+        })}
+      </div>
+      {!compact && <div className="tier-names">{HALL_TIERS.map((t, i) => <span key={i} className={i < n.tier ? "on" : ""}>{t.name}</span>)}</div>}
+    </div>
+  );
+}
+
+/** Ten rows, one per tier, each with its own bar and threshold. */
+function MasteryList({ found, total }: { found: number; total: number }) {
+  const th = thresholds(Math.max(1, total));
+  return (
+    <div className="mastery-list">
+      {HALL_TIERS.map((t, i) => {
+        const from = i ? th[i - 1] : 0;
+        const frac = found >= th[i] ? 1 : found <= from ? 0 : (found - from) / (th[i] - from);
+        return (
+          <div key={i} className={`ml-row ${found >= th[i] ? "done" : ""}`} style={{ ["--c" as string]: t.color }}>
+            <TierGem tier={found >= th[i] ? i + 1 : 0} size={12} />
+            <span className="ml-name">{t.name}</span>
+            <span className="ml-bar"><i style={{ width: `${frac * 100}%` }} /></span>
+            <span className="ml-n small muted">{fmt(th[i])}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function RowArt({ sec, r, size = 16 }: { sec: SectionId; r: Row; size?: number }) {
+  if (!r.found) return <Glyph name="lock" size={size * 0.7} />;
+  if (sec === "worlds" || sec === "forms") { const e = CODEX_BY_ID[r.key.split("~")[0]]; return e?.archetype ? <Ico i={`arch:${e.archetype}`} size={size} /> : null; }
+  if (sec === "stars") return <Glyph name="sun" size={size} color={STAR_BY_ID[r.key as keyof typeof STAR_BY_ID]?.color} />;
+  if (sec === "anomalies") return <Ico i={`trait:${r.key}`} size={size} />;
+  if (sec === "phenomena") return <Ico i={`phen:${r.key}`} size={size} />;
+  if (sec === "constellations") return <Glyph name="constellation" size={size} color="#fff3a0" />;
+  return r.ref ? <Ico i={r.ref} size={size} /> : null;
+}
+const rowRef = (sec: SectionId, r: Row): string | null => {
+  if (!r.found) return null;
+  if (sec === "worlds" || sec === "forms") return `codex:${r.key.split("~")[0]}`;
+  return r.ref ?? null;
+};
+
+interface HallProps { halls: Map<number, Hall>; hall: Hall; gals: ReturnType<typeof getGalaxies>; pickHall: (g: number) => void; sec: SectionId | null; setSec: (s: SectionId) => void }
+
+// ---------------------------------------------------------------- index
+function MuseumIndex({ halls, hall, gals, pickHall, sec, setSec }: HallProps) {
+  const detail = useRef<HTMLDivElement>(null);
+  const pick = (x: SectionId) => {
+    setSec(x);
+    if (window.innerWidth < 900) setTimeout(() => detail.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+  };
+  const cur = hall.sections.find((x) => x.id === sec) ?? hall.sections.find((x) => x.found) ?? hall.sections[0];
+  return (
+    <div className="mus-index">
+      <div className="mi-col mi-halls">
+        <div className="label">Halls</div>
+        {gals.map((gx) => {
+          const h = halls.get(gx.index);
+          if (!h) {
+            return (
+              <button key={gx.index} className="mi-hall locked" disabled title="Open this galaxy to unlock its hall">
+                <Glyph name="lock" size={16} />
+                <span className="grow"><span className="row between"><b>{gx.name}</b><span className="small faint">Locked</span></span><span className="mi-bar" /></span>
+                <TierGem tier={0} />
+              </button>
+            );
+          }
+          const n = toNext(h.found, h.total);
+          return (
+            <button key={gx.index} className={`mi-hall ${hall.g === gx.index ? "on" : ""}`} onClick={() => pickHall(gx.index)}>
+              <Glyph name="galaxy" size={18} color={n.tier ? tierColor(n.tier) : "#8b97ba"} />
+              <span className="grow" style={{ minWidth: 0 }}>
+                <span className="row between"><b className="ellipsis">{gx.name}</b><span className="small muted">{fmt(h.found)}/{fmt(h.total)}</span></span>
+                <span className="mi-bar"><i style={{ width: `${n.frac * 100}%`, background: n.next !== null ? tierColor(n.next) : tierColor(10) }} /></span>
+              </span>
+              <TierGem tier={n.tier} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="mi-col mi-list">
+        <div className="label">{hall.name} Hall · {hall.sections.filter((x) => x.found).length} of {hall.sections.length} rooms open</div>
+        <div className="mi-rows">
+          {hall.sections.map((x) => {
+            const t = sectionTier(x);
+            return (
+              <button key={x.id} className={`mi-row ${cur.id === x.id ? "on" : ""} ${x.found ? "" : "locked"}`} onClick={() => pick(x.id)}>
+                <TierGem tier={t} />
+                <Ico i={x.icon} size={16} />
+                <span className="grow ellipsis">{x.name}</span>
+                <span className="small muted">{fmt(x.found)} / {fmt(x.total)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="mi-col mi-detail" ref={detail}>
+        <SectionDetail hall={hall} sec={cur} />
       </div>
     </div>
   );
 }
 
-function Spark({ pts }: { pts: [number, number][] }) {
-  if (pts.length < 2) return null;
-  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
-  const max = Math.max(...pts.map((p) => p[1]), 1);
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${((p[0] - t0) / Math.max(1, t1 - t0)) * 120},${36 - (p[1] / max) * 32}`).join(" ");
-  return <svg className="spark" viewBox="0 0 120 38" preserveAspectRatio="none"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>;
-}
-
-function RowIcon({ sec, r }: { sec: SectionId; r: Row }) {
-  if (!r.found) return <span className="row-q">?</span>;
-  if (sec === "worlds" || sec === "forms") { const e = CODEX_BY_ID[r.key.split("~")[0]]; return e?.archetype ? <Ico i={`arch:${e.archetype}`} size={26} /> : null; }
-  if (sec === "stars") return <Glyph name="sun" size={22} color={STAR_BY_ID[r.key as keyof typeof STAR_BY_ID]?.color} />;
-  if (sec === "anomalies") return <Ico i={`trait:${r.key}`} size={22} />;
-  if (sec === "phenomena") return <Ico i={`phen:${r.key}`} size={22} />;
-  if (sec === "constellations") return <Glyph name="constellation" size={22} color="#fff3a0" />;
-  return r.ref ? <Ico i={r.ref} size={26} /> : null;
+function SectionDetail({ hall, sec }: { hall: Hall; sec: Section }) {
+  const nx = toNext(sec.found, sec.total);
+  const best = sec.rows.filter((r) => r.found);
+  return (
+    <div className="mdet">
+      <div className="row gap">
+        <div className="mdet-art"><Ico i={sec.icon} size={56} /></div>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="label" style={{ margin: 0 }}>{hall.name} Hall</div>
+          <h3 style={{ margin: "2px 0" }}>{sec.name}</h3>
+          <TierLabel tier={nx.tier} />
+          <div className="small muted" style={{ marginTop: 4 }}>{fmt(sec.found)} of {fmt(sec.total)} discovered</div>
+        </div>
+      </div>
+      <div className="mdet-next">
+        {nx.next !== null ? <>Next: <b style={{ color: tierColor(nx.next) }}>{tierName(nx.next)}</b> at {fmt(nx.at)} found · {fmt(nx.need)} to go · pays with the hall</> : <b>Prismatic: everything here found</b>}
+      </div>
+      <div className="label" style={{ marginTop: 10 }}>Mastery · tier {nx.tier} / {HALL_TIERS.length}</div>
+      <MasteryList found={sec.found} total={sec.total} />
+      {sec.rows.length > 0 ? (
+        <>
+          <div className="label" style={{ marginTop: 10 }}>Entries · {best.length} / {sec.rows.length}</div>
+          <div className="mdet-shapes">
+            {sec.rows.slice(0, 200).map((r) => {
+              const ref = rowRef(sec.id, r);
+              return (
+                <button key={r.key} className={`mds plain ${r.found ? "" : "none"}`} title={r.found ? r.name : "Not found yet"} onClick={() => ref && openDetail(ref)} style={{ ["--c" as string]: r.found ? tierColor(Math.max(1, nx.tier)) : "transparent" }}>
+                  <RowArt sec={sec.id} r={r} />
+                </button>
+              );
+            })}
+          </div>
+          {sec.rows.length > 200 && <div className="small faint" style={{ marginTop: 4 }}>Showing the first 200. The Hall map lists every entry.</div>}
+        </>
+      ) : <div className="small faint" style={{ marginTop: 10 }}>Chart more systems in this galaxy to fill this room.</div>}
+    </div>
+  );
 }
 
 // ---------------------------------------------------------------- hall map
-const ROOMS: Record<SectionId, string> = {
-  worlds: "1 / 1 / 3 / 4", forms: "1 / 4 / 2 / 6", stars: "1 / 6 / 3 / 7", moons: "2 / 4 / 3 / 5", life: "2 / 5 / 3 / 6",
-  minerals: "3 / 1 / 4 / 2", rings: "3 / 2 / 4 / 3", anomalies: "3 / 3 / 4 / 5", phenomena: "3 / 5 / 4 / 7", systems: "4 / 1 / 5 / 4", constellations: "4 / 4 / 5 / 7",
+const PLAN = 7;
+const CROSS: [number, number][] = (() => {
+  const c = (PLAN - 1) / 2;
+  const cells: [number, number][] = [];
+  for (let y = 0; y < PLAN; y++) for (let x = 0; x < PLAN; x++) if (Math.abs(x - c) <= 1 || Math.abs(y - c) <= 1) cells.push([x, y]);
+  return cells.sort((a, b) => {
+    const da = Math.max(Math.abs(a[0] - c), Math.abs(a[1] - c)), db = Math.max(Math.abs(b[0] - c), Math.abs(b[1] - c));
+    if (da !== db) return da - db;
+    return Math.atan2(a[1] - c, a[0] - c) - Math.atan2(b[1] - c, b[0] - c);
+  });
+})();
+const WING_NAME = (x: number, y: number) => {
+  const c = (PLAN - 1) / 2;
+  if (Math.abs(x - c) <= 1 && Math.abs(y - c) <= 1) return "Central court";
+  if (y < c - 1) return "North wing";
+  if (y > c + 1) return "South wing";
+  return x < c ? "West wing" : "East wing";
 };
-function Halls({ onGoto }: { onGoto: (g: number, s: number) => void }) {
-  const s = useGame();
-  const gals = getGalaxies(s.seed);
-  const [g, setG] = useState(s.galaxy ?? 0);
-  const [sec, setSec] = useState<SectionId>("worlds");
-  const [more, setMore] = useState(false);
-  const hall = useMemo(() => hallFor(s, g), [s.seed, g, Object.keys(s.scanned).length, s.updated]);
-  const halls = useMemo(() => gals.map((x, i) => (s.unlocked.includes(i) ? hallFor(s, i) : null)), [s.seed, Object.keys(s.scanned).length, s.unlocked.length]);
-  const cur = hall.sections.find((x) => x.id === sec)!;
-  const open = s.unlocked.includes(g);
-  const missing = cur.rows.filter((r) => !r.found);
-  const target = sec === "systems"
-    ? getSystems(s.seed, gals[g]).find((x) => !s.scanned[`${g}-${x.s}`])?.s
-    : (missing.find((r) => !s.scanned[`${g}-${r.sys}`]) ?? missing[0])?.sys;
-  const rows = [...cur.rows].sort((a, b) => Number(b.found) - Number(a.found));
-  return (
-    <>
-      <div className="hall-tabs">
-        {gals.map((x, i) => {
-          const h = halls[i];
-          return (
-            <button key={i} className={`hall-tab ${g === i ? "on" : ""} ${h ? "" : "locked"}`} onClick={() => { setG(i); setMore(false); }}>
-              {h ? <TierGem tier={h.tier} size={22} /> : <Glyph name="lock" size={16} />}
-              <span className="ht-name">{x.name}</span>
-              <small>{h ? `${fmt(h.found)}/${fmt(h.total)}` : "Locked"}</small>
-            </button>
-          );
-        })}
-      </div>
-      <div className="hall-hero" style={{ ["--tc" as string]: tierColor(hall.tier) }}>
-        <TierGem tier={hall.tier} size={64} />
-        <div className="hh-info">
-          <div className="label">{gals[g].name} hall · {tierName(hall.tier)}</div>
-          <div className="hh-pct">{(hall.frac * 100).toFixed(hall.frac < 0.1 ? 2 : 1)}%<small> · {fmt(hall.found)} of {fmt(hall.total)} discovered</small></div>
-          <TierLadder frac={hall.frac} found={hall.found} total={hall.total} />
-        </div>
-        <div className="hh-spark"><div className="label">Progress over time</div><Spark pts={hallHistory(s, g)} /><small className="muted">Tier rewards: {HALL_TIERS.map((_, i) => i + 1).filter((t) => t > hall.tier).slice(0, 1).map((t) => `✦ ${fmt(TIER_REWARD[t])} at ${tierName(t)}`)[0] ?? "all claimed"}</small></div>
-      </div>
-      {!open && <div className="banner">This galaxy is locked. Upgrade your warp drive to reach it. Everything below is what's waiting there.</div>}
-      <div className="hall-body">
-        <div className="hall-sections">
-          {hall.sections.map((x) => {
-            const t = sectionTier(x);
-            return (
-              <button key={x.id} className={`hs-row ${sec === x.id ? "on" : ""}`} onClick={() => { setSec(x.id); setMore(false); }}>
-                <Ico i={x.icon} size={20} />
-                <span className="grow">{x.name}</span>
-                <small>{fmt(x.found)}/{fmt(x.total)}</small>
-                <span className="hs-tier" style={{ background: tierColor(t) }} title={tierName(t)} />
-              </button>
-            );
-          })}
-        </div>
-        <div className="floor">
-          {hall.sections.map((x) => {
-            const t = sectionTier(x);
-            const f = x.total ? x.found / x.total : 0;
-            return (
-              <button key={x.id} className={`room ${sec === x.id ? "on" : ""} ${f >= 1 ? "done" : ""}`} style={{ gridArea: ROOMS[x.id], ["--tc" as string]: tierColor(t) }} onClick={() => { setSec(x.id); setMore(false); }}>
-                <span className="room-n">{x.name}</span>
-                <span className="room-c">{fmt(x.found)}/{fmt(x.total)}</span>
-                <span className="room-bar"><i style={{ width: `${f * 100}%` }} /></span>
-                <span className="room-door" />
-              </button>
-            );
-          })}
-        </div>
-        <div className="hall-detail">
-          <div className="hd-head">
-            <Ico i={cur.icon} size={26} />
-            <div className="grow"><b>{cur.name}</b><div className="muted small">{fmt(cur.found)}/{fmt(cur.total)} discovered · {tierName(sectionTier(cur))}</div></div>
-            <TierGem tier={sectionTier(cur)} size={30} />
-          </div>
-          <TierLadder frac={cur.total ? cur.found / cur.total : 0} found={cur.found} total={cur.total} />
-          {sec === "systems" ? <p className="muted small">Chart every star system in {gals[g].name} to finish this room.</p> : (
-            <div className="hd-rows">
-              {rows.slice(0, more ? 600 : 40).map((r) => {
-                const body = (
-                  <>
-                    <span className="hd-i"><RowIcon sec={sec} r={r} /></span>
-                    <span className="grow">{r.found ? r.name : "???"}</span>
-                    <small className={r.found ? "ok" : "muted"}>{sec === "constellations" ? (r.found ? "complete" : `${r.n} charted`) : r.found ? "found" : "not yet"}</small>
-                  </>
-                );
-                return r.found && r.ref ? <Tap key={r.key} r={r.ref} className="hd-row has">{body}</Tap> : <div key={r.key} className={`hd-row ${r.found ? "has" : ""}`}>{body}</div>;
-              })}
-              {!more && rows.length > 40 && <button className="btn sm ghost" onClick={() => setMore(true)}>Show all {fmt(rows.length)}</button>}
-            </div>
-          )}
-          <button className="btn primary block go-there" disabled={!open || target === undefined} onClick={() => target !== undefined && onGoto(g, target)}>
-            <Glyph name="compass" size={16} /> {missing.length || sec === "systems" ? "Go there" : "Room complete"}
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
 
-// ---------------------------------------------------------------- index
-type Cat = "worlds" | "forms" | "muts" | "seeds" | "moons" | "life" | "minerals" | "rings" | "myths" | "seasonal" | "hybrids" | "badges";
-function Index() {
-  const s = useGame();
-  const [cat, setCat] = useState<Cat>("worlds");
-  const st = colStats(s);
-  const cats: { id: Cat; name: string; icon: string; have: number; total: number }[] = [
-    { id: "worlds", name: "Worlds", icon: "g:planet:#8fb8ff", have: VARIANT_ENTRIES.filter((e) => s.found[e.id]).length, total: VARIANT_ENTRIES.length },
-    { id: "forms", name: "Colour forms", icon: "g:layers:#9fd8ff", have: st.forms, total: VARIANT_ENTRIES.length * 20 },
-    { id: "muts", name: "Mutations", icon: "g:dna:#7dffb5", have: st.muts, total: MUTATIONS.length },
-    { id: "seeds", name: "Seeds", icon: "g:seed:#a0703a", have: SEEDS.filter((x) => s.col.combos[`s:${x.id}`]?.length).length, total: SEEDS.length },
-    { id: "moons", name: "Moons", icon: "g:moon:#d9d9e6", have: st.moons, total: MOON_TYPES.length },
-    { id: "life", name: "Life", icon: "g:paw:#ff9a5a", have: st.creatures, total: CREATURES.length },
-    { id: "minerals", name: "Minerals", icon: "g:gem:#b6f0ff", have: st.minerals, total: MINERALS.length },
-    { id: "rings", name: "Rings", icon: "g:ring:#ffd36b", have: st.rings, total: RING_STYLES.length },
-    { id: "myths", name: "Myths", icon: "g:scroll:#e8d8b0", have: st.myths, total: MYTHS.length },
-    { id: "seasonal", name: "Seasonal", icon: "g:leaf:#ff9a3a", have: st.seasonal, total: SEASONAL.length },
-    { id: "hybrids", name: "Hybrids", icon: "g:fuse:#b27cff", have: st.hybrids, total: HYBRIDS.length },
-    { id: "badges", name: "Badges", icon: "g:badge:#ffcf4a", have: BADGES.filter((b) => b.test(s, st)).length, total: BADGES.length },
-  ];
-  const c = cats.find((x) => x.id === cat)!;
-  const items: CatItem[] = useMemo(() => {
-    switch (cat) {
-      case "worlds": return VARIANT_ENTRIES.map((e) => ({ ref: `codex:${e.id}`, name: e.name, rarity: Math.min(5, e.tier), have: s.found[e.id] ?? 0, art: <Ico i={`arch:${e.archetype}`} size={48} /> }));
-      case "forms": return VARIANT_ENTRIES.filter((e) => s.found[e.id]).map((e) => { const n = new Set((s.col.combos[`p:${e.id}`] ?? []).map((x) => decodePlanet(x).strain)).size; return { ref: `codex:${e.id}`, name: e.name, rarity: Math.min(5, e.tier), have: n, sub: `${n}/20 forms`, art: <Ico i={`arch:${e.archetype}`} size={48} /> }; });
-      case "muts": return MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0 }));
-      case "seeds": return SEEDS.map((x) => ({ ref: `seed:${x.id}`, name: x.name, rarity: x.rarity, have: s.col.combos[`s:${x.id}`]?.length ?? 0, secret: x.rarity === 6, sub: `${s.col.combos[`s:${x.id}`]?.length ?? 0} combos` }));
-      case "moons": return MOON_TYPES.map((x) => ({ ref: `moon:${x.id}`, name: x.name, rarity: x.rarity, have: s.col.moons[x.id] ?? 0 }));
-      case "life": return CREATURES.map((x) => ({ ref: `cr:${x.id}`, name: x.name, rarity: x.rarity, have: s.col.creatures[x.id] ?? 0 }));
-      case "minerals": return MINERALS.map((x) => ({ ref: `min:${x.id}`, name: x.name, rarity: x.rarity, have: s.col.minerals[x.id] ?? 0 }));
-      case "rings": return RING_STYLES.map((x) => ({ ref: `ring:${x.id}`, name: x.name, rarity: x.rarity, have: s.col.rings[x.id] ?? 0 }));
-      case "myths": return MYTHS.map((x) => ({ ref: `myth:${x.id}`, name: x.name, rarity: 5, have: s.col.myths[x.id] ? 1 : 0, art: <Portrait planet={specialPlanet("myth", x)} size={48} silhouette={!s.col.myths[x.id]} /> }));
-      case "seasonal": return SEASONAL.map((x) => ({ ref: `season:${x.id}`, name: x.name, rarity: 4, have: s.col.seasonal[x.id] ?? 0, art: <Portrait planet={specialPlanet("season", x)} size={48} silhouette={!s.col.seasonal[x.id]} /> }));
-      case "hybrids": return HYBRIDS.map((x) => ({ ref: `hybrid:${x.id}`, name: x.name, rarity: hybridRarity(x), have: s.col.hybrids[x.id] ?? 0, art: <Portrait planet={specialPlanet("hybrid", x)} size={48} silhouette={!s.col.hybrids[x.id]} /> }));
-      case "badges": return BADGES.map((b) => ({ ref: `badge:${b.id}`, name: b.name, rarity: 0, have: b.test(s, st) ? 1 : 0, art: <Ico i={b.icon} size={40} /> }));
-    }
-  }, [cat, s.updated]);
+function HallMap({ halls, hall, gals, pickHall, sec, setSec }: HallProps) {
+  const [show, setShow] = useState<"all" | "found" | "missing">("all");
+  const ms = hall.sections;
+  const cur = ms.find((x) => x.id === sec) ?? ms.find((x) => x.found) ?? ms[0];
+  const used = CROSS.slice(0, ms.length);
+  const xs = used.map((p) => p[0]), ys = used.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const R = 44, G = 6;
+  const W = (maxX - minX + 1) * (R + G) + G, H = (maxY - minY + 1) * (R + G) + G;
+  const rows = cur.rows.filter((r) => show === "all" || (show === "found") === r.found);
+  const ht = toNext(hall.found, hall.total);
   return (
-    <div className="index">
-      <div className="index-cats">
-        {cats.map((x) => {
-          const t = tierFor(x.total ? x.have / x.total : 0);
+    <div className="hall-map">
+      <div className="hm-tabs tabs-scroll">
+        {gals.map((gx) => {
+          const h = halls.get(gx.index);
           return (
-            <button key={x.id} className={`ic-row ${cat === x.id ? "on" : ""}`} onClick={() => setCat(x.id)}>
-              <Ico i={x.icon} size={20} />
-              <span className="grow">{x.name}</span>
-              <small>{fmt(x.have)}/{fmt(x.total)}</small>
-              <span className="hs-tier" style={{ background: tierColor(t) }} title={tierName(t)} />
+            <button key={gx.index} className={`hm-tab ${hall.g === gx.index ? "on" : ""}`} disabled={!h} onClick={() => pickHall(gx.index)} style={{ ["--c" as string]: h ? tierColor(Math.max(1, toNext(h.found, h.total).tier)) : "#323a52" }}>
+              {h ? <TierGem tier={toNext(h.found, h.total).tier} /> : <Glyph name="lock" size={12} />}
+              <span>{gx.name} Hall</span>
+              <span className="small muted">{h ? `${fmt(h.found)}/${fmt(h.total)}` : "Locked"}</span>
             </button>
           );
         })}
       </div>
-      <div className="index-main">
-        <div className="index-head">
-          <TierGem tier={tierFor(c.total ? c.have / c.total : 0)} size={44} />
-          <div className="grow"><b>{c.name}</b><div className="muted small">Mastery · {tierName(tierFor(c.total ? c.have / c.total : 0))}</div></div>
+      <div className="row between wrap gap-s" style={{ margin: "10px 0" }}>
+        <Seg value={show} onChange={setShow} options={[{ id: "all", label: `All ${cur.rows.length}` }, { id: "found", label: `Found ${cur.rows.filter((r) => r.found).length}` }, { id: "missing", label: `Missing ${cur.rows.filter((r) => !r.found).length}` }]} />
+        <span className="small muted">Hall reward: {ht.next !== null ? <>+{fmt(TIER_REWARD[ht.next])} Stardust at {tierName(ht.next)}</> : "all paid"} · +4% museum Stardust per tier</span>
+      </div>
+      <TierCard title={`${hall.name} Hall`} found={hall.found} total={hall.total} unit="discoveries" compact />
+      <div className="hm-grid">
+        <div className="hm-sections">
+          <div className="label">Rooms</div>
+          {ms.map((x, i) => {
+            const p = CROSS[i];
+            return (
+              <button key={x.id} className={`hm-sec ${cur.id === x.id ? "on" : ""} ${x.found ? "" : "locked"}`} onClick={() => setSec(x.id)}>
+                <TierGem tier={sectionTier(x)} />
+                <span className="grow" style={{ minWidth: 0 }}>
+                  <span className="ellipsis" style={{ display: "block" }}>{x.name}</span>
+                  <span className="small faint">{WING_NAME(p[0], p[1])}</span>
+                </span>
+                <span className="small muted">{fmt(x.found)}/{fmt(x.total)}</span>
+              </button>
+            );
+          })}
         </div>
-        <TierLadder frac={c.total ? c.have / c.total : 0} found={c.have} total={c.total} />
-        <CatalogGrid key={cat} items={items} unit={c.name.toLowerCase()} />
+        <div className="hm-plan">
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ maxWidth: W * 1.7 }}>
+            {ms.map((x, i) => {
+              const [cx, cy] = used[i];
+              const t = sectionTier(x);
+              const known = x.found > 0;
+              const px = G + (cx - minX) * (R + G), py = G + (cy - minY) * (R + G);
+              const c = t > 0 ? tierColor(t) : "#2a3350";
+              const f = x.total ? x.found / x.total : 0;
+              return (
+                <g key={x.id} className={`room ${cur.id === x.id ? "on" : ""}`} onClick={() => setSec(x.id)} style={{ cursor: "pointer" }}>
+                  <title>{x.name}{t > 0 ? ` · ${tierName(t)}` : ""} · {x.found}/{x.total}</title>
+                  <rect x={px} y={py} width={R} height={R} rx={6} fill={known ? c : "#121830"} fillOpacity={known ? (t > 0 ? 0.3 : 0.12) : 1} stroke={cur.id === x.id ? "#fff" : known ? c : "#2a3350"} strokeWidth={cur.id === x.id ? 2 : 1} />
+                  <rect x={px + 4} y={py + R - 7} width={(R - 8) * f} height={3} rx={1.5} fill={c} />
+                  <text x={px + R / 2} y={py + R / 2 + 2} textAnchor="middle" fontSize="10.5" fontWeight="600" fill={known ? "#e8eeff" : "#4a5578"}>{x.name.slice(0, 4)}</text>
+                </g>
+              );
+            })}
+          </svg>
+          <div className="small faint" style={{ textAlign: "center" }}>Rooms light up in their mastery colour. The bar under each shows how full it is.</div>
+        </div>
+        <div className="hm-panel">
+          <div className="row between"><b className="row gap-s"><Ico i={cur.icon} size={16} />{cur.name}</b><TierLabel tier={sectionTier(cur)} /></div>
+          <div className="small muted">{fmt(cur.found)} / {fmt(cur.total)} discovered in {hall.name}</div>
+          <div className="hm-entries">
+            {cur.rows.length === 0 && <div className="small faint">Chart more systems to fill this room.</div>}
+            {rows.map((r) => {
+              const ref = rowRef(cur.id, r);
+              return (
+                <button key={r.key} className={`hm-entry ${r.found ? "" : "none"}`} onClick={() => ref && openDetail(ref)} disabled={!ref}>
+                  <RowArt sec={cur.id} r={r} />
+                  <span className="grow ellipsis">{r.found ? r.name : "Undiscovered"}</span>
+                  {r.found ? <span className="small" style={{ color: "var(--good)" }}>Found</span> : <span className="small faint">Not found</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
-  );
-}
-
-function Exhibits() {
-  const s = useGame();
-  const now = useNow(1000);
-  const st = colStats(s);
-  const [pick, setPick] = useState<number | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const rate = museumRate(s);
-  const pending = museumPending(s, now);
-  const nextPed = PEDESTALS.find((p) => p.need > st.level);
-  const prevNeed = [...PEDESTALS].reverse().find((p) => p.need <= st.level)?.need ?? 0;
-  const capped = (now - s.col.museumLast) / 3600000 >= MUSEUM_CAP_H;
-  let slot = 0;
-  return (
-    <>
-      <div className="museum-hero">
-        <div>
-          <div className="label">Collection level</div>
-          <div className="mh-level">{fmt(st.level)}</div>
-          {nextPed ? (
-            <>
-              <Progress value={st.level - prevNeed} max={nextPed.need - prevNeed} />
-              <div className="muted small">{fmt(nextPed.need - st.level)} more to unlock <b style={{ color: nextPed.color }}>{nextPed.name}</b> pedestals</div>
-            </>
-          ) : <div className="muted small">Every pedestal unlocked.</div>}
-        </div>
-        <div>
-          <div className="label">Visitors</div>
-          <div className="mh-level">{fmt(rate * 3)}<small>/h</small></div>
-          <div className="muted small">earning ✦ {fmt(rate)} an hour · {fmt(s.col.museumEarned)} so far · halls add ×{hallBonus(s).toFixed(2)}</div>
-        </div>
-        <div className="mh-collect">
-          <div className="label">Ticket sales</div>
-          <div className="mh-level gold">✦ {fmt(pending)}</div>
-          <button className="btn primary" disabled={!pending} onClick={() => { const n = collectMuseum(); if (n) sfx.coin(); }}>Collect</button>
-          {capped && <div className="muted small">Full. The till holds {MUSEUM_CAP_H} hours.</div>}
-        </div>
-      </div>
-      <p className="lead">Your collection level goes up with everything you collect: Codex entries, mini planets, mutations, moons, creatures, myths and more. Higher levels open rarer pedestals, and a rarer pedestal multiplies what its item earns.</p>
-      {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
-      {PEDESTALS.map((ped) => {
-        const locked = st.level < ped.need;
-        const first = slot;
-        slot += ped.slots;
-        return (
-          <section key={ped.tier} className={`hall ${locked ? "locked" : ""}`} style={{ ["--pc" as string]: ped.color }}>
-            <div className="hall-h">
-              <span className="hall-name">{ped.name} hall</span>
-              <span className="muted small">×{ped.mult} earnings{locked ? ` · unlocks at level ${fmt(ped.need)}` : ""}</span>
-            </div>
-            <div className="pedestals">
-              {Array.from({ length: ped.slots }, (_, k) => first + k).map((i) => {
-                const ref = s.col.museum[i];
-                const it = ref ? museumItem(s, ref) : null;
-                return (
-                  <button key={i} className={`pedestal t${ped.tier} ${it ? "full" : ""}`} disabled={locked} onClick={() => setPick(i)}>
-                    <div className="ped-item">
-                      {locked ? <span className="ped-lock"><Glyph name="lock" size={26} /></span> : it ? <ItemArt it={it} size={92} /> : <span className="ped-empty">+</span>}
-                    </div>
-                    <div className="ped-top" />
-                    <div className="ped-col" />
-                    <div className="ped-base" />
-                    <div className="ped-label">
-                      {it ? <><b>{it.name}</b><small>{it.sub} · ✦ {fmt(slotRate(s, i))}/h</small></> : <small>{locked ? `Level ${fmt(ped.need)}` : "Empty pedestal"}</small>}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-      {pick !== null && <PickItem slot={pick} onClose={() => setPick(null)} onErr={setMsg} />}
-    </>
-  );
-}
-
-function PickItem({ slot, onClose, onErr }: { slot: number; onClose: () => void; onErr: (m: string) => void }) {
-  const s = useGame();
-  const [q, setQ] = useState("");
-  const opts = useMemo(() => museumOptions(s), [s.updated, s.col.specials.length]);
-  const ped = pedestalOf(slot);
-  const cur = s.col.museum[slot];
-  const list = opts.filter((o) => !q || `${o.name} ${o.sub}`.toLowerCase().includes(q.toLowerCase())).slice(0, 120);
-  const put = (ref: string | null) => { const e = placeInMuseum(slot, ref); if (e) onErr(e); else sfx.coin(); onClose(); };
-  return (
-    <Modal onClose={onClose} wide title={`${ped.name} pedestal · ×${ped.mult}`}>
-      <div className="filters">
-        <input className="input" placeholder="Search your collection…" value={q} onChange={(e) => setQ(e.target.value)} />
-        {cur && <button className="btn" onClick={() => put(null)}>Take down</button>}
-      </div>
-      {!list.length ? <Empty icon="g:card:#e8d8b0" title="Nothing to show yet" body="Scan planets and grow minis to fill your museum." /> : (
-        <div className="pick-grid">
-          {list.map((o) => (
-            <button key={o.ref} className="pick-item" onClick={() => put(o.ref)} style={{ ["--c" as string]: TIERS[Math.min(5, o.tier)].color }}>
-              <ItemArt it={o} size={64} />
-              <b>{o.name}</b>
-              <small>{o.v ? <VariantTag v={o.v} small /> : null} {o.mut ? <Ico i={`mut:${o.mut}`} size={14} /> : null} {o.sub}</small>
-              <span className="pi-v" style={{ color: rarityColor(Math.min(5, o.tier)) }}>✦ {fmt(o.value * ped.mult * 0.25)}/h</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </Modal>
   );
 }

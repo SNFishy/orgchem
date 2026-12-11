@@ -88,7 +88,7 @@ export function Collections({ onGoto, onInspect }: { onGoto: (g: number, s: numb
         </div>
       )}
       {sec === "types" && <PlanetForms />}
-      {sec === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0 }))} />}
+      {sec === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color }))} />}
       {sec === "moons" && <SimpleCat kind="moon" items={MOON_TYPES} have={s.col.moons} unit="moon types" />}
       {sec === "creatures" && <SimpleCat kind="cr" items={CREATURES} have={s.col.creatures} unit="creatures" />}
       {sec === "minerals" && <SimpleCat kind="min" items={MINERALS} have={s.col.minerals} unit="minerals" />}
@@ -107,7 +107,7 @@ export function Collections({ onGoto, onInspect }: { onGoto: (g: number, s: numb
 }
 
 function SimpleCat({ kind, items, have, unit }: { kind: string; items: SimpleItem[]; have: Record<number, number>; unit: string }) {
-  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0 })), [items, have, kind]);
+  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0, blurb: it.blurb, color: it.color })), [items, have, kind]);
   return <CatalogGrid items={list} unit={unit} />;
 }
 
