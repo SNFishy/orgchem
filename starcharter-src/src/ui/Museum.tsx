@@ -1,5 +1,6 @@
 // The Museum: pedestals of rising rarity unlock as your collection level grows. Anything you
 // put on display earns Stardust from visitors, and rarer pedestals multiply it.
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { MUSEUM_CAP_H, PEDESTALS, MYTHS, SEASONAL, HYBRIDS, mutationOf, rarityColor, specialPlanet } from "../gen/collect";
 import { TIERS } from "../gen/catalog";
@@ -75,7 +76,7 @@ export function Museum() {
                 return (
                   <button key={i} className={`pedestal t${ped.tier} ${it ? "full" : ""}`} disabled={locked} onClick={() => setPick(i)}>
                     <div className="ped-item">
-                      {locked ? <span className="ped-lock">🔒</span> : it ? <ItemArt it={it} size={92} /> : <span className="ped-empty">+</span>}
+                      {locked ? <span className="ped-lock"><Glyph name="lock" size={26} /></span> : it ? <ItemArt it={it} size={92} /> : <span className="ped-empty">+</span>}
                     </div>
                     <div className="ped-top" />
                     <div className="ped-col" />
@@ -109,13 +110,13 @@ function PickItem({ slot, onClose, onErr }: { slot: number; onClose: () => void;
         <input className="input" placeholder="Search your collection…" value={q} onChange={(e) => setQ(e.target.value)} />
         {cur && <button className="btn" onClick={() => put(null)}>Take down</button>}
       </div>
-      {!list.length ? <Empty icon="🖼️" title="Nothing to show yet" body="Scan planets and grow minis to fill your museum." /> : (
+      {!list.length ? <Empty icon="g:card:#e8d8b0" title="Nothing to show yet" body="Scan planets and grow minis to fill your museum." /> : (
         <div className="pick-grid">
           {list.map((o) => (
             <button key={o.ref} className="pick-item" onClick={() => put(o.ref)} style={{ ["--c" as string]: TIERS[Math.min(5, o.tier)].color }}>
               <ItemArt it={o} size={64} />
               <b>{o.name}</b>
-              <small>{o.v ? <VariantTag v={o.v} small /> : null} {mutationOf(o.mut)?.icon} {o.sub}</small>
+              <small>{o.v ? <VariantTag v={o.v} small /> : null} {o.mut ? <Ico i={`mut:${o.mut}`} size={14} /> : null} {o.sub}</small>
               <span className="pi-v" style={{ color: rarityColor(Math.min(5, o.tier)) }}>✦ {fmt(o.value * ped.mult * 0.25)}/h</span>
             </button>
           ))}

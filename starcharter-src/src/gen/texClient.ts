@@ -65,12 +65,12 @@ function enqueue<T>(req: TexRequest, prio: number, portrait?: Job["portrait"]): 
 }
 
 export function texRequestFor(p: PlanetDef, w: number, traits?: string[], variant = 0, mut = 0): TexRequest {
-  return { seed: p.seed, archetype: p.archetype, subtype: p.subtype, morph: p.morph, variant, mut, aurora: (traits ?? p.traits.map((t) => t.id)).includes("aurora"), w, h: w / 2 };
+  return { seed: p.seed, archetype: p.archetype, subtype: p.subtype, morph: p.morph, strain: p.strain ?? 0, variant, mut, aurora: (traits ?? p.traits.map((t) => t.id)).includes("aurora"), w, h: w / 2 };
 }
 
 const texCache = new Map<string, Promise<TexResult>>();
 export function planetTextures(p: PlanetDef, w = 512, showAurora = true, variant = 0, mut = 0): Promise<TexResult> {
-  const key = `${p.seed}:${p.morph}:${w}:${variant}:${showAurora}:${mut}`;
+  const key = `${p.seed}:${p.morph}:${p.strain ?? 0}:${w}:${variant}:${showAurora}:${mut}`;
   let hit = texCache.get(key);
   if (!hit) {
     hit = enqueue<TexResult>(texRequestFor(p, w, showAurora ? undefined : [], variant, mut), w >= 512 ? 10 : 5);
@@ -82,10 +82,10 @@ export function planetTextures(p: PlanetDef, w = 512, showAurora = true, variant
 
 const portraitCache = new Map<string, Promise<string>>();
 export function planetPortrait(p: PlanetDef, size = 96, variant = 0, mut = 0): Promise<string> {
-  const key = `${p.seed}:${p.morph}:${size}:${variant}:${mut}`;
+  const key = `${p.seed}:${p.morph}:${p.strain ?? 0}:${size}:${variant}:${mut}`;
   let hit = portraitCache.get(key);
   if (!hit) {
-    const look = lookFor(p.archetype, p.subtype, p.morph);
+    const look = lookFor(p.archetype, p.subtype, p.morph, p.strain ?? 0);
     const req = texRequestFor(p, size >= 128 ? 256 : 192, [], variant, mut);
     const ps = Math.round(size * 1.0);
     hit = enqueue<Uint8ClampedArray>(req, 1, { size: ps, atmo: mutAtmo(mut) ?? look.atmo, spin: (p.seed % 628) / 100 }).then((px) => {

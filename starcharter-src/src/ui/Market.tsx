@@ -1,4 +1,5 @@
 // The Market: caches to open, boosts to use, the daily Wandering Trader, and the old Exchange (leads).
+import { Ico, Glyph } from "./icons";
 import { useEffect, useState } from "react";
 import { CODEX_BY_ID, TIERS, VARIANTS } from "../gen/catalog";
 import { BOOSTS, CRATES, CRATE_PRICE, CRATE_RANK, ITEM_BY_ID, rankOf } from "../game/defs";
@@ -28,7 +29,7 @@ function Collectors() {
           const can = !done && !!q.need(s);
           return (
             <div key={i} className={`collector ${done ? "done" : ""}`}>
-              <span className="col-face">{c.icon}</span>
+              <span className="col-face"><Ico i={`col:${c.id}`} size={40} /></span>
               <div className="grow">
                 <b>{c.name}</b>
                 <div className="muted small">{c.blurb}</div>
@@ -65,7 +66,7 @@ function Auctions() {
           const min = Math.max(Math.round(npc * 1.1), mine + 1);
           return (
             <div key={lot.i} className={`lot ${leading ? "leading" : mine ? "outbid" : ""}`}>
-              <div className="lot-icon">{lot.icon}</div>
+              <div className="lot-icon"><Ico i={lot.icon} size={40} /></div>
               <b>{lot.label}</b>
               <div className="lot-bids">
                 <span>Top rival bid<b>✦ {fmt(npc)}</b></span>
@@ -132,7 +133,7 @@ function Caches() {
           const locked = rank < CRATE_RANK[c.id];
           return (
             <div key={c.id} className={`crate-card ${locked && !have ? "locked" : ""}`} style={{ ["--c" as string]: c.color }}>
-              <div className="crate-icon">{c.icon}</div>
+              <div className="crate-icon"><Ico i={c.icon} size={40} /></div>
               <div className="crate-name">{c.name}</div>
               <div className="muted small">{c.blurb}</div>
               <div className="crate-have">You have <b>{have}</b></div>
@@ -165,9 +166,9 @@ function CrateOpen({ id, loot, onClose, onAgain }: { id: string; loot: Loot[]; o
     return () => ts.forEach(clearTimeout);
   }, [loot]);
   return (
-    <Modal onClose={onClose} title={`${def.icon} ${def.name}`} className="crate-modal" wide>
+    <Modal onClose={onClose} title={<><Ico i={def.icon} size={20} /> {def.name}</>} className="crate-modal" wide>
       <div className={`crate-stage ${stage === 0 ? "shake" : "open"}`} style={{ ["--c" as string]: def.color }}>
-        {stage === 0 ? <div className="crate-big">{def.icon}</div> : (
+        {stage === 0 ? <div className="crate-big"><Ico i={def.icon} size={96} /></div> : (
           <div className="loot-row">
             {loot.map((l, i) => {
               const shown = stage >= 2 + i;
@@ -178,7 +179,7 @@ function CrateOpen({ id, loot, onClose, onAgain }: { id: string; loot: Loot[]; o
                 <div key={i} className={`loot ${shown ? "shown" : ""} t${l.tier} ${v ? `vm${v & 3}` : ""} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: v ? VARIANTS[v].color : TIERS[Math.min(5, l.tier)].color }}>
                   <div className="loot-back">?</div>
                   <div className="loot-front">
-                    {planet ? <Portrait planet={planet} size={88} variant={v} /> : <div className="loot-icon">{l.icon}</div>}
+                    {planet ? <Portrait planet={planet} size={88} variant={v} /> : <div className="loot-icon"><Ico i={l.icon} size={44} /></div>}
                     <div className="loot-label">{l.label}</div>
                     {v > 0 && <VariantTag v={v} small />}
                   </div>
@@ -207,7 +208,7 @@ function Boosts() {
           const active = s.boosts[b.id] ?? 0;
           return (
             <div key={b.id} className={`boost-card ${active ? "active" : ""}`} style={{ ["--c" as string]: b.color }}>
-              <div className="bc-i">{b.icon}</div>
+              <div className="bc-i"><Ico i={b.icon} size={30} /></div>
               <div className="grow">
                 <div className="bc-n">{b.name} {active > 0 && <span className="pill sm">{active} scans left</span>}</div>
                 <div className="muted small">{b.blurb}</div>
@@ -229,7 +230,7 @@ function Trader() {
   const now = useNow(1000);
   const rank = rankOf(s.xp).rank;
   const [msg, setMsg] = useState<string | null>(null);
-  if (rank < 2) return <div className="trader-locked"><div className="tl-i">🧳</div><h3>The Wandering Trader arrives at Charter Rank 2</h3><p className="muted">You're rank {rank}. Scan systems and find new entries to earn XP.</p></div>;
+  if (rank < 2) return <div className="trader-locked"><div className="tl-i"><Glyph name="bag" size={44} /></div><h3>The Wandering Trader arrives at Charter Rank 2</h3><p className="muted">You're rank {rank}. Scan systems and find new entries to earn XP.</p></div>;
   const offers = traderOffers(s);
   const bought = s.trader.day === dayKey() ? s.trader.bought : [];
   const t = new Date();
@@ -237,7 +238,7 @@ function Trader() {
   return (
     <>
       <div className="trader-head">
-        <div className="tl-i">🧳</div>
+        <div className="tl-i"><Glyph name="bag" size={44} /></div>
         <div className="grow">
           <h3>The Wandering Trader</h3>
           <p className="muted small">“Seven deals a day, one of each. Silver and Gold copies of worlds you know, fresh from the far side of the universe.” New stock in {countdown(tomorrow - now)}.</p>
@@ -250,7 +251,7 @@ function Trader() {
           const planet = o.cid ? (s.specimens[o.cid] ? getPlanet(s.seed, s.specimens[o.cid].pid) : samplePlanet(CODEX_BY_ID[o.cid])) : null;
           return (
             <div key={o.i} className={`offer ${sold ? "sold" : ""} ${o.variant ? `vm${o.variant & 3}` : ""}`} style={{ ["--c" as string]: TIERS[Math.min(5, o.tier)].color }}>
-              <div className="offer-art">{planet ? <Portrait planet={planet} size={80} variant={o.variant ?? 0} /> : <span className="offer-i">{o.icon}</span>}</div>
+              <div className="offer-art">{planet ? <Portrait planet={planet} size={80} variant={o.variant ?? 0} /> : <span className="offer-i"><Ico i={o.icon} size={44} /></span>}</div>
               <div className="offer-l">{o.label}</div>
               {o.kind === "item" && o.item && <div className="muted small">{ITEM_BY_ID[o.item].blurb}</div>}
               {o.kind === "copy" && <div className="muted small">A copy for your vault{s.vars[o.cid!] && (s.vars[o.cid!] & (1 << o.variant!)) ? "" : " · new variant for you!"}</div>}

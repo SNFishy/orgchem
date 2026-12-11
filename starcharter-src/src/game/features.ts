@@ -34,7 +34,7 @@ export function activateBoost(id: string): boolean {
   if (!def || def.kind !== "boost" || !take(s, id)) return false;
   s.boosts[id] = (s.boosts[id] ?? 0) + (def.scans ?? 10);
   s.counters.boostsUsed++;
-  store.toast({ kind: "good", title: `${def.icon} ${def.name} active`, body: `${s.boosts[id]} scans left` });
+  store.toast({ kind: "good", title: `${def.name} active`, icon: def.icon, body: `${s.boosts[id]} scans left` });
   store.emit();
   return true;
 }
@@ -87,7 +87,7 @@ export function openCrate(id: string): Loot[] | null {
       const was = ((s.vars[e.id] ?? 0) & (1 << v)) !== 0;
       addCopy(s, e.id, v);
       if (!was) addXp(s, XP.newVariant(v));
-      out.push({ kind: "copy", label: `${VARIANTS[v].name === "Normal" ? "" : VARIANTS[v].name + " "}${e.name}${was ? "" : " · NEW"}`, icon: "🪐", tier: Math.max(entryTier(s, e.id), [0, 2, 3, 5, 3, 4, 5, 5][v]), cid: e.id, variant: v });
+      out.push({ kind: "copy", label: `${VARIANTS[v].name === "Normal" ? "" : VARIANTS[v].name + " "}${e.name}${was ? "" : " · NEW"}`, icon: "g:ringed:#a8c8ff", tier: Math.max(entryTier(s, e.id), [0, 2, 3, 5, 3, 4, 5, 5][v]), cid: e.id, variant: v });
     } else if (roll < 0.55) {
       const pool = lvl === 0 ? ["b_lucky", "b_silver", "b_dust", "b_xp", "b_overclock"] : lvl === 1 ? ["b_lucky", "b_silver", "b_gold", "b_shiny", "b_overclock", "b_dust"] : ["b_gold", "b_rainbow", "b_shiny", "b_lucky", "b_overclock"];
       const it = r.pick(pool);
@@ -96,12 +96,12 @@ export function openCrate(id: string): Loot[] | null {
     } else if (roll < 0.7) {
       const k = r.int(1, 2 + lvl * 2);
       give(s, "shard", k);
-      out.push({ kind: "item", label: `${k} Shine Shard${k > 1 ? "s" : ""}`, icon: "💠", tier: 1 + lvl, item: "shard", amount: k });
+      out.push({ kind: "item", label: `${k} Shine Shard${k > 1 ? "s" : ""}`, icon: "g:fragment:#9ff3ff", tier: 1 + lvl, item: "shard", amount: k });
     } else if (roll < 0.85) {
       const t = Math.min(5, r.int(0, 2) + lvl);
       const k = r.int(1, 3);
       s.fragments[t] += k;
-      out.push({ kind: "frag", label: `${k} ${TIERS[t].name} fragment${k > 1 ? "s" : ""}`, icon: "◆", tier: t, amount: k });
+      out.push({ kind: "frag", label: `${k} ${TIERS[t].name} fragment${k > 1 ? "s" : ""}`, icon: "g:fragment", tier: t, amount: k });
     } else out.push(dustLoot(s, r, lvl));
   }
   // every cache also holds a seed, sometimes fertiliser or a card frame
@@ -109,12 +109,12 @@ export function openCrate(id: string): Loot[] | null {
   const sd = rollSeed(r, 1 + lvl, lvl);
   const mutated = r.chance(0.03 * (lvl + 1));
   giveSeed(s, sd, mutated, 1);
-  out.push({ kind: "item", label: `${mutated ? "Mutated " : ""}${SEEDS[sd].name}`, icon: SEEDS[sd].icon, tier: Math.min(5, SEEDS[sd].rarity), amount: 1 });
-  if (r.chance(0.35)) { give(s, "fert"); out.push({ kind: "item", label: "Fertiliser", icon: "🧪", tier: 1, item: "fert", amount: 1 }); }
+  out.push({ kind: "item", label: `${mutated ? "Mutated " : ""}${SEEDS[sd].name}`, icon: `seed:${sd}`, tier: Math.min(5, SEEDS[sd].rarity), amount: 1 });
+  if (r.chance(0.35)) { give(s, "fert"); out.push({ kind: "item", label: "Fertiliser", icon: "g:flask:#a8ff3a", tier: 1, item: "fert", amount: 1 }); }
   if (r.chance(0.12 + lvl * 0.12)) {
     const fr = FRAMES[Math.min(FRAMES.length - 1, 1 + r.int(0, 2 + lvl * 2))];
     s.col.frames[fr.id] = (s.col.frames[fr.id] ?? 0) + 1;
-    out.push({ kind: "item", label: `${fr.name} card frame`, icon: "🃏", tier: fr.rarity, amount: 1 });
+    out.push({ kind: "item", label: `${fr.name} card frame`, icon: "g:cards:#ff9fe0", tier: fr.rarity, amount: 1 });
   }
   s.counters.crates++;
   addXp(s, XP.crate * (lvl + 1));
@@ -125,7 +125,7 @@ export function openCrate(id: string): Loot[] | null {
 function dustLoot(s: SaveData, r: Rng, lvl: number): Loot {
   const amt = Math.round(r.range(80, 220) * [1, 4, 14][lvl]);
   addDust(s, amt, "crate");
-  return { kind: "dust", label: `${amt.toLocaleString()} Stardust`, icon: "✦", tier: lvl + (amt > 1000 ? 1 : 0), amount: amt };
+  return { kind: "dust", label: `${amt.toLocaleString()} Stardust`, icon: "g:dust:#ffd28a", tier: lvl + (amt > 1000 ? 1 : 0), amount: amt };
 }
 
 // ---------- forge & vault ----------
@@ -275,17 +275,17 @@ export function traderOffers(s: SaveData): Offer[] {
     const it = r.pick(boostPool);
     out.push({ i: out.length, kind: "item", label: ITEM_BY_ID[it].name, icon: ITEM_BY_ID[it].icon, price: it === "b_rainbow" ? 1400 : it === "b_gold" || it === "b_shiny" ? 700 : 380, item: it, amount: 1, tier: it === "b_rainbow" ? 4 : 2 });
   }
-  out.push({ i: out.length, kind: "item", label: "3 Shine Shards", icon: "💠", price: 650, item: "shard", amount: 3, tier: 2 });
-  out.push({ i: out.length, kind: "item", label: "Signal Cache", icon: "📦", price: 240, item: "c_basic", amount: 1, tier: 1 });
+  out.push({ i: out.length, kind: "item", label: "3 Shine Shards", icon: "g:fragment:#9ff3ff", price: 650, item: "shard", amount: 3, tier: 2 });
+  out.push({ i: out.length, kind: "item", label: "Signal Cache", icon: "g:crate:#5fd39a", price: 240, item: "c_basic", amount: 1, tier: 1 });
   const owned = CODEX.filter((e) => e.variants && s.found[e.id]);
   const pool = owned.length >= 3 ? owned : CODEX.filter((e) => e.variants && e.tier <= 1);
   for (let i = 0; i < 2; i++) {
     const e = r.pick(pool);
     const v = r.chance(0.18) ? 2 : 1;
-    out.push({ i: out.length, kind: "copy", label: `${VARIANTS[v].name} ${e.name}`, icon: "🪐", price: Math.round((v === 2 ? 1500 : 350) * (1 + e.tier * 0.7)), cid: e.id, variant: v, tier: v === 2 ? 4 : 2 });
+    out.push({ i: out.length, kind: "copy", label: `${VARIANTS[v].name} ${e.name}`, icon: "g:ringed:#a8c8ff", price: Math.round((v === 2 ? 1500 : 350) * (1 + e.tier * 0.7)), cid: e.id, variant: v, tier: v === 2 ? 4 : 2 });
   }
   const t = r.int(1, 3);
-  out.push({ i: out.length, kind: "frag", label: `3 ${TIERS[t].name} fragments`, icon: "◆", price: [0, 150, 320, 700][t], amount: 3, tier: t });
+  out.push({ i: out.length, kind: "frag", label: `3 ${TIERS[t].name} fragments`, icon: "g:fragment", price: [0, 150, 320, 700][t], amount: 3, tier: t });
   return out;
 }
 export function buyOffer(i: number): string | null {
@@ -388,7 +388,7 @@ export function claimSet(id: string): boolean {
   addDust(s, set.reward.dust, "set");
   for (const [k, n] of Object.entries(set.reward.items ?? {})) give(s, k, n);
   addXp(s, XP.set);
-  store.toast({ kind: "good", title: `${set.icon} Set complete: ${set.name}`, body: `+${set.reward.dust} Stardust${set.reward.items ? " and items" : ""}` });
+  store.toast({ kind: "good", title: `Set complete: ${set.name}`, icon: set.icon, body: `+${set.reward.dust} Stardust${set.reward.items ? " and items" : ""}` });
   checkAchievements();
   store.emit();
   return true;

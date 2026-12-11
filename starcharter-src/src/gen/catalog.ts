@@ -97,7 +97,7 @@ const L = (look: Look) => look;
 
 export const ARCHETYPES: Archetype[] = [
   {
-    id: "barren", name: "Barren World", base: 0, giant: false, faint: [0, 0.45], icon: "◌",
+    id: "barren", name: "Barren World", base: 0, giant: false, faint: [0, 0.45], icon: "arch:barren",
     blurb: "Airless rock scarred by billions of years of impacts.", atmos: ["None", "Trace argon", "Thin CO₂"],
     subtypes: [
       { key: "cratered", name: "Cratered", bonus: 0, blurb: "A grey world pocked with overlapping craters.", look: L({ kind: "terrain", land: ["#3d3c40", "#6b6870", "#9a979e", "#c9c6cc"], craters: 1, freq: 2.2 }) },
@@ -107,7 +107,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "desert", name: "Desert World", base: 0, giant: false, faint: [0, 0.5], icon: "☼",
+    id: "desert", name: "Desert World", base: 0, giant: false, faint: [0, 0.5], icon: "arch:desert",
     blurb: "Dry worlds of sand seas, mesas and salt pans.", atmos: ["Thin N₂", "Dusty CO₂", "Thin O₂–N₂"],
     subtypes: [
       { key: "dunes", name: "Dune Sea", bonus: 0, blurb: "Endless dune seas rippling around the globe.", look: L({ kind: "terrain", land: ["#b7793f", "#d49a55", "#e8bd7c", "#f4dcab"], freq: 1.4, atmo: "#ffc58a", atmoStrength: 0.5, clouds: 0.05 }) },
@@ -117,7 +117,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "ocean", name: "Ocean World", base: 1, giant: false, faint: [0.05, 0.55], icon: "≋",
+    id: "ocean", name: "Ocean World", base: 1, giant: false, faint: [0.05, 0.55], icon: "arch:ocean",
     blurb: "Worlds drowned in global oceans, with only scattered land.", atmos: ["N₂–O₂", "Humid N₂", "Thick H₂O vapour"],
     subtypes: [
       { key: "archipelago", name: "Archipelago", bonus: 0, blurb: "Thousands of green islands scattered across a turquoise sea.", look: L({ kind: "terrain", sea: 0.72, deep: "#0b3a6e", shallow: "#25b3c8", land: ["#e8d9a0", "#4f9a3c", "#2d6b2a", "#7e8a6a"], freq: 2.4, clouds: 0.45, ice: 0.12, atmo: "#7ec8ff", atmoStrength: 0.8 }) },
@@ -127,7 +127,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "terran", name: "Terran World", base: 3, giant: false, faint: [0.15, 0.7], icon: "⊕",
+    id: "terran", name: "Terran World", base: 3, giant: false, faint: [0.15, 0.7], icon: "arch:terran",
     blurb: "Rare, balanced worlds with continents, seas, weather and life.", atmos: ["N₂–O₂", "O₂-rich", "N₂–O₂–Ar"],
     subtypes: [
       { key: "temperate", name: "Temperate", bonus: 0, blurb: "Green continents, blue oceans and white weather.", look: L({ kind: "terrain", sea: 0.55, deep: "#0a2f66", shallow: "#1f6fb2", land: ["#d9c48c", "#5a9a3a", "#2f6b2a", "#7a7062", "#f1f1f1"], wet: ["#c8b47a", "#3f8a34", "#1e5a24", "#5f6a56", "#ffffff"], ice: 0.22, freq: 1.7, clouds: 0.5, atmo: "#77b7ff", atmoStrength: 0.9 }) },
@@ -137,7 +137,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "jungle", name: "Jungle World", base: 2, giant: false, faint: [0.1, 0.6], icon: "♣",
+    id: "jungle", name: "Jungle World", base: 2, giant: false, faint: [0.1, 0.6], icon: "arch:jungle",
     blurb: "Humid worlds smothered in vegetation of every colour.", atmos: ["Humid N₂–O₂", "CO₂-rich", "Spore-laden"],
     subtypes: [
       { key: "rainforest", name: "Rainforest", bonus: 0, blurb: "Rainforest from pole to pole under constant rain.", look: L({ kind: "terrain", sea: 0.35, deep: "#0d3a4a", shallow: "#2a8070", land: ["#2f6b1e", "#1f5a1a", "#3d7a26", "#557c3a"], wet: ["#225a16", "#174a12", "#2e6a1e", "#3f6a2a"], freq: 2.6, clouds: 0.6, atmo: "#9ee6b0", atmoStrength: 0.9 }) },
@@ -147,7 +147,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "tundra", name: "Tundra World", base: 1, giant: false, faint: [0.05, 0.5], icon: "❄",
+    id: "tundra", name: "Tundra World", base: 1, giant: false, faint: [0.05, 0.5], icon: "arch:tundra",
     blurb: "Cold steppes, permafrost and dark boreal forest.", atmos: ["Cold N₂–O₂", "Thin N₂", "Dry CO₂"],
     subtypes: [
       { key: "steppe", name: "Steppe", bonus: 0, blurb: "Windswept grasslands under a pale sky.", look: L({ kind: "terrain", sea: 0.3, deep: "#1a3a5a", shallow: "#3a6a8a", land: ["#9a9a6a", "#7a7a52", "#6a6a5a", "#e8eef0"], ice: 0.35, freq: 1.8, clouds: 0.3, atmo: "#b8d4ff", atmoStrength: 0.7 }) },
@@ -156,7 +156,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "ice", name: "Ice World", base: 0, giant: false, faint: [0, 0.5], icon: "✳",
+    id: "ice", name: "Ice World", base: 0, giant: false, faint: [0, 0.5], icon: "arch:ice",
     blurb: "Frozen worlds of glaciers, frozen seas and ice volcanoes.", atmos: ["None", "Thin N₂", "Thin CH₄"],
     subtypes: [
       { key: "glacier", name: "Glacial", bonus: 0, blurb: "Ice sheets kilometres thick, slowly grinding over rock.", look: L({ kind: "terrain", land: ["#9fb8cc", "#c8dcea", "#e6f0f8", "#ffffff"], ridges: 0.4, freq: 1.8, atmo: "#d0e8ff", atmoStrength: 0.4 }) },
@@ -166,7 +166,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "lava", name: "Lava World", base: 1, giant: false, faint: [0.05, 0.55], icon: "▲",
+    id: "lava", name: "Lava World", base: 1, giant: false, faint: [0.05, 0.55], icon: "arch:lava",
     blurb: "Molten worlds too close to their stars, glowing through the night.", atmos: ["SO₂", "Rock vapour", "None"],
     subtypes: [
       { key: "fissured", name: "Fissured", bonus: 0, blurb: "Black crust split by rivers of glowing magma.", look: L({ kind: "terrain", land: ["#1a1210", "#2e1f1a", "#4a3028", "#5a3a30"], cracks: "#ff5a1a", freq: 2.4, atmo: "#ff7a3a", atmoStrength: 0.5 }) },
@@ -176,7 +176,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "toxic", name: "Toxic World", base: 1, giant: false, faint: [0.05, 0.55], icon: "☣",
+    id: "toxic", name: "Toxic World", base: 1, giant: false, faint: [0.05, 0.55], icon: "arch:toxic",
     blurb: "Crushing, poisonous atmospheres over scorched ground.", atmos: ["CO₂ + H₂SO₄", "SO₂ haze", "Chlorine"],
     subtypes: [
       { key: "acid", name: "Acid Haze", bonus: 0, blurb: "Sulfuric acid clouds hide a surface hot enough to melt lead.", look: L({ kind: "terrain", land: ["#8a7a3a", "#a8984a", "#c8b85a", "#e0d07a"], freq: 1.6, clouds: 0.85, cloudColor: "#e8dc9a", atmo: "#f0e080", atmoStrength: 1 }) },
@@ -185,7 +185,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "gas", name: "Gas Giant", base: 0, giant: true, faint: [0, 0.35], icon: "◍",
+    id: "gas", name: "Gas Giant", base: 0, giant: true, faint: [0, 0.35], icon: "arch:gas",
     blurb: "Enormous worlds of hydrogen and helium with no solid surface.", atmos: ["H₂–He", "H₂–He–NH₃", "H₂–He–CH₄"],
     subtypes: [
       { key: "banded", name: "Banded", bonus: 0, blurb: "Cream and rust cloud belts racing in opposite directions.", look: L({ kind: "gas", bands: ["#e8d4b0", "#c89a6a", "#f0e4cc", "#a8724a", "#dcc49a"], turb: 0.5, atmo: "#f0d8b0", atmoStrength: 0.6 }) },
@@ -195,7 +195,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "icegiant", name: "Ice Giant", base: 1, giant: true, faint: [0.05, 0.45], icon: "◎",
+    id: "icegiant", name: "Ice Giant", base: 1, giant: true, faint: [0.05, 0.45], icon: "arch:icegiant",
     blurb: "Cold giants of water, ammonia and methane ice.", atmos: ["H₂–He–CH₄", "H₂–He", "CH₄-rich"],
     subtypes: [
       { key: "cyan", name: "Cyan", bonus: 0, blurb: "A smooth pale cyan, almost featureless.", look: L({ kind: "gas", bands: ["#a8e8f0", "#90dce8", "#b8f0f4", "#88d0e0"], turb: 0.15, atmo: "#c0f8ff", atmoStrength: 0.7 }) },
@@ -204,7 +204,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "eyeball", name: "Eyeball World", base: 3, giant: false, faint: [0.2, 0.7], icon: "◉",
+    id: "eyeball", name: "Eyeball World", base: 3, giant: false, faint: [0.2, 0.7], icon: "arch:eyeball",
     blurb: "Tidally locked: one side faces its star forever, the other never sees it.", atmos: ["Thin N₂–O₂", "CO₂", "N₂"],
     subtypes: [
       { key: "ice", name: "Ice Eye", bonus: 0, blurb: "A ring of open ocean under the star, ice everywhere else.", look: L({ kind: "terrain", sea: 0.6, deep: "#0a3a6a", shallow: "#2a8ac0", land: ["#c8d8e4", "#e8f0f8", "#ffffff"], freq: 1.6, atmo: "#a8d0ff", atmoStrength: 0.6 }) },
@@ -212,7 +212,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "crystal", name: "Crystal World", base: 4, giant: false, faint: [0.4, 0.9], icon: "◆",
+    id: "crystal", name: "Crystal World", base: 4, giant: false, faint: [0.4, 0.9], icon: "arch:crystal",
     blurb: "Surfaces of giant crystals that split starlight into rainbows.", atmos: ["None", "Thin Ne", "Silane"],
     subtypes: [
       { key: "quartz", name: "Quartz", bonus: 0, blurb: "Clear quartz spires kilometres tall.", look: L({ kind: "terrain", land: ["#c8d0e0", "#e0e8f8", "#f8fcff", "#a8b8d8"], veins: "#ffffff", ridges: 1, freq: 3, atmo: "#e8f0ff", atmoStrength: 0.4 }) },
@@ -221,7 +221,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "carbon", name: "Carbon World", base: 3, giant: false, faint: [0.3, 0.8], icon: "⬢",
+    id: "carbon", name: "Carbon World", base: 3, giant: false, faint: [0.3, 0.8], icon: "arch:carbon",
     blurb: "Carbon-rich worlds of graphite plains and diamond mantles.", atmos: ["CO", "CH₄-rich", "Tar haze"],
     subtypes: [
       { key: "graphite", name: "Graphite", bonus: 0, blurb: "Black, sooty plains under tar-coloured clouds.", look: L({ kind: "terrain", land: ["#0e0e10", "#1e1e22", "#2e2e34", "#4a4a52"], freq: 2, clouds: 0.3, cloudColor: "#5a4a3a", atmo: "#8a6a4a", atmoStrength: 0.5 }) },
@@ -229,7 +229,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "iron", name: "Iron World", base: 3, giant: false, faint: [0.3, 0.8], icon: "⛭",
+    id: "iron", name: "Iron World", base: 3, giant: false, faint: [0.3, 0.8], icon: "arch:iron",
     blurb: "Stripped metallic cores, found near dead and violent stars.", atmos: ["None", "Metal vapour", "Ionised"],
     subtypes: [
       { key: "forged", name: "Pulsar-forged", bonus: 1, blurb: "Bathed in pulsar beams, its iron surface glows in stripes.", look: L({ kind: "terrain", land: ["#3a3a40", "#5a5a64", "#8a8a96", "#b8b8c4"], veins: "#8ff7ff", ridges: 0.6, freq: 2.2, atmo: "#8ff7ff", atmoStrength: 0.4 }) },
@@ -237,7 +237,7 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "living", name: "Living World", base: 6, giant: false, faint: [0.55, 0.98], icon: "✿",
+    id: "living", name: "Living World", base: 6, giant: false, faint: [0.55, 0.98], icon: "arch:living",
     blurb: "Worlds where life has covered and changed everything.", atmos: ["O₂-rich", "Bio-haze", "Spore cloud"],
     subtypes: [
       { key: "lumen", name: "Bioluminescent", bonus: 0, blurb: "At night its forests and seas glow blue and green.", look: L({ kind: "terrain", sea: 0.5, deep: "#061a3a", shallow: "#0a5a7a", land: ["#1a4a3a", "#2a6a4a", "#3a8a5a", "#1a3a2a"], glow: "#3affd0", freq: 2.2, clouds: 0.35, atmo: "#5affd8", atmoStrength: 0.9 }) },
@@ -245,14 +245,14 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
   {
-    id: "city", name: "City World", base: 7, giant: false, faint: [0.7, 1.05], icon: "⌗",
+    id: "city", name: "City World", base: 7, giant: false, faint: [0.7, 1.05], icon: "arch:city",
     blurb: "An ecumenopolis: one city covering an entire planet. Nobody answers.", atmos: ["Processed N₂–O₂", "Smog", "Sealed"],
     subtypes: [
       { key: "eccumenopolis", name: "Ecumenopolis", bonus: 0, blurb: "Grey towers to the horizon, lit gold at night.", look: L({ kind: "terrain", sea: 0.15, deep: "#1a2a3a", shallow: "#2a4a5a", land: ["#4a4e58", "#6a6e78", "#8a8e98", "#5a5e68"], lights: "#ffcf6a", ridges: 0.3, freq: 6, clouds: 0.2, atmo: "#c8d0e0", atmoStrength: 0.7 }) },
     ],
   },
   {
-    id: "shattered", name: "Shattered World", base: 6, giant: false, faint: [0.5, 1.0], icon: "✶",
+    id: "shattered", name: "Shattered World", base: 6, giant: false, faint: [0.5, 1.0], icon: "arch:shattered",
     blurb: "Worlds broken apart by tides or impacts, their glowing cores exposed.", atmos: ["None", "Debris haze", "Ionised"],
     subtypes: [
       { key: "broken", name: "Broken Crust", bonus: 0, blurb: "Continent-sized plates drift apart over a glowing core.", look: L({ kind: "terrain", land: ["#2a2630", "#4a4450", "#6a6470", "#8a8490"], cracks: "#ff4a8a", ridges: 1, freq: 1.6 }) },
@@ -276,28 +276,28 @@ export interface Trait {
   icon: string;
 }
 export const TRAITS: Trait[] = [
-  { id: "rings", name: "Ringed", points: 1, anomaly: false, icon: "◯", blurb: "A ring system of ice and dust." },
-  { id: "moons", name: "Moon Court", points: 1, anomaly: false, icon: "●", blurb: "Four or more moons." },
-  { id: "aurora", name: "Auroras", points: 1, anomaly: false, icon: "≈", blurb: "Bright polar auroras from a strong magnetic field." },
-  { id: "supercell", name: "Supercell Storms", points: 1, anomaly: false, icon: "↯", blurb: "Lightning storms visible from orbit." },
-  { id: "diamondrain", name: "Diamond Rain", points: 2, anomaly: false, icon: "◇", blurb: "Carbon in the deep atmosphere crushes into falling diamonds." },
-  { id: "twin", name: "Binary Planet", points: 2, anomaly: false, icon: "⚭", blurb: "Locked in orbit with a moon nearly its own size." },
-  { id: "ruins", name: "Ancient Ruins", points: 4, anomaly: true, icon: "⌂", blurb: "Geometric structures far older than the star's current age." },
-  { id: "lights", name: "City Lights", points: 4, anomaly: true, icon: "✦", blurb: "Something on the night side is still switched on." },
-  { id: "livingocean", name: "Living Ocean", points: 4, anomaly: true, icon: "∿", blurb: "The ocean behaves like a single organism." },
-  { id: "rogue", name: "Rogue Capture", points: 3, anomaly: true, icon: "↺", blurb: "Its orbit shows it was captured from interstellar space." },
-  { id: "hollow", name: "Hollow World", points: 5, anomaly: true, icon: "○", blurb: "Gravity readings say it is far too light to be solid." },
-  { id: "beacon", name: "Beacon Signal", points: 5, anomaly: true, icon: "⊛", blurb: "A repeating signal on a prime-numbered frequency." },
-  { id: "frozen_time", name: "Time-dilated", points: 5, anomaly: true, icon: "⧗", blurb: "Clocks on its surface run measurably slower than they should." },
-  { id: "singing", name: "Resonant Crust", points: 4, anomaly: true, icon: "♪", blurb: "Its crust rings like a bell at a frequency you can hear in the scanner." },
-  { id: "dyson", name: "Dyson Lattice", points: 6, anomaly: true, icon: "⬡", blurb: "A half-built lattice of mirrors encloses the planet's orbit." },
-  { id: "wormhole", name: "Wormhole Mouth", points: 6, anomaly: true, icon: "◎", blurb: "Light bends around a stable throat in high orbit. Something comes through now and then." },
-  { id: "derelict", name: "Derelict Ark", points: 4, anomaly: true, icon: "⛴", blurb: "A colony ship the size of a moon sits silent in orbit." },
-  { id: "fossil", name: "Fossil Sea", points: 3, anomaly: true, icon: "🐚", blurb: "Dry basins full of the shells of creatures that died out a billion years ago." },
-  { id: "monolith", name: "Monolith", points: 5, anomaly: true, icon: "▮", blurb: "A perfectly black slab, exactly 1:4:9, stands on the surface." },
-  { id: "garden", name: "Impossible Garden", points: 4, anomaly: true, icon: "✿", blurb: "Plants grow here in conditions that should kill anything alive." },
-  { id: "mirror", name: "Mirror Twin", points: 5, anomaly: true, icon: "⧉", blurb: "Another planet, identical down to the coastlines, orbits on the far side of the star." },
-  { id: "echo", name: "Signal Echo", points: 3, anomaly: true, icon: "〰", blurb: "Your own scanner ping comes back years late, from a ship that isn't yours." },
+  { id: "rings", name: "Ringed", points: 1, anomaly: false, icon: "trait:rings", blurb: "A ring system of ice and dust." },
+  { id: "moons", name: "Moon Court", points: 1, anomaly: false, icon: "trait:moons", blurb: "Four or more moons." },
+  { id: "aurora", name: "Auroras", points: 1, anomaly: false, icon: "trait:aurora", blurb: "Bright polar auroras from a strong magnetic field." },
+  { id: "supercell", name: "Supercell Storms", points: 1, anomaly: false, icon: "trait:supercell", blurb: "Lightning storms visible from orbit." },
+  { id: "diamondrain", name: "Diamond Rain", points: 2, anomaly: false, icon: "trait:diamondrain", blurb: "Carbon in the deep atmosphere crushes into falling diamonds." },
+  { id: "twin", name: "Binary Planet", points: 2, anomaly: false, icon: "trait:twin", blurb: "Locked in orbit with a moon nearly its own size." },
+  { id: "ruins", name: "Ancient Ruins", points: 4, anomaly: true, icon: "trait:ruins", blurb: "Geometric structures far older than the star's current age." },
+  { id: "lights", name: "City Lights", points: 4, anomaly: true, icon: "trait:lights", blurb: "Something on the night side is still switched on." },
+  { id: "livingocean", name: "Living Ocean", points: 4, anomaly: true, icon: "trait:livingocean", blurb: "The ocean behaves like a single organism." },
+  { id: "rogue", name: "Rogue Capture", points: 3, anomaly: true, icon: "trait:rogue", blurb: "Its orbit shows it was captured from interstellar space." },
+  { id: "hollow", name: "Hollow World", points: 5, anomaly: true, icon: "trait:hollow", blurb: "Gravity readings say it is far too light to be solid." },
+  { id: "beacon", name: "Beacon Signal", points: 5, anomaly: true, icon: "trait:beacon", blurb: "A repeating signal on a prime-numbered frequency." },
+  { id: "frozen_time", name: "Time-dilated", points: 5, anomaly: true, icon: "trait:frozen_time", blurb: "Clocks on its surface run measurably slower than they should." },
+  { id: "singing", name: "Resonant Crust", points: 4, anomaly: true, icon: "trait:singing", blurb: "Its crust rings like a bell at a frequency you can hear in the scanner." },
+  { id: "dyson", name: "Dyson Lattice", points: 6, anomaly: true, icon: "trait:dyson", blurb: "A half-built lattice of mirrors encloses the planet's orbit." },
+  { id: "wormhole", name: "Wormhole Mouth", points: 6, anomaly: true, icon: "trait:wormhole", blurb: "Light bends around a stable throat in high orbit. Something comes through now and then." },
+  { id: "derelict", name: "Derelict Ark", points: 4, anomaly: true, icon: "trait:derelict", blurb: "A colony ship the size of a moon sits silent in orbit." },
+  { id: "fossil", name: "Fossil Sea", points: 3, anomaly: true, icon: "trait:fossil", blurb: "Dry basins full of the shells of creatures that died out a billion years ago." },
+  { id: "monolith", name: "Monolith", points: 5, anomaly: true, icon: "trait:monolith", blurb: "A perfectly black slab, exactly 1:4:9, stands on the surface." },
+  { id: "garden", name: "Impossible Garden", points: 4, anomaly: true, icon: "trait:garden", blurb: "Plants grow here in conditions that should kill anything alive." },
+  { id: "mirror", name: "Mirror Twin", points: 5, anomaly: true, icon: "trait:mirror", blurb: "Another planet, identical down to the coastlines, orbits on the far side of the star." },
+  { id: "echo", name: "Signal Echo", points: 3, anomaly: true, icon: "trait:echo", blurb: "Your own scanner ping comes back years late, from a ship that isn't yours." },
 ];
 export const TRAIT_BY_ID = Object.fromEntries(TRAITS.map((t) => [t.id, t])) as Record<TraitId, Trait>;
 
@@ -415,26 +415,26 @@ export interface Phenomenon {
   blurb: string;
 }
 export const PHENOMENA: Phenomenon[] = [
-  { id: "belt", name: "Asteroid Belt", tier: 0, icon: "∴", blurb: "A broad belt of rubble left over from planet formation." },
-  { id: "debris", name: "Debris Disc", tier: 0, icon: "◍", blurb: "A thin, dusty disc catching the starlight." },
-  { id: "kuiper", name: "Kuiper Glow", tier: 0, icon: "◌", blurb: "A faint halo of icy bodies far beyond the last planet." },
-  { id: "flare", name: "Flare Activity", tier: 0, icon: "✺", blurb: "The star lashes its system with frequent flares." },
-  { id: "comet", name: "Great Comet", tier: 1, icon: "☄", blurb: "A bright comet with a tail millions of kilometres long." },
-  { id: "nebula", name: "Nebula Veil", tier: 1, icon: "☁", blurb: "The system sits inside a glowing cloud of gas." },
-  { id: "trojans", name: "Trojan Swarm", tier: 1, icon: "⁂", blurb: "Thousands of asteroids share a giant planet's orbit." },
-  { id: "proto", name: "Protoplanetary Disc", tier: 2, icon: "◉", blurb: "New planets are still forming in a disc of gas and dust." },
-  { id: "pneb", name: "Planetary Nebula", tier: 2, icon: "❀", blurb: "The glowing shell a dying star threw off." },
-  { id: "cluster", name: "Open Cluster", tier: 2, icon: "✧", blurb: "The system was born in a tight family of sibling stars." },
-  { id: "icefall", name: "Comet Storm", tier: 2, icon: "❄", blurb: "A swarm of comets is falling inward all at once." },
-  { id: "rmoon", name: "Rogue Moon", tier: 2, icon: "◐", blurb: "A moon with no planet, drifting between the orbits." },
-  { id: "lens", name: "Gravitational Lens", tier: 3, icon: "◎", blurb: "Background galaxies are bent into arcs around the system." },
-  { id: "jets", name: "Relativistic Jets", tier: 3, icon: "⇕", blurb: "Twin jets of plasma shoot out from the poles at nearly light speed." },
-  { id: "remnant", name: "Supernova Remnant", tier: 3, icon: "✹", blurb: "The expanding wreckage of the explosion that made this star." },
-  { id: "maser", name: "Cosmic Maser", tier: 3, icon: "≋", blurb: "Water clouds here amplify microwaves into a natural laser." },
-  { id: "wreck", name: "Ancient Wreckage", tier: 3, icon: "⚓", blurb: "Debris from a battle, or an accident, millions of years old." },
-  { id: "runaway", name: "Runaway Star", tier: 3, icon: "➶", blurb: "The whole system is racing through the galaxy at enormous speed." },
-  { id: "dswarm", name: "Dyson Swarm", tier: 4, icon: "⬢", blurb: "Billions of collectors orbit the star, dimming it from outside." },
-  { id: "halo", name: "Halo Ring", tier: 4, icon: "⭘", blurb: "An artificial ring encircles the star, wide enough to hold oceans." },
+  { id: "belt", name: "Asteroid Belt", tier: 0, icon: "phen:belt", blurb: "A broad belt of rubble left over from planet formation." },
+  { id: "debris", name: "Debris Disc", tier: 0, icon: "phen:debris", blurb: "A thin, dusty disc catching the starlight." },
+  { id: "kuiper", name: "Kuiper Glow", tier: 0, icon: "phen:kuiper", blurb: "A faint halo of icy bodies far beyond the last planet." },
+  { id: "flare", name: "Flare Activity", tier: 0, icon: "phen:flare", blurb: "The star lashes its system with frequent flares." },
+  { id: "comet", name: "Great Comet", tier: 1, icon: "phen:comet", blurb: "A bright comet with a tail millions of kilometres long." },
+  { id: "nebula", name: "Nebula Veil", tier: 1, icon: "phen:nebula", blurb: "The system sits inside a glowing cloud of gas." },
+  { id: "trojans", name: "Trojan Swarm", tier: 1, icon: "phen:trojans", blurb: "Thousands of asteroids share a giant planet's orbit." },
+  { id: "proto", name: "Protoplanetary Disc", tier: 2, icon: "phen:proto", blurb: "New planets are still forming in a disc of gas and dust." },
+  { id: "pneb", name: "Planetary Nebula", tier: 2, icon: "phen:pneb", blurb: "The glowing shell a dying star threw off." },
+  { id: "cluster", name: "Open Cluster", tier: 2, icon: "phen:cluster", blurb: "The system was born in a tight family of sibling stars." },
+  { id: "icefall", name: "Comet Storm", tier: 2, icon: "phen:icefall", blurb: "A swarm of comets is falling inward all at once." },
+  { id: "rmoon", name: "Rogue Moon", tier: 2, icon: "phen:rmoon", blurb: "A moon with no planet, drifting between the orbits." },
+  { id: "lens", name: "Gravitational Lens", tier: 3, icon: "phen:lens", blurb: "Background galaxies are bent into arcs around the system." },
+  { id: "jets", name: "Relativistic Jets", tier: 3, icon: "phen:jets", blurb: "Twin jets of plasma shoot out from the poles at nearly light speed." },
+  { id: "remnant", name: "Supernova Remnant", tier: 3, icon: "phen:remnant", blurb: "The expanding wreckage of the explosion that made this star." },
+  { id: "maser", name: "Cosmic Maser", tier: 3, icon: "phen:maser", blurb: "Water clouds here amplify microwaves into a natural laser." },
+  { id: "wreck", name: "Ancient Wreckage", tier: 3, icon: "phen:wreck", blurb: "Debris from a battle, or an accident, millions of years old." },
+  { id: "runaway", name: "Runaway Star", tier: 3, icon: "phen:runaway", blurb: "The whole system is racing through the galaxy at enormous speed." },
+  { id: "dswarm", name: "Dyson Swarm", tier: 4, icon: "phen:dswarm", blurb: "Billions of collectors orbit the star, dimming it from outside." },
+  { id: "halo", name: "Halo Ring", tier: 4, icon: "phen:halo", blurb: "An artificial ring encircles the star, wide enough to hold oceans." },
 ];
 export const PHEN_BY_ID = Object.fromEntries(PHENOMENA.map((p) => [p.id, p])) as Record<string, Phenomenon>;
 
@@ -564,3 +564,32 @@ export const CODEX_BY_ID = Object.fromEntries(CODEX.map((c) => [c.id, c])) as Re
 export function codexName(id: string): string {
   return CODEX_BY_ID[id]?.name ?? id;
 }
+
+// ---------- Strains: every Codex entry comes in 20 natural colour forms ----------
+export interface Strain { id: number; key: string; name: string; rarity: number; weight: number; color: string; fn: ColorFn }
+const S = (name: string, rarity: number, weight: number, color: string, fn: ColorFn) => ({ name, rarity, weight, color, fn });
+export const STRAINS: Strain[] = [
+  S("Classic", 0, 400, "#9fb3c8", (c) => c),
+  S("Azure", 0, 40, "#4ea8ff", chain(hueShift(0.55), saturate(1.1))),
+  S("Crimson", 0, 40, "#ff4a5a", tint("#c0283a", 0.42)),
+  S("Verdant", 0, 40, "#4fd36a", tint("#2f9f4a", 0.42)),
+  S("Amber", 0, 40, "#ffb52e", tint("#e89a2a", 0.45)),
+  S("Ashen", 0, 36, "#9a979e", chain(saturate(0.15), lighten(0.08))),
+  S("Violet", 1, 18, "#9a6bff", tint("#7a4cff", 0.45)),
+  S("Teal", 1, 18, "#2ad1c0", tint("#18a8a0", 0.45)),
+  S("Rose", 1, 18, "#ff8ab8", tint("#ff7aa8", 0.42)),
+  S("Frost", 1, 16, "#cfefff", chain(tint("#bfe8ff", 0.5), lighten(0.2))),
+  S("Ember", 1, 16, "#ff6a2a", chain(tint("#ff5a1a", 0.4), saturate(1.3))),
+  S("Umbral", 2, 7, "#3a2a5a", chain(shade(0.45), tint("#2a1a4a", 0.3))),
+  S("Ivory", 2, 7, "#f4ecd8", chain(saturate(0.35), lighten(0.45))),
+  S("Cobalt", 2, 7, "#2a4aff", chain(tint("#1a3aff", 0.5), saturate(1.4))),
+  S("Jade", 2, 6, "#3fd18a", chain(tint("#1a9a6a", 0.5), saturate(1.2))),
+  S("Inverse", 3, 2.5, "#ff9fe0", hueShift(0.5)),
+  S("Solar", 3, 2.5, "#ffe14a", chain(tint("#ffd030", 0.55), lighten(0.15))),
+  S("Noir", 3, 2, "#202028", chain(saturate(0.05), shade(0.35))),
+  S("Spectral", 4, 0.8, "#c9f7ff", chain(lighten(0.4), tint("#9ff3ff", 0.35))),
+  S("Aurora", 5, 0.25, "#7dffb5", chain(hueShift(0.33), saturate(1.6), lighten(0.1))),
+].map((s, id) => ({ ...s, id, key: s.name.toLowerCase() }));
+export const STRAIN_TOTAL_W = STRAINS.reduce((a, s) => a + s.weight, 0);
+/** Every codex entry with variants has this many forms (entries x strains). */
+export const FORM_COUNT = () => VARIANT_ENTRIES.length * STRAINS.length;

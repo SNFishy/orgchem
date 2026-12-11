@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Ico, Glyph } from "./icons";
 import { CODEX, CODEX_BY_ID, TIERS } from "../gen/catalog";
 import { DAILY, EXPEDITIONS, ITEM_BY_ID, RANK_UNLOCKS, SETS, expeditionSlots, rankOf, rankReward, setProgress, xpStep, MAX_RANK } from "../game/defs";
 import { claimExpedition, claimSet, dailyState, recallExpedition, startExpedition } from "../game/features";
@@ -47,7 +48,7 @@ function Upgrades() {
           return (
             <div key={u.id} className={`up-card ${max ? "max" : ""} ${can ? "can" : ""}`}>
               <div className="up-top">
-                <span className="up-icon">{u.icon}</span>
+                <span className="up-icon"><Ico i={u.icon} size={30} /></span>
                 <div>
                   <div className="up-name">{u.name}</div>
                   <div className="up-lvl">Level {lvl} / {u.costs.length}</div>
@@ -89,7 +90,7 @@ function Expeditions() {
       <p className="muted lead">Send a scout crew to sweep a galaxy while you do other things, even with the game closed. They bring back planets to reveal, with the same variant luck you have now. Slots: {slots}/3 (more at Charter Rank 12 and 25).</p>
       {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
       {slots === 0 ? (
-        <Empty icon="🧭" title="Expeditions open at Charter Rank 3" body={`You're rank ${rank}. Scan, find new entries and claim contracts to earn XP.`} />
+        <Empty icon="g:compass:#5ec8ff" title="Expeditions open at Charter Rank 3" body={`You're rank ${rank}. Scan, find new entries and claim contracts to earn XP.`} />
       ) : (
         <>
           <div className="exp-list">
@@ -98,7 +99,7 @@ function Expeditions() {
               const frac = Math.min(1, (now - e.start) / (e.end - e.start));
               return (
                 <div key={e.id} className={`exp ${done ? "done" : ""}`}>
-                  <div className="exp-ship">🛸</div>
+                  <div className="exp-ship"><Glyph name="ship" size={30} /></div>
                   <div className="grow">
                     <div className="exp-t">{EXPEDITIONS[e.dur].name} · {gals[e.g].name}</div>
                     <Progress value={frac} max={1} />
@@ -245,7 +246,7 @@ export function Goals({ initial, onDaily }: { initial?: string; onDaily: () => v
         <Seg value={tab} onChange={setTab} options={[{ id: "contracts", label: "Contracts" }, { id: "rank", label: "Rank" }, { id: "sets", label: `Sets ${setsDone}/${SETS.length}` }, { id: "achievements", label: `Achievements ${got}/${ACHIEVEMENTS.length}` }]} />
       </div>
       <button className={`daily-banner ${daily.claimable ? "ready" : ""}`} onClick={onDaily}>
-        <span className="db-i">🎁</span>
+        <span className="db-i"><Glyph name="gift" size={26} /></span>
         <span className="grow">
           <b>{daily.claimable ? `Day ${daily.idx + 1} reward is ready` : "Daily reward claimed"}</b>
           <small className="muted">{daily.claimable ? DAILY[daily.idx].label : `Streak ${s.daily.streak} day${s.daily.streak === 1 ? "" : "s"}. Come back tomorrow for ${DAILY[s.daily.streak % 7].label}.`}</small>
@@ -313,7 +314,7 @@ function RankTrack() {
               <span className="rr-n">{n}</span>
               <span className="grow">
                 <b>✦ {fmt(rw.dust)}</b>
-                {Object.entries(rw.items).map(([k, c]) => <span key={k} className="rr-item">{ITEM_BY_ID[k].icon} {c > 1 ? `${c}× ` : ""}{ITEM_BY_ID[k].name}</span>)}
+                {Object.entries(rw.items).map(([k, c]) => <span key={k} className="rr-item"><Ico i={ITEM_BY_ID[k].icon} size={14} /> {c > 1 ? `${c}× ` : ""}{ITEM_BY_ID[k].name}</span>)}
                 {rw.unlock && <span className="rr-unlock">Unlocks {rw.unlock}</span>}
               </span>
               <span className="muted small">{n > 1 ? `${fmt(xpStep(n - 1))} XP` : "Start"}</span>
@@ -352,12 +353,12 @@ function Sets() {
           const ready = n >= x.need && !s.sets[x.id];
           return (
             <div key={x.id} className={`set-card ${s.sets[x.id] ? "done" : ""} ${ready ? "ready" : ""}`}>
-              <div className="set-i">{x.icon}</div>
+              <div className="set-i"><Ico i={x.icon} size={28} /></div>
               <div className="grow">
                 <div className="set-n">{x.name}</div>
                 <div className="muted small">{x.blurb}</div>
                 <Progress value={n} max={x.need} />
-                <div className="row between small"><span className="muted">{Math.min(n, x.need)}/{x.need}</span><span className="muted">✦ {fmt(x.reward.dust)}{x.reward.items ? " + " + Object.entries(x.reward.items).map(([k, c]) => `${c > 1 ? c + "× " : ""}${ITEM_BY_ID[k].icon}`).join(" ") : ""}</span></div>
+                <div className="row between small"><span className="muted">{Math.min(n, x.need)}/{x.need}</span><span className="muted">✦ {fmt(x.reward.dust)}{x.reward.items ? " + " + Object.entries(x.reward.items).map(([k, c]) => `${c > 1 ? c + "× " : ""}${ITEM_BY_ID[k].name}`).join(" ") : ""}</span></div>
               </div>
               {ready && <button className="btn primary sm" onClick={() => claimSet(x.id)}>Claim</button>}
               {s.sets[x.id] && <span className="set-check">✓</span>}
@@ -379,7 +380,7 @@ function Achievements() {
         const pr = a.progress?.(ctx);
         return (
           <div key={a.id} className={`ach ${done ? "done" : ""}`}>
-            <div className="ach-i">{a.icon}</div>
+            <div className="ach-i"><Ico i={a.icon} size={26} /></div>
             <div className="ach-b">
               <div className="ach-n">{a.name}</div>
               <div className="muted small">{a.desc}</div>

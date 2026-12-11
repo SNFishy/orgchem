@@ -147,7 +147,7 @@ function sparkleField(radius: number, seed: number, color = "#fff6d0") {
 }
 
 export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number, opts: { moons?: boolean; detail?: number; traits?: string[]; variant?: number } = {}): PlanetObject {
-  const look = lookFor(p.archetype, p.subtype, p.morph);
+  const look = lookFor(p.archetype, p.subtype, p.morph, p.strain ?? 0);
   const variant = opts.variant ?? 0;
   const metal = (variant & 3) === 1 || (variant & 3) === 2;
   const group = new THREE.Group();

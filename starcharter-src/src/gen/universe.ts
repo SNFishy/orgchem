@@ -2,7 +2,7 @@
 // universe seed and an address, so nothing generated needs to be saved.
 import { Rng, hash32 } from "./rng";
 import {
-  ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
+  ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STRAINS, STRAIN_TOTAL_W, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
   type Archetype, type ArchetypeId, type StarClassId, type Subtype, type Tier, type TraitId,
 } from "./catalog";
 
@@ -82,6 +82,8 @@ export interface PlanetDef {
   morph: string;
   colossal: boolean;
   basePoints: number; // archetype + subtype + star
+  /** natural colour form (see STRAINS), 0 classic */
+  strain?: number;
 }
 
 // ---------- names ----------
@@ -549,6 +551,11 @@ function genPlanets(useed: number, sys: SystemDef): PlanetDef[] {
     const mr = new Rng(hash32(seed, "morph"));
     const morph = mr.weighted(morphsFor(giant ? "gas" : "terrain"), (m) => m.weight * (m.bonus >= 2 ? 1 + 0.25 * g.tier : 1))!;
     const colossal = mr.chance((1 / 600) * (1 + 0.15 * g.tier));
+    // colour form uses its own stream so nothing else about older planets changes
+    const str = new Rng(hash32(seed, "strain"));
+    let sx = str.next() * STRAIN_TOTAL_W * (1 + 0.0 * g.tier);
+    let strain = 0;
+    for (const st of STRAINS) { const w = st.weight * (st.rarity >= 2 ? 1 + 0.2 * g.tier : 1); if ((sx -= w) < 0) { strain = st.id; break; } }
 
     const fr = arch.faint;
     const faint = r.range(fr[0], fr[1]) + (radius < 0.6 ? 0.08 : 0) - (giant ? 0.05 : 0);
@@ -575,6 +582,7 @@ function genPlanets(useed: number, sys: SystemDef): PlanetDef[] {
       atmosphere: r.pick(arch.atmos),
       tilt, rings, moons, traits, faint: colossal ? faint - 0.08 : faint, quality, morph: morph.key, colossal,
       basePoints: arch.base + sub.bonus + star.bonus + morph.bonus + (colossal ? 3 : 0),
+      strain,
     });
   }
   return out;

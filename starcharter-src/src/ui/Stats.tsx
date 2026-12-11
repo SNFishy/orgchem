@@ -1,4 +1,5 @@
 // The statistics centre: everything the game logs, broken down every useful way.
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STARS, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, VARIANTS, VARIANT_ENTRIES } from "../gen/catalog";
 import { INDEX_STEPS, indexCount, indexLuck, luckOf, rankLuck, rankOf, variantChances, ITEM_BY_ID } from "../game/defs";
@@ -349,14 +350,14 @@ export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => v
               <h3>By archetype</h3>
               <HBars rows={ARCHETYPES.filter((a) => st.byArch.has(a.id)).sort((a, b) => st.byArch.get(b.id)!.n - st.byArch.get(a.id)!.n).map((a) => {
                 const x = st.byArch.get(a.id)!;
-                return { label: <>{a.icon} {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG} · best ${TIERS[x.best].name}`, value: x.n, color: "#5ec8ff" };
+                return { label: <><Ico i={a.icon} size={14} /> {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG} · best ${TIERS[x.best].name}`, value: x.n, color: "#5ec8ff" };
               })} />
             </div>
             <div className="card">
               <h3>By star class</h3>
               <HBars rows={STARS.filter((x) => st.byStar.has(x.id)).map((x) => ({ label: x.name, value: st.byStar.get(x.id)!, color: x.color }))} />
               <h3 style={{ marginTop: 18 }}>Traits detected</h3>
-              <HBars rows={TRAITS.filter((t) => st.byTrait.has(t.id)).sort((a, b) => st.byTrait.get(b.id)! - st.byTrait.get(a.id)!).map((t) => ({ label: <>{t.icon} {t.name}</>, value: st.byTrait.get(t.id)!, color: t.anomaly ? "#ff8ad8" : "#8fb8ff", sub: pct(st.byTrait.get(t.id)!, tot, 1) }))} />
+              <HBars rows={TRAITS.filter((t) => st.byTrait.has(t.id)).sort((a, b) => st.byTrait.get(b.id)! - st.byTrait.get(a.id)!).map((t) => ({ label: <><Ico i={t.icon} size={14} /> {t.name}</>, value: st.byTrait.get(t.id)!, color: t.anomaly ? "#ff8ad8" : "#8fb8ff", sub: pct(st.byTrait.get(t.id)!, tot, 1) }))} />
             </div>
           </div>
           <div className="two-col">
@@ -705,7 +706,7 @@ function VariantStats({ s, onInspect }: { s: SaveData; onInspect: (pid: string, 
         <Stat label="Forged" value={fmt(c.forged)} sub={`${fmt(c.infused)} shiny infusions`} />
         <Stat label="Recycled copies" value={fmt(c.recycled)} />
         <Stat label="Caches opened" value={fmt(c.crates)} />
-        <Stat label="Boosts used" value={fmt(c.boostsUsed)} sub={Object.keys(s.boosts).length ? `${Object.keys(s.boosts).map((k) => ITEM_BY_ID[k].icon).join(" ")} active` : undefined} />
+        <Stat label="Boosts used" value={fmt(c.boostsUsed)} sub={Object.keys(s.boosts).length ? `${Object.keys(s.boosts).map((k) => ITEM_BY_ID[k].name).join(", ")} active` : undefined} />
         <Stat label="Trader purchases" value={fmt(c.traderBuys)} />
         <Stat label="Expeditions" value={fmt(c.expeditions)} sub={`${s.expeditions.length} out now`} />
         <Stat label="Autopilot scans" value={fmt(c.autoScans)} />

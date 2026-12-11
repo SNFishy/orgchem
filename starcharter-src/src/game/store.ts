@@ -56,7 +56,11 @@ export interface Toast {
   body?: string;
   tier?: number;
   variant?: number;
+  /** icon ref, see ui/icons Ico */
+  icon?: string;
+  at?: number;
 }
+const BIG = (k: Toast["kind"]) => k === "ach" || k === "mastery" || k === "rank" || k === "variant";
 
 type Listener = () => void;
 class Store {
@@ -66,7 +70,13 @@ class Store {
   readOnly = false;
   savedAt = 0;
   dirty = false;
+  /** the toast on screen (at most one, so they never pile up over the map) */
   toasts: Toast[] = [];
+  /** everything that was announced, newest first: the bell feed */
+  feed: Toast[] = [];
+  unread = 0;
+  private queue: Toast[] = [];
+  private timer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<Listener>();
   toastListeners = new Set<(t: Omit<Toast, "id">) => void>();
   private toastId = 0;
@@ -83,17 +93,36 @@ class Store {
     for (const l of this.listeners) l();
   }
   toast(t: Omit<Toast, "id">) {
-    const id = ++this.toastId;
-    this.toasts = [...this.toasts.slice(-4), { ...t, id }];
-    this.emit(false);
-    setTimeout(() => {
-      this.toasts = this.toasts.filter((x) => x.id !== id);
-      this.emit(false);
-    }, t.kind === "ach" || t.kind === "mastery" || t.kind === "rank" || t.kind === "variant" ? 5600 : 3600);
+    const full = { ...t, id: ++this.toastId, at: Date.now() };
+    this.feed = [full, ...this.feed].slice(0, 120);
+    this.unread++;
+    this.queue.push(full);
     for (const l of this.toastListeners) l(t);
+    this.pump();
+    this.emit(false);
+  }
+  private pump() {
+    if (this.toasts.length || !this.queue.length) return;
+    // a burst (a big scan) collapses: the two most exciting ones show, the rest wait in the feed
+    if (this.queue.length > 3) {
+      const ranked = [...this.queue].sort((a, b) => Number(BIG(b.kind)) - Number(BIG(a.kind)));
+      const keep = ranked.slice(0, 2);
+      const rest = this.queue.length - keep.length;
+      this.queue = [...keep, { id: ++this.toastId, kind: "info", title: `${rest} more update${rest === 1 ? "" : "s"}`, body: "Tap the bell to see everything", icon: "g:bell" }];
+    }
+    const t = this.queue.shift()!;
+    this.toasts = [t];
+    this.timer = setTimeout(() => this.dismiss(t.id), BIG(t.kind) ? 3800 : 2400);
   }
   dismiss(id: number) {
-    this.toasts = this.toasts.filter((x) => x.id !== id);
+    if (!this.toasts.some((x) => x.id === id)) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.toasts = [];
+    this.emit(false);
+    setTimeout(() => { this.pump(); this.emit(false); }, 180);
+  }
+  readFeed() {
+    this.unread = 0;
     this.emit(false);
   }
 }
@@ -407,7 +436,7 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
       if (isNew) {
         s.specimens[cid] = { pid: sysKey(g, si), grade: 0, traits: [], tier: t, at: now, v: 0 };
         dust(newDust(t), "new");
-        store.toast({ kind: "good", title: `New phenomenon: ${PHEN_BY_ID[ph].name}`, body: `${PHEN_BY_ID[ph].icon} ${sys.name}`, tier: t });
+        store.toast({ kind: "good", title: `New phenomenon: ${PHEN_BY_ID[ph].name}`, body: sys.name, icon: PHEN_BY_ID[ph].icon, tier: t });
       }
     }
   }
@@ -814,7 +843,7 @@ export function checkAchievements() {
     if (s.ach[a.id]) continue;
     if (a.test(ctx)) {
       s.ach[a.id] = Date.now();
-      store.toast({ kind: "ach", title: `${a.icon} ${a.name}`, body: a.desc });
+      store.toast({ kind: "ach", title: a.name, body: a.desc, icon: a.icon });
     }
   }
 }

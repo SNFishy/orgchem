@@ -1,5 +1,6 @@
 // The Vault (every copy you hold), the Forge (silver -> gold -> rainbow, plus the Shiny Infuser)
 // and the Variant Index (collection tracks with permanent luck rewards).
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { CODEX_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES } from "../gen/catalog";
 import { getPlanet } from "../gen/universe";
@@ -25,7 +26,7 @@ function Specials({ onInspect }: { onInspect: (pid: string, v?: number, sp?: num
       <div className="filters">
         <Seg value={f} onChange={setF} options={[{ id: "all", label: "All" }, { id: "mut", label: "Mutated" }, { id: "size", label: "Sizes & Void" }, { id: "fe", label: "First editions" }, { id: "mint", label: "Mint" }, { id: "mini", label: "Minis" }]} />
       </div>
-      {!list.length ? <Empty icon="🧬" title="No specials here yet" body="About 1 in 30 finds is mutated. Keep scanning and harvesting." /> : (
+      {!list.length ? <Empty icon="g:dna:#7dffb5" title="No specials here yet" body="About 1 in 30 finds is mutated. Keep scanning and harvesting." /> : (
         <div className="vault-grid">
           {list.map((sp) => {
             const m = mutationOf(sp.mut);
@@ -33,11 +34,11 @@ function Specials({ onInspect }: { onInspect: (pid: string, v?: number, sp?: num
             const [sd, idx] = sp.kind === "mini" ? sp.ref.split("-").map(Number) : [0, 0];
             return (
               <button key={sp.id} className={`vault-card special ${sp.v ? `var vm${sp.v & 3}` : ""} ${sp.v >= 4 ? "shiny" : ""} ${sp.void ? "void" : ""}`} style={{ ["--mc" as string]: m?.color }} onClick={() => p && onInspect(p.id, sp.v, sp.id)}>
-                {sp.shown && <span className="vc-n">🖼️</span>}
+                {sp.shown && <span className="vc-n"><Glyph name="museum" size={12} /></span>}
                 {sp.kind === "mini" ? <MiniArt seed={sd} idx={idx} size={72} v={sp.v} mut={sp.mut} scale={SIZES[sp.size].scale} /> : <Portrait planet={p} size={72} variant={sp.v} mut={sp.mut} />}
                 <div className="vc-name">{specialName(sp)}</div>
                 <div className="vc-foot">
-                  {m && <span className="mut-tag" style={{ ["--mc" as string]: m.color }}>{m.icon} {m.name}</span>}
+                  {m && <span className="mut-tag" style={{ ["--mc" as string]: m.color }}><Ico i={`mut:${m.id}`} size={14} /> {m.name}</span>}
                   {sp.size > 0 && <span className="size-tag">{SIZES[sp.size].name}</span>}
                   {sp.void && <span className="size-tag void">Void</span>}
                   {sp.fe && <span className="size-tag">1st ed.</span>}
@@ -119,7 +120,7 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
         {VARIANTS.map((v) => (byV[v.id] > 0 || v.id < 4) && (
           <span key={v.id} className={`vl-v vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""}`}><i /><b>{fmt(byV[v.id])}</b> {v.name}</span>
         ))}
-        <span className="vl-total"><b>💠 {fmt(s.items.shard ?? 0)}</b> Shine Shards</span>
+        <span className="vl-total"><b><Glyph name="fragment" size={14} color="#9ff3ff" /> {fmt(s.items.shard ?? 0)}</b> Shine Shards</span>
       </div>
       <div className="filters">
         <input className="input search-in" placeholder="Search the vault…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -129,11 +130,11 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
           <option value="count">Most copies</option>
           <option value="name">Name</option>
         </select>
-        <button className="btn sm" onClick={() => setBulk(true)}>♻ Bulk recycle</button>
+        <button className="btn sm" onClick={() => setBulk(true)}><Glyph name="refresh" size={14} /> Bulk recycle</button>
         <span className="muted small">{list.length} stacks</span>
       </div>
       {list.length === 0 ? (
-        <Empty icon="🗄️" title="Your vault is empty" body="Every planet you scan leaves a copy here. Collect five of one kind to forge a Silver." />
+        <Empty icon="g:vault:#9fb3c8" title="Your vault is empty" body="Every planet you scan leaves a copy here. Collect five of one kind to forge a Silver." />
       ) : (
         <div className="vault-grid">
           {shown.map((x) => {
@@ -142,7 +143,7 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
             return (
               <button key={`${x.cid}:${x.v}`} className={`vault-card vm${x.v & 3} ${x.v >= 4 ? "shiny" : ""} ${x.v ? "var" : ""}`} style={{ ["--c" as string]: TIERS[x.tier].color }} onClick={() => setOpen(x)}>
                 <span className="vc-n">×{x.n}</span>
-                {fc.ok && <span className="vc-forge" title="Ready to forge">⚒</span>}
+                {fc.ok && <span className="vc-forge" title="Ready to forge"><Glyph name="hammer" size={12} /></span>}
                 <StackArt cid={x.cid} v={x.v} size={76} />
                 <div className="vc-name">{e.name}</div>
                 <div className="vc-foot"><TierBadge tier={x.tier} small />{x.v > 0 && <VariantTag v={x.v} small />}</div>
@@ -201,7 +202,7 @@ function StackModal({ st, onClose, onInspect }: { st: Stack; onClose: () => void
           {!fc.rankOk && <div className="muted small">The Rainbow press opens at Charter Rank 8.</div>}
           <Progress value={Math.min(n, fc.need)} max={fc.need} />
           <div className="row gap wrap">
-            <button className="btn primary" disabled={!fc.ok} onClick={() => doForge(1)}>⚒ Forge {VARIANTS[fc.to].name}</button>
+            <button className="btn primary" disabled={!fc.ok} onClick={() => doForge(1)}><Glyph name="hammer" size={16} /> Forge {VARIANTS[fc.to].name}</button>
             {fc.ok && Math.floor(n / fc.need) > 1 && <button className="btn" onClick={() => doForge(Math.floor(n / fc.need))}>Forge all ({Math.floor(n / fc.need)})</button>}
           </div>
         </div>
@@ -209,20 +210,20 @@ function StackModal({ st, onClose, onInspect }: { st: Stack; onClose: () => void
       {st.v < 4 && (
         <div className="forge-box infuse">
           <div className="fb-recipe">
-            <span className="fb-in"><b>1×</b> <VariantTag v={st.v} /> {st.v === 0 && "Normal"} + <b>{ic.shards}</b> 💠</span>
+            <span className="fb-in"><b>1×</b> <VariantTag v={st.v} /> {st.v === 0 && "Normal"} + <b>{ic.shards}</b> <Glyph name="fragment" size={13} color="#9ff3ff" /></span>
             <span className="fb-arrow">⟶</span>
             <span className="fb-out"><VariantTag v={st.v + 4} /></span>
-            <span className="muted small">+ ✦ {fmt(ic.cost)} · you have {s.items.shard ?? 0} 💠</span>
+            <span className="muted small">+ ✦ {fmt(ic.cost)} · you have {s.items.shard ?? 0} <Glyph name="fragment" size={13} color="#9ff3ff" /></span>
           </div>
-          <button className="btn shiny-btn" disabled={!ic.ok} onClick={() => { if (infuse(st.cid, st.v)) { sfx.variant(st.v + 4); setFlash((x) => x + 1); } }}>✨ Infuse Shiny</button>
+          <button className="btn shiny-btn" disabled={!ic.ok} onClick={() => { if (infuse(st.cid, st.v)) { sfx.variant(st.v + 4); setFlash((x) => x + 1); } }}><Glyph name="sparkle" size={16} /> Infuse Shiny</button>
         </div>
       )}
       <div className="forge-box recycle">
         <div className="row gap wrap">
           <span>Recycle</span>
           <input className="input sm num" type="number" min={1} max={n} value={rn} onChange={(ev) => setRn(Math.max(1, Math.min(n, Number(ev.target.value) || 1)))} />
-          <span className="muted small">for ✦ {fmt(value * Math.min(rn, n))}{st.v >= 4 ? ` and ${rn * 2} 💠` : ""}</span>
-          <button className="btn sm danger" disabled={n < 1} onClick={() => { recycle(st.cid, st.v, rn); sfx.coin(); if (n - rn <= 0) onClose(); }}>♻ Recycle</button>
+          <span className="muted small">for ✦ {fmt(value * Math.min(rn, n))}{st.v >= 4 ? ` and ${rn * 2} Shine Shards` : ""}</span>
+          <button className="btn sm danger" disabled={n < 1} onClick={() => { recycle(st.cid, st.v, rn); sfx.coin(); if (n - rn <= 0) onClose(); }}><Glyph name="refresh" size={14} /> Recycle</button>
         </div>
       </div>
     </Modal>
@@ -264,7 +265,7 @@ function Forge() {
   return (
     <>
       <div className="forge-hero">
-        <div className="fh-anvil">⚒</div>
+        <div className="fh-anvil"><Glyph name="hammer" size={34} /></div>
         <div>
           <h2>The Forge</h2>
           <p className="muted">Five Normal copies of an entry make a <b className="vtext vm1">Silver</b>. Five Silvers make a <b className="vtext vm2">Gold</b>. Four Golds make a <b className="vtext vm3">Rainbow</b> (from Charter Rank 8). Shine Shards in the Shiny Infuser make any copy <b className="vtext shiny">Shiny</b>, and Shiny copies forge up the same way.</p>
@@ -272,12 +273,12 @@ function Forge() {
             <span className="rc"><VariantTag v={0} />Normal ×5 → <VariantTag v={1} /></span>
             <span className="rc"><VariantTag v={1} />×5 → <VariantTag v={2} /></span>
             <span className="rc"><VariantTag v={2} />×4 → <VariantTag v={3} /></span>
-            <span className="rc">any + 💠 → <VariantTag v={4} /></span>
+            <span className="rc">any + <Glyph name="fragment" size={13} color="#9ff3ff" /> → <VariantTag v={4} /></span>
           </div>
         </div>
       </div>
       <h3>Ready to forge ({ready.length})</h3>
-      {ready.length === 0 ? <Empty icon="⚒" title="Nothing is ready yet" body="Keep scanning: every find adds a copy to your vault. Your auto-recycle setting keeps a few Normal copies of each entry." /> : (
+      {ready.length === 0 ? <Empty icon="g:hammer:#c0a060" title="Nothing is ready yet" body="Keep scanning: every find adds a copy to your vault. Your auto-recycle setting keeps a few Normal copies of each entry." /> : (
         <div className="forge-list">
           {ready.slice(0, 60).map((x) => {
             const fc = canForge(s, x.cid, x.v);

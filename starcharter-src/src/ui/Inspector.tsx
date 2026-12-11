@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Ico, Glyph } from "./icons";
 import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANTS, morphOf } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
 import { gearOf, maskTraits, setWorldMeta, sysKey, useGame } from "../game/store";
@@ -46,7 +47,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
       <div className="insp-grid">
         <div className={`insp-view vm${v & 3} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: glow }}>
           <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} mut={mut} scale={sp && sp.v === v ? SIZES[sp.size].scale : 1} />
-          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{mutationOf(sp.mut)?.icon} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
+          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{sp.mut ? <Ico i={`mut:${sp.mut}`} size={18} /> : null} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
           <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
           {ownedMask > 1 && (
             <div className="insp-variants">

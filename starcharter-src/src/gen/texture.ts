@@ -2,7 +2,7 @@
 // lit-sphere portraits for cards. Pure functions so they can run in a worker or in tests.
 import { Noise3 } from "./noise";
 import { Rng, hash32 } from "./rng";
-import { ARCH_BY_ID, morphOf, type Look, type ArchetypeId } from "./catalog";
+import { ARCH_BY_ID, STRAINS, morphOf, recolor, type Look, type ArchetypeId } from "./catalog";
 import { mutationOf } from "./collect";
 
 export interface TexRequest {
@@ -15,6 +15,8 @@ export interface TexRequest {
   aurora?: boolean;
   /** mutation id (1..50), 0 none */
   mut?: number;
+  /** colour form (STRAINS) */
+  strain?: number;
   w: number;
   h: number;
 }
@@ -55,13 +57,14 @@ function hsl2rgb(h: number, s: number, l: number): RGB {
 }
 
 const lookCache = new Map<string, Look>();
-export function lookFor(archetype: ArchetypeId, subtype: string, morph = "pristine"): Look {
-  const key = `${archetype}.${subtype}.${morph}`;
+export function lookFor(archetype: ArchetypeId, subtype: string, morph = "pristine", strain = 0): Look {
+  const key = `${archetype}.${subtype}.${morph}.${strain}`;
   let l = lookCache.get(key);
   if (!l) {
     const a = ARCH_BY_ID[archetype];
     const base = (a.subtypes.find((s) => s.key === subtype) ?? a.subtypes[0]).look;
     l = morphOf(a.giant ? "gas" : "terrain", morph).apply(base);
+    if (strain) l = recolor(l, STRAINS[strain]?.fn ?? ((c) => c));
     lookCache.set(key, l);
   }
   return l;
@@ -72,7 +75,7 @@ const GOLD: RGB[] = [[70, 38, 6], [168, 108, 18], [242, 194, 64], [255, 244, 180
 
 export function generateTextures(req: TexRequest): TexResult {
   const { w, h } = req;
-  const look = lookFor(req.archetype, req.subtype, req.morph);
+  const look = lookFor(req.archetype, req.subtype, req.morph, req.strain ?? 0);
   const mat = (req.variant ?? 0) & 3;
   const shiny = (req.variant ?? 0) >= 4;
   const noise = new Noise3(hash32(req.seed, "surface"));

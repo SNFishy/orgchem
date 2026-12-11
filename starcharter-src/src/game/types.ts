@@ -114,6 +114,8 @@ export interface Special {
   size: number;
   void?: 1;
   fe?: 1;
+  /** colour form of a planet special */
+  st?: number;
   mint?: 1;
   grade?: number;
   at: number;
@@ -124,6 +126,9 @@ export interface Special {
 export interface Plot {
   seed: number;
   mutated: boolean;
+  /** variant and mutation of the planted seed (passed on to the mini) */
+  v?: number;
+  mut?: number;
   start: number;
   end: number;
   watered: boolean;
@@ -133,8 +138,16 @@ export interface CollectState {
   mutsSeen: Record<number, number>;
   specials: Special[];
   nextSpecial: number;
+  /** legacy seed bags, moved into sbag on load */
   seeds: Record<number, number>;
   mseeds: Record<number, number>;
+  /** seeds held, keyed "seedId:variant:mutation" */
+  sbag: Record<string, number>;
+  /** every variant x mutation combo ever owned. "p:<codexId>" -> (strain*8+v)*M+mut, "s:<seed>" and "m:<seed>-<idx>" -> v*M+mut (M = mutations+1) */
+  combos: Record<string, number[]>;
+  combosInit?: number;
+  /** museum hall tiers already announced, per galaxy */
+  hallTier: Record<number, number>;
   plots: (Plot | null)[];
   /** seed id -> 32 words of bits for its 1000 minis */
   minis: Record<number, number[]>;
