@@ -66,7 +66,7 @@ export function MutationStats() {
     const c: Record<string, number> = {};
     for (const f of s.log) if (f[9] != null && f[9] >= 0) { const k = SOURCE_NAMES[f[8]] ?? "Forge"; c[k] = (c[k] ?? 0) + 1; }
     return Object.entries(c).sort((a, b) => b[1] - a[1]);
-  }, [s.log.length, store.rev]);
+  }, [s.log.length, s.counters.crystals]);
   const rows = [...MUTATIONS].sort((a, b) =>
     sort === "count" ? (s.x.mut[b.id] ?? 0) - (s.x.mut[a.id] ?? 0) :
     sort === "first" ? (s.x.mutFirst[a.id] ?? Infinity) - (s.x.mutFirst[b.id] ?? Infinity) :

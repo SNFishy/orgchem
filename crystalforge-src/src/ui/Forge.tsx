@@ -16,10 +16,10 @@ import { Modal, Seg, Thumb, TierBadge, VariantTag, carats, fmt, odds, useNow, co
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
-import { MutTag } from "./xcommon";
+import { CardTags, MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
-import { HabitIcon, Icon } from "./icons";
+import { HabitIcon, Icon, MutIcon } from "./icons";
 const Recipes = lazy(() => import("./Codex").then((m) => ({ default: m.Recipes })));
 import { Radar } from "./CodexExtras";
 
@@ -486,7 +486,9 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
   const td = crystal(top.id);
   return (
     <Modal onClose={onClose} wide={res.finds.length > 1} title={res.finds.length > 1 ? `${res.finds.length} crystals` : "Your crystal"}>
-      <div className="reveal-hero">
+      <div className={`reveal-hero rt${td.tier} ${top.outcome === 0 ? "is-new" : ""}`} style={{ ["--tc" as string]: TIERS[td.tier].color }}>
+        <span className="rv-burst" aria-hidden="true">{td.tier >= 3 && Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 25.7}deg`, ["--d" as string]: `${(i % 4) * 60}ms` }} />)}</span>
+        {top.outcome === 0 && <span className="rv-stamp">New!</span>}
         <Viewer id={top.id} variant={top.variant} salt={top.salt} clarity={top.clarity} quality={quality} mut={top.mut} />
         <div>
           <div className="row gap-s wrap">
@@ -510,17 +512,26 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
           </div>
         </div>
       </div>
+      {muts > 0 && (
+        <div className="mut-banner">
+          <MutIcon mut={res.finds.find((f) => f.mut >= 0)?.mut ?? 0} size={20} />
+          <div className="grow">
+            <b>{muts === 1 ? "A mutation!" : `${muts} mutations!`}</b>
+            <div className="small muted">Mutated crystals are kept separately in your Inventory, under Mutated. Every kind you find is listed in the Codex.</div>
+          </div>
+          <button className="btn sm" onClick={() => { onClose(); ui.nav("vault", "mutated"); }}>See them</button>
+        </div>
+      )}
       {res.finds.length > 1 && (
         <div className="reveal-grid" style={{ marginTop: 16 }}>
           {sorted.map((f, i) => {
             const d = crystal(f.id);
             return (
               <button key={i} className="ccard rcard" style={{ animationDelay: `${Math.min(i, 30) * 25}ms` }} onClick={() => ui.inspect(f.id, f.variant)}>
-                {f.variant > 0 && <span className="cc-corner"><VariantTag v={f.variant} /></span>}
-                {f.mut >= 0 && <span className="cc-corner left"><MutTag mut={f.mut} /></span>}
                 <Thumb id={f.id} variant={f.variant} salt={f.salt} size={110} mut={f.mut} />
                 <span className="cc-name">{d.name}</span>
                 <span className="cc-meta"><TierBadge tier={d.tier} />{outcomeLabel(f.outcome) && <span className={f.outcome === 3 ? "tiny faint" : "new-tag"}>{outcomeLabel(f.outcome)}</span>}</span>
+                <CardTags id={f.id} v={f.variant} mut={f.mut} />
               </button>
             );
           })}

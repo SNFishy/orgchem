@@ -18,6 +18,8 @@ const GLYPHS: Record<string, ReactNode> = {
   "heart-o": S("M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z", 1.6),
   check: S("M5 12.5 10 17 19 7", 2.2),
   close: S("M6 6l12 12M18 6 6 18", 2.2),
+  expand: S("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", 2),
+  shrink: S("M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5", 2),
   "arrow-left": S("M19 12H5M11 6l-6 6 6 6", 2),
   "arrow-right": S("M5 12h14M13 6l6 6-6 6", 2),
   "chev-left": S("M15 5l-7 7 7 7", 2),

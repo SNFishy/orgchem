@@ -44,26 +44,44 @@ export function CloudPrompt() {
   );
 }
 
-export function CloudCard() {
-  const st = useCloudState();
+/** Email and password sign-in that starts cloud sync. */
+export function CloudSignIn({ onDone, create = true }: { onDone?: () => void; create?: boolean }) {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [on, setOn] = useState(cloudWanted());
-  useEffect(() => { if (onlineConfigured() && hasStoredSession()) void startCloud().then(() => pullCheck()); }, []);
-  if (!onlineConfigured()) return null;
   const go = async (auth: Parameters<typeof signInAccount>[0]) => {
     setBusy(true); setErr(""); setNote("");
     try {
       const r = await signInAccount(auth);
       if (r === "confirm") setNote("Account created. Confirm it from your email, then sign in here.");
-      else { await startCloud(); await pullCheck(); }
+      else { await startCloud(); await pullCheck(); onDone?.(); }
     } catch (e) { setErr((e as Error).message); }
     setBusy(false);
   };
   const ok = email.includes("@") && pw.length >= 6;
+  return (
+    <>
+      <div className="col gap-s">
+        <input className="input" type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="input" type="password" autoComplete="current-password" placeholder="Password (6+ characters)" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok && go({ email: email.trim(), password: pw, create: false })} />
+        <div className="row gap-s wrap">
+          <button className="btn sm primary" disabled={busy || !ok} onClick={() => go({ email: email.trim(), password: pw, create: false })}>{busy ? "Working…" : "Sign in"}</button>
+          {create && <button className="btn sm" disabled={busy || !ok} onClick={() => go({ email: email.trim(), password: pw, create: true })}>Create account</button>}
+        </div>
+      </div>
+      {note && <p className="small muted">{note}</p>}
+      {err && <p className="small" style={{ color: "var(--danger)" }}>{err}</p>}
+    </>
+  );
+}
+
+export function CloudCard() {
+  const st = useCloudState();
+  const [on, setOn] = useState(cloudWanted());
+  useEffect(() => { if (onlineConfigured() && hasStoredSession()) void startCloud().then(() => pullCheck()); }, []);
+  if (!onlineConfigured()) return null;
   const signedIn = !!st.email;
   return (
     <section className="card cloud-card">
@@ -84,18 +102,11 @@ export function CloudCard() {
       ) : (
         <>
           <p className="small muted" style={{ marginTop: 0 }}>Sign in to keep your progress on every device automatically, with no backups to manage. It's the same account as the other games on this site.</p>
-          <div className="col gap-s">
-            <input className="input" type="email" autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input className="input" type="password" autoComplete="current-password" placeholder="Password (6+ characters)" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ok && go({ email: email.trim(), password: pw, create: false })} />
-            <div className="row gap-s wrap">
-              <button className="btn sm primary" disabled={busy || !ok} onClick={() => go({ email: email.trim(), password: pw, create: false })}>{busy ? "Working…" : "Sign in"}</button>
-              <button className="btn sm" disabled={busy || !ok} onClick={() => go({ email: email.trim(), password: pw, create: true })}>Create account</button>
-            </div>
-          </div>
-          {note && <p className="small muted">{note}</p>}
-          {err && <p className="small" style={{ color: "var(--danger)" }}>{err}</p>}
+          <CloudSignIn />
         </>
       )}
     </section>
   );
 }
+
+export default CloudSignIn;
