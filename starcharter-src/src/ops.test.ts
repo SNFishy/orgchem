@@ -48,7 +48,7 @@ describe("frontier operations", () => {
 });
 
 import "fake-indexeddb/auto";
-import { profileRow, skyKey } from "./net/online";
+import { profileRow, skyKey, syncDecision } from "./net/online";
 import { newSave } from "./game/store";
 describe("online play", () => {
   it("builds a public profile row from a save", () => {
@@ -62,5 +62,16 @@ describe("online play", () => {
   it("shares sky event keys per window and type", () => {
     expect(skyKey("nova", 0)).toBe("0:nova");
     expect(skyKey("nova", 3 * 3600_000 + 5)).toBe("1:nova");
+  });
+});
+
+describe("automatic sync between devices", () => {
+  it("uploads, downloads or asks", () => {
+    expect(syncDecision(null, 0, 5000, false)).toBe("push"); // nothing in the cloud yet
+    expect(syncDecision(1000, 1000, 1000, false)).toBe("none"); // nothing changed anywhere
+    expect(syncDecision(1000, 1000, 90_000, false)).toBe("push"); // played here
+    expect(syncDecision(90_000, 1000, 1000, false)).toBe("pull"); // played on another device
+    expect(syncDecision(90_000, 0, 50_000, true)).toBe("pull"); // brand new device
+    expect(syncDecision(90_000, 1000, 50_000, false)).toBe("ask"); // played on both
   });
 });

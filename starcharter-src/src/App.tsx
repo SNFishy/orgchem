@@ -22,7 +22,7 @@ import { backupDue, downloadSave, snoozeBackup } from "./game/persist";
 import { labRequests } from "./game/potions";
 import { dayKey } from "./game/economy";
 import * as ops from "./game/ops";
-import { initOnline, netStatus, onNet } from "./net/online";
+import { cloudSafe, initOnline, netStatus, onNet } from "./net/online";
 
 // Pages load on demand, so the first visit only downloads the map.
 const Atlas = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.Atlas })));
@@ -199,11 +199,12 @@ function Game() {
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
       <DetailHost renderCodex={(cid, close) => <EntryModal id={cid} onClose={close} onInspect={(pid, v) => { close(); onInspect(pid, v); }} onHunt={(id) => { close(); setHuntFor(id); nav("market", "leads"); }} />} />
       </Suspense>
-      {backupDue(s) && (
+      {backupDue(s) && !cloudSafe() && (
         <div className="backup-nudge" role="status">
           <Glyph name="shield" size={18} />
-          <span className="grow small">Back up your universe. It lives only in this browser, so a backup keeps it safe if browser data is cleared.</span>
-          <button className="btn sm primary" onClick={() => downloadSave()}>Download</button>
+          <span className="grow small">{netStatus().user ? "Back up your universe. Cloud sync hasn't finished lately, so a download keeps it safe." : "Sign in on the Online page and your universe saves to every device by itself. Or download a backup."}</span>
+          {!netStatus().user && <button className="btn sm primary" onClick={() => nav("online", "account")}>Sign in</button>}
+          <button className={`btn sm ${netStatus().user ? "primary" : ""}`} onClick={() => downloadSave()}>Download</button>
           <button className="btn sm ghost" onClick={() => snoozeBackup()}>Later</button>
         </div>
       )}

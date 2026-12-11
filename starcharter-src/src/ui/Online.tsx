@@ -63,7 +63,7 @@ function ConflictBanner() {
   return (
     <div className="net-banner">
       <Glyph name="refresh" size={22} />
-      <div className="grow"><b>Your cloud save is newer than this device</b>
+      <div className="grow"><b>This device and another one were both played</b>
         <span className="muted small">Cloud: {c.name}, rank {c.rank}, {c.codex} codex entries, saved {ago(c.t)}. This device: {s.name}, saved {ago(s.updated)}.</span></div>
       <div className="row gap-s wrap">
         <button className="btn primary sm" onClick={() => void useCloud()}>Use cloud save</button>
@@ -98,7 +98,7 @@ function Account() {
       <div className="card">
         <h3 style={{ marginTop: 0 }}>What you get</h3>
         <ul className="net-list">
-          <li><Glyph name="refresh" size={16} /> Cloud save: carry on from any device</li>
+          <li><Glyph name="refresh" size={16} /> Automatic cloud save: play on any device, no backups needed</li>
           <li><Glyph name="trophy" size={16} /> Leaderboards for rank, codex, cards and sky events</li>
           <li><Glyph name="target" size={16} /> Race real captains in the weekly rival race</li>
           <li><Glyph name="hole" size={16} /> Real players on the wormhole board</li>
@@ -123,7 +123,7 @@ function Account() {
       </div>
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Cloud save</h3>
-        <p className="muted small">Your save for slot {s.slot + 1} is copied to the cloud every minute while you play, and when you close the game.</p>
+        <p className="muted small">Automatic. Changes upload about every 20 seconds and when you close the game. When you open the game on another device, it picks up your newest progress by itself. It only asks if both devices were played without syncing.</p>
         <div className="kv"><span>Cloud copy</span><b>{net.cloud ? `${net.cloud.name}, rank ${net.cloud.rank}, ${net.cloud.codex} codex` : "None yet"}</b></div>
         <div className="kv"><span>Last upload</span><b>{net.lastPush ? ago(net.lastPush) : net.cloud ? ago(net.cloud.t) : "Never"}</b></div>
         <div className="row gap-s wrap" style={{ marginTop: 12 }}>

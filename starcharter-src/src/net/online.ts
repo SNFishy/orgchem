@@ -56,9 +56,21 @@ export async function initOnline() {
     if (data.session?.user) await afterSignIn(data.session.user);
     c.auth.onAuthStateChange((_e, sess) => { if (!sess?.user && status.user) set({ user: null, me: null, state: "off", msg: "Signed out" }); });
   } catch (e) { fail(e); }
-  // keep the cloud copy and your public profile fresh while you play
-  setInterval(() => { if (status.user && status.tables && !status.conflict && !store.readOnly) void pushAll(); }, 60_000);
-  addEventListener("pagehide", () => { if (status.user && status.tables && !status.conflict) void pushSave(); });
+  // keep the cloud copy fresh while you play: upload changes every 20 s, and look for
+  // progress from other devices whenever you come back to this one
+  let slot = store.save?.slot;
+  let ticks = 0;
+  setInterval(() => {
+    if (!status.user || !status.tables || status.conflict || store.readOnly || document.hidden) return;
+    if (store.save.slot !== slot) { slot = store.save.slot; void checkCloud(); return; }
+    void pushIfChanged();
+    if (++ticks % 3 === 0 && status.me) void publish();
+    if (ticks % 6 === 0) void settleTrades();
+  }, 20_000);
+  const back = () => { if (!document.hidden && status.user && status.tables && !status.conflict) void checkCloud(); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { if (status.user && status.tables && !status.conflict) void pushIfChanged(); } else back(); });
+  addEventListener("focus", back);
+  addEventListener("pagehide", () => { if (status.user && status.tables && !status.conflict) void pushIfChanged(); });
 }
 
 export async function signIn(email: string, password: string, create = false) {
@@ -88,44 +100,79 @@ async function afterSignIn(user: User) {
 }
 
 // ---------------------------------------------------------------- cloud saves
-/** Look at the cloud copy of this slot. If it is newer than this device, ask before using it. */
-export async function checkCloud() {
-  const c = await sb();
-  const s = store.save;
-  const r = await c.from("sc_saves").select("slot,code,name,rank,codex,t,updated_at").eq("slot", s.slot).maybeSingle();
-  if (r.error) { fail(r.error); return; }
-  const cloud = (r.data as CloudSave) ?? null;
-  set({ cloud });
-  if (!cloud) { await pushSave(); return; }
-  const local = s.updated || 0;
-  // the cloud copy is clearly ahead of this device (played somewhere else): don't overwrite it
-  if (cloud.t > local + 60_000) set({ conflict: cloud });
-  else await pushSave();
+// Sync works without any buttons. Each device remembers which cloud copy it last matched ("mark").
+// - cloud unchanged since then, this device changed: upload.
+// - cloud changed (played on another device), this device didn't: download it automatically.
+// - both changed: the only case that asks, so nothing is ever overwritten silently.
+const markKey = (slot: number) => `sc-sync:${status.user?.id ?? ""}:${slot}`;
+const getMark = (slot: number) => Number(localStorage.getItem(markKey(slot)) || 0);
+const setMark = (slot: number, t: number) => localStorage.setItem(markKey(slot), String(t));
+const isFresh = (s: SaveData) => s.playMs < 3 * 60_000 && codexCount(s) < 3;
+/** What to do with this slot. Pure, so it can be tested. */
+export function syncDecision(cloudT: number | null, mark: number, local: number, fresh: boolean): "push" | "pull" | "ask" | "none" {
+  if (cloudT === null) return "push";
+  if (cloudT <= mark + 1000) return local > mark + 1000 ? "push" : "none";
+  // the cloud copy moved on since this device last synced
+  return local <= mark + 1000 || fresh ? "pull" : "ask";
 }
+let checking = false;
+export async function checkCloud() {
+  if (!status.user || checking || store.readOnly) return;
+  checking = true;
+  try {
+    const c = await sb();
+    const s = store.save;
+    const r = await c.from("sc_saves").select("slot,code,name,rank,codex,t,updated_at").eq("slot", s.slot).maybeSingle();
+    if (r.error) { fail(r.error); return; }
+    const cloud = (r.data as CloudSave) ?? null;
+    set({ cloud });
+    const mark = getMark(s.slot);
+    const local = s.updated || 0;
+    const d = syncDecision(cloud?.t ?? null, mark, local, isFresh(s));
+    if (d === "push") await pushSave();
+    else if (d === "pull") await pullCloud(cloud!, true);
+    else if (d === "ask") set({ conflict: cloud });
+  } finally { checking = false; }
+}
+async function pullCloud(cl: CloudSave, auto: boolean) {
+  const p = parseImport(cl.code);
+  await applyImport(p); // keeps a backup of this device's save first
+  setMark(store.save.slot, store.save.updated || Date.now());
+  set({ conflict: null, cloud: cl });
+  store.toast({ kind: "good", title: auto ? "Synced from your other device" : "Loaded your cloud save", body: `${p.name} · ${p.codex} codex entries`, icon: "g:refresh" });
+}
+let pushing = false;
 export async function pushSave() {
-  if (!status.user || status.conflict) return;
+  if (!status.user || status.conflict || pushing || store.readOnly) return;
+  pushing = true;
+  try {
+    const s = store.save;
+    if (!s.updated) s.updated = Date.now();
+    const row = { user_id: status.user.id, slot: s.slot, code: exportText(s), name: s.name, rank: rankOf(s.xp).rank, codex: codexCount(s), t: s.updated };
+    const c = await sb();
+    const { error } = await c.from("sc_saves").upsert(row, { onConflict: "user_id,slot" });
+    if (error) { fail(error); return; }
+    setMark(s.slot, row.t);
+    set({ cloud: { ...row, updated_at: new Date().toISOString() }, lastPush: Date.now() });
+  } finally { pushing = false; }
+}
+/** Upload only if this device has changes the cloud doesn't. */
+async function pushIfChanged() {
   const s = store.save;
-  s.updated = Date.now();
-  const row = { user_id: status.user.id, slot: s.slot, code: exportText(s), name: s.name, rank: rankOf(s.xp).rank, codex: codexCount(s), t: s.updated };
-  const c = await sb();
-  const { error } = await c.from("sc_saves").upsert(row, { onConflict: "user_id,slot" });
-  if (error) { fail(error); return; }
-  set({ cloud: { ...row, updated_at: new Date().toISOString() }, lastPush: Date.now() });
+  if ((s.updated || 0) > getMark(s.slot) + 1000) await pushSave();
 }
 /** Replace this device's save with the cloud one (a backup of this device's save is kept first). */
 export async function useCloud() {
   const cl = status.conflict ?? status.cloud;
-  if (!cl) return;
-  const p = parseImport(cl.code);
-  await applyImport(p);
-  set({ conflict: null });
-  store.toast({ kind: "good", title: "Loaded your cloud save", body: `${p.name} · ${p.codex} codex entries` });
+  if (cl) await pullCloud(cl, false);
 }
 export async function keepLocal() {
   set({ conflict: null });
   await pushSave();
   store.toast({ kind: "info", title: "Kept this device's save", body: "It's now the cloud copy too" });
 }
+/** True when this save is safely in the cloud, so the "download a backup" reminder can rest. */
+export const cloudSafe = () => !!status.user && !!status.tables && Date.now() - (status.lastPush || status.cloud?.t || 0) < 2 * 86400_000;
 
 // ---------------------------------------------------------------- public profile
 export function profileRow(s: SaveData, name: string) {
@@ -153,7 +200,7 @@ export async function publish(name?: string) {
   set({ me: data as Player, state: "ok", msg: "Online" });
   return true;
 }
-async function pushAll() { await pushSave(); if (status.me) await publish(); await settleTrades(); }
+async function pushAll() { await pushIfChanged(); if (status.me) await publish(); await settleTrades(); }
 export async function syncNow() { set({ state: "busy", msg: "Syncing…" }); await pushAll(); if (status.state === "busy") set({ state: "ok", msg: "Online" }); }
 
 // ---------------------------------------------------------------- boards
