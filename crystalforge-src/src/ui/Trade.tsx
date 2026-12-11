@@ -1,9 +1,9 @@
 // Customers who place orders, and the trading post that swaps spare copies for missing crystals.
 import { useMemo, useState } from "react";
 import { MINERALS, PER_MINERAL, TIERS, VARIANTS, crystal } from "../gen/catalog";
-import { REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
+import { MUTATIONS, REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
 import {
-  buySeedWithTokens, buyWithTokens, canServe, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
+  TRADE_MUT_CHANCE, TRADE_MUT_PRICE, buySeedWithTokens, buyWithTokens, canServe, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
 } from "../game/extras";
 import { ITEM_BY_ID } from "../game/defs";
 import { store, useGame } from "../game/store";
@@ -69,6 +69,7 @@ export function Customers() {
 export function TradingPost() {
   const s = useGame();
   const [mineral, setMineral] = useState<number | null>(null);
+  const [sure, setSure] = useState(false);
   // keep 1 of each by default, like Inventory's Melt spares: the forge already melts Normal copies above the keep
   // limit as they're grown, so counting from that limit left nothing to trade
   const [keep, setKeep] = useState(1);
@@ -108,15 +109,29 @@ export function TradingPost() {
           </select>
         </div>
         {mineral === null ? <p className="small muted">Pick a mineral to see every crystal of it you're still missing, and what each costs. Prices: {TIERS.map((t, i) => `${t.name} ${TOKEN_OUT[i]}`).join(", ")}.</p> : (
+          <>
+          <label className="row gap-s small" style={{ margin: "0 0 10px" }}>
+            <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+            <span><b>Guarantee a mutation</b> <span className="muted">· costs {TRADE_MUT_PRICE}× tokens. Otherwise each crystal has a {Math.round(TRADE_MUT_CHANCE * 100)}% chance to arrive mutated.</span></span>
+          </label>
           <div className="pick-grid">
-            {Array.from({ length: PER_MINERAL }, (_, k) => mineral * PER_MINERAL + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
-              <button key={id} className="pick" disabled={s.x.tokens < tokenPrice(id)} onClick={() => { if (buyWithTokens(id)) sfx.coin(); }}>
-                <Thumb id={id} size={64} dim />
-                <span className="small">{crystal(id).habit.name}, {crystal(id).tint.name}</span>
-                <span className="small muted row gap-s"><TierBadge tier={crystal(id).tier} /> {tokenPrice(id)}</span>
-              </button>
-            ))}
+            {Array.from({ length: PER_MINERAL }, (_, k) => mineral * PER_MINERAL + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => {
+              const price = tokenPrice(id) * (sure ? TRADE_MUT_PRICE : 1);
+              return (
+                <button key={id} className="pick" disabled={s.x.tokens < price} onClick={() => {
+                  const mut = buyWithTokens(id, sure);
+                  if (mut === null) return;
+                  sfx.coin();
+                  store.toast(mut >= 0 ? { kind: "variant", title: `It arrived mutated: ${MUTATIONS[mut].name}!`, body: crystal(id).name, tier: MUTATIONS[mut].tier } : { kind: "good", title: "Bought", body: crystal(id).name });
+                }}>
+                  <Thumb id={id} size={64} dim />
+                  <span className="small">{crystal(id).habit.name}, {crystal(id).tint.name}</span>
+                  <span className="small muted row gap-s"><TierBadge tier={crystal(id).tier} /> {price}{sure ? " · mutated" : ""}</span>
+                </button>
+              );
+            })}
           </div>
+          </>
         )}
       </div>
     </>

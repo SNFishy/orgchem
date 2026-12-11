@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LAYERS, TIERS, TRACES, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
-  FORMS_PER, buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
+  FORMS_PER, buyChamber, chamberState, seedMutChance, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
 import { store, useGame } from "../game/store";
 import { Viewer } from "../three/Viewer";
@@ -76,6 +76,7 @@ function Chambers() {
                     <div className="grow">
                       <b>{st.seed.name}</b>
                       <div className="small muted">{st.ready ? `Size ×${(0.8 + st.over * 1.2).toFixed(1)} · keeps growing for ${dur(Math.max(0, st.msFull * OVERGROW - (now - c.at)))}` : `Ready in ${countdown(st.msLeft)}`}</div>
+                      <div className="small" style={{ color: "#c9a8ff" }}>Mutation chance {Math.round(seedMutChance(s, st.seed, st.ready ? st.over : 1) * 100)}%{st.over < OVERGROW ? ` · up to ${Math.round(seedMutChance(s, st.seed, OVERGROW) * 100)}% if left to overgrow` : ""}</div>
                     </div>
                   </div>
                   <Bar value={st.ready ? st.over : st.frac} max={st.ready ? OVERGROW : 1} color={st.ready ? "#7affc8" : st.seed.color} />
@@ -169,7 +170,7 @@ function SeedBook() {
               <div className="row gap-s"><SeedIcon seed={x.id} /><div className="grow"><b>{x.name}</b><div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span></div></div>{have > 0 && <span className="pill">×{have}</span>}</div>
               <div className="small muted">{x.blurb}</div>
               <div className="seed-forms"><Bar value={s.x.sf[x.id]?.length ?? 0} max={FORMS_PER} /><span className="small faint">{s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</span></div>
-              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? `Drops once ${LAYERS[5].name} is open.` : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
+              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? `Drops once ${LAYERS[5].name} is open.` : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{` · ${Math.round(seedMutChance(s, x, 1) * 100)}% mutation chance`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
             </button>
           );
         })}

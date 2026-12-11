@@ -291,6 +291,18 @@ function seedCrystal(s: SaveData, seed: Seed, r: Rng): number {
   const trace = seed.trace ?? r.pick(TRACES.filter((t) => t.layer < s.layers)).id;
   return crystalId(mid, habit, rollTint(r, trace, ctx));
 }
+/** Seeds mutate far more often than forged crystals: this multiplies every seed's own mutation boost. */
+export const SEED_MUT_MULT = 5;
+/** Chance a harvest mutates, given how far past ready the seed has grown (0 to OVERGROW). */
+export function seedMutChance(s: SaveData, seed: (typeof SEEDS)[number], over: number) {
+  return mutChance(s, seed.mutBoost * SEED_MUT_MULT * (0.6 + over * 0.5));
+}
+/** When a seed mutates, mutations it hasn't produced yet are 4× as likely, so its forms fill in steadily. */
+export function pickSeedMutation(s: SaveData, r: Rng, seedId: number): number {
+  const have = new Set((s.x.sf[seedId] ?? []).map((c: number) => Math.floor(c / 8) - 1));
+  const list = eligibleMutations(s, "chamber");
+  return r.weighted(list, (m: (typeof list)[number]) => MUT_TIER_W[m.tier] * (m.only === "chamber" ? 6 : 1) * (have.has(m.id) ? 1 : 4)).id;
+}
 export function harvest(chamber: number): Harvest | null {
   if (!guard()) return null;
   const s = store.save;
@@ -302,7 +314,7 @@ export function harvest(chamber: number): Harvest | null {
   const L = luckOf(s);
   const v = rollVariant(r, { ...L, variant: L.variant * seed.variantBoost * 1.5 });
   const cracked = st.over >= OVERGROW * 0.8 && r.chance(0.3);
-  let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : rollMutation(s, r, "chamber", seed.mutBoost * (0.6 + st.over * 0.5));
+  let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : r.chance(seedMutChance(s, seed, st.over)) ? pickSeedMutation(s, r, seed.id) : -1;
   if (mut < 0 && cracked) mut = MUTATIONS.find((m) => m.key === "twinned")!.id;
   const carats = Math.round((0.8 + st.over * 1.2) * seed.sizeBoost * Math.exp(r.normal() * 0.25) * 100);
   const clarity = Math.max(10, Math.min(100, Math.round(55 + st.over * 10 + seed.clarityBoost + r.range(-8, 12))));
@@ -698,18 +710,25 @@ export function tradeInSpares(keep: number): number {
   return n;
 }
 export const tokenPrice = (id: number) => TOKEN_OUT[crystal(id).tier];
-export function buyWithTokens(id: number): boolean {
-  if (!guard()) return false;
+/** Chance a crystal bought at the trading post arrives mutated (without paying for a guaranteed one). */
+export const TRADE_MUT_CHANCE = 0.2;
+/** Paying this many times the price guarantees a mutation. */
+export const TRADE_MUT_PRICE = 3;
+/** Buy a missing crystal with tokens. It may arrive mutated; `sure` pays extra to guarantee a mutation. Returns the mutation (−1 for none), or null if it couldn't be bought. */
+export function buyWithTokens(id: number, sure = false): number | null {
+  if (!guard()) return null;
   const s = store.save;
-  const c = tokenPrice(id);
-  if (s.x.tokens < c || s.own[id] || !s.minerals[crystal(id).mineral.id]) return false;
+  const c = tokenPrice(id) * (sure ? TRADE_MUT_PRICE : 1);
+  if (s.x.tokens < c || s.own[id] || !s.minerals[crystal(id).mineral.id]) return null;
   s.x.tokens -= c;
   s.x.tokensOut += c;
   s.x.traded++;
-  commitCrystal(s, id, 0, 60, 120, 1 + (id % 997), -5, -5, now());
+  const r = rngFor(s, "trade", s.x.traded);
+  const mut = sure || r.chance(TRADE_MUT_CHANCE) ? pickMutation(s, r, "market") : -1;
+  commitCrystal(s, id, 0, 60, 120, 1 + (id % 997), -5, -5, now(), mut);
   afterChange(s);
   store.emit();
-  return true;
+  return mut;
 }
 export function buySeedWithTokens(seed: number): boolean {
   if (!guard()) return false;

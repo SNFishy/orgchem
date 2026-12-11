@@ -39,3 +39,20 @@ describe("oneIn", () => {
     console.log("samples", [0, 12345, 1_367_224].map((id) => [oneIn(id), oneIn(id, 1), oneIn(id, 7, 49)]));
   });
 });
+
+import { buyWithTokens } from "./game/extras";
+import { store } from "./game/store";
+describe("trading post mutations", () => {
+  it("a guaranteed purchase arrives mutated and is collected", () => {
+    const s = newSave(3);
+    store.save = s; store.loaded = true; store.readOnly = false;
+    const id = 4321, mid = Math.floor(id / 8000);
+    s.minerals[mid] = Date.now();
+    s.x.tokens = 1_000_000;
+    const mut = buyWithTokens(id, true);
+    expect(mut).not.toBeNull();
+    expect(mut!).toBeGreaterThanOrEqual(0);
+    expect(s.own[id]).toBeTruthy();
+    expect(s.x.mf[id]?.length).toBe(1);
+  });
+});
