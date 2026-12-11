@@ -262,6 +262,7 @@ function TopBar({ onNav, onDaily, onBack, canBack }: { onNav: Nav; onDaily: () =
         {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready"><Glyph name="gift" size={18} /><i /></button>}
         <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>
         <button className="ts dust" title="Spend Stardust in the tech tree" onClick={() => onNav("shipyard", "tech")}><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></button>
+        <InstallBtn />
         <FullscreenBtn />
         <SaveDot />
       </div>
@@ -290,6 +291,23 @@ function FullscreenBtn() {
   return (
     <button className={`fs-btn ${on ? "on" : ""}`} onClick={toggleFullscreen} title={on ? "Exit fullscreen (F)" : "Fullscreen (F)"} aria-label="Toggle fullscreen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d={on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} /></svg>
+    </button>
+  );
+}
+
+// "Install app": Star Charter installs as its own app, separate from the OrgChem site.
+type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+let bip: BIP | null = null;
+const bipSubs = new Set<() => void>();
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); bip = e as BIP; bipSubs.forEach((f) => f()); });
+addEventListener("appinstalled", () => { bip = null; bipSubs.forEach((f) => f()); store.toast({ kind: "good", title: "Star Charter installed", body: "Open it from your apps any time" }); });
+function InstallBtn() {
+  const [, set] = useState(0);
+  useEffect(() => { const f = () => set((x) => x + 1); bipSubs.add(f); return () => { bipSubs.delete(f); }; }, []);
+  if (!bip || matchMedia("(display-mode: standalone)").matches) return null;
+  return (
+    <button className="install-btn" title="Install Star Charter as its own app" onClick={async () => { const p = bip; if (!p) return; await p.prompt(); await p.userChoice.catch(() => null); bip = null; set((x) => x + 1); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg><span>Install app</span>
     </button>
   );
 }
