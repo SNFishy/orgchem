@@ -1,7 +1,8 @@
 // Small shared pieces for the newer screens.
 import { MUTATIONS, CUTS, GRADES } from "../game/extras-data";
 import { MutIcon, SeedGlyph } from "./icons";
-import { crystal } from "../gen/catalog";
+import { VARIANTS, crystal } from "../gen/catalog";
+import { RARITY_BANDS, crystalBaseOdds, mutationBaseOdds, oneIn, rarityBand } from "../game/store";
 import { VariantTag } from "./common";
 import type { ReactNode } from "react";
 
@@ -35,4 +36,24 @@ export function CardTags({ id, v = 0, mut = -1, children }: { id: number; v?: nu
       {children}
     </span>
   );
+}
+
+/** "1 in 13.7k" with a short name for how rare that is. */
+export const fmtOneIn = (n: number) =>
+  !isFinite(n) ? "∞" : n >= 1e12 ? `${(n / 1e12).toFixed(1)}T` : n >= 1e9 ? `${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}k` : n.toLocaleString();
+export function RarityPill({ id, v = 0, mut = -1, n }: { id: number; v?: number; mut?: number; n?: number }) {
+  const x = n ?? oneIn(id, v, mut);
+  const b = RARITY_BANDS[rarityBand(x)];
+  return (
+    <span className="rpill" style={{ ["--c" as string]: b.color }} title={`About 1 in ${isFinite(x) ? x.toLocaleString() : "∞"} crystals grown from its recipe, at standard odds`}>
+      <b>{b.name}</b><span>1 in {fmtOneIn(x)}</span>
+    </span>
+  );
+}
+/** The sum behind a "1 in N": crystal × variant × mutation. */
+export function rarityBreakdown(id: number, v = 0, mut = -1): string {
+  const parts = [`crystal 1 in ${fmtOneIn(Math.round(1 / crystalBaseOdds(id)))}`];
+  if (v) parts.push(`${VARIANTS[v].name} 1 in ${fmtOneIn(VARIANTS[v].odds)}`);
+  if (mut >= 0) parts.push(`${MUTATIONS[mut].name} 1 in ${fmtOneIn(Math.round(1 / mutationBaseOdds(mut)))}`);
+  return parts.length > 1 ? `${parts.join(" × ")} = 1 in ${fmtOneIn(oneIn(id, v, mut))}` : parts[0];
 }

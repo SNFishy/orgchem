@@ -21,3 +21,21 @@ describe("newCrystalChance", () => {
     }
   });
 });
+
+import { oneIn, rarityBand } from "./game/store";
+import { pairsFor, decode } from "./gen/catalog";
+describe("oneIn", () => {
+  it("matches crystalOdds at standard odds and scales with variant and mutation", () => {
+    const s = newSave(0);
+    for (const id of [0, 12345, 777777, 1_367_224]) {
+      const { m, t } = decode(id);
+      const [a, b] = pairsFor(m % 125)[0];
+      const p = crystalOdds(s, { a, b, trace: Math.floor(t / 25), heat: 1, batch: 1, deep: m >= 125 } as Parameters<typeof crystalOdds>[1], id);
+      expect(oneIn(id)).toBe(Math.round(1 / p));
+      expect(oneIn(id, 5)).toBeGreaterThan(oneIn(id, 1) * 299);
+      expect(oneIn(id, 0, 0)).toBeGreaterThan(oneIn(id) * 100);
+      expect(rarityBand(oneIn(id))).toBeGreaterThanOrEqual(0);
+    }
+    console.log("samples", [0, 12345, 1_367_224].map((id) => [oneIn(id), oneIn(id, 1), oneIn(id, 7, 49)]));
+  });
+});
