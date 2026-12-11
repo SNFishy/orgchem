@@ -27,7 +27,7 @@ export function Museum({ initial, onNav }: { onGoto?: (g: number, s: number) => 
   const hall = halls.get(g) ?? halls.values().next().value!;
   const pickHall = (x: number) => { if (halls.has(x)) { setG(x); setSec(null); } };
   return (
-    <div className="page fit museum">
+    <div className="page museum">
       <div className="page-hero">
         <span className="hero-emblem"><Glyph name="museum" size={28} /></span>
         <div className="grow" style={{ minWidth: 0 }}>
