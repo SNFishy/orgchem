@@ -1505,3 +1505,15 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
   .inv-tile-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inv-tile { padding: 8px; gap: 7px; }
 }
+
+/* ---------- cloud save ---------- */
+.cloud-card h3 { display: inline-flex; align-items: center; gap: 7px; }
+.cloud-s.idle, .cloud-s.off { color: var(--good); }
+.cloud-s.syncing { color: var(--gold); }
+.cloud-s.error, .cloud-s.conflict { color: var(--danger); }
+.cloud-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cloud-opt { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--hair-2); color: var(--text); cursor: pointer; transition: border-color .14s, transform .14s; }
+.cloud-opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.cloud-opt b { font-size: 15px; }
+@media (max-width: 560px) { .cloud-pick { grid-template-columns: 1fr; } }
+.modal.no-close .modal-head .icon-btn { display: none; }

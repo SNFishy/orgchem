@@ -15,6 +15,7 @@ import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
 import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
+import { onlineConfigured } from "./online/config";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
 const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
@@ -25,6 +26,7 @@ const Gallery = lazy(() => import("./ui/Gallery").then((m) => ({ default: m.Gall
 const Goals = lazy(() => import("./ui/Goals").then((m) => ({ default: m.Goals })));
 const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Profile = lazy(() => import("./ui/Profile").then((m) => ({ default: m.Profile })));
+const CloudPrompt = lazy(() => import("./ui/Cloud").then((m) => ({ default: m.CloudPrompt })));
 const Friends = lazy(() => import("./ui/Friends").then((m) => ({ default: m.Friends })));
 const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
 const Settings = lazy(() => import("./ui/Settings").then((m) => ({ default: m.Settings })));
@@ -113,6 +115,7 @@ function Game() {
   useEffect(() => {
     if (invite) history.replaceState(history.state, "", location.pathname + location.search);
     if (localStorage.getItem("cf:online") === "1") void import("./online/online").then((m) => m.startOnlineSync());
+    if (localStorage.getItem("sb-orgchem-auth")) { void import("./online/cloud").then((m) => m.startCloud()); }
   }, []);
   const [dailyOpen, setDailyOpen] = useState(false);
   const [more, setMore] = useState(false);
@@ -278,6 +281,7 @@ function Game() {
           {tab === "settings" && <Settings />}
           </Suspense>
         </main>
+        <Suspense fallback={null}><CloudPrompt /></Suspense>
         {inspect && <Suspense fallback={null}><Inspector id={inspect.id} variant={inspect.v} onClose={closeInspect} /></Suspense>}
         {more && (
           <Modal onClose={() => setMore(false)} title="More">
@@ -293,7 +297,7 @@ function Game() {
           </Modal>
         )}
         <Toasts />
-        {s.tutorial === 0 && <Welcome />}
+        {s.tutorial === 0 && <Welcome onCloud={() => show("settings")} />}
         {s.tutorial >= 1 && away && <AwayModal onClose={() => { store.away = null; setAway(null); }} />}
         {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
       </div>
@@ -410,7 +414,7 @@ function AwayModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Welcome() {
+function Welcome({ onCloud }: { onCloud: () => void }) {
   const close = () => {
     store.save.tutorial = 1;
     store.emit();
@@ -426,8 +430,9 @@ function Welcome() {
           <li><b>Inventory</b>: fuse five copies into Silver, Silver into Gold, Gold into Rainbow.</li>
           <li><b>Gallery</b>: show off your best crystals on pedestals in a 3D hall.</li>
         </ol>
-        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. You can export it from Settings. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
+        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. Sign in under Settings to keep it on all your devices. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
         <button className="btn primary big block" onClick={close}>Light the forge</button>
+        {onlineConfigured() && <button className="btn ghost block" onClick={() => { close(); onCloud(); }}>Played on another device? Load your save</button>}
       </div>
     </Modal>
   );

@@ -410,6 +410,16 @@ export function parseImport(text: string): ImportPreview {
   return { data, codex: codexOf(data), minerals: mineralsOf(data), playMs: data.playMs, name: data.name };
 }
 
+/** Replace the active slot with another save (kept as a backup first). */
+export async function applySave(s: SaveData, reason: string) {
+  await pushBackup(store.save, reason);
+  s.slot = store.save.slot;
+  store.save = s;
+  await saveNow();
+  await loadSlot(s.slot, false);
+}
+export const codexCount = codexOf;
+
 export async function applyImport(p: ImportPreview) {
   await pushBackup(store.save, "Before import");
   const s = p.data;

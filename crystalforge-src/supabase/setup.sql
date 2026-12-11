@@ -82,3 +82,24 @@ create policy "friends: remove" on public.cf_friendships
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.cf_profiles to authenticated;
 grant select, insert, update, delete on public.cf_friendships to authenticated;
+
+-- ---------- cloud saves: your save, one row per slot, only you can read or write it ----------
+create table if not exists public.cf_saves (
+  id uuid not null references auth.users (id) on delete cascade,
+  slot int not null check (slot between 0 and 2),
+  data text not null,
+  updated_ms bigint not null,
+  device text not null default '',
+  name text not null default '',
+  codex int not null default 0,
+  crystals bigint not null default 0,
+  play_ms bigint not null default 0,
+  world int not null default 0,
+  saved_at timestamptz not null default now(),
+  primary key (id, slot)
+);
+alter table public.cf_saves enable row level security;
+drop policy if exists "saves: only your own" on public.cf_saves;
+create policy "saves: only your own" on public.cf_saves
+  for all to authenticated using (id = auth.uid()) with check (id = auth.uid());
+grant select, insert, update, delete on public.cf_saves to authenticated;

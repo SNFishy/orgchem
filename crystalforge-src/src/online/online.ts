@@ -32,7 +32,7 @@ const ON_KEY = "cf:online";
 export const wantsOnline = () => localStorage.getItem(ON_KEY) === "1";
 
 let client: SupabaseClient | null = null;
-async function sb(): Promise<SupabaseClient> {
+export async function sb(): Promise<SupabaseClient> {
   if (!onlineConfigured()) throw new Error("Online play isn't set up for this site yet.");
   if (!client) {
     const { createClient } = await import("@supabase/supabase-js");
@@ -214,3 +214,17 @@ export function startOnlineSync() {
   setInterval(tick, 180_000);
   addEventListener("visibilitychange", () => { if (document.hidden) tick(); });
 }
+
+/** Sign in or create an account without joining the leaderboards (used by cloud save). */
+export async function signInAccount(auth: { email: string; password: string; create: boolean } | "guest"): Promise<"ok" | "confirm"> {
+  const c = await sb();
+  if (auth === "guest") {
+    const r = await c.auth.signInAnonymously();
+    if (r.error) throw new Error(/disabled|not enabled|not allowed/i.test(r.error.message) ? "Guest accounts aren't switched on. Use an email and password instead." : r.error.message);
+    return "ok";
+  }
+  const r = auth.create ? await c.auth.signUp({ email: auth.email, password: auth.password }) : await c.auth.signInWithPassword({ email: auth.email, password: auth.password });
+  fail(r.error);
+  return r.data.session ? "ok" : "confirm";
+}
+export const hasStoredSession = () => !!localStorage.getItem("sb-orgchem-auth");

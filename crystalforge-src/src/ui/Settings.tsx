@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CloudCard } from "./Cloud";
 import { PageHead } from "./PageHead";
 import {
   SLOTS, applyImport, deleteSlot, downloadSave, exportText, listBackups, newGameInSlot, parseImport, restoreBackup, saveNow, slotSummaries, switchSlot,
@@ -43,6 +44,7 @@ export function Settings() {
   return (
     <div className="page">
       <PageHead icon="info" color="#9aa3b5" title="Settings" sub="Gameplay, look, save slots, backups and moving your forge to another device." />
+      <CloudCard />
       <div className="grid2">
         <section className="card">
           <h3>Gameplay</h3>

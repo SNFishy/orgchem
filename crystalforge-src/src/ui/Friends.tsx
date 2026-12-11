@@ -98,6 +98,7 @@ function JoinCard({ onJoined, err, invite, defaultName, signedAs }: { onJoined: 
       if ("confirm" in r) { setNote("Account created. Check your email to confirm it, then sign in here."); setBusy(false); return; }
       if (invite) { try { await addFriend(invite); } catch { /* shown on the friends tab */ } }
       sfx.achievement();
+      void import("../online/cloud").then((m) => m.startCloud());
       onJoined(r.me);
     } catch (x) { setE((x as Error).message); }
     setBusy(false);
