@@ -14,7 +14,7 @@ import {
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { questProgress } from "./quests";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
-import { eventOf } from "./extras-data";
+import { MUT_COUNT, eventOf } from "./extras-data";
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
 import { checkRecords } from "./records";
@@ -250,6 +250,25 @@ export function derived(s: SaveData = store.save): Derived {
   return dCache;
 }
 export const codexCount = (s: SaveData) => derived(s).codex;
+/** Every form there is to find: each crystal plain or with any one of the mutations. */
+export const ALL_FORMS = CODEX_SIZE * (MUT_COUNT + 1);
+let mcKey = "", mcVal = 0;
+/** Distinct mutated forms found (crystal × mutation), cached until a new crystal is forged. */
+export function mutatedCount(s: SaveData): number {
+  const mf = s.x?.mf ?? {};
+  const key = `${s.counters.crystals}|${Object.keys(mf).length}|${s.seed}`;
+  if (key === mcKey) return mcVal;
+  let n = 0;
+  for (const k in mf) {
+    const list = mf[+k];
+    if (!list?.length) continue;
+    const seen = new Set<number>();
+    for (const c of list) seen.add(Math.floor(c / 8));
+    n += seen.size;
+  }
+  mcKey = key; mcVal = n;
+  return n;
+}
 
 // ---------- small helpers ----------
 export const dayKey = (t = Date.now()) => {

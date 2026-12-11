@@ -2,7 +2,7 @@ import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState,
 import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
-  claimDaily, codexCount, dailyState, derived, drillActive, kilnTick, store, tickMine, useGame, useStoreRev,
+  ALL_FORMS, claimDaily, codexCount, mutatedCount, dailyState, derived, drillActive, kilnTick, store, tickMine, useGame, useStoreRev,
 } from "./game/store";
 import { DAILY, ITEM_BY_ID, TITLES, rankOf } from "./game/defs";
 import { Modal, RankRing, dur, fmt, Thumb } from "./ui/common";
@@ -328,7 +328,7 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
       <PetFloater />
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
-        <Counter title="Crystals collected" label="Codex" value={codexCount(s)} onClick={() => onNav("codex")} suffix={<small> / {fmt(CODEX_SIZE)}</small>} />
+        <Counter title="Crystals collected" label="Codex" value={codexCount(s) + mutatedCount(s)} onClick={() => onNav("codex")} suffix={<small> / {fmt(ALL_FORMS)}</small>} />
         <Counter title="Shards" label="Shards" value={s.shards} onClick={() => onNav("workshop")} icon={<Shard size={13} />} />
         <InstallBtn />
         <FullscreenBtn />

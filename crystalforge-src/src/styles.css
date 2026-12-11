@@ -1625,3 +1625,8 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .col > .cc-tags { justify-content: flex-start; }
 .install-b { display: inline-flex; align-items: center; gap: 5px; }
 .mc-split { font-size: 10.5px; color: var(--faint); margin: -1px 0 3px; }
+
+/* Codex hero: normal vs mutated split */
+.ch-split { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; color: var(--muted, #9aa3b8); }
+.ch-split b { color: var(--text, #e8ecf5); }
+.ch-split .mut b { color: #c79bff; }

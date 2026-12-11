@@ -7,7 +7,7 @@ import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
-import { derived, store, toggleWish, useGame } from "../game/store";
+import { ALL_FORMS, derived, mutatedCount, store, toggleWish, useGame } from "../game/store";
 import { CardTags } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
@@ -29,7 +29,7 @@ export function Codex({ initial }: { initial?: string }) {
   const setMineral = (m: number | null) => (m === null ? ui.back() : ui.nav("codex", `m:${m}`));
   return (
     <div className="page">
-      <PageHead icon="codex" color="#8fb8ff" title="Codex" sub={<>Every crystal {WORLD_META.name} can grow: {fmt(CODEX_SIZE)} of them.</>}>
+      <PageHead icon="codex" color="#8fb8ff" title="Codex" sub={<>Every crystal {WORLD_META.name} can grow: {fmt(CODEX_SIZE)} of them, and {fmt(ALL_FORMS)} forms counting mutations.</>}>
         <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> Glossary</button>
       </PageHead>
       {mineral === null && <CodexHero />}
@@ -71,14 +71,16 @@ function CodexHero() {
     return { h: h.size, t: t.size };
   }, [d.codex]);
   const muts = Object.keys(s.x.mut).length;
+  const mutN = mutatedCount(s);
   return (
     <div className="codex-hero" style={{ ["--mc" as string]: WORLD_META.color }}>
       <div className="ch-main">
         <Ring value={d.minerals} max={MINERALS.length} color={WORLD_META.color}><b>{d.minerals}</b><span>of {MINERALS.length}</span></Ring>
         <div style={{ minWidth: 0 }}>
           <div className="label" style={{ marginBottom: 2 }}>Crystals found</div>
-          <div className="ch-big">{fmt(d.codex)}</div>
-          <div className="small muted">{pct(d.codex, CODEX_SIZE, 3)} of all {fmt(CODEX_SIZE)} · the ring is minerals discovered</div>
+          <div className="ch-big">{fmt(d.codex + mutN)}</div>
+          <div className="small muted">{pct(d.codex + mutN, ALL_FORMS, 4)} of all {fmt(ALL_FORMS)} forms · the ring is minerals discovered</div>
+          <div className="small ch-split"><span><b>{fmt(d.codex)}</b> normal of {fmt(CODEX_SIZE)}</span><span className="mut"><b>{fmt(mutN)}</b> mutated of {fmt(ALL_FORMS - CODEX_SIZE)}</span></div>
           <div className="ch-mini">
             <span><b>{seen.h}</b>/{HABITS.length} shapes</span>
             <span><b>{seen.t}</b>/{TINTS.length} colours</span>
