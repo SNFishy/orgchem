@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { canPrompt, installed, isIOS, promptInstall, subscribeInstall } from "../install";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CloudCard } from "./Cloud";
 import { PageHead } from "./PageHead";
 import {
@@ -59,6 +60,7 @@ export function Settings() {
           {s.settings.sound && <Row label="Volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.volume} onChange={(e) => updateSettings({ volume: +e.target.value })} /></Row>}
           <Toggle label="Music" desc="Calm ambient music, generated as you play." value={s.settings.music} onChange={(v) => { updateSettings({ music: v }); syncMusic(); }} />
           {s.settings.music && <Row label="Music volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.musicVolume} onChange={(e) => { updateSettings({ musicVolume: +e.target.value }); syncMusic(); }} /></Row>}
+          <InstallRow />
           {document.fullscreenEnabled && <Row label="Fullscreen" desc="Hide the browser bars and fill the screen. Press F to switch on a keyboard."><button className="btn sm" onClick={() => void import("../App").then((m) => m.toggleFullscreen())}>Fullscreen</button></Row>}
           <Toggle label="Reduced motion" desc="Fewer animations." value={s.settings.reducedMotion} onChange={(v) => updateSettings({ reducedMotion: v })} />
           <Row label="3D quality" desc="High uses real glass refraction. Auto picks Low on small phones.">
@@ -184,5 +186,15 @@ function Appearance() {
       {group("pedestal", "Gallery pedestals", "The stone your gallery pedestals are made of.")}
       {group("frame", "Profile frame", "The ring around your rank.")}
     </section>
+  );
+}
+
+function InstallRow() {
+  const can = useSyncExternalStore(subscribeInstall, canPrompt);
+  const done = installed();
+  return (
+    <Row label="Crystal Forge app" desc={done ? "You're playing in the installed app." : can ? "Install it as its own app with its own icon, separate from OrgChem." : isIOS() ? "In Safari, tap Share, then Add to Home Screen." : "Use your browser's menu and choose Install Crystal Forge (or Add to Home screen)."}>
+      {!done && can ? <button className="btn sm primary" onClick={() => void promptInstall()}>Install app</button> : <span className="small muted">{done ? "Installed" : ""}</span>}
+    </Row>
   );
 }

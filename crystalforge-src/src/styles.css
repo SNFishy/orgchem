@@ -1623,3 +1623,4 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 @media (max-width: 480px) { .pick-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
 .mut-tag { color: color-mix(in srgb, var(--c) 45%, #fff); border-color: color-mix(in srgb, var(--c) 60%, #8b92a3); background: color-mix(in srgb, var(--c) 24%, var(--surface-2)); }
 .col > .cc-tags { justify-content: flex-start; }
+.install-b { display: inline-flex; align-items: center; gap: 5px; }

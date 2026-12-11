@@ -16,6 +16,7 @@ import { extrasTick, lookColor } from "./game/extras";
 import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
 import { onlineConfigured } from "./online/config";
+import { canPrompt, installed, promptInstall, subscribeInstall } from "./install";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
 const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
@@ -109,7 +110,8 @@ function Splash() {
 function Game() {
   const s = useGame();
   const invite = /^#friend=([A-Za-z0-9]{4,12})$/.exec(location.hash)?.[1];
-  const [tab, setTab] = useState<Tab>(invite ? "friends" : "forge");
+  const hashTab = location.hash.slice(1) as Tab; // app shortcuts open a tab, e.g. #codex
+  const [tab, setTab] = useState<Tab>(invite ? "friends" : DESK.includes(hashTab) ? hashTab : "forge");
   const [sub, setSub] = useState<string | undefined>(invite ? `add:${invite}` : undefined);
   const [inspect, setInspect] = useState<{ id: number; v?: number } | null>(null);
   useEffect(() => {
@@ -328,6 +330,7 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
         <Counter title="Crystals collected" label="Codex" value={codexCount(s)} onClick={() => onNav("codex")} suffix={<small> / {fmt(CODEX_SIZE)}</small>} />
         <Counter title="Shards" label="Shards" value={s.shards} onClick={() => onNav("workshop")} icon={<Shard size={13} />} />
+        <InstallBtn />
         <FullscreenBtn />
         <SaveDot />
       </div>
@@ -353,6 +356,13 @@ function Counter({ title, label, value, onClick, suffix, icon }: { title: string
       {gain && <span className="gain">+{fmt(gain.n)}</span>}
     </button>
   );
+}
+
+/** "Install app" when the browser offers it, so Crystal Forge gets its own icon and window. */
+function InstallBtn() {
+  const can = useSyncExternalStore(subscribeInstall, canPrompt);
+  if (!can || installed()) return null;
+  return <button className="gift install-b" onClick={() => void promptInstall()} title="Install Crystal Forge as its own app"><Icon name="download" size={13} /> Install</button>;
 }
 
 /** Fullscreen on and off (also the F key). */
