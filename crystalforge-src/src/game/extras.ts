@@ -625,6 +625,14 @@ export function fits(s: SaveData, o: Order, id: number, v: number): boolean {
   }
   return false;
 }
+/** Whether any copy could be handed over: stops at the first one instead of listing and sorting them all. */
+export function canServe(s: SaveData, o: Order): boolean {
+  for (const k in s.inv) {
+    const inv = s.inv[k];
+    for (let v = 0; v < 8; v++) if (inv[v] > 0 && !isLocked(s, +k, v) && fits(s, o, +k, v)) return true;
+  }
+  return false;
+}
 /** Copies you could hand over, spares first. */
 export function candidates(s: SaveData, o: Order, limit = 40): [number, number, number][] {
   const out: [number, number, number][] = [];

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CODEX_SIZE, WORLD } from "../gen/catalog";
 import { MineEmblem, Meter } from "./MineArt";
 import { WORLDS } from "../gen/worlds";
-import { useGame } from "../game/store";
+import { ALL_FORMS, derived, mutatedCount, useGame } from "../game/store";
 import { fmtK, rankOf } from "../game/defs";
 import { isOpen, mineSummaries, openBlock, openWorld, switchWorld } from "../game/mines";
 import { fmt } from "./common";
@@ -24,16 +24,16 @@ export function MineSwitch() {
     return () => { removeEventListener("pointerdown", down); removeEventListener("keydown", key); };
   }, [open]);
   const cur = WORLDS[WORLD];
-  const sums = mineSummaries(s);
+  const sums = open ? mineSummaries(s) : [];
   const rank = rankOf(s.xp).rank;
   const go = (w: number) => { setBusy(w); sfx.tap(); void switchWorld(w); };
-  const codexHere = Object.keys(s.own).length;
+  const codexHere = derived(s).codex + mutatedCount(s);
   return (
     <div className="mine-sw" ref={ref}>
       <button className={`mine-sw-b ${open ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title="Switch mine" style={{ ["--c" as string]: cur.color }}>
         <MineEmblem world={WORLD} size={24} />
         <span className="mine-sw-name">{cur.short}</span>
-        <span className="mine-sw-pct">{((codexHere / CODEX_SIZE) * 100).toFixed(2)}%</span>
+        <span className="mine-sw-pct">{((codexHere / ALL_FORMS) * 100).toFixed(3)}%</span>
         <Icon name="chev-down" size={14} />
       </button>
       {open && (
@@ -60,7 +60,7 @@ export function MineSwitch() {
                   </div>
                   {ok ? (
                     <div className="mine-card-meters">
-                      <Meter label="Codex" value={sum.codex} max={CODEX_SIZE} right={`${((sum.codex / CODEX_SIZE) * 100).toFixed(2)}%`} color={m.color} />
+                      <Meter label="Codex" value={sum.forms} max={ALL_FORMS} right={`${((sum.forms / ALL_FORMS) * 100).toFixed(3)}%`} color={m.color} />
                       <Meter label="Minerals" value={sum.minerals} max={250} right={`${sum.minerals}/250`} color={m.color} />
                       <Meter label="Layers" value={sum.layers} max={6} right={`${sum.layers}/6`} color={m.color} />
                     </div>

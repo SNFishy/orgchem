@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { MINERALS, PER_MINERAL, TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
 import {
-  buySeedWithTokens, buyWithTokens, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
+  buySeedWithTokens, buyWithTokens, canServe, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
 } from "../game/extras";
 import { ITEM_BY_ID } from "../game/defs";
 import { store, useGame } from "../game/store";
@@ -31,7 +31,7 @@ export function Customers() {
       {s.x.orders.length ? (
         <div className="orders">
           {s.x.orders.map((o) => {
-            const can = candidates(s, o, 1).length > 0;
+            const can = canServe(s, o);
             return (
               <div key={o.id} className="card order">
                 <div className="label">{o.who}</div>

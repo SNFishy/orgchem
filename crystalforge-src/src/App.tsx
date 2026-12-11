@@ -129,7 +129,7 @@ function Game() {
     goals: comReady > 0 || d.setsClaimable > 0 || daily.claimable,
     vault: Object.keys(s.items).some((k) => k.startsWith("g_")),
     lab: s.x.chambers.some((c, i) => c && (extras.chamberState(s, i)?.ready ?? false)),
-    market: s.x.orders.some((o) => extras.candidates(s, o, 1).length > 0),
+    market: marketReady(s),
     mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
   };
 
@@ -209,8 +209,9 @@ function Game() {
       kilnTick(now - last);
       extrasTick(store.save, now - last);
       last = now;
+      // re-render for timers, but don't mark the save dirty: background ticks are saved every 15s and on close,
+      // so we no longer serialise the whole save every couple of seconds while idle
       if (++n % 2 === 0 || drillActive(store.save, now)) store.emit(false);
-      store.dirty = true;
     }, 1000);
     return () => clearInterval(t);
   }, []);
@@ -338,6 +339,15 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
   );
 }
 
+/** Whether any customer order can be served. Scanning the whole inventory per order is slow, so it's cached
+ *  until the inventory or the orders change (or 5 seconds pass, for orders that unlock over time). */
+let mrKey = "", mrVal = false;
+function marketReady(s: ReturnType<typeof useGame>): boolean {
+  const key = `${s.counters.crystals}|${s.x.served}|${s.x.orders.map((o) => o.id).join(",")}|${s.counters.fused}|${Math.floor(Date.now() / 5000)}`;
+  if (key !== mrKey) { mrKey = key; mrVal = s.x.orders.some((o) => extras.canServe(s, o)); }
+  return mrVal;
+}
+
 /** A top-bar number that pops and shows "+N" when it goes up. */
 function Counter({ title, label, value, onClick, suffix, icon }: { title: string; label: string; value: number; onClick: () => void; suffix?: ReactNode; icon?: ReactNode }) {
   const prev = useRef(value);
@@ -388,6 +398,7 @@ function FullscreenBtn() {
 
 function SaveDot() {
   useStoreRev();
+  useSyncExternalStore(store.subscribeSaved, () => store.savedAt);
   const saving = store.dirty && !store.readOnly;
   return <span className={`save-dot ${saving ? "saving" : ""}`} title={store.savedAt ? `Saved ${new Date(store.savedAt).toLocaleTimeString()}` : "Saving"} />;
 }
@@ -505,7 +516,7 @@ function Welcome() {
   return (
     <Modal onClose={close} title="Welcome to Crystal Forge">
       <div className="col gap">
-        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: {MINERALS.length} minerals, each in {HABITS.length} shapes and {TINTS.length} colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
+        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: {MINERALS.length} minerals, each in {HABITS.length} shapes and {TINTS.length} colours. Each can also carry one of 50 mutations, for {ALL_FORMS.toLocaleString()} forms in all, and turn up Silver, Gold, Rainbow or Shiny.</p>
         <ol style={{ margin: 0, paddingLeft: 20 }} className="col gap-s">
           <li><b>Forge</b>: pick two ores and a trace element, then tap as the needle crosses the bright zone. The ores decide the mineral, the trace decides the colour.</li>
           <li><b>Mine</b>: tap the rock for ore. Drills keep digging, even while you're away.</li>

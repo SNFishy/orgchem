@@ -4,8 +4,8 @@ import { Modal } from "./common";
 import { TierGem } from "./Collection";
 
 const WORDS: [string, string][] = [
-  ["Crystal", "One mineral in one shape and one colour, like a Pale Ruby Quartz Prism. There are 2,000,000."],
-  ["Mineral", "What the crystal is made of. Each pair of ores makes one. 250 in all, 8,000 crystals each."],
+  ["Crystal", "One mineral in one shape and one colour, like a Pale Ruby Quartz Prism. There are 2,000,000, and with the 50 mutations 102,000,000 forms."],
+  ["Mineral", "What the crystal is made of. Each pair of ores makes one. 250 in all, 8,000 crystals each (408,000 forms counting mutations)."],
   ["Shape", "How the crystal grew: Prism, Cube, Halo and so on. 40 shapes."],
   ["Colour", "Set by the trace element you forge with. 40 colours, five per trace element."],
   ["Tone", "A shade of a colour: Pure, Pale, Dusky, Misty or Vivid. 40 colours × 5 tones = 200."],

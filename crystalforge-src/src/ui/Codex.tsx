@@ -7,7 +7,7 @@ import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
-import { ALL_FORMS, derived, mutatedCount, store, toggleWish, useGame } from "../game/store";
+import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame } from "../game/store";
 import { CardTags } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
@@ -71,7 +71,8 @@ function CodexHero() {
     return { h: h.size, t: t.size };
   }, [d.codex]);
   const muts = Object.keys(s.x.mut).length;
-  const mutN = mutatedCount(s);
+  const mi = mutIndex(s);
+  const mutN = mi.total;
   return (
     <div className="codex-hero" style={{ ["--mc" as string]: WORLD_META.color }}>
       <div className="ch-main">
@@ -93,9 +94,9 @@ function CodexHero() {
         {TIERS.map((t) => (
           <div key={t.id} className="ch-tier" style={{ ["--c" as string]: t.color }}>
             <div className="row gap-s"><i className="tdot" /><span className="small">{t.name}</span></div>
-            <b className="num">{fmt(d.tiers[t.id])}</b>
-            <span className="small faint num">of {fmt(TIER_TOTALS[t.id])}</span>
-            <div className="meter-b"><span style={{ width: `${Math.max(d.tiers[t.id] ? 2 : 0, (d.tiers[t.id] / TIER_TOTALS[t.id]) * 100)}%`, background: t.color }} /></div>
+            <b className="num">{fmt(d.tiers[t.id] + mi.tier[t.id])}</b>
+            <span className="small faint num">of {fmt(TIER_TOTALS[t.id] * FORM_MULT)}</span>
+            <div className="meter-b"><span style={{ width: `${Math.max(d.tiers[t.id] ? 2 : 0, ((d.tiers[t.id] + mi.tier[t.id]) / (TIER_TOTALS[t.id] * FORM_MULT)) * 100)}%`, background: t.color }} /></div>
           </div>
         ))}
       </div>
@@ -118,19 +119,9 @@ function CodexHero() {
 }
 
 /** Every form a mineral can take: its 8,000 normal crystals plus each of them with each mutation (8,000 × 51 = 408,000). */
-const FORMS_PER_MINERAL = PER_MINERAL * (MUTATIONS.length + 1);
-/** Mutated forms found, per mineral, in one pass. */
-function mutatedPerMineral(s: ReturnType<typeof useGame>): number[] {
-  const out = new Array(MINERALS.length).fill(0);
-  for (const k in s.x.mf) {
-    const list = s.x.mf[+k];
-    if (!list?.length) continue;
-    const seen = new Set<number>();
-    for (const c of list) seen.add(Math.floor(c / 8));
-    out[Math.floor(+k / PER_MINERAL)] += seen.size;
-  }
-  return out;
-}
+const FORMS_PER_MINERAL = PER_MINERAL * FORM_MULT;
+/** Mutated forms found, per mineral. */
+const mutatedPerMineral = (s: ReturnType<typeof useGame>): number[] => mutIndex(s).mineral;
 
 /** Every mineral's cover crystal in one pass over the Codex (was one pass per mineral). */
 function allCovers(s: ReturnType<typeof useGame>): ({ id: number; v: number; salt: number } | null)[] {
@@ -218,7 +209,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
       }) : <div className="mgrid">{sorted.map(card)}</div>, [d.codex, sort, press, status, shut, covers, mutPer, shown.length]);
   return (
     <>
-      <p className="small muted desk-only" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
+      <p className="small muted desk-only" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals), and each crystal can carry any of {MUTATIONS.length} mutations ({fmt(FORMS_PER_MINERAL)} forms). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
       <div className="smart-lists">
         <span className="small muted">Quick lists</span>
         <button className={`chip ${status === "going" && sort === "next" ? "on" : ""}`} onClick={() => preset("going", "next")}>Closest to the next tier</button>

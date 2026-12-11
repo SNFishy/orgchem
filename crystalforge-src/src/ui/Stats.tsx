@@ -13,7 +13,7 @@ import {
 import { DRILL_MAX, TITLES, UP_BY_ID, drillRate, layerOres, oreCap, rankOf, type UpId } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
 import {
-  CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
+  ALL_FORMS, FORM_MULT, mutIndex, CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
 } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI, useHist } from "../App";
@@ -182,7 +182,7 @@ function Overview() {
   return (
     <>
       <div className="stats-row">
-        <Stat onClick={() => go("possible")} label="Codex" value={fmt(d.codex)} sub={`${pct(d.codex, CODEX_SIZE, 3)} of ${fmt(CODEX_SIZE)}`} />
+        <Stat onClick={() => go("possible")} label="Codex" value={fmt(d.codex + mutIndex(s).total)} sub={`${pct(d.codex + mutIndex(s).total, ALL_FORMS, 4)} of ${fmt(ALL_FORMS)} forms`} />
         <Stat onClick={() => go("minerals")} label="Minerals" value={`${d.minerals} / ${MINERALS.length}`} sub={`${Object.keys(s.recipes).length} of 136 ore pairs tried`} />
         <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(s.counters.crystals)} sub={`${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
         <Stat onClick={() => go("forging")} label="New-entry rate" value={pct(s.agg.outcome[0], s.agg.outcome.reduce((a, b) => a + b, 0), 1)} sub="of crystals were new to the Codex" />
@@ -251,8 +251,12 @@ function Collection() {
     for (const k in s.inv) s.inv[k].forEach((n, v) => (copies[v] += n));
     return { fam, tint, habit, copies };
   }, [d.codex, s.counters.crystals]);
-  const mins = MINERALS.map((m) => ({ m, n: d.perMineral[m.id] }));
-  const closest = mins.filter((x) => x.n > 0 && x.n < PER_MINERAL).sort((a, b) => b.n - a.n).slice(0, 10);
+  const mi = mutIndex(s);
+  const FPM = PER_MINERAL * FORM_MULT;
+  const all = d.codex + mi.total;
+  const tierAll = TIER_TOTALS.map((n) => n * FORM_MULT);
+  const mins = MINERALS.map((m) => ({ m, n: d.perMineral[m.id] + mi.mineral[m.id] }));
+  const closest = mins.filter((x) => x.n > 0 && x.n < FPM).sort((a, b) => b.n - a.n).slice(0, 10);
   const exportCol = () => {
     const rows: unknown[][] = [["no", "name", "mineral", "shape", "colour", "rarity", "variants owned", "copies", "times grown", "best clarity", "best carats"]];
     for (const k of Object.keys(s.own).map(Number).sort((a, b) => a - b)) {
@@ -265,22 +269,22 @@ function Collection() {
   return (
     <>
       <div className="stats-row">
-        <Stat label="Entries" value={fmt(d.codex)} sub={pct(d.codex, CODEX_SIZE, 3)} />
-        <Stat label="Still out there" value={fmt(CODEX_SIZE - d.codex)} />
-        <Stat label="Minerals complete" value={`${mins.filter((x) => x.n >= PER_MINERAL).length} / ${MINERALS.length}`} sub="all 8,000 shapes and colours" />
+        <Stat label="Entries" value={fmt(all)} sub={`${pct(all, ALL_FORMS, 4)} · ${fmt(d.codex)} normal, ${fmt(mi.total)} mutated`} />
+        <Stat label="Still out there" value={fmt(ALL_FORMS - all)} sub={`of ${fmt(ALL_FORMS)} forms`} />
+        <Stat label="Minerals complete" value={`${mins.filter((x) => x.n >= FPM).length} / ${MINERALS.length}`} sub={`all ${fmt(FPM)} forms`} />
         <Stat label="Copies held" value={fmt(d.copies)} sub={VARIANTS.filter((v) => v.id && data.copies[v.id]).map((v) => `${fmt(data.copies[v.id])} ${v.name}`).slice(0, 3).join(" · ") || "no variants yet"} />
       </div>
-      <Card title="Completion map" right={<button className="btn sm" onClick={exportCol}>Export CSV</button>} note="One square per mineral, grouped by family. Brighter means more of its 8,000 crystals found; outlined ones are complete. Tap one to open it in the Codex.">
+      <Card title="Completion map" right={<button className="btn sm" onClick={exportCol}>Export CSV</button>} note="One square per mineral, grouped by family. Brighter means more of its 408,000 forms found (8,000 crystals, each plain or with any of 50 mutations); outlined ones are complete. Tap one to open it in the Codex.">
         <div className="cmap">
           {FAMILIES.map((f) => (
             <div key={f.id} className="cmap-fam">
               <div className="cmap-l small muted">{f.name}</div>
               <div className="cmap-cells">
                 {MINERALS.filter((m) => m.family === f.id).map((m) => {
-                  const n = d.perMineral[m.id], known = !!s.minerals[m.id];
+                  const n = d.perMineral[m.id] + mi.mineral[m.id], known = !!s.minerals[m.id];
                   return (
-                    <button key={m.id} className={`cmap-c ${n >= PER_MINERAL ? "full" : ""}`} title={`${known ? m.name : "Undiscovered"} · ${n} / ${fmt(PER_MINERAL)}`} onClick={() => known && ui.nav("codex", `m:${m.id}`)}
-                      style={{ background: n ? `color-mix(in srgb, ${f.color} ${Math.round(22 + Math.sqrt(n / PER_MINERAL) * 78)}%, var(--surface-2))` : undefined }} />
+                    <button key={m.id} className={`cmap-c ${n >= FPM ? "full" : ""}`} title={`${known ? m.name : "Undiscovered"} · ${fmt(n)} / ${fmt(FPM)}`} onClick={() => known && ui.nav("codex", `m:${m.id}`)}
+                      style={{ background: n ? `color-mix(in srgb, ${f.color} ${Math.round(22 + Math.sqrt(n / FPM) * 78)}%, var(--surface-2))` : undefined }} />
                   );
                 })}
               </div>
@@ -289,8 +293,8 @@ function Collection() {
         </div>
       </Card>
       <div className="grid2">
-        <Card title="By rarity" note="Found, and how many of each tier exist in the full Codex.">
-          <HBars rows={TIERS.map((t) => ({ label: <TierBadge tier={t.id} />, value: d.tiers[t.id], color: t.color, right: `${fmt(d.tiers[t.id])} / ${fmt(TIER_TOTALS[t.id])}`, sub: pct(d.tiers[t.id], TIER_TOTALS[t.id], 2) }))} max={Math.max(...TIER_TOTALS)} />
+        <Card title="By rarity" note="Forms found, normal and mutated, and how many of each tier exist in the full Codex.">
+          <HBars rows={TIERS.map((t) => ({ label: <TierBadge tier={t.id} />, value: d.tiers[t.id] + mi.tier[t.id], color: t.color, right: `${fmt(d.tiers[t.id] + mi.tier[t.id])} / ${fmt(tierAll[t.id])}`, sub: pct(d.tiers[t.id] + mi.tier[t.id], tierAll[t.id], 3) }))} max={Math.max(...tierAll)} />
         </Card>
         <Card title="Variant coverage" note="Codex entries you own in each variant, out of 2,000,000.">
           <HBars rows={VARIANTS.map((v) => ({ label: v.name, value: d.variantsOwned[v.id], color: v.color, right: `${fmt(d.variantsOwned[v.id])} · ${pct(d.variantsOwned[v.id], CODEX_SIZE, 3)}`, sub: `${fmt(data.copies[v.id])} copies held` }))} />
@@ -298,10 +302,10 @@ function Collection() {
       </div>
       <div className="grid2">
         <Card title="By family">
-          <HBars rows={FAMILIES.map((f) => { const tot = MINERALS.filter((m) => m.family === f.id).length * PER_MINERAL; return { label: f.name, value: data.fam[f.id] / tot, color: f.color, right: `${fmt(data.fam[f.id])} / ${fmt(tot)}` }; })} max={1} fmtV={(v) => pct(v, 1, 1)} />
+          <HBars rows={FAMILIES.map((f) => { const tot = MINERALS.filter((m) => m.family === f.id).length * FPM, n = data.fam[f.id] + mi.family[f.id]; return { label: f.name, value: n / tot, color: f.color, right: `${fmt(n)} / ${fmt(tot)}` }; })} max={1} fmtV={(v) => pct(v, 1, 1)} />
         </Card>
         <Card title="Closest to complete">
-          {closest.length ? <HBars rows={closest.map((x) => ({ label: x.m.name, value: x.n, color: FAMILIES[x.m.family].color, right: `${x.n} / ${fmt(PER_MINERAL)}`, sub: `${fmt(PER_MINERAL - x.n)} to go` }))} max={PER_MINERAL} /> : <div className="chart-empty">Nothing in progress yet.</div>}
+          {closest.length ? <HBars rows={closest.map((x) => ({ label: x.m.name, value: x.n, color: FAMILIES[x.m.family].color, right: `${fmt(x.n)} / ${fmt(FPM)}`, sub: `${fmt(FPM - x.n)} to go` }))} max={FPM} /> : <div className="chart-empty">Nothing in progress yet.</div>}
         </Card>
       </div>
       <div className="grid2">
@@ -770,11 +774,11 @@ function FindLog() {
 function AllMines() {
   const s = useGame();
   const sums = mineSummaries(s);
-  const tot = sums.reduce((a, m) => ({ codex: a.codex + m.codex, minerals: a.minerals + m.minerals, crystals: a.crystals + m.crystals, ore: a.ore + m.ore }), { codex: 0, minerals: 0, crystals: 0, ore: 0 });
+  const tot = sums.reduce((a, m) => ({ codex: a.codex + m.forms, minerals: a.minerals + m.minerals, crystals: a.crystals + m.crystals, ore: a.ore + m.ore }), { codex: 0, minerals: 0, crystals: 0, ore: 0 });
   return (
     <>
       <div className="stats-row">
-        <Stat label="Crystals in all Codexes" value={fmt(tot.codex)} sub={`of ${fmt(CODEX_SIZE * WORLDS.length)}`} />
+        <Stat label="Forms in all Codexes" value={fmt(tot.codex)} sub={`of ${fmt(ALL_FORMS * WORLDS.length)}`} />
         <Stat label="Minerals found" value={fmt(tot.minerals)} sub={`of ${fmt(250 * WORLDS.length)}`} />
         <Stat label="Crystals grown" value={fmt(tot.crystals)} />
         <Stat label="Mines open" value={`${sums.filter((m) => m.open).length} / ${WORLDS.length}`} />
@@ -787,7 +791,7 @@ function AllMines() {
               <div className="row between"><b>{w.name}</b>{m.world === WORLD_META.id && <span className="small faint">You are here</span>}</div>
               {m.open ? (
                 <dl>
-                  <dt>Codex</dt><dd>{fmt(m.codex)} <span className="faint">({pct(m.codex, CODEX_SIZE, 3)})</span></dd>
+                  <dt>Codex</dt><dd>{fmt(m.forms)} <span className="faint">({pct(m.forms, ALL_FORMS, 4)})</span></dd>
                   <dt>Minerals</dt><dd>{m.minerals} / 250</dd>
                   <dt>Mutations found</dt><dd>{m.mutations} / 50</dd>
                   <dt>Seeds found</dt><dd>{m.seeds} / 50</dd>

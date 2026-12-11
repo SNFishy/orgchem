@@ -228,7 +228,7 @@ export async function saveNow(): Promise<void> {
     await kvSet(`slot${store.save.slot}`, wrap(store.save));
     store.dirty = false;
     store.savedAt = Date.now();
-    store.emit(false);
+    store.emitSaved();
   } catch (e) {
     console.error("Save failed", e);
     store.toast({ kind: "warn", title: "Couldn't save", body: "Your browser refused to store data. Export a backup from Settings." });
@@ -241,7 +241,7 @@ function scheduleSave() {
   timer = setTimeout(() => {
     timer = null;
     if (store.dirty) void saveNow();
-  }, 500);
+  }, 1200); // batches a run of quick actions (forging, selling) into one save
 }
 
 // ---------- tab guard ----------
