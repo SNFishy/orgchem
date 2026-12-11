@@ -1,0 +1,349 @@
+// Game definitions: upgrades, items, ranks and titles, daily rewards, collection sets, achievements,
+// commission templates and the daily market.
+import {
+  CODEX_SIZE, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, mineralsOf,
+} from "../gen/catalog";
+import { Rng, hash32 } from "../gen/rng";
+
+// ---------- upgrades ----------
+export type UpId = "crucible" | "bellows" | "attune" | "resonator" | "hammer" | "cart" | "polish" | "kiln" | "assay";
+export interface Upgrade {
+  id: UpId;
+  name: string;
+  icon: string;
+  max: number;
+  base: number;
+  growth: number;
+  rank: number;
+  blurb: string;
+  effect: (lvl: number) => string;
+}
+export const BATCH = [1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40];
+export const UPGRADES: Upgrade[] = [
+  { id: "crucible", name: "Crucible", icon: "◒", max: BATCH.length - 1, base: 120, growth: 2.3, rank: 1, blurb: "A bigger crucible grows more crystals in each forge.", effect: (l) => `Up to ${BATCH[l]} crystal${BATCH[l] === 1 ? "" : "s"} per forge` },
+  { id: "bellows", name: "Bellows", icon: "♨", max: 6, base: 200, growth: 3.2, rank: 2, blurb: "Hotter fires. Opens Hot and Blazing heats, then widens the temper zone.", effect: (l) => (l === 0 ? "Cool and Warm" : l === 1 ? "Opens Hot" : l === 2 ? "Opens Blazing" : `Temper zone +${(l - 2) * 8}%`) },
+  { id: "attune", name: "Attunement", icon: "◈", max: 15, base: 300, growth: 1.75, rank: 3, blurb: "Tunes the forge towards rarer shapes and colours.", effect: (l) => `+${l * 12}% rare shape and colour odds` },
+  { id: "resonator", name: "Resonator", icon: "✧", max: 15, base: 500, growth: 1.8, rank: 4, blurb: "Rings at the frequency of precious metals. Better Silver, Gold and Rainbow odds.", effect: (l) => `+${l * 10}% variant odds` },
+  { id: "hammer", name: "Rock Hammer", icon: "⚒", max: 20, base: 60, growth: 1.6, rank: 1, blurb: "More ore from every tap in the mine.", effect: (l) => `${tapPower(l)} ore per tap` },
+  { id: "cart", name: "Ore Carts", icon: "▤", max: 15, base: 150, growth: 1.9, rank: 2, blurb: "Store more ore, and let the drills run longer while you are away.", effect: (l) => `${fmtK(oreCap(l))} ore storage, ${offlineHours(l)}h offline` },
+  { id: "polish", name: "Polishing Wheel", icon: "◎", max: 10, base: 400, growth: 1.9, rank: 5, blurb: "Melting spare copies returns more shards.", effect: (l) => `+${l * 15}% melt value` },
+  { id: "kiln", name: "Auto-Kiln", icon: "♺", max: 10, base: 2500, growth: 2.1, rank: 6, blurb: "Repeats your last recipe on its own, even while you are away.", effect: (l) => (l ? `One forge every ${kilnSeconds(l)}s` : "Not built") },
+  { id: "assay", name: "Assay Lab", icon: "⚗", max: 3, base: 1500, growth: 6, rank: 4, blurb: "Reveals what an untried ore pair will make.", effect: (l) => ["No hints", "Shows the family of untried pairs", "Names the mineral before you forge", "Also shows exact odds for every crystal"][l] },
+];
+export const UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<UpId, Upgrade>;
+export const upgradeCost = (id: UpId, lvl: number) => {
+  const u = UP_BY_ID[id];
+  if (lvl >= u.max) return null;
+  return Math.round((u.base * Math.pow(u.growth, lvl)) / 5) * 5;
+};
+export const tapPower = (lvl: number) => 3 + lvl * 2 + Math.floor(lvl * lvl * 0.25);
+export const oreCap = (lvl: number) => Math.round(400 * Math.pow(1.55, lvl) / 50) * 50;
+export const offlineHours = (lvl: number) => 4 + lvl * 2;
+export const kilnSeconds = (lvl: number) => (lvl ? Math.max(6, Math.round(60 * Math.pow(0.78, lvl - 1))) : 0);
+export const heatsOpen = (bellows: number) => (bellows >= 2 ? 4 : bellows >= 1 ? 3 : 2);
+export const temperZone = (bellows: number) => 1 + Math.max(0, bellows - 2) * 0.08;
+export function fmtK(n: number) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M`;
+  if (n >= 1e4) return `${Math.round(n / 1e3)}k`;
+  return Math.round(n).toLocaleString();
+}
+
+// ---------- mine drills ----------
+export const DRILL_MAX = 25;
+/** ore per minute for each ore of a layer at this drill level */
+export const drillRate = (lvl: number) => (lvl ? 3 * lvl * Math.pow(1.12, lvl) : 0);
+export const drillCost = (layer: number, lvl: number) => (lvl >= DRILL_MAX ? null : Math.round((30 * Math.pow(1.55, lvl) * Math.pow(layer + 1, 2.2)) / 5) * 5);
+export const layerOres = (layer: number) => ORES.filter((o) => o.layer === layer);
+export const layerTraces = (layer: number) => TRACES.filter((t) => t.layer === layer && t.id > 0);
+
+// ---------- items ----------
+export type ItemKind = "geode" | "boost" | "tool" | "trace";
+export interface Item {
+  id: string;
+  name: string;
+  icon: string;
+  kind: ItemKind;
+  color: string;
+  blurb: string;
+  forges?: number; // boosts: forges they last
+}
+export const ITEMS: Item[] = [
+  { id: "g_rough", name: "Rough Geode", icon: "◐", kind: "geode", color: "#a7b0bf", blurb: "Crack it open for crystals, ore and the odd surprise." },
+  { id: "g_fine", name: "Fine Geode", icon: "◑", kind: "geode", color: "#5aa9ff", blurb: "Heavier, with better crystals and better variant odds." },
+  { id: "g_royal", name: "Royal Geode", icon: "●", kind: "geode", color: "#ffc451", blurb: "A rare geode that always holds something special." },
+  { id: "b_lucky", name: "Lucky Charm", icon: "☘", kind: "boost", color: "#6fd39c", forges: 25, blurb: "Doubles Silver, Gold and Rainbow odds for 25 forges." },
+  { id: "b_heat", name: "Dragon Coal", icon: "🜂", kind: "boost", color: "#ff8a4a", forges: 25, blurb: "Burns hotter: much better rare-shape and colour odds for 25 forges." },
+  { id: "b_twin", name: "Twin Flame", icon: "⧖", kind: "boost", color: "#b88aff", forges: 20, blurb: "Every forge grows one extra crystal for 20 forges." },
+  { id: "b_drill", name: "Overdrive Oil", icon: "⛽", kind: "boost", color: "#ffc451", forges: 0, blurb: "All drills run at triple speed for 30 minutes." },
+  { id: "t_mould", name: "Seed Crystal", icon: "⬡", kind: "tool", color: "#a7d8ff", blurb: "Pick a shape. Your next forge grows only that shape." },
+  { id: "t_lens", name: "Colour Lens", icon: "◍", kind: "tool", color: "#ff9ad0", blurb: "Pick a colour from the trace you use. Your next forge grows only that colour." },
+  { id: "t_star", name: "Starshine", icon: "✦", kind: "tool", color: "#fff2b0", blurb: "Makes one copy of any crystal Shiny." },
+];
+export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<string, Item>;
+export const GEODE_PRICE: Record<string, number> = { g_rough: 400, g_fine: 2500, g_royal: 15000 };
+export const GEODE_RANK: Record<string, number> = { g_rough: 1, g_fine: 5, g_royal: 10 };
+
+// ---------- ranks & titles ----------
+export const XP = { crystal: 1, newEntry: 6, newMineral: 60, tier: [0, 2, 6, 15, 40, 120], variant: [0, 10, 40, 150, 30, 100, 300, 1000], fuse: 20, commission: 50, set: 80 };
+export function rankOf(xp: number) {
+  let rank = 1, need = 120, rest = xp;
+  while (rest >= need && rank < 200) {
+    rest -= need;
+    rank++;
+    need = Math.round(120 * Math.pow(rank, 1.55));
+  }
+  return { rank, into: rest, need };
+}
+export function rankReward(rank: number): { shards: number; items: Record<string, number> } {
+  const items: Record<string, number> = {};
+  if (rank % 5 === 0) items.g_fine = 1;
+  else items.g_rough = 1;
+  if (rank % 10 === 0) items.g_royal = 1;
+  if (rank % 3 === 0) items.b_lucky = 1;
+  if (rank % 4 === 0) items.t_mould = 1;
+  if (rank % 7 === 0) items.t_star = 1;
+  return { shards: Math.round(60 * Math.pow(rank, 1.5)), items };
+}
+export interface Title {
+  id: string;
+  name: string;
+  how: string;
+  test: (c: TitleCtx) => boolean;
+}
+export interface TitleCtx {
+  rank: number;
+  codex: number;
+  minerals: number;
+  shiny: number;
+  mythic: number;
+  sets: number;
+  rainbow: number;
+}
+export const TITLES: Title[] = [
+  { id: "apprentice", name: "Apprentice", how: "Start the game", test: () => true },
+  { id: "rockhound", name: "Rockhound", how: "Reach rank 3", test: (c) => c.rank >= 3 },
+  { id: "smith", name: "Crystal Smith", how: "Reach rank 8", test: (c) => c.rank >= 8 },
+  { id: "gemwright", name: "Gemwright", how: "Reach rank 15", test: (c) => c.rank >= 15 },
+  { id: "master", name: "Forge Master", how: "Reach rank 25", test: (c) => c.rank >= 25 },
+  { id: "grand", name: "Grand Artificer", how: "Reach rank 40", test: (c) => c.rank >= 40 },
+  { id: "curator", name: "Curator", how: "Collect 1,000 crystals", test: (c) => c.codex >= 1000 },
+  { id: "archivist", name: "Archivist", how: "Collect 10,000 crystals", test: (c) => c.codex >= 10000 },
+  { id: "omniscient", name: "Keeper of All Things", how: "Collect all 100,000 crystals", test: (c) => c.codex >= CODEX_SIZE },
+  { id: "mineralogist", name: "Mineralogist", how: "Discover 60 minerals", test: (c) => c.minerals >= 60 },
+  { id: "alchemist", name: "Alchemist", how: "Discover all 125 minerals", test: (c) => c.minerals >= MINERALS.length },
+  { id: "shiny", name: "Glimmer Hunter", how: "Find 10 shiny crystals", test: (c) => c.shiny >= 10 },
+  { id: "prism", name: "Prism Keeper", how: "Own 5 Rainbow crystals", test: (c) => c.rainbow >= 5 },
+  { id: "mythic", name: "Mythmaker", how: "Collect 10 Mythic crystals", test: (c) => c.mythic >= 10 },
+  { id: "setter", name: "Set Collector", how: "Complete 25 sets", test: (c) => c.sets >= 25 },
+];
+
+// ---------- daily ----------
+export const DAILY: { label: string; shards?: number; items?: Record<string, number> }[] = [
+  { label: "150 shards", shards: 150 },
+  { label: "Rough Geode", items: { g_rough: 1 } },
+  { label: "Lucky Charm", items: { b_lucky: 1 } },
+  { label: "400 shards", shards: 400 },
+  { label: "Seed Crystal + Lens", items: { t_mould: 1, t_lens: 1 } },
+  { label: "Fine Geode", items: { g_fine: 1 } },
+  { label: "Royal Geode", items: { g_royal: 1, t_star: 1 } },
+];
+
+// ---------- collection sets ----------
+export interface SetDef {
+  id: string;
+  name: string;
+  group: string;
+  blurb: string;
+  /** crystal ids that count, or a predicate on the owned map */
+  need: number;
+  ids?: number[];
+  test?: (own: Record<number, number>) => number; // returns progress
+  reward: { shards: number; items?: Record<string, number> };
+}
+const H = (kind: string) => HABITS.find((h) => h.kind === kind)!.id;
+const Tn = (name: string) => TINTS.find((t) => t.name === name)!.id;
+const M = (name: string) => MINERALS.find((m) => m.name === name)!.id;
+const cid = (m: string, h: string, t: string) => crystalId(M(m), H(h), Tn(t));
+
+function countMineralHabits(own: Record<number, number>, mid: number): number {
+  let n = 0;
+  for (let h = 0; h < HABITS.length; h++) {
+    let has = false;
+    for (let t = 0; t < TINTS.length && !has; t++) if (own[crystalId(mid, h, t)]) has = true;
+    if (has) n++;
+  }
+  return n;
+}
+function countTintMinerals(own: Record<number, number>, tint: number): number {
+  let n = 0;
+  for (const m of MINERALS) {
+    let has = false;
+    for (let h = 0; h < HABITS.length && !has; h++) if (own[crystalId(m.id, h, tint)]) has = true;
+    if (has) n++;
+  }
+  return n;
+}
+function countHabitMinerals(own: Record<number, number>, habit: number): number {
+  let n = 0;
+  for (const m of MINERALS) {
+    let has = false;
+    for (let t = 0; t < TINTS.length && !has; t++) if (own[crystalId(m.id, habit, t)]) has = true;
+    if (has) n++;
+  }
+  return n;
+}
+function mineralOwned(own: Record<number, number>, mid: number): boolean {
+  const base = mid * 800;
+  for (let i = 0; i < 800; i++) if (own[base + i]) return true;
+  return false;
+}
+
+const tierShards = (k: number) => Math.round(150 * Math.pow(k, 1.4));
+export const SETS: SetDef[] = [
+  ...MINERALS.map<SetDef>((m) => ({
+    id: `shape.${m.id}`, name: `${m.name}: every shape`, group: "Mineral shapes", need: HABITS.length,
+    blurb: `Grow ${m.name} in all ${HABITS.length} shapes, in any colour.`,
+    test: (own) => countMineralHabits(own, m.id),
+    reward: { shards: tierShards(2 + m.rar), items: (m.rar >= 3 ? { g_fine: 1 } : { g_rough: 1 }) as Record<string, number> },
+  })),
+  ...TINTS.map<SetDef>((t) => ({
+    id: `tint.${t.id}`, name: `${t.name} palette`, group: "Colour palettes", need: 25,
+    blurb: `Own ${t.name} crystals of 25 different minerals.`,
+    test: (own) => countTintMinerals(own, t.id),
+    reward: { shards: tierShards(3 + t.rar), items: { t_lens: 1 } },
+  })),
+  ...HABITS.map<SetDef>((h) => ({
+    id: `habit.${h.id}`, name: `${h.name} gallery`, group: "Shape galleries", need: 30,
+    blurb: `Own ${h.name.toLowerCase()} crystals of 30 different minerals.`,
+    test: (own) => countHabitMinerals(own, h.id),
+    reward: { shards: tierShards(3 + h.rar), items: { t_mould: 1 } },
+  })),
+  ...FAMILIES.map<SetDef>((f) => ({
+    id: `family.${f.id}`, name: f.name, group: "Mineral families", need: mineralsOf(f.id).length,
+    blurb: `Discover every mineral in the ${f.name.toLowerCase()} family.`,
+    test: (own) => mineralsOf(f.id).filter((m) => mineralOwned(own, m.id)).length,
+    reward: { shards: tierShards(5), items: (f.id === 10 ? { g_royal: 1 } : { g_fine: 1 }) as Record<string, number> },
+  })),
+  ...TRACES.map<SetDef>((tr) => ({
+    id: `trace.${tr.id}`, name: `${tr.name} spectrum`, group: "Trace spectrums", need: 5,
+    blurb: `Grow all five ${tr.name.toLowerCase()} colours in a single mineral.`,
+    test: (own) => {
+      let best = 0;
+      for (const m of MINERALS) {
+        let n = 0;
+        for (let k = 0; k < 5; k++) {
+          const t = tr.id * 5 + k;
+          for (let h = 0; h < HABITS.length; h++) if (own[crystalId(m.id, h, t)]) { n++; break; }
+        }
+        best = Math.max(best, n);
+        if (best === 5) break;
+      }
+      return best;
+    },
+    reward: { shards: tierShards(4), items: { b_heat: 1 } },
+  })),
+  // curated
+  ...([
+    ["precious", "The Precious Four", "The four classic precious stones.", [cid("Diamond", "octa", "Clear"), cid("Corundum", "prism", "Ruby"), cid("Corundum", "prism", "Sapphire"), cid("Beryl", "prism", "Emerald")], 8],
+    ["birthstones", "Birthstones", "A gem for every month of the year.", [
+      cid("Almandine", "dodeca", "Crimson"), cid("Quartz", "cluster", "Amethyst"), cid("Beryl", "prism", "Azure"), cid("Diamond", "octa", "Clear"),
+      cid("Beryl", "prism", "Emerald"), cid("Moonstone", "tablet", "Milky"), cid("Corundum", "tablet", "Ruby"), cid("Olivine", "prism", "Lime"),
+      cid("Corundum", "double", "Sapphire"), cid("Opal", "botryoid", "Aurora"), cid("Topaz", "prism", "Amber"), cid("Turquoise", "botryoid", "Turquoise"),
+    ], 9],
+    ["glow", "Glow in the Dark", "One of each Aether colour, in any minerals.", TINTS.filter((t) => t.trace === 7).map((t) => t.id), 9, "tints"],
+    ["cubes", "Perfect Cubes", "Cubes of halite, pyrite, fluorite, galena and diamond.", ["Halite", "Pyrite", "Fluorite", "Galena", "Diamond"].map((m) => cid(m, "cube", "Clear")), 6, "minerals-habit"],
+    ["fusions", "Starborn", "Every fusion mineral, in any shape or colour.", MINERALS.filter((m) => m.family === 10).map((m) => m.id), 10, "minerals"],
+    ["metals", "Heavy Metal", "Six metallic minerals in any form.", ["Pyrite", "Galena", "Haematite", "Bismuth", "Platinum", "Osmiridium"].map(M), 7, "minerals"],
+    ["rainbow7", "Seven Colours", "Crimson, Amber, Citrine, Lime, Azure, Indigo and Violet in a single mineral.", ["Crimson", "Amber", "Citrine", "Lime", "Azure", "Indigo", "Violet"].map(Tn), 8, "rainbow"],
+    ["crowns", "Royal Regalia", "Crowns and sceptres of Corundum, Beryl and Diamond.", ["Corundum", "Beryl", "Diamond"].flatMap((m) => [H("crown"), H("sceptre")].map((h) => ({ m: M(m), h }))).map((x) => x.m * 1000 + x.h), 10, "mineral-habit-any"],
+  ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode]) => ({
+    id: `c.${id}`, name, group: "Showpieces", blurb, need: ids.length,
+    ids: mode ? undefined : ids,
+    test: mode ? curatedTest(ids, mode) : undefined,
+    reward: { shards: tierShards(k), items: (k >= 9 ? { g_royal: 1 } : { g_fine: 1 }) as Record<string, number> },
+  })),
+];
+function curatedTest(ids: number[], mode: string): (own: Record<number, number>) => number {
+  if (mode === "tints") return (own) => ids.filter((t) => MINERALS.some((m) => HABITS.some((h) => own[crystalId(m.id, h.id, t)]))).length;
+  if (mode === "minerals") return (own) => ids.filter((m) => mineralOwned(own, m)).length;
+  if (mode === "minerals-habit") return (own) => ids.filter((id) => { const m = Math.floor(id / 800), h = Math.floor((id % 800) / 40); return TINTS.some((t) => own[crystalId(m, h, t.id)]); }).length;
+  if (mode === "mineral-habit-any") return (own) => ids.filter((x) => { const m = Math.floor(x / 1000), h = x % 1000; return TINTS.some((t) => own[crystalId(m, h, t.id)]); }).length;
+  if (mode === "rainbow") return (own) => {
+    let best = 0;
+    for (const m of MINERALS) best = Math.max(best, ids.filter((t) => HABITS.some((h) => own[crystalId(m.id, h.id, t)])).length);
+    return best;
+  };
+  return () => 0;
+}
+export function setProgress(def: SetDef, own: Record<number, number>): number {
+  if (def.ids) return def.ids.filter((id) => own[id]).length;
+  return Math.min(def.need, def.test ? def.test(own) : 0);
+}
+export const SET_GROUPS = [...new Set(SETS.map((s) => s.group))];
+
+// ---------- commissions ----------
+export interface ComTemplate {
+  kind: string;
+  make: (r: Rng, ctx: { layers: number; rank: number }) => { label: string; target: number; param?: number };
+  weekly?: boolean;
+}
+export const COM_TEMPLATES: ComTemplate[] = [
+  { kind: "forge", make: (r) => { const n = r.pick([15, 25, 40]); return { label: `Grow ${n} crystals`, target: n }; } },
+  { kind: "new", make: (r) => { const n = r.pick([5, 8, 12]); return { label: `Add ${n} new crystals to your Codex`, target: n }; } },
+  { kind: "tier", make: (r, c) => { const t = Math.min(4, 2 + r.int(0, Math.min(2, Math.floor(c.rank / 5)))); return { label: `Grow ${t === 2 ? "a Rare" : t === 3 ? "an Epic" : "a Legendary"} or better crystal`, target: 1, param: t }; } },
+  { kind: "habit", make: (r) => { const h = r.pick(HABITS.filter((x) => x.rar <= 2)); return { label: `Grow ${h.rar >= 2 ? 2 : 3} ${h.name.toLowerCase()} crystals`, target: h.rar >= 2 ? 2 : 3, param: h.id }; } },
+  { kind: "trace", make: (r, c) => { const t = r.pick(TRACES.filter((x) => x.layer < c.layers)); return { label: `Grow 10 crystals with ${t.name === "Pure" ? "no trace element" : t.name.toLowerCase()}`, target: 10, param: t.id }; } },
+  { kind: "mine", make: (r) => { const n = r.pick([150, 300, 600]); return { label: `Mine ${n} ore by hand`, target: n }; } },
+  { kind: "melt", make: (r) => { const n = r.pick([10, 20]); return { label: `Melt ${n} spare crystals`, target: n }; } },
+  { kind: "perfect", make: () => ({ label: "Land 6 perfect tempers", target: 6 }) },
+  { kind: "heat", make: (r, c) => { const h = Math.min(c.layers >= 2 ? 3 : 1, r.int(1, 3)); return { label: `Forge 5 times at ${["Cool", "Warm", "Hot", "Blazing"][h]} heat`, target: 5, param: h }; } },
+  { kind: "variant", weekly: true, make: () => ({ label: "Find a Silver crystal or better", target: 1 }) },
+  { kind: "new", weekly: true, make: (r) => { const n = r.pick([60, 90]); return { label: `Add ${n} new crystals to your Codex`, target: n }; } },
+  { kind: "mineral", weekly: true, make: () => ({ label: "Discover a new mineral", target: 1 }) },
+];
+
+// ---------- market ----------
+export interface Offer {
+  label: string;
+  icon: string;
+  color: string;
+  price: number;
+  give: { items?: Record<string, number>; traces?: Record<number, number>; ores?: Record<number, number>; crystal?: number };
+  blurb: string;
+}
+export function marketOffers(day: string, layers: number, seed: number): Offer[] {
+  const r = new Rng(hash32(seed, "market", day));
+  const out: Offer[] = [];
+  const traces = TRACES.filter((t) => t.id > 0 && t.layer < layers);
+  for (let i = 0; i < 2 && traces.length; i++) {
+    const t = r.pick(traces);
+    const n = r.pick([10, 20, 40]);
+    out.push({ label: `${n} ${t.name}`, icon: t.symbol, color: t.color, price: Math.round(n * (12 + t.layer * 18) * r.range(0.8, 1.1)), give: { traces: { [t.id]: n } }, blurb: t.blurb });
+  }
+  const ores = ORES.filter((o) => o.layer < layers);
+  const o = r.pick(ores);
+  const on = 150;
+  out.push({ label: `${on} ${o.name}`, icon: "◆", color: o.color, price: Math.round(on * (1.5 + o.layer * 3)), give: { ores: { [o.id]: on } }, blurb: o.blurb });
+  out.push({ label: "Seed Crystal", icon: ITEM_BY_ID.t_mould.icon, color: ITEM_BY_ID.t_mould.color, price: 900, give: { items: { t_mould: 1 } }, blurb: ITEM_BY_ID.t_mould.blurb });
+  out.push({ label: "Colour Lens", icon: ITEM_BY_ID.t_lens.icon, color: ITEM_BY_ID.t_lens.color, price: 900, give: { items: { t_lens: 1 } }, blurb: ITEM_BY_ID.t_lens.blurb });
+  const boost = r.pick(["b_lucky", "b_heat", "b_twin", "b_drill"]);
+  out.push({ label: ITEM_BY_ID[boost].name, icon: ITEM_BY_ID[boost].icon, color: ITEM_BY_ID[boost].color, price: 1200, give: { items: { [boost]: 1 } }, blurb: ITEM_BY_ID[boost].blurb });
+  return out;
+}
+
+// ---------- variant odds ----------
+export interface Luck {
+  variant: number; // multiplier on silver/gold/rainbow odds
+  shiny: number;
+}
+export function rollVariant(r: Rng, L: Luck): number {
+  let m = 0;
+  const x = r.next();
+  if (x < (L.variant / VARIANTS[3].odds)) m = 3;
+  else if (x < L.variant / VARIANTS[3].odds + L.variant / VARIANTS[2].odds) m = 2;
+  else if (x < L.variant / VARIANTS[3].odds + L.variant / VARIANTS[2].odds + L.variant / VARIANTS[1].odds) m = 1;
+  const shiny = r.next() < L.shiny / 300;
+  return m + (shiny ? 4 : 0);
+}
+
+export const LAYER_COUNT = LAYERS.length;
