@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PageHead } from "./PageHead";
 import {
   BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
@@ -231,11 +231,19 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
   // mutations seen on this mineral: mutation id -> distinct crystals carrying it, and cells with any mutated form
   const mutN = new Array(MUTATIONS.length).fill(0);
   const mutCells = new Set<number>();
+  const mutOwn: Map<number, number>[] = MUTATIONS.map(() => new Map());
+  let mutTotal = 0;
   for (const k in s.x.mf) {
     const id = +k;
     if (id < lo || id >= hi) continue;
     const seen = new Set<number>();
-    for (const code of s.x.mf[id]) seen.add(Math.floor(code / 8));
+    for (const code of s.x.mf[id]) {
+      const mu = Math.floor(code / 8);
+      seen.add(mu);
+      const mo = mutOwn[mu];
+      if (mo) mo.set(id, (mo.get(id) ?? 0) | (1 << (code % 8)));
+    }
+    mutTotal += seen.size;
     seen.forEach((m) => { if (m < mutN.length) mutN[m]++; });
     if (seen.size) mutCells.add(id);
   }
@@ -256,7 +264,7 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
-  return { perHabit, vcount, perColour, perTone, habitFound, found, mutN, mutCells };
+  return { perHabit, vcount, perColour, perTone, habitFound, found, mutN, mutCells, mutOwn, mutTotal };
 }
 
 function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; onOpen: (m: number) => void }) {
@@ -266,10 +274,20 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const d = derived(s);
   const found = !!s.minerals[id];
   const [shape, setShape] = useState(0);
+  const [view, setView] = useState(-1); // -1 normal crystals, otherwise a mutation id
   const pairs = pairsFor(id).filter(([a, b]) => s.recipes[pairKey(a, b)]);
   const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals]);
   const sis = sisterOf(id);
-  const shapeN = o.perHabit[shape];
+  const vmap = view >= 0 ? o.mutOwn[view] : null;
+  const maskOf = (cid: number) => (vmap ? vmap.get(cid) ?? 0 : s.own[cid] ?? 0);
+  const perHabitV = useMemo(() => {
+    if (!vmap) return o.perHabit;
+    const a = new Array(HABITS.length).fill(0);
+    vmap.forEach((_, cid) => { a[Math.floor((cid - id * PER_MINERAL) / TINTS.length)]++; });
+    return a;
+  }, [o, view, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shapeN = perHabitV[shape];
+  const vm = view >= 0 ? MUTATIONS[view] : null;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const toneGrid = useMemo(() => (
         <div className="tone-grid">
@@ -282,12 +300,12 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                     {TONES.map((tn) => {
                       const t = tintOf(c.id, tn.id);
                       const cid = crystalId(id, shape, t);
-                      const mk = s.own[cid] ?? 0;
+                      const mk = maskOf(cid);
                       const top = mk & 8 || mk & 128 ? 3 : mk & 4 || mk & 64 ? 2 : mk & 2 || mk & 32 ? 1 : 0;
                       return (
                         <button
                           key={tn.id}
-                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${o.mutCells.has(cid) ? "mutd" : ""}`}
+                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${!vmap && o.mutCells.has(cid) ? "mutd" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
                           title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
                           onClick={() => ui.inspect(cid)}
@@ -300,7 +318,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
             </div>
           ))}
         </div>
-  ), [id, shape, d.codex, s.wish.length, o]);
+  ), [id, shape, d.codex, s.wish.length, o, view]);
   const h = HABITS[shape];
   return (
     <div>
@@ -335,21 +353,22 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
         <div className="small muted" style={{ marginTop: 8 }}>Recipe: {pairs.length ? pairs.map(([a, b]) => `${ORES[a].name} + ${ORES[b].name}${m.deep ? " (Deep Press)" : ""}`).join(", ") : "not found yet"}</div>
       </div>
       {found && <Notebook id={id} />}
-      {found && <MineralMutations n={o.mutN} name={m.name} />}
+      {found && <MineralMutations o={o} name={m.name} normal={d.perMineral[id]} view={view} setView={setView} />}
       <div className="card">
         <div className="card-head">
-          <h3>Shapes</h3>
+          <h3>Shapes{vm ? <> · <span style={{ color: vm.color }}>{vm.name}</span></> : null} <span className="muted small" style={{ fontWeight: 500 }}>· {perHabitV.filter((n) => n >= TINTS.length).length} of {HABITS.length} complete</span></h3>
           <span className="small muted">Pick a shape to see its {TINTS.length} colours.</span>
         </div>
         <div className="shape-chips">
           {HABITS.map((hb) => {
-            const n = o.perHabit[hb.id];
+            const n = perHabitV[hb.id];
             return (
-              <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"}`} onClick={() => setShape(hb.id)} title={hb.name}>
+              <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"} ${n >= TINTS.length ? "done" : ""}`} onClick={() => setShape(hb.id)} title={hb.name}>
                 <HabitIcon habit={hb.id} size={20} />
                 <span className="sc-gem"><TierGem tier={tierOf(n, TINTS.length)} size={10} /></span>
                 <span className="sc-name">{hb.name}</span>
-                <span className="sc-n">{n}/{TINTS.length}{o.habitFound[hb.id] ? ` · ×${fmt(o.habitFound[hb.id])}` : ""}</span>
+                <span className="sc-n">{n >= TINTS.length ? "Complete" : `${n}/${TINTS.length}`}{!vm && o.habitFound[hb.id] ? ` · ×${fmt(o.habitFound[hb.id])}` : ""}</span>
+                {n >= TINTS.length && <span className="sc-done"><Icon name="check" size={11} /></span>}
                 <i className="sc-bar" style={{ width: `${(n / TINTS.length) * 100}%` }} />
               </button>
             );
@@ -358,7 +377,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
       </div>
       <div className="card">
         <div className="card-head">
-          <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length} <span className="muted small" style={{ fontWeight: 500 }}>· found {fmt(o.habitFound[shape])}×</span></h3>
+          <h3><HabitIcon habit={shape} size={16} /> {vm ? <span style={{ color: vm.color }}>{vm.name} </span> : null}{h.name} · {shapeN >= TINTS.length ? "Complete" : `${shapeN} / ${TINTS.length}`}{!vm && <span className="muted small" style={{ fontWeight: 500 }}> · found {fmt(o.habitFound[shape])}×</span>}</h3>
           <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
         {toneGrid}
@@ -368,33 +387,43 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <span><i className="cell own v1" style={{ ["--c" as string]: "#8aa" }} /> Silver</span>
           <span><i className="cell own v2" style={{ ["--c" as string]: "#8aa" }} /> Gold</span>
           <span><i className="cell own v3" style={{ ["--c" as string]: "#8aa" }} /> Rainbow</span>
-          <span><i className="cell own mutd" style={{ ["--c" as string]: "#8aa" }} /> has a mutation</span>
+          {!vm && <span><i className="cell own mutd" style={{ ["--c" as string]: "#8aa" }} /> has a mutation</span>}
         </div>
       </div>
     </div>
   );
 }
 
-/** Every mutation, and whether you've found it on this mineral. */
-function MineralMutations({ n, name }: { n: number[]; name: string }) {
+/** What you're collecting on this mineral: the normal crystals or one mutation's forms. */
+function MineralMutations({ o, name, normal, view, setView }: { o: ReturnType<typeof mineralOwn>; name: string; normal: number; view: number; setView: (v: number) => void }) {
   const s = useGame();
-  const got = n.filter(Boolean).length;
+  const all = PER_MINERAL * MUTATIONS.length;
+  const done = o.mutOwn.filter((mm) => mm.size >= PER_MINERAL).length;
+  const chip = (v: number, label: ReactNode, icon: ReactNode, n: number, color: string, known = true) => (
+    <button key={v} className={`mm ${n ? "on" : ""} ${view === v ? "sel" : ""} ${n >= PER_MINERAL ? "done" : ""}`} style={{ ["--c" as string]: color }} onClick={() => setView(v)} aria-pressed={view === v} title={known ? undefined : "Not found anywhere yet"}>
+      <span className="mm-i">{icon}</span>
+      <span className="mm-t"><b>{label}</b><small>{n >= PER_MINERAL ? "Complete" : `${fmt(n)} / ${fmt(PER_MINERAL)}`}</small><i className="mm-bar"><span style={{ width: `${Math.max(n ? 2 : 0, (n / PER_MINERAL) * 100)}%` }} /></i></span>
+      {n >= PER_MINERAL && <span className="mm-done"><Icon name="check" size={11} /></span>}
+    </button>
+  );
   return (
-    <div className="card">
+    <div className="card mm-card">
       <div className="card-head">
-        <h3><Icon name="mutation" size={14} /> Mutations · {got} / {MUTATIONS.length}</h3>
-        <span className="small muted">Every mutation can turn up on any {name} crystal. Lit ones you've found on this mineral.</span>
+        <h3><Icon name="mutation" size={14} /> Mutation Codex</h3>
+        <span className="small muted">Pick what to browse below. Every one of the {fmt(PER_MINERAL)} {name} crystals can carry each of the {MUTATIONS.length} mutations.</span>
+      </div>
+      <div className="mm-sum">
+        <div><b>{fmt(o.mutTotal)}</b><span>of {fmt(all)} mutated forms</span></div>
+        <div><b>{o.mutN.filter(Boolean).length}</b><span>of {MUTATIONS.length} mutations found here</span></div>
+        <div><b>{done}</b><span>mutations complete</span></div>
+        <div className="mm-sum-bar"><Progress value={o.mutTotal} max={all} color="#c9a8ff" /></div>
       </div>
       <div className="mm-grid">
+        {chip(-1, "Normal crystals", <Icon name="cluster" size={18} />, normal, "#8fb8ff")}
         {MUTATIONS.map((mt) => {
-          const k = n[mt.id];
-          const known = !!s.x.mutFirst[mt.id] || k > 0;
-          return (
-            <div key={mt.id} className={`mm ${k ? "on" : ""}`} style={{ ["--c" as string]: mt.color }} title={known ? `${mt.name}: ${mt.blurb}` : "Not found anywhere yet"}>
-              <span className="mm-i"><MutIcon mut={mt.id} size={18} /></span>
-              <span className="mm-t"><b>{known ? mt.name : "???"}</b><small>{k ? `${k} crystal${k === 1 ? "" : "s"}` : TIERS[mt.tier].name}</small></span>
-            </div>
-          );
+          const n = o.mutOwn[mt.id].size;
+          const known = !!s.x.mutFirst[mt.id] || n > 0;
+          return chip(mt.id, known ? mt.name : "???", <MutIcon mut={mt.id} size={18} />, n, mt.color, known);
         })}
       </div>
     </div>

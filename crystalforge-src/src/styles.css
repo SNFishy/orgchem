@@ -1589,3 +1589,30 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .mm-t b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-t small { font-size: 11px; color: var(--muted); }
 @media (max-width: 480px) { .mm-grid { grid-template-columns: 1fr 1fr; } }
+/* Mutation Codex picker */
+.mm { appearance: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; position: relative; opacity: .62; transition: opacity .12s, border-color .12s, transform .12s; }
+.mm:hover { opacity: 1; transform: translateY(-1px); }
+.mm.on { opacity: 1; }
+.mm.sel { opacity: 1; outline: 2px solid var(--c); outline-offset: 1px; }
+.mm.done { border-color: #ffc451; }
+.mm-t { flex: 1; }
+.mm-bar { display: block; height: 3px; border-radius: 3px; background: var(--surface-3); margin-top: 4px; overflow: hidden; }
+.mm-bar span { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+.mm-done, .sc-done { position: absolute; top: 5px; right: 5px; width: 17px; height: 17px; border-radius: 50%; background: #ffc451; color: #2a1d00; display: grid; place-items: center; }
+.mm-sum { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 6px 22px; align-items: end; margin-bottom: 12px; }
+.mm-sum > div:not(.mm-sum-bar) { display: flex; flex-direction: column; }
+.mm-sum b { font-size: 20px; }
+.mm-sum span { font-size: 11.5px; color: var(--muted); }
+.mm-sum-bar { align-self: center; min-width: 120px; }
+.shape-chip { position: relative; }
+.shape-chip.done { border-color: #ffc451 !important; }
+@media (max-width: 640px) {
+  .mm-sum { grid-template-columns: 1fr 1fr 1fr; }
+  .mm-sum-bar { grid-column: 1 / -1; }
+  /* colour grid on phones: trace name on its own line, colours wrap so each box is big enough to tap */
+  .tone-grid .tg-row { grid-template-columns: 1fr; gap: 4px; margin-bottom: 8px; }
+  .tone-grid .tg-cells { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+  .tone-grid .tg-colour { gap: 3px; }
+  .tone-grid .cell { border-radius: 4px; min-height: 18px; }
+}
+.shape-chip.done .sc-gem { display: none; }
