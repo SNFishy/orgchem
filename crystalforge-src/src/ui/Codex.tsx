@@ -3,20 +3,24 @@ import {
   BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
+import { TierGem, TierLabel } from "./Collection";
+import { Glossary } from "./Glossary";
+import { hallFound, hallSize, tierOf } from "../game/museum";
 import { derived, toggleWish, useGame } from "../game/store";
 import { useUI } from "../App";
-import { MutationBook, Notebook, NotebookIndex, Radar } from "./CodexExtras";
+import { MutationBook, Notebook } from "./CodexExtras";
 import { MUTATIONS } from "../game/extras-data";
 import { Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
-type Tab = "minerals" | "all" | "recipes" | "wish" | "mutations" | "notebook" | "radar";
+type Tab = "minerals" | "all" | "wish" | "mutations";
 
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
-  const [tab, setTab] = useState<Tab>(deep !== null ? "minerals" : ((initial as Tab) ?? "minerals"));
+  const [tab, setTab] = useState<Tab>(deep !== null || !["minerals", "all", "wish", "mutations"].includes(initial ?? "") ? "minerals" : (initial as Tab));
   const ui = useUI();
+  const [help, setHelp] = useState(false);
   const mineral = deep;
   const setMineral = (m: number | null) => (m === null ? ui.back() : ui.nav("codex", `m:${m}`));
   return (
@@ -26,20 +30,19 @@ export function Codex({ initial }: { initial?: string }) {
           <h1>Codex</h1>
           <p>{fmt(d.codex)} of {fmt(CODEX_SIZE)} crystals ({pct(d.codex, CODEX_SIZE, 2)}) · {d.minerals} of {MINERALS.length} minerals discovered</p>
         </div>
+        <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> Glossary</button>
       </div>
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
           { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` },
-          { id: "notebook", label: "Notebook" }, { id: "radar", label: "Radar" }, { id: "recipes", label: "Recipe book" }, { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
+          { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
       {tab === "minerals" && (mineral === null ? <Minerals onOpen={setMineral} /> : <MineralPage id={mineral} onBack={() => setMineral(null)} onOpen={setMineral} />)}
       {tab === "all" && <AllCrystals />}
-      {tab === "recipes" && <Recipes onOpen={(m) => setMineral(m)} />}
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
-      {tab === "notebook" && <NotebookIndex onOpen={(m) => setMineral(m)} />}
-      {tab === "radar" && <Radar />}
+      {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
 }
@@ -64,6 +67,8 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const d = derived(s);
   const [sort, setSort] = useState<"family" | "progress">("family");
   const [press, setPress] = useState<"all" | "normal" | "deep">("all");
+  const ui = useUI();
+  const hf = hallFound(d.perMineral);
   const covers = useMemo(() => MINERALS.map((m) => (s.minerals[m.id] ? coverOf(s, m.id) : null)), [d.codex]);
   const shown = MINERALS.filter((m) => press === "all" || (press === "deep") === m.deep);
   const card = (m: (typeof MINERALS)[number]) => {
@@ -74,7 +79,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
       <button key={m.id} className={`mcard ${found ? "" : "locked"}`} onClick={() => onOpen(m.id)}>
         <Thumb id={c?.id ?? crystalId(m.id, 0, 0)} variant={c?.v ?? 0} salt={c?.salt ?? 1} size={58} dim={!found} />
         <div className="grow">
-          <div className="mc-name">{found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
+          <div className="mc-name"><TierGem tier={tierOf(n, PER_MINERAL)} size={11} /> {found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
           <div className="mc-sub">{found ? `${fmt(n)} / ${fmt(PER_MINERAL)}` : FAMILIES[m.family].short}</div>
           <Progress value={n} max={PER_MINERAL} />
         </div>
@@ -96,7 +101,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
         const found = ms.filter((m) => s.minerals[m.id]).length;
         return (
           <div key={f.id}>
-            <div className="fam-head"><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2><span className="small muted">{found} / {ms.length}</span></div>
+            <div className="fam-head"><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2><span className="small muted">{found} / {ms.length} minerals</span><span className="grow" /><button className="plain" onClick={() => ui.nav("museum", "map")} title="Open this hall in the Collection"><TierLabel tier={tierOf(hf[f.id], hallSize(f.id))} /></button></div>
             <div className="mgrid">{ms.map(card)}</div>
           </div>
         );
@@ -158,6 +163,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
         <div className="row gap-l wrap">
           <Thumb id={crystalId(id, 0, 0)} size={96} dim={!found} />
           <div className="grow" style={{ minWidth: 200 }}>
+            <div style={{ marginBottom: 4 }}><TierLabel tier={tierOf(d.perMineral[id], PER_MINERAL)} /></div>
             <h2>{found ? m.name : `Undiscovered ${FAMILIES[m.family].short.toLowerCase()} mineral`}</h2>
             <div className="muted small" style={{ margin: "4px 0 8px" }}>{FAMILIES[m.family].name}{m.deep ? " · Deep Press" : ""} · {found ? `${m.formula} · ` : ""}{m.system} · {m.lustre} · hardness {m.hardness}</div>
             {found && <p className="blurb" style={{ margin: 0 }}>{m.blurb}</p>}
@@ -186,6 +192,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
             return (
               <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"}`} onClick={() => setShape(hb.id)} title={hb.name}>
                 <HabitIcon habit={hb.id} size={20} />
+                <span className="sc-gem"><TierGem tier={tierOf(n, TINTS.length)} size={10} /></span>
                 <span className="sc-name">{hb.name}</span>
                 <span className="sc-n">{n}/{TINTS.length}{o.habitFound[hb.id] ? ` · ×${fmt(o.habitFound[hb.id])}` : ""}</span>
                 <i className="sc-bar" style={{ width: `${(n / TINTS.length) * 100}%` }} />
@@ -329,7 +336,7 @@ function AllCrystals() {
   );
 }
 
-function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
+export function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
   const s = useGame();
   const tried = Object.keys(s.recipes).length;
   const open = ORES.filter((o) => o.layer < s.layers);

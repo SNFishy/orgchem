@@ -10,7 +10,7 @@ import { derived, useGame } from "../game/store";
 import { useUI, type Tab } from "../App";
 import { Thumb, dateStr, fmt } from "./common";
 import { Icon } from "./icons";
-import { TierGem } from "./Museum";
+import { TierGem } from "./Collection";
 
 interface Cat {
   key: string;
@@ -66,11 +66,11 @@ export function Discoveries() {
       { key: "seeds", name: "Seeds", icon: "seed", group: "Lab", found: Object.keys(s.x.seedFirst).length, total: SEEDS.length, blurb: "Plant them in the growth chamber.", go: ["lab", "seeds"] },
       { key: "seedforms", name: "Seed forms", icon: "clover", group: "Lab", found: seedForms, total: SEEDS.length * FORMS_PER, blurb: "Each seed × 8 variants × 51 mutations.", go: ["lab", "seeds"] },
       { key: "cuts", name: "Gem cuts", icon: "gem", group: "Lab", found: cuts, total: CUTS.length, blurb: "Cut a crystal into a gem in the Lab.", go: ["lab", "cutting"] },
-      { key: "recipes", name: "Ore pairs", icon: "assay", group: "Forge", found: Object.keys(s.recipes).length, total: PAIRS.length, blurb: "Every pair of ores makes one mineral.", go: ["codex", "recipes"] },
+      { key: "recipes", name: "Ore pairs", icon: "assay", group: "Forge", found: Object.keys(s.recipes).length, total: PAIRS.length, blurb: "Every pair of ores makes one mineral.", go: ["forge", "recipes"] },
       { key: "sets", name: "Sets", icon: "set", group: "Goals", found: d.setsDone, total: SETS.length, blurb: "Themed groups of crystals.", go: ["goals", "sets"] },
       { key: "ach", name: "Achievements", icon: "trophy", group: "Goals", found: Object.keys(s.ach).length, total: ACHIEVEMENTS.length, blurb: "Milestones of every kind.", go: ["goals", "achievements"] },
-      { key: "halls", name: "Museum halls", icon: "museum", group: "Museum", found: hf.filter((n, f) => tierOf(n, hallSize(f)) >= 0).length, total: FAMILIES.length, blurb: "Halls with at least Bronze mastery.", go: ["museum"] },
-      { key: "mastery", name: "Mineral mastery", icon: "star", group: "Museum", found: mineralTiers, total: MINERALS.length * MASTERY.length, blurb: "Every mineral up to Prismatic: ten tiers each.", go: ["museum"] },
+      { key: "halls", name: "Museum halls", icon: "museum", group: "Museum", found: hf.filter((n, f) => tierOf(n, hallSize(f)) >= 0).length, total: FAMILIES.length, blurb: "Halls with at least Bronze mastery.", go: ["museum", "map"] },
+      { key: "mastery", name: "Mineral mastery", icon: "star", group: "Museum", found: mineralTiers, total: MINERALS.length * MASTERY.length, blurb: "Every mineral up to Prismatic: ten tiers each.", go: ["museum", "index"] },
     ];
   }, [d.codex, d.minerals, d.setsDone, s.x.gems.length, Object.keys(s.ach).length, Object.keys(s.x.mut).length, s.x.harvests.length]);
   // overall: the average completion of the finite categories (forms are too big to count fairly)
@@ -114,7 +114,7 @@ export function Discoveries() {
                       <div className="disc-steps">
                         {steps.map((n) => <span key={n} className={c.found >= n ? "on" : ""} title={`${fmt(n)}`}><Icon name={c.found >= n ? "check" : "lock"} size={10} />{fmt(n)}</span>)}
                       </div>
-                      <button className="btn sm" onClick={() => ui.nav(c.go[0], c.go[1])}>Go to {c.go[0] === "codex" ? "Codex" : c.go[0][0].toUpperCase() + c.go[0].slice(1)}</button>
+                      <button className="btn sm" onClick={() => ui.nav(c.go[0], c.go[1])}>Open {c.go[0] === "museum" ? "Collection" : c.go[0][0].toUpperCase() + c.go[0].slice(1)}</button>
                     </div>
                   )}
                 </div>

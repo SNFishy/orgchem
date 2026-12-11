@@ -16,12 +16,15 @@ import { MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
 import { HabitIcon, Icon } from "./icons";
+import { Recipes } from "./Codex";
+import { Radar } from "./CodexExtras";
 
 type Pick = "a" | "b" | "trace" | null;
 
-export function Forge() {
+export function Forge({ initial }: { initial?: string }) {
   const s = useGame();
   const ui = useUI();
+  const [book, setBook] = useState<"recipes" | "radar" | null>(initial === "recipes" || initial === "radar" ? initial : null);
   const [r, setR] = useState<Recipe>(() => ({ ...s.last, batch: Math.max(1, Math.min(s.last.batch, BATCH[s.up.crucible])) }));
   const [pick, setPick] = useState<Pick>(null);
   const [tempering, setTempering] = useState(false);
@@ -115,7 +118,11 @@ export function Forge() {
           <h1>Forge</h1>
           <p>Two ores decide the mineral. The trace element decides the colour. Heat and luck decide the shape.</p>
         </div>
-        <Seg value={s.settings.temper} onChange={(v) => { s.settings.temper = v; store.emit(); }} options={[{ id: "minigame", label: "Temper by hand" }, { id: "quick", label: "Quick forge" }]} />
+        <div className="row gap-s wrap">
+          <button className="btn sm" onClick={() => setBook("recipes")}><Icon name="assay" size={13} /> Recipe book</button>
+          <button className="btn sm" onClick={() => setBook("radar")}><Icon name="radar" size={13} /> Radar{s.items.t_radar ? ` ×${s.items.t_radar}` : ""}</button>
+          <Seg value={s.settings.temper} onChange={(v) => { s.settings.temper = v; store.emit(); }} options={[{ id: "minigame", label: "By hand" }, { id: "quick", label: "Quick" }]} />
+        </div>
       </div>
       <DayStrip onSet={(x) => setR((y) => ({ ...y, ...x }))} />
       <div className="forge-layout">
@@ -236,6 +243,11 @@ export function Forge() {
         <ForgeSide onRecipe={(x) => setR((y) => ({ ...y, ...x }))} onOpen={(id, v) => ui.inspect(id, v)} />
       </div>
       {reveal && <Reveal res={reveal} onClose={() => setReveal(null)} onAgain={() => { setReveal(null); setTimeout(go, 60); }} canAgain={!canAfford(s, r)} />}
+      {book && (
+        <Modal wide onClose={() => setBook(null)} title={book === "recipes" ? "Recipe book" : "Crystal Radar"}>
+          {book === "recipes" ? <Recipes onOpen={(m) => { setBook(null); ui.nav("codex", `m:${m}`); }} /> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
+        </Modal>
+      )}
       {focusPicker && <FocusPicker kind={focusPicker} trace={r.trace} onClose={() => setFocusPicker(null)} />}
     </div>
   );

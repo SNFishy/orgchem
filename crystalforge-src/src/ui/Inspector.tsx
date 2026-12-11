@@ -4,7 +4,7 @@ import { ITEM_BY_ID } from "../game/defs";
 import {
   FUSE_NEED, crystalOdds, fuse, meltValue, melt, placeInGallery, starshine, toggleFav, toggleShowcase, toggleWish, useGame, HALL_SIZE,
 } from "../game/store";
-import { Modal, TierBadge, VariantPips, VariantTag, carats, dateStr, fmt, odds } from "./common";
+import { Modal, Seg, TierBadge, VariantPips, VariantTag, carats, dateStr, fmt, odds } from "./common";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
@@ -40,6 +40,9 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const fav = s.favs.includes(id);
   const wish = s.wish.includes(id);
   const show = s.showcase.some(([a, b]) => a === id && b === v);
+  const [pane, setPane] = useState<"overview" | "forms" | "copies">("overview");
+  const copiesN = inv.reduce((a, b) => a + b, 0);
+  const formsN = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => mask & (1 << x)).length + (s.x.mf[id]?.length ?? 0);
   const mutOf = (x: number) => { let n = 0; const r = s.x.mfc[id] ?? {}; for (const k in r) if (+k % 8 === x) n += r[+k]; return n; };
   const canView = (x: number) => !!(mask & (1 << x)) || x === 0;
 
@@ -83,6 +86,8 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <span>{owned ? `Grown ${fmt(s.cnt[id] ?? 0)} time${(s.cnt[id] ?? 0) === 1 ? "" : "s"}` : "Not collected"}</span>
             {best && <span>· best {carats(best[1])}, clarity {best[0]}</span>}
           </div>
+          <div className="ins-tabs"><Seg value={pane} onChange={setPane} options={[{ id: "overview", label: "Overview" }, { id: "forms", label: `Forms ${formsN}/${FORMS_PER}` }, { id: "copies", label: `Copies${copiesN ? ` (${copiesN})` : ""}` }]} /></div>
+          {pane === "overview" && (<>
           <p className="blurb" style={{ marginTop: 0 }}>{d.mineral.blurb} {d.habit.blurb} {d.tint.glow ? "It glows softly in the dark." : ""}</p>
           <div className="kv">
             <span>Mineral</span><span>{d.mineral.name} <span className="faint">{d.mineral.formula}</span></span>
@@ -115,6 +120,21 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
               ? <button className="btn sm" onClick={() => placeInGallery(inGallery, null)}>Remove from gallery</button>
               : <button className="btn sm" disabled={freeSlot < 0} onClick={() => placeInGallery(freeSlot, [id, v])} title={freeSlot < 0 ? "Your gallery is full" : ""}>Put in gallery</button>)}
           </div>
+          {mutView && <p className="small muted" style={{ marginTop: 12 }}>{MUTATIONS[mutView[3]].blurb} Grown {dateStr(mutView[0])} · {carats(mutView[5])} · clarity {mutView[4]}.</p>}
+          </>)}
+          {pane === "forms" && (<>
+          <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
+            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
+          </div>
+          <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
+          </>)}
+          {pane === "copies" && (<>
+          <div className="kv" style={{ marginBottom: 12 }}>
+            <span>Total found</span><span>{fmt(s.cnt[id] ?? 0)}</span>
+            <span>Held now</span><span>{fmt(copiesN)}</span>
+            <span>Mutated specimens</span><span>{fmt(specs.length)}</span>
+            <span>Gems cut</span><span>{fmt(gems.length)}</span>
+          </div>
           {owned && inv.some((n) => n > 0) && (
             <div style={{ marginTop: 16 }}>
               <div className="label">Your copies</div>
@@ -132,11 +152,8 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
               </div>
             </div>
           )}
-          {mutView && <p className="small muted" style={{ marginTop: 12 }}>{MUTATIONS[mutView[3]].blurb} Grown {dateStr(mutView[0])} · {carats(mutView[5])} · clarity {mutView[4]}.</p>}
-          <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
-            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
-          </div>
-          <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
+          {!(owned && inv.some((n) => n > 0)) && <div className="small muted">No copies held right now. Spare copies melt automatically past your keep limit (Settings).</div>}
+          </>)}
         </div>
       </div>
       {photo && <PhotoMode id={id} variant={photo.v} salt={photo.salt} mut={photo.mut} cut={photo.cut} clarity={best?.[0]} onClose={() => setPhoto(null)} />}

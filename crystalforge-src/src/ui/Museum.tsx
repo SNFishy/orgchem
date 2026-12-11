@@ -9,48 +9,40 @@ import { derived, useGame } from "../game/store";
 import { useUI } from "../App";
 import { Seg, Thumb, fmt } from "./common";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
+import { TierGem, TierLabel } from "./Collection";
+import { Discoveries } from "./Discoveries";
+import { Totals } from "./Totals";
+import { Glossary } from "./Glossary";
 
-type View = "index" | "map";
+type View = "journal" | "index" | "map" | "totals";
 
-export function Museum() {
+export function Museum({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
-  const [view, setView] = useState<View>("index");
+  const [view, setView] = useState<View>((["journal", "index", "map", "totals"].includes(initial ?? "") ? initial : "journal") as View);
   const [hall, setHall] = useState(() => Math.max(0, FAMILIES.findIndex((f) => mineralsOf(f.id).some((m) => s.minerals[m.id]))));
   const [mineral, setMineral] = useState<number | null>(null);
-  const all = toNext(d.codex, CODEX_SIZE);
+  const [help, setHelp] = useState(false);
   return (
     <div className="page museum">
       <div className="page-head">
         <div>
-          <h1>Museum</h1>
-          <p>Every crystal you find counts. Halls, minerals and shapes each climb ten mastery tiers, from Bronze to Prismatic, and each hall's tier gives a permanent bonus.</p>
+          <h1>Collection</h1>
+          <p>Everything you've found, in one place. Halls, minerals and shapes climb ten tiers from Bronze to Prismatic just by finding more.</p>
         </div>
+        <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> What do the words mean?</button>
       </div>
-      <TierCard title="Museum mastery" found={d.codex} size={CODEX_SIZE} unit="crystals" />
       <div className="tabs-scroll" style={{ marginBottom: 12 }}>
-        <Seg value={view} onChange={setView} options={[{ id: "index", label: "Index" }, { id: "map", label: "Hall map" }]} />
+        <Seg value={view} onChange={setView} options={[{ id: "journal", label: "Journal" }, { id: "index", label: "Index" }, { id: "map", label: "Hall map" }, { id: "totals", label: "Totals" }]} />
       </div>
-      {view === "index"
-        ? <MuseumIndex hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />
-        : <HallMap hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
-      <p className="small faint" style={{ marginTop: 14 }}>Overall: {all.tier >= 0 ? MASTERY[all.tier].name : "no tier yet"}, {fmt(d.codex)} of {fmt(CODEX_SIZE)} crystals.</p>
+      {(view === "index" || view === "map") && <TierCard title="Museum mastery" found={d.codex} size={CODEX_SIZE} unit="crystals" />}
+      {view === "journal" && <Discoveries />}
+      {view === "index" && <MuseumIndex hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
+      {view === "map" && <HallMap hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
+      {view === "totals" && <Totals />}
+      {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
-}
-
-/** A tier badge: a small faceted gem in the tier's colour. */
-export function TierGem({ tier, size = 14 }: { tier: number; size?: number }) {
-  const c = tier >= 0 ? MASTERY[tier].color : "#3a3f4a";
-  return (
-    <svg className={`tier-gem ${tier === 9 ? "prism" : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2 21 9 12 22 3 9Z" fill={c} />
-      <path d="M12 2 15 9H9ZM3 9h18L12 22Z" fill="rgba(255,255,255,.18)" />
-    </svg>
-  );
-}
-export function TierLabel({ tier }: { tier: number }) {
-  return <span className="tier-label" style={{ ["--c" as string]: tier >= 0 ? MASTERY[tier].color : "#6a6f7a" }}><TierGem tier={tier} size={11} />{tier >= 0 ? MASTERY[tier].name : "None"}</span>;
 }
 
 /** The progress chart: ten segments from Bronze to Prismatic, with the current one partly filled. */

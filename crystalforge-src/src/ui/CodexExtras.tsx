@@ -82,7 +82,7 @@ export function NotebookIndex({ onOpen }: { onOpen: (m: number) => void }) {
   );
 }
 
-export function Radar() {
+export function Radar({ onSetUp }: { onSetUp?: () => void }) {
   const s = useGame();
   const ui = useUI();
   const [hits, setHits] = useState<RadarHit[] | null>(null);
@@ -90,11 +90,11 @@ export function Radar() {
   const setForge = (h: RadarHit) => {
     s.last = { ...s.last, a: h.a, b: h.b, trace: crystal(h.id).tint.trace, heat: h.heat, deep: h.deep };
     store.emit();
-    ui.nav("forge");
+    if (onSetUp) onSetUp(); else ui.nav("forge");
   };
   return (
     <>
-      <div className="card tight row gap wrap" style={{ marginBottom: 16 }}>
+      <div className="card tight radar-head" style={{ marginBottom: 16 }}>
         <div className="grow">
           <b>Crystal Radar</b> <span className="muted small">· you have {have}</span>
           <div className="small muted">Each scan looks through every crystal you're missing from minerals you know and lists the easiest ones to grow, with the recipe, trace and heat that give the best odds.</div>

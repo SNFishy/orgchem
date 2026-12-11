@@ -44,10 +44,10 @@ const ICONS: Record<Tab, string> = {
   stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
 };
-const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Museum", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
 const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
-const PHONE: Tab[] = ["forge", "mine", "codex", "goals"];
-const MORE: Tab[] = ["lab", "museum", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
+const PHONE: Tab[] = ["forge", "mine", "codex", "museum", "goals"];
+const MORE: Tab[] = ["lab", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
 
 (window as unknown as { __cf?: unknown }).__cf = { store, actions, extras };
 
@@ -218,14 +218,14 @@ function Game() {
           </button>
         </nav>
         <main className="main">
-          {tab === "forge" && <Forge />}
+          {tab === "forge" && <Forge key={sub ?? ""} initial={sub} />}
           {tab === "mine" && <Mine />}
           {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
           {tab === "vault" && <Vault />}
           {tab === "gallery" && <Gallery />}
           {tab === "market" && <Market key={sub ?? ""} initial={sub} />}
           {tab === "lab" && <Lab key={sub ?? ""} initial={sub} />}
-          {tab === "museum" && <Museum />}
+          {tab === "museum" && <Museum key={sub ?? ""} initial={sub} />}
           {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
           {tab === "workshop" && <Workshop />}
           {tab === "profile" && <Profile />}

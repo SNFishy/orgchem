@@ -5,6 +5,7 @@ import { MUTATIONS } from "../game/extras-data";
 import { FORMS_PER } from "../game/extras";
 import { Icon, MutIcon } from "./icons";
 import { Progress } from "./common";
+import { MASTERY } from "../game/museum";
 
 /** has(mut, v): mut −1 = no mutation. */
 export function FormsMap({ has, count, title = "Forms", note }: { has: (mut: number, v: number) => boolean; count?: (mut: number, v: number) => number; title?: string; note?: string }) {
@@ -61,3 +62,18 @@ export function VariantStrip({ has, count }: { has: (v: number) => boolean; coun
     </div>
   );
 }
+
+/** A tier badge: a small faceted gem in the tier's colour. */
+export function TierGem({ tier, size = 14 }: { tier: number; size?: number }) {
+  const c = tier >= 0 ? MASTERY[tier].color : "#3a3f4a";
+  return (
+    <svg className={`tier-gem ${tier === 9 ? "prism" : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2 21 9 12 22 3 9Z" fill={c} />
+      <path d="M12 2 15 9H9ZM3 9h18L12 22Z" fill="rgba(255,255,255,.18)" />
+    </svg>
+  );
+}
+export function TierLabel({ tier }: { tier: number }) {
+  return <span className="tier-label" style={{ ["--c" as string]: tier >= 0 ? MASTERY[tier].color : "#6a6f7a" }}><TierGem tier={tier} size={11} />{tier >= 0 ? MASTERY[tier].name : "None"}</span>;
+}
+
