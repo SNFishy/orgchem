@@ -317,9 +317,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                           key={tn.id}
                           className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${!vmap && o.mutCells.has(cid) ? "mutd" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
+                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk & 0xf0 ? " · Shiny" : ""}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
                           onClick={() => ui.inspect(cid)}
-                        />
+                        >{mk & 0xf0 ? <i className="shn" /> : null}</button>
                       );
                     })}
                   </div>
@@ -399,6 +399,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <span><i className="cell own v1" style={{ ["--c" as string]: "#8aa" }} /> Silver</span>
           <span><i className="cell own v2" style={{ ["--c" as string]: "#8aa" }} /> Gold</span>
           <span><i className="cell own v3" style={{ ["--c" as string]: "#8aa" }} /> Rainbow</span>
+          <span><i className="cell own shiny" style={{ ["--c" as string]: "#8aa" }}><i className="shn" /></i> Shiny</span>
           {!vm && <span><i className="cell own mutd" style={{ ["--c" as string]: "#8aa" }} /> has a mutation</span>}
         </div>
       </div>

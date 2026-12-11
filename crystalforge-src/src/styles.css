@@ -1630,3 +1630,8 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .ch-split { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; color: var(--muted, #9aa3b8); }
 .ch-split b { color: var(--text, #e8ecf5); }
 .ch-split .mut b { color: #c79bff; }
+
+/* shiny marker on the colour grid: a gold sparkle in the top-left corner */
+.tone-grid .cell .shn, .tg-legend .cell .shn { position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; background: #ffe16b; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 2px #ffd35a); z-index: 1; pointer-events: none; }
+.tg-legend .cell .shn { top: 1px; left: 1px; width: 7px; height: 7px; }
+.tone-grid .cell.own.shiny { box-shadow: inset 0 0 0 2px #ffe16b, 0 0 6px #ffd35a88; }
