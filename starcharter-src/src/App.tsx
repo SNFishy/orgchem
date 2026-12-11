@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useState } from "react";
+import { Fragment, Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
 import { RealmPicker } from "./ui/Multiverse";
 import { mvClaimable } from "./game/multiverse";
 import { REALM_META } from "./gen/realms";
@@ -22,7 +22,7 @@ import { backupDue, downloadSave, snoozeBackup } from "./game/persist";
 import { labRequests } from "./game/potions";
 import { dayKey } from "./game/economy";
 import * as ops from "./game/ops";
-import { initOnline } from "./net/online";
+import { initOnline, netStatus, onNet } from "./net/online";
 
 // Pages load on demand, so the first visit only downloads the map.
 const Atlas = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.Atlas })));
@@ -171,6 +171,7 @@ function Game() {
             </Fragment>
           );
         })}
+        <NavFoot onNav={() => nav("online")} />
       </nav>
       <main className="main">
         <div className={`screen ${tab === "map" ? "" : "hidden"}`}>
@@ -354,5 +355,18 @@ function Welcome() {
         <button className="btn primary block big" onClick={close}>Start charting</button>
       </div>
     </Modal>
+  );
+}
+
+/** Bottom of the laptop sidebar, like the tracker: rank progress and online status. */
+function NavFoot({ onNav }: { onNav: () => void }) {
+  const s = useGame();
+  const net = useSyncExternalStore(onNet, netStatus);
+  const r = rankOf(s.xp);
+  return (
+    <div className="nav-foot">
+      <div className="nav-lv"><b>Rank {r.rank}</b><span><i style={{ width: `${r.need ? (r.into / r.need) * 100 : 100}%` }} /></span></div>
+      <button className={`nav-sync s-${net.user ? net.state : "off"}`} onClick={onNav}>{net.user ? (net.me ? net.me.name : "Signed in") : "Not syncing"}</button>
+    </div>
   );
 }
