@@ -31,7 +31,7 @@ export function DayStrip({ onSet }: { onSet: (r: Partial<Recipe>) => void }) {
         <div className="ds-item ds-cotd">
           <button className="plain" onClick={() => ui.inspect(c.id)}><Thumb id={c.id} size={52} salt={3} dim={!s.own[c.id]} /></button>
           <div className="grow" style={{ minWidth: 0 }}>
-            <span className="ds-l">Crystal of the Day {c.found ? "· found ✓" : ""}</span>
+            <span className="ds-l">Crystal of the Day {c.found ? "· found" : ""}</span>
             <div className="ellipsis"><b>{d.name}</b></div>
             <span className="small muted row gap-s"><TierBadge tier={d.tier} />with {TRACES[d.tint.trace].name}: 1 in 10 come out as this one</span>
           </div>

@@ -5,6 +5,7 @@ import { Seg, countdown, fmt, useNow } from "./common";
 import { Customers, TradingPost } from "./Trade";
 import { LootModal } from "./Vault";
 import { sfx } from "./sfx";
+import { Shard, Icon, SeedGlyph } from "./icons";
 
 export function Market({ initial }: { initial?: string }) {
   const s = useGame();
@@ -57,7 +58,7 @@ function Shop() {
                 <div className="grow"><b>{it.name}</b><div className="small muted">{it.blurb}</div></div>
               </div>
               <div className="row gap-s">
-                <button className="btn primary grow" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => buyCrack(g)}>{locked ? `Rank ${GEODE_RANK[g]}` : <>Buy and crack <span className="cost">◆ {fmtK(GEODE_PRICE[g])}</span></>}</button>
+                <button className="btn primary grow" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => buyCrack(g)}>{locked ? `Rank ${GEODE_RANK[g]}` : <>Buy and crack <span className="cost"><Shard size={11} /> {fmtK(GEODE_PRICE[g])}</span></>}</button>
                 <button className="btn" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => { const e = buyGeode(g); if (!e) { sfx.coin(); store.toast({ kind: "good", title: `Bought a ${it.name}`, body: "It's in your Vault" }); } }} title="Keep it for later">Keep</button>
               </div>
               {(s.items[g] ?? 0) > 0 && <div className="small muted">You have {s.items[g]} in your Vault.</div>}
@@ -75,10 +76,10 @@ function Shop() {
           return (
             <div key={i} className={`offer ${sold ? "sold" : ""}`}>
               <div className="row gap">
-                <span className="oi" style={{ color: o.color }}>{o.icon}</span>
+                <span className="oi" style={{ color: o.color }}>{o.give.seed !== undefined ? <SeedGlyph seed={o.give.seed} size={26} /> : <Icon name={o.icon} size={24} />}</span>
                 <div className="grow"><b>{o.label}</b><div className="small muted">{o.blurb}</div></div>
               </div>
-              <button className="btn" disabled={sold || s.shards < o.price} onClick={() => { const e = buyOffer(i); if (e) store.toast({ kind: "warn", title: "Can't buy", body: e }); else sfx.coin(); }}>{sold ? "Sold" : <>Buy <span className="cost">◆ {fmt(o.price)}</span></>}</button>
+              <button className="btn" disabled={sold || s.shards < o.price} onClick={() => { const e = buyOffer(i); if (e) store.toast({ kind: "warn", title: "Can't buy", body: e }); else sfx.coin(); }}>{sold ? "Sold" : <>Buy <span className="cost"><Shard size={11} /> {fmt(o.price)}</span></>}</button>
             </div>
           );
         })}

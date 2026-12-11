@@ -13,6 +13,7 @@ import { useUI } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
 import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
+import { Shard } from "./icons";
 
 type Tab = "chamber" | "seeds" | "cutting" | "alchemy";
 
@@ -90,7 +91,7 @@ function Chambers() {
             <div className="label">Chamber {next + 1}</div>
             <div className="col gap" style={{ alignItems: "center", padding: "18px 0" }}>
               <span className="small muted">Grow more than one crystal at a time.</span>
-              <button className="btn" disabled={s.shards < chamberCost(next)} onClick={() => { const e = buyChamber(); if (e) store.toast({ kind: "warn", title: "Can't build", body: e }); else sfx.coin(); }}>Build <span className="cost">◆ {fmt(chamberCost(next))}</span></button>
+              <button className="btn" disabled={s.shards < chamberCost(next)} onClick={() => { const e = buyChamber(); if (e) store.toast({ kind: "warn", title: "Can't build", body: e }); else sfx.coin(); }}>Build <span className="cost"><Shard size={11} /> {fmt(chamberCost(next))}</span></button>
             </div>
           </div>
         )}
@@ -244,7 +245,7 @@ function Cutting() {
               sfx.fuse();
               store.toast({ kind: "good", title: `${GRADES[g]} ${CUTS[cut].name}`, body: crystal(pick.id).name });
               setPick(null);
-            }}>Cut <span className="cost">◆ {fmt(cost)}</span></button>
+            }}>Cut <span className="cost"><Shard size={11} /> {fmt(cost)}</span></button>
           </div>
         </div>
         <div className="card">
@@ -258,7 +259,7 @@ function Cutting() {
                     <div className="ellipsis"><b>{crystal(g[1]).name}</b></div>
                     <div className="row gap-s wrap"><GemLabel cut={g[3]} grade={g[4]} /><span className="small muted">· {carats(g[5])}</span>{g[6] >= 0 && <MutTag mut={g[6]} />}</div>
                   </div>
-                  <button className="btn sm" onClick={() => { const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+◆ ${fmt(v)}` }); } }}>Sell ◆ {fmt(val)}</button>
+                  <button className="btn sm" onClick={() => { const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+${fmt(v)} shards` }); } }}>Sell <Shard size={11} /> {fmt(val)}</button>
                 </div>
               ))}
             </div>

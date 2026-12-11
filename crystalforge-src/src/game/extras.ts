@@ -623,7 +623,7 @@ export function fulfil(orderId: number, id: number, v: number): boolean {
   if (o.item) give(s, o.item);
   s.x.orders.splice(i, 1);
   addXp(s, 15);
-  store.toast({ kind: "good", title: `${o.who} is delighted`, body: `+◆ ${o.reward}${o.seed !== undefined ? ` and a ${SEEDS[o.seed].name}` : ""}${o.item ? ` and a ${ITEM_BY_ID[o.item].name}` : ""}` });
+  store.toast({ kind: "good", title: `${o.who} is delighted`, body: `+${o.reward} shards${o.seed !== undefined ? ` and a ${SEEDS[o.seed].name}` : ""}${o.item ? ` and a ${ITEM_BY_ID[o.item].name}` : ""}` });
   afterChange(s);
   store.emit();
   return true;
@@ -954,7 +954,7 @@ export function chalForge(pair: number, focusHabit = -1): number[] | null {
     addShards(s, reward, "challenge");
     const sd = randomSeed(s, new Rng(hash32(s.seed, "chal-reward", st.week)), 2 + medal);
     grantSeed(s, sd.id);
-    store.toast({ kind: "rank", title: `Challenge complete in ${st.forges} forges`, body: `${["Finished", "Bronze", "Silver", "Gold"][medal]} · +◆ ${reward} and a ${sd.name}` });
+    store.toast({ kind: "rank", title: `Challenge complete in ${st.forges} forges`, body: `${["Finished", "Bronze", "Silver", "Gold"][medal]} · +${reward} shards and a ${sd.name}` });
     afterChange(s);
   }
   store.emit();

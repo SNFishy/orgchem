@@ -481,7 +481,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
       s.x.cotdFound++;
       const bonus = 150 * (1 + crystal(id).tier) * (1 + crystal(id).tier);
       f.shards += bonus;
-      store.toast({ kind: "variant", title: "Crystal of the Day!", body: `${crystal(id).name} · +◆ ${bonus}`, tier: crystal(id).tier });
+      store.toast({ kind: "variant", title: "Crystal of the Day!", body: `${crystal(id).name} · +${bonus} shards`, tier: crystal(id).tier });
     }
     if (!s.minerals[mid]) {
       s.minerals[mid] = now;
@@ -761,20 +761,20 @@ export function crackGeode(id: string): Loot[] | null {
       addShards(s, f.shards, "geode");
       if (v >= 4) s.counters.shiny++;
       s.agg.variant[v]++;
-      out.push({ kind: "crystal", label: crystal(cid).name, amount: 1, id: cid, variant: v, isNew: f.outcome === 0, color: crystal(cid).tint.hex, icon: "◆" });
+      out.push({ kind: "crystal", label: crystal(cid).name, amount: 1, id: cid, variant: v, isNew: f.outcome === 0, color: crystal(cid).tint.hex, icon: "shard" });
       if (f.outcome === 0) progress(s, "new", 1);
     } else if (roll < 0.65) {
       const ores = ORES.filter((o) => o.layer < s.layers);
       const o = r.pick(ores);
       const amt = Math.round((40 + r.next() * 80) * (1 + lvl * 1.5));
       s.ores[o.id] = Math.min(oreCap(s.up.cart) * 2, s.ores[o.id] + amt);
-      out.push({ kind: "ore", label: o.name, amount: amt, color: o.color, icon: "◆" });
+      out.push({ kind: "ore", label: o.name, amount: amt, color: o.color, icon: "ore" });
     } else if (roll < 0.82) {
       const trs = TRACES.filter((t) => t.id > 0 && t.layer < s.layers);
       const t = r.pick(trs);
       const amt = Math.round((5 + r.next() * 10) * (1 + lvl));
       s.traces[t.id] += amt;
-      out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: t.symbol });
+      out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: "trace" });
     } else if (roll < 0.93) {
       const pool = lvl >= 1 ? ["b_lucky", "b_heat", "b_twin", "t_mould", "t_lens", "t_star", "b_drill"] : ["b_lucky", "t_mould", "t_lens", "b_drill"];
       const it = r.pick(pool);
@@ -783,7 +783,7 @@ export function crackGeode(id: string): Loot[] | null {
     } else {
       const amt = Math.round((100 + r.next() * 200) * Math.pow(4, lvl));
       addShards(s, amt, "geode");
-      out.push({ kind: "shards", label: "Shards", amount: amt, color: "#ffc451", icon: "◆" });
+      out.push({ kind: "shards", label: "Shards", amount: amt, color: "#ffc451", icon: "shard" });
     }
   }
   s.counters.geodes++;

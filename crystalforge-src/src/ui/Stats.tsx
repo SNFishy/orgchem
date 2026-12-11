@@ -15,6 +15,7 @@ import { MutTag } from "./xcommon";
 import { MUTATIONS } from "../game/extras-data";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
+import { Shard } from "./icons";
 
 type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
 type Range = 7 | 30 | 90 | 0;
@@ -162,7 +163,7 @@ function Overview() {
         <Stat label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
         <Stat label="Play time" value={dur(s.playMs)} sub={`${fmt(s.counters.crystals / hours)} crystals an hour`} />
         <Stat label="Rank" value={r.rank} sub={`${fmt(s.xp)} XP · ${TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice"}`} />
-        <Stat label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ◆ ${fmt(s.shards)} now`} />
+        <Stat label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ${fmt(s.shards)} now`} />
         <Stat label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
         <Stat label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
         <Stat label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
@@ -519,7 +520,7 @@ function Economy() {
   return (
     <>
       <div className="stats-row">
-        <Stat label="Balance" value={`◆ ${fmt(s.shards)}`} />
+        <Stat label="Balance" value={fmt(s.shards)} />
         <Stat label="Earned" value={fmt(totIn)} />
         <Stat label="Spent" value={fmt(totOut)} sub={pct(totOut, totIn, 0) + " of earnings"} />
         <Stat label="Per hour played" value={fmt(totIn / Math.max(1 / 60, s.playMs / 3600_000))} />
@@ -543,7 +544,7 @@ function Economy() {
           <div className="table-wrap scroll-y">
             <table className="table">
               <thead><tr><th>When</th><th>Bought</th><th className="r">Level</th><th className="r">Cost</th></tr></thead>
-              <tbody>{buys.map((b, i) => <tr key={i}><td className="muted">{dateTime(b[0])}</td><td>{buyName(b[1])}</td><td className="r">{b[2]}</td><td className="r">◆ {fmt(b[3])}</td></tr>)}</tbody>
+              <tbody>{buys.map((b, i) => <tr key={i}><td className="muted">{dateTime(b[0])}</td><td>{buyName(b[1])}</td><td className="r">{b[2]}</td><td className="r"><Shard size={11} /> {fmt(b[3])}</td></tr>)}</tbody>
             </table>
           </div>
         ) : <div className="chart-empty">Nothing bought yet. Upgrades live in the Workshop.</div>}

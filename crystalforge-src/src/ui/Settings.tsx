@@ -111,7 +111,7 @@ export function Settings() {
           <p className="muted small" style={{ marginTop: -4 }}>Move your forge to another device, or keep your own copy.</p>
           <div className="row gap-s wrap">
             <button className="btn primary" onClick={downloadSave}>Download save file</button>
-            <button className="btn" onClick={async () => { await navigator.clipboard.writeText(exportText()); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied ✓" : "Copy save code"}</button>
+            <button className="btn" onClick={async () => { await navigator.clipboard.writeText(exportText()); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied" : "Copy save code"}</button>
             <button className="btn" onClick={() => fileRef.current?.click()}>Import file…</button>
             <input ref={fileRef} type="file" accept=".crystalforge,.json,application/json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) tryParse(await f.text()); e.target.value = ""; }} />
           </div>

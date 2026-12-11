@@ -11,6 +11,7 @@ import type { Order } from "../game/types";
 import { Empty, Modal, Thumb, TierBadge, countdown, fmt, useNow } from "./common";
 import { Bar, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
+import { Shard, Icon } from "./icons";
 
 export function Customers() {
   const s = useGame();
@@ -35,10 +36,10 @@ export function Customers() {
               <div key={o.id} className="card order">
                 <div className="label">{o.who}</div>
                 <div className="order-ask">"Do you have {o.label}?"</div>
-                <div className="small muted">Pays ◆ {fmt(o.reward)} · +{o.rep} rep{o.seed !== undefined ? ` · ${SEEDS[o.seed].name}` : ""}{o.item ? ` · ${ITEM_BY_ID[o.item].name}` : ""}</div>
+                <div className="small muted">Pays <Shard size={11} /> {fmt(o.reward)} · +{o.rep} rep{o.seed !== undefined ? ` · ${SEEDS[o.seed].name}` : ""}{o.item ? ` · ${ITEM_BY_ID[o.item].name}` : ""}</div>
                 <div className="row gap-s" style={{ marginTop: 10 }}>
                   <button className="btn primary grow" disabled={!can} onClick={() => setServe(o)}>{can ? "Choose a crystal" : "You don't have one yet"}</button>
-                  <button className="btn ghost" onClick={() => dismissOrder(o.id)} title="Send them away">✕</button>
+                  <button className="btn ghost" onClick={() => dismissOrder(o.id)} title="Send them away"><Icon name="close" size={12} /></button>
                 </div>
               </div>
             );

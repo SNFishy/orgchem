@@ -12,6 +12,7 @@ import { useUI } from "../App";
 import { HBars, LineChart, StackBar } from "./charts";
 import { Empty, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, fmt, fmt1, odds, pct } from "./common";
 import { GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { Shard } from "./icons";
 
 const DAY = 86400_000;
 function Card({ title, right, children, note }: { title: ReactNode; right?: ReactNode; children: ReactNode; note?: ReactNode }) {
@@ -158,7 +159,7 @@ export function LabStats() {
         <Stat label="Cracked chambers" value={fmt(s.x.cracked)} sub={h.length ? `${pct(s.x.cracked, h.length, 1)} of harvests` : "left a seed too long"} />
         <Stat label="Harvest mutations" value={h.length ? pct(hMut, h.length, 1) : "—"} sub={`${fmt(hMut)} mutated · ${fmt(hVar)} variants`} />
         <Stat label="Gems cut" value={fmt(s.x.cutTotal)} sub={`${fmt(s.x.gems.length)} kept · ${fmt(s.x.gemsSold)} sold`} />
-        <Stat label="Gem collection value" value={`◆ ${fmt(gemWorth)}`} sub={bestGem ? `best: ${crystal(bestGem[1]).name}` : "no gems yet"} />
+        <Stat label="Gem collection value" value={`${fmt(gemWorth)} shards`} sub={bestGem ? `best: ${crystal(bestGem[1]).name}` : "no gems yet"} />
         <Stat label="Alchemy" value={fmt(s.x.alchemy)} sub={`transmutations · ${fmt(s.x.quint)} Quintessence${s.x.quintForges ? ` · ${s.x.quintForges} charged forges` : ""}`} />
       </div>
       <div className="grid2">
@@ -204,7 +205,7 @@ export function LabStats() {
             <div>
               <b>{crystal(bestGem[1]).name}</b>
               <div className="row gap-s" style={{ margin: "4px 0" }}><GemLabel cut={bestGem[3]} grade={bestGem[4]} />{bestGem[6] >= 0 && <MutTag mut={bestGem[6]} />}</div>
-              <div className="small muted">{carats(bestGem[5])} · worth ◆ {fmt(gemValue(s, bestGem))} · cut {dateStr(bestGem[0])}</div>
+              <div className="small muted">{carats(bestGem[5])} · worth <Shard size={11} /> {fmt(gemValue(s, bestGem))} · cut {dateStr(bestGem[0])}</div>
             </div>
           </div>
         </Card>

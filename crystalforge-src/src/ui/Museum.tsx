@@ -11,6 +11,7 @@ import { pickQuality } from "../three/specimen";
 import { Empty, Modal, Seg, Stat, Thumb, fmt } from "./common";
 import { Bar } from "./xcommon";
 import { sfx } from "./sfx";
+import { Icon } from "./icons";
 
 export function Museum() {
   const s = useGame();
@@ -91,7 +92,7 @@ function WingView({ wing, onBack }: { wing: number; onBack: () => void }) {
   return (
     <>
       <div className="row gap-s wrap" style={{ marginBottom: 12 }}>
-        <button className="btn sm" onClick={onBack}>← All wings</button>
+        <button className="btn sm" onClick={onBack}><Icon name="arrow-left" size={12} /> All wings</button>
         <b>{w.name}</b><span className="muted small">{fmt(ex.length)} of {fmt(total)} crystals exhibited</span>
       </div>
       {ex.length ? (

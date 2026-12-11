@@ -7,6 +7,7 @@ import { rankOf } from "../game/defs";
 import { countdown, fmt, useNow } from "./common";
 import { sfx } from "./sfx";
 import { MineExtras } from "./MineExtras";
+import { Shard, Icon } from "./icons";
 
 interface Float {
   id: number;
@@ -31,7 +32,7 @@ export function Mine() {
           <p>Tap the rock face for ore. Drills keep digging on their own, for up to {offlineHours(s.up.cart)} hours while you're away.</p>
         </div>
         <div className="row gap-s">
-          {od ? <span className="pill">⛽ Overdrive · {countdown((s.boosts.b_drill ?? 0) - now)}</span> : (s.items.b_drill ?? 0) > 0 && <button className="btn sm" onClick={() => useBoost("b_drill")}>Use Overdrive Oil ×{s.items.b_drill}</button>}
+          {od ? <span className="pill"><Icon name="fuel" size={12} /> Overdrive · {countdown((s.boosts.b_drill ?? 0) - now)}</span> : (s.items.b_drill ?? 0) > 0 && <button className="btn sm" onClick={() => useBoost("b_drill")}>Use Overdrive Oil ×{s.items.b_drill}</button>}
         </div>
       </div>
       <MineExtras />
@@ -60,12 +61,12 @@ export function Mine() {
                     {open ? (
                       <>
                         <span className="small muted">Drill {lvl}/{DRILL_MAX} · {fmt1(rate)} ore/min each</span>
-                        <button className="btn sm" disabled={c === null || s.shards < c} onClick={() => { if (buyDrill(L.id)) sfx.coin(); }}>{c === null ? "Max" : <>Upgrade drill <span className="cost">◆ {fmtK(c)}</span></>}</button>
+                        <button className="btn sm" disabled={c === null || s.shards < c} onClick={() => { if (buyDrill(L.id)) sfx.coin(); }}>{c === null ? "Max" : <>Upgrade drill <span className="cost"><Shard size={11} /> {fmtK(c)}</span></>}</button>
                       </>
                     ) : next ? (
                       <>
                         <span className="small muted">Needs rank {L.rank}</span>
-                        <button className="btn sm primary" disabled={rank < L.rank || s.shards < L.cost} onClick={() => { const e = openLayer(L.id); if (e) store.toast({ kind: "warn", title: "Can't open yet", body: e }); else { setLayer(L.id); sfx.rankUp(); } }}>Open <span className="cost">◆ {fmtK(L.cost)}</span></button>
+                        <button className="btn sm primary" disabled={rank < L.rank || s.shards < L.cost} onClick={() => { const e = openLayer(L.id); if (e) store.toast({ kind: "warn", title: "Can't open yet", body: e }); else { setLayer(L.id); sfx.rankUp(); } }}>Open <span className="cost"><Shard size={11} /> {fmtK(L.cost)}</span></button>
                       </>
                     ) : <span className="small faint">Locked</span>}
                   </div>

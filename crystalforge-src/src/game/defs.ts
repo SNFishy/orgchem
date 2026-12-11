@@ -21,15 +21,15 @@ export interface Upgrade {
 }
 export const BATCH = [1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40];
 export const UPGRADES: Upgrade[] = [
-  { id: "crucible", name: "Crucible", icon: "◒", max: BATCH.length - 1, base: 120, growth: 2.3, rank: 1, blurb: "A bigger crucible grows more crystals in each forge.", effect: (l) => `Up to ${BATCH[l]} crystal${BATCH[l] === 1 ? "" : "s"} per forge` },
-  { id: "bellows", name: "Bellows", icon: "♨", max: 6, base: 200, growth: 3.2, rank: 2, blurb: "Hotter fires. Opens Hot and Blazing heats, then widens the temper zone.", effect: (l) => (l === 0 ? "Cool and Warm" : l === 1 ? "Opens Hot" : l === 2 ? "Opens Blazing" : `Temper zone +${(l - 2) * 8}%`) },
-  { id: "attune", name: "Attunement", icon: "◈", max: 15, base: 300, growth: 1.75, rank: 3, blurb: "Tunes the forge towards rarer shapes and colours.", effect: (l) => `+${l * 12}% rare shape and colour odds` },
-  { id: "resonator", name: "Resonator", icon: "✧", max: 15, base: 500, growth: 1.8, rank: 4, blurb: "Rings at the frequency of precious metals. Better Silver, Gold and Rainbow odds.", effect: (l) => `+${l * 10}% variant odds` },
-  { id: "hammer", name: "Rock Hammer", icon: "⚒", max: 20, base: 60, growth: 1.6, rank: 1, blurb: "More ore from every tap in the mine.", effect: (l) => `${tapPower(l)} ore per tap` },
-  { id: "cart", name: "Ore Carts", icon: "▤", max: 15, base: 150, growth: 1.9, rank: 2, blurb: "Store more ore, and let the drills run longer while you are away.", effect: (l) => `${fmtK(oreCap(l))} ore storage, ${offlineHours(l)}h offline` },
-  { id: "polish", name: "Polishing Wheel", icon: "◎", max: 10, base: 400, growth: 1.9, rank: 5, blurb: "Melting spare copies returns more shards.", effect: (l) => `+${l * 15}% melt value` },
-  { id: "kiln", name: "Auto-Kiln", icon: "♺", max: 10, base: 2500, growth: 2.1, rank: 6, blurb: "Repeats your last recipe on its own, even while you are away.", effect: (l) => (l ? `One forge every ${kilnSeconds(l)}s` : "Not built") },
-  { id: "assay", name: "Assay Lab", icon: "⚗", max: 3, base: 1500, growth: 6, rank: 4, blurb: "Reveals what an untried ore pair will make.", effect: (l) => ["No hints", "Shows the family of untried pairs", "Names the mineral before you forge", "Also shows exact odds for every crystal"][l] },
+  { id: "crucible", name: "Crucible", icon: "crucible", max: BATCH.length - 1, base: 120, growth: 2.3, rank: 1, blurb: "A bigger crucible grows more crystals in each forge.", effect: (l) => `Up to ${BATCH[l]} crystal${BATCH[l] === 1 ? "" : "s"} per forge` },
+  { id: "bellows", name: "Bellows", icon: "bellows", max: 6, base: 200, growth: 3.2, rank: 2, blurb: "Hotter fires. Opens Hot and Blazing heats, then widens the temper zone.", effect: (l) => (l === 0 ? "Cool and Warm" : l === 1 ? "Opens Hot" : l === 2 ? "Opens Blazing" : `Temper zone +${(l - 2) * 8}%`) },
+  { id: "attune", name: "Attunement", icon: "attune", max: 15, base: 300, growth: 1.75, rank: 3, blurb: "Tunes the forge towards rarer shapes and colours.", effect: (l) => `+${l * 12}% rare shape and colour odds` },
+  { id: "resonator", name: "Resonator", icon: "resonator", max: 15, base: 500, growth: 1.8, rank: 4, blurb: "Rings at the frequency of precious metals. Better Silver, Gold and Rainbow odds.", effect: (l) => `+${l * 10}% variant odds` },
+  { id: "hammer", name: "Rock Hammer", icon: "hammer", max: 20, base: 60, growth: 1.6, rank: 1, blurb: "More ore from every tap in the mine.", effect: (l) => `${tapPower(l)} ore per tap` },
+  { id: "cart", name: "Ore Carts", icon: "cart", max: 15, base: 150, growth: 1.9, rank: 2, blurb: "Store more ore, and let the drills run longer while you are away.", effect: (l) => `${fmtK(oreCap(l))} ore storage, ${offlineHours(l)}h offline` },
+  { id: "polish", name: "Polishing Wheel", icon: "polish", max: 10, base: 400, growth: 1.9, rank: 5, blurb: "Melting spare copies returns more shards.", effect: (l) => `+${l * 15}% melt value` },
+  { id: "kiln", name: "Auto-Kiln", icon: "kiln", max: 10, base: 2500, growth: 2.1, rank: 6, blurb: "Repeats your last recipe on its own, even while you are away.", effect: (l) => (l ? `One forge every ${kilnSeconds(l)}s` : "Not built") },
+  { id: "assay", name: "Assay Lab", icon: "assay", max: 3, base: 1500, growth: 6, rank: 4, blurb: "Reveals what an untried ore pair will make.", effect: (l) => ["No hints", "Shows the family of untried pairs", "Names the mineral before you forge", "Also shows exact odds for every crystal"][l] },
 ];
 export const UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<UpId, Upgrade>;
 export const upgradeCost = (id: UpId, lvl: number) => {
@@ -69,17 +69,17 @@ export interface Item {
   forges?: number; // boosts: forges they last
 }
 export const ITEMS: Item[] = [
-  { id: "g_rough", name: "Rough Geode", icon: "◐", kind: "geode", color: "#a7b0bf", blurb: "Crack it open for crystals, ore and the odd surprise." },
-  { id: "g_fine", name: "Fine Geode", icon: "◑", kind: "geode", color: "#5aa9ff", blurb: "Heavier, with better crystals and better variant odds." },
-  { id: "g_royal", name: "Royal Geode", icon: "●", kind: "geode", color: "#ffc451", blurb: "A rare geode that always holds something special." },
-  { id: "b_lucky", name: "Lucky Charm", icon: "☘", kind: "boost", color: "#6fd39c", forges: 25, blurb: "Doubles Silver, Gold and Rainbow odds for 25 forges." },
-  { id: "b_heat", name: "Dragon Coal", icon: "🜂", kind: "boost", color: "#ff8a4a", forges: 25, blurb: "Burns hotter: much better rare-shape and colour odds for 25 forges." },
-  { id: "b_twin", name: "Twin Flame", icon: "⧖", kind: "boost", color: "#b88aff", forges: 20, blurb: "Every forge grows one extra crystal for 20 forges." },
-  { id: "b_drill", name: "Overdrive Oil", icon: "⛽", kind: "boost", color: "#ffc451", forges: 0, blurb: "All drills run at triple speed for 30 minutes." },
-  { id: "t_mould", name: "Shape Mould", icon: "⬡", kind: "tool", color: "#a7d8ff", blurb: "Pick a shape. Your next forge grows only that shape." },
-  { id: "t_lens", name: "Colour Lens", icon: "◍", kind: "tool", color: "#ff9ad0", blurb: "Pick a colour from the trace you use. Your next forge grows only that colour." },
-  { id: "t_radar", name: "Crystal Radar", icon: "◎", kind: "tool", color: "#7affc8", blurb: "Scans your Codex and shows the missing crystals you're most likely to grow, with the recipe and heat." },
-  { id: "t_star", name: "Starshine", icon: "✦", kind: "tool", color: "#fff2b0", blurb: "Makes one copy of any crystal Shiny." },
+  { id: "g_rough", name: "Rough Geode", icon: "geode", kind: "geode", color: "#a7b0bf", blurb: "Crack it open for crystals, ore and the odd surprise." },
+  { id: "g_fine", name: "Fine Geode", icon: "geode", kind: "geode", color: "#5aa9ff", blurb: "Heavier, with better crystals and better variant odds." },
+  { id: "g_royal", name: "Royal Geode", icon: "geode", kind: "geode", color: "#ffc451", blurb: "A rare geode that always holds something special." },
+  { id: "b_lucky", name: "Lucky Charm", icon: "clover", kind: "boost", color: "#6fd39c", forges: 25, blurb: "Doubles Silver, Gold and Rainbow odds for 25 forges." },
+  { id: "b_heat", name: "Dragon Coal", icon: "flame", kind: "boost", color: "#ff8a4a", forges: 25, blurb: "Burns hotter: much better rare-shape and colour odds for 25 forges." },
+  { id: "b_twin", name: "Twin Flame", icon: "hourglass", kind: "boost", color: "#b88aff", forges: 20, blurb: "Every forge grows one extra crystal for 20 forges." },
+  { id: "b_drill", name: "Overdrive Oil", icon: "fuel", kind: "boost", color: "#ffc451", forges: 0, blurb: "All drills run at triple speed for 30 minutes." },
+  { id: "t_mould", name: "Shape Mould", icon: "mould", kind: "tool", color: "#a7d8ff", blurb: "Pick a shape. Your next forge grows only that shape." },
+  { id: "t_lens", name: "Colour Lens", icon: "lens", kind: "tool", color: "#ff9ad0", blurb: "Pick a colour from the trace you use. Your next forge grows only that colour." },
+  { id: "t_radar", name: "Crystal Radar", icon: "radar", kind: "tool", color: "#7affc8", blurb: "Scans your Codex and shows the missing crystals you're most likely to grow, with the recipe and heat." },
+  { id: "t_star", name: "Starshine", icon: "sparkle", kind: "tool", color: "#fff2b0", blurb: "Makes one copy of any crystal Shiny." },
 ];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<string, Item>;
 export const GEODE_PRICE: Record<string, number> = { g_rough: 400, g_fine: 2500, g_royal: 15000 };
@@ -313,19 +313,19 @@ export function marketOffers(day: string, layers: number, seed: number): Offer[]
   for (let i = 0; i < 2 && traces.length; i++) {
     const t = r.pick(traces);
     const n = r.pick([10, 20, 40]);
-    out.push({ label: `${n} ${t.name}`, icon: t.symbol, color: t.color, price: Math.round(n * (12 + t.layer * 18) * r.range(0.8, 1.1)), give: { traces: { [t.id]: n } }, blurb: t.blurb });
+    out.push({ label: `${n} ${t.name}`, icon: "trace", color: t.color, price: Math.round(n * (12 + t.layer * 18) * r.range(0.8, 1.1)), give: { traces: { [t.id]: n } }, blurb: t.blurb });
   }
   const ores = ORES.filter((o) => o.layer < layers);
   const o = r.pick(ores);
   const on = 150;
-  out.push({ label: `${on} ${o.name}`, icon: "◆", color: o.color, price: Math.round(on * (1.5 + o.layer * 3)), give: { ores: { [o.id]: on } }, blurb: o.blurb });
+  out.push({ label: `${on} ${o.name}`, icon: "ore", color: o.color, price: Math.round(on * (1.5 + o.layer * 3)), give: { ores: { [o.id]: on } }, blurb: o.blurb });
   out.push({ label: "Shape Mould", icon: ITEM_BY_ID.t_mould.icon, color: ITEM_BY_ID.t_mould.color, price: 900, give: { items: { t_mould: 1 } }, blurb: ITEM_BY_ID.t_mould.blurb });
   out.push({ label: "Colour Lens", icon: ITEM_BY_ID.t_lens.icon, color: ITEM_BY_ID.t_lens.color, price: 900, give: { items: { t_lens: 1 } }, blurb: ITEM_BY_ID.t_lens.blurb });
   out.push({ label: "Crystal Radar", icon: ITEM_BY_ID.t_radar.icon, color: ITEM_BY_ID.t_radar.color, price: 1500, give: { items: { t_radar: 1 } }, blurb: ITEM_BY_ID.t_radar.blurb });
   const seeds = SEEDS.filter((x) => !x.only && x.tier <= Math.min(3, layers));
   for (let i = 0; i < 2; i++) {
     const sd = r.pick(seeds);
-    out.push({ label: sd.name, icon: "❀", color: sd.color, price: 500 * (sd.tier + 1) * (sd.tier + 1), give: { seed: sd.id }, blurb: sd.blurb });
+    out.push({ label: sd.name, icon: "seed", color: sd.color, price: 500 * (sd.tier + 1) * (sd.tier + 1), give: { seed: sd.id }, blurb: sd.blurb });
   }
   const boost = r.pick(["b_lucky", "b_heat", "b_twin", "b_drill"]);
   out.push({ label: ITEM_BY_ID[boost].name, icon: ITEM_BY_ID[boost].icon, color: ITEM_BY_ID[boost].color, price: 1200, give: { items: { [boost]: 1 } }, blurb: ITEM_BY_ID[boost].blurb });

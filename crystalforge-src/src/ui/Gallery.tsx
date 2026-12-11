@@ -7,6 +7,7 @@ import { pickQuality } from "../three/specimen";
 import { Modal, Seg, Thumb, TierBadge, VariantTag, fmt } from "./common";
 import { fmtK } from "../game/defs";
 import { lookColor } from "../game/extras";
+import { Shard } from "./icons";
 
 const HALL_COLORS = ["#a99bff", "#6fd3c8", "#ffc451", "#ff8aa8", "#7cc6ff", "#b8e07a", "#ff9a5a", "#e8e8f0"];
 const HALL_NAMES = ["Amethyst Hall", "Aquamarine Hall", "Citrine Hall", "Rose Hall", "Sapphire Hall", "Peridot Hall", "Sunstone Hall", "Diamond Hall"];
@@ -38,7 +39,7 @@ export function Gallery() {
         </div>
         <div className="row gap-s">
           <button className="btn sm" onClick={() => autoFillHall(hall)}>Fill with my best</button>
-          {s.halls < MAX_HALLS && <button className="btn sm" disabled={s.shards < hallCost(s.halls)} onClick={() => { if (!buyHall()) setHall(s.halls - 1); }}>New hall <span className="cost">◆ {fmtK(hallCost(s.halls))}</span></button>}
+          {s.halls < MAX_HALLS && <button className="btn sm" disabled={s.shards < hallCost(s.halls)} onClick={() => { if (!buyHall()) setHall(s.halls - 1); }}>New hall <span className="cost"><Shard size={11} /> {fmtK(hallCost(s.halls))}</span></button>}
         </div>
       </div>
       {s.halls > 1 && (

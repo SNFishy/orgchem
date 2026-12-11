@@ -15,7 +15,7 @@ import { sfx } from "./sfx";
 import { MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
-import { Icon } from "./icons";
+import { HabitIcon, Icon } from "./icons";
 
 type Pick = "a" | "b" | "trace" | null;
 
@@ -245,7 +245,7 @@ function FocusButton({ kind, active, onOpen }: { kind: "habit" | "tint"; active:
   const item = kind === "habit" ? "t_mould" : "t_lens";
   const have = s.items[item] ?? 0;
   if (active >= 0) return <button className="btn sm" onClick={() => setFocus(kind, -1)} title="Remove (refunds the item)">{kind === "habit" ? HABITS[active].name : COLOURS[active].name} only <Icon name="close" size={12} /></button>;
-  return <button className="btn sm ghost" onClick={onOpen} disabled={!have} title={ITEM_BY_ID[item].blurb}>{ITEM_BY_ID[item].icon} {ITEM_BY_ID[item].name} ×{have}</button>;
+  return <button className="btn sm ghost" onClick={onOpen} disabled={!have} title={ITEM_BY_ID[item].blurb}><Icon name={ITEM_BY_ID[item].icon} size={13} color={ITEM_BY_ID[item].color} /> {ITEM_BY_ID[item].name} ×{have}</button>;
 }
 
 function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: number; onClose: () => void }) {
@@ -256,7 +256,7 @@ function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: 
       <div className="picker">
         {opts.map((o) => (
           <button key={o.id} className="pick" onClick={() => { setFocus(kind, o.id); onClose(); }} title={o.sub}>
-            <i className="ore-dot" style={{ background: o.color }} />
+            {kind === "habit" ? <HabitIcon habit={o.id} size={18} /> : <i className="ore-dot" style={{ background: o.color }} />}
             <span><b>{o.name}</b><small>{kind === "habit" ? `Rarity +${HABITS[o.id].rar}` : o.sub}</small></span>
           </button>
         ))}
@@ -293,13 +293,13 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
         <div className="card tight" style={{ marginBottom: 0 }}>
           <div className="label">Boosts</div>
           <div className="col gap-s">
-            {boosts.map(([k, n]) => <div key={k} className="res-row"><span className="grow">{ITEM_BY_ID[k].icon} {ITEM_BY_ID[k].name}</span><span className="muted small">{n} forges left</span></div>)}
+            {boosts.map(([k, n]) => <div key={k} className="res-row"><span className="grow row gap-s"><Icon name={ITEM_BY_ID[k].icon} size={13} color={ITEM_BY_ID[k].color} /> {ITEM_BY_ID[k].name}</span><span className="muted small">{n} forges left</span></div>)}
             {boostItems.map((k) => <button key={k} className="btn sm" onClick={() => useBoost(k)} title={ITEM_BY_ID[k].blurb}>Use {ITEM_BY_ID[k].name} (×{s.items[k]})</button>)}
-            {s.x.quintForges > 0 && <div className="res-row"><span className="grow">✷ Quintessence</span><span className="muted small">{s.x.quintForges} forges left</span></div>}
+            {s.x.quintForges > 0 && <div className="res-row"><span className="grow row gap-s"><Icon name="alchemy" size={13} /> Quintessence</span><span className="muted small">{s.x.quintForges} forges left</span></div>}
             {s.x.quint > 0 && <button className="btn sm" onClick={() => useQuint()} title="Ten forges with ten times the mutation odds">Use Quintessence (×{s.x.quint})</button>}
             {ksec > 0 && (
               <div className="res-row">
-                <span className="grow">♺ Auto-Kiln</span>
+                <span className="grow row gap-s"><Icon name="kiln" size={13} /> Auto-Kiln</span>
                 <span className="muted small">{s.settings.autoKiln ? (canAfford(s, s.last) ? "Out of ore" : `next in ${countdown(ksec * 1000 - s.kiln.acc)}`) : "Off"}</span>
               </div>
             )}

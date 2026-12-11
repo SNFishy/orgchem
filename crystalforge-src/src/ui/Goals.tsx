@@ -6,6 +6,7 @@ import type { Commission } from "../game/types";
 import { Progress, Seg, countdown, fmt, useNow } from "./common";
 import { sfx } from "./sfx";
 import { ChallengeView } from "./Challenge";
+import { Shard, Icon } from "./icons";
 
 type Tab = "commissions" | "sets" | "achievements" | "challenge";
 
@@ -46,7 +47,7 @@ function ComRow({ c, weekly }: { c: Commission; weekly?: boolean }) {
       <div className="grow">
         <div className="row gap-s"><b>{c.label}</b>{weekly && <span className="pill">Weekly</span>}</div>
         <Progress value={c.progress} max={c.target} />
-        <div className="small muted">{fmt(c.progress)} / {fmt(c.target)} · Reward: ◆ {fmt(c.reward.shards ?? 0)}{c.reward.items ? `, ${itemsLabel(c.reward.items)}` : ""}</div>
+        <div className="small muted">{fmt(c.progress)} / {fmt(c.target)} · Reward: <Shard size={11} /> {fmt(c.reward.shards ?? 0)}{c.reward.items ? `, ${itemsLabel(c.reward.items)}` : ""}</div>
       </div>
       {c.claimed ? <span className="small muted">Claimed</span> : <button className="btn sm primary" disabled={!c.done} onClick={() => { claimCommission(c.id); sfx.coin(); }}>Claim</button>}
     </div>
@@ -104,7 +105,7 @@ function Sets() {
               <div className="small muted">{x.blurb}</div>
               <Progress value={p} max={x.need} />
               <div className="row between gap-s">
-                <span className="small faint">◆ {fmt(x.reward.shards)}{x.reward.items ? ` · ${itemsLabel(x.reward.items)}` : ""}</span>
+                <span className="small faint"><Shard size={11} /> {fmt(x.reward.shards)}{x.reward.items ? ` · ${itemsLabel(x.reward.items)}` : ""}</span>
                 {claimed ? <span className="small muted">Claimed</span> : <button className="btn sm" disabled={!ready} onClick={() => { if (claimSet(x.id)) sfx.achievement(); }}>Claim</button>}
               </div>
             </div>
@@ -130,13 +131,13 @@ function Achievements() {
               const [p, n] = a.progress(ctx);
               return (
                 <div key={a.id} className={`ach ${got ? "got" : ""}`}>
-                  <span className="ai">{a.icon}</span>
+                  <span className="ai"><Icon name={a.icon} size={18} /></span>
                   <div className="grow">
                     <div className="an">{a.name}</div>
                     <div className="small muted">{a.desc}</div>
                     {!got && <Progress value={p} max={n} />}
                   </div>
-                  <span className="small faint">◆ {fmt(a.shards)}</span>
+                  <span className="small faint"><Shard size={11} /> {fmt(a.shards)}</span>
                 </div>
               );
             })}

@@ -10,6 +10,7 @@ import { pickQuality } from "../three/specimen";
 import { Modal, Seg, TierBadge, VariantTag, countdown, fmt, useNow } from "./common";
 import { Bar, MutTag } from "./xcommon";
 import { sfx } from "./sfx";
+import { Shard, Icon, SeedGlyph } from "./icons";
 
 export function MineExtras() {
   const s = useGame();
@@ -39,7 +40,7 @@ export function MineExtras() {
           ) : <p className="muted">You broke today's boulder. {b.beaten} broken so far.</p>}
         </div>
         <div className="card">
-          <div className="card-head"><h3>Expeditions</h3>{s.x.crews < CREW_MAX && <button className="btn sm" disabled={s.shards < crewCost(s.x.crews)} onClick={() => { const e = buyCrew(); if (e) store.toast({ kind: "warn", title: "Can't hire", body: e }); else sfx.coin(); }}>Hire a crew ◆ {fmt(crewCost(s.x.crews))}</button>}</div>
+          <div className="card-head"><h3>Expeditions</h3>{s.x.crews < CREW_MAX && <button className="btn sm" disabled={s.shards < crewCost(s.x.crews)} onClick={() => { const e = buyCrew(); if (e) store.toast({ kind: "warn", title: "Can't hire", body: e }); else sfx.coin(); }}>Hire a crew <Shard size={11} /> {fmt(crewCost(s.x.crews))}</button>}</div>
           <div className="col gap">
             {s.x.exps.map((e, i) => {
               if (!e) return (
@@ -67,7 +68,7 @@ export function MineExtras() {
           <Viewer id={bl.id} variant={bl.v} mut={bl.mut} salt={7} quality={pickQuality(s.settings.quality)} className="reveal-viewer" />
           <div className="row gap-s wrap" style={{ marginTop: 10 }}><TierBadge tier={crystal(bl.id).tier} /><VariantTag v={bl.v} /><MutTag mut={bl.mut} />{bl.isNew && <span className="pill">New entry</span>}</div>
           <h2 style={{ margin: "8px 0 4px" }}>{crystal(bl.id).name}</h2>
-          <div className="small muted">Also: a {SEEDS[bl.seed].name}, a {ITEM_BY_ID[bl.item].name} and ◆ {fmt(bl.shards)}.</div>
+          <div className="small muted">Also: a {SEEDS[bl.seed].name}, a {ITEM_BY_ID[bl.item].name} and <Shard size={11} /> {fmt(bl.shards)}.</div>
           <button className="btn primary block" style={{ marginTop: 14 }} onClick={() => setBl(null)}>Great</button>
         </Modal>
       )}
@@ -76,9 +77,9 @@ export function MineExtras() {
           <div className="col gap-s">
             {el.ores.map(([o, n]) => <div key={o} className="row gap-s"><i className="ore-dot" style={{ background: ORES[o].color, width: 10, height: 10 }} />{fmt(n)} {ORES[o].name}</div>)}
             {el.traces.map(([t, n]) => <div key={t} className="row gap-s"><i className="ore-dot" style={{ background: TRACES[t].color, width: 10, height: 10 }} />{fmt(n)} {TRACES[t].name}</div>)}
-            {el.items.map((it, i) => <div key={i}>{ITEM_BY_ID[it].icon} {ITEM_BY_ID[it].name}</div>)}
-            {el.seeds.map((sd, i) => <div key={i}>❀ {SEEDS[sd].name}{SEEDS[sd].only ? " (expedition only!)" : ""}</div>)}
-            <div>◆ {fmt(el.shards)} shards</div>
+            {el.items.map((it, i) => <div key={i} className="row gap-s"><Icon name={ITEM_BY_ID[it].icon} size={13} color={ITEM_BY_ID[it].color} /> {ITEM_BY_ID[it].name}</div>)}
+            {el.seeds.map((sd, i) => <div key={i} className="row gap-s"><SeedGlyph seed={sd} size={14} /> {SEEDS[sd].name}{SEEDS[sd].only ? " (expedition only!)" : ""}</div>)}
+            <div><Shard size={11} /> {fmt(el.shards)} shards</div>
             {el.crystal && <div className="row gap-s wrap"><b>{crystal(el.crystal.id).name}</b><VariantTag v={el.crystal.v} /><MutTag mut={el.crystal.mut} /></div>}
           </div>
           <button className="btn primary block" style={{ marginTop: 14 }} onClick={() => setEl(null)}>Unpack</button>

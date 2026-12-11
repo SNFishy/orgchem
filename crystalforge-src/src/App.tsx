@@ -26,6 +26,7 @@ import { Museum } from "./ui/Museum";
 import { PetFloater } from "./ui/Pet";
 import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
+import { Shard, Icon } from "./ui/icons";
 
 export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
@@ -239,7 +240,7 @@ function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => vo
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
         <button className="ts" title="Crystals collected" onClick={() => onNav("codex")}><i>Codex</i><b>{fmt(codexCount(s))}<small> / {fmt(CODEX_SIZE)}</small></b></button>
-        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><span className="shard">◆</span> {fmt(s.shards)}</b></button>
+        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><Shard size={13} /> {fmt(s.shards)}</b></button>
         <SaveDot />
       </div>
     </header>
@@ -289,7 +290,7 @@ function DailyModal({ onClose }: { onClose: () => void }) {
             <div key={i} className={`daily-day ${done ? "done" : ""} ${i === st.idx ? "today" : ""}`}>
               <b>Day {i + 1}</b>
               {d.label}
-              {done && <div className="muted">✓</div>}
+              {done && <div className="muted"><Icon name="check" size={14} /></div>}
             </div>
           );
         })}

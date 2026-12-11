@@ -15,6 +15,7 @@ import { donate, donateMut, setPet } from "../game/extras";
 import { store } from "../game/store";
 import { Thumb } from "./common";
 import type { MutSpec } from "../game/types";
+import { Icon, MutIcon } from "./icons";
 
 export function Inspector({ id, variant, onClose }: { id: number; variant?: number; onClose: () => void }) {
   const s = useGame();
@@ -56,13 +57,13 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           </div>
           {specs.length > 0 && (
             <div className="var-row">
-              {specs.slice(-12).map((sp, i) => <button key={i} className={`var-btn ${mutView === sp ? "on" : ""}`} onClick={() => setMutView(mutView === sp ? null : sp)} ><span style={{ color: MUTATIONS[sp[3]].color }}>✷</span> {MUTATIONS[sp[3]].name}</button>)}
+              {specs.slice(-12).map((sp, i) => <button key={i} className={`var-btn ${mutView === sp ? "on" : ""}`} onClick={() => setMutView(mutView === sp ? null : sp)} ><MutIcon mut={sp[3]} size={12} /> {MUTATIONS[sp[3]].name}</button>)}
             </div>
           )}
           <div className="small muted">Drag to spin. Scroll or pinch to zoom.{!owned && " You haven't grown this one yet: this is a preview."}</div>
           <div className="row gap-s wrap" style={{ marginTop: 8 }}>
-            <button className="btn sm" onClick={() => setPhoto(mutView ? { v: mutView[2], mut: mutView[3], salt: mutView[6], cut: -1 } : { v: canView(v) ? v : 0, mut: -1, salt, cut: -1 })}>◉ Photo mode</button>
-            {owned && <button className="btn sm" onClick={() => { setPet(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1, mutView ? mutView[6] : salt); store.toast({ kind: "good", title: "New pet", body: `${crystal(id).name} will follow you around.` }); }}>{s.x.pet?.id === id ? "♥ Your pet" : "Make my pet"}</button>}
+            <button className="btn sm" onClick={() => setPhoto(mutView ? { v: mutView[2], mut: mutView[3], salt: mutView[6], cut: -1 } : { v: canView(v) ? v : 0, mut: -1, salt, cut: -1 })}><Icon name="camera" size={13} /> Photo mode</button>
+            {owned && <button className="btn sm" onClick={() => { setPet(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1, mutView ? mutView[6] : salt); store.toast({ kind: "good", title: "New pet", body: `${crystal(id).name} will follow you around.` }); }}>{s.x.pet?.id === id ? <><Icon name="heart" size={12} /> Your pet</> : "Make my pet"}</button>}
             {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => { onClose(); ui.nav("lab", "cutting"); }}>Cut into a gem</button>}
             {mutView && <button className="btn sm" onClick={() => { if (donateMut(mutView)) { setMutView(null); sfx.coin(); } }}>Donate this specimen</button>}
           </div>
@@ -109,9 +110,9 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             )}
           </div>
           <div className="row gap-s wrap">
-            <button className="btn sm" onClick={() => toggleWish(id)}>{wish ? "★ On wishlist" : "☆ Wishlist"}</button>
-            {owned && <button className="btn sm" onClick={() => toggleFav(id)}>{fav ? "♥ Favourite" : "♡ Favourite"}</button>}
-            {owned && canView(v) && <button className="btn sm" onClick={() => toggleShowcase(id, v)}>{show ? "In showcase ✓" : "Add to showcase"}</button>}
+            <button className="btn sm" onClick={() => toggleWish(id)}><Icon name={wish ? "star" : "star-o"} size={13} /> {wish ? "On wishlist" : "Wishlist"}</button>
+            {owned && <button className="btn sm" onClick={() => toggleFav(id)}><Icon name={fav ? "heart" : "heart-o"} size={13} /> Favourite</button>}
+            {owned && canView(v) && <button className="btn sm" onClick={() => toggleShowcase(id, v)}>{show ? <><Icon name="check" size={12} /> In showcase</> : "Add to showcase"}</button>}
             {owned && canView(v) && (inGallery >= 0
               ? <button className="btn sm" onClick={() => placeInGallery(inGallery, null)}>Remove from gallery</button>
               : <button className="btn sm" disabled={freeSlot < 0} onClick={() => placeInGallery(freeSlot, [id, v])} title={freeSlot < 0 ? "Your gallery is full" : ""}>Put in gallery</button>)}
@@ -125,7 +126,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
                     <span className="small"><b>{x.name}</b> ×{inv[x.id]}</span>
                     <span className="row gap-s wrap">
                       {(x.id & 3) < 3 && <button className="btn sm" disabled={inv[x.id] < FUSE_NEED} onClick={() => { if (fuse(id, x.id)) { sfx.fuse(); setV(x.id + 1); } }} title={`${FUSE_NEED} ${x.name} → 1 ${VARIANTS[x.id + 1].name}`}>Fuse {FUSE_NEED} → {VARIANTS[x.id + 1].name}</button>}
-                      {x.id < 4 && (s.items.t_star ?? 0) > 0 && <button className="btn sm" onClick={() => { if (starshine(id, x.id)) setV(x.id + 4); }} title={ITEM_BY_ID.t_star.blurb}>✦ Make shiny</button>}
+                      {x.id < 4 && (s.items.t_star ?? 0) > 0 && <button className="btn sm" onClick={() => { if (starshine(id, x.id)) setV(x.id + 4); }} title={ITEM_BY_ID.t_star.blurb}><Icon name="shiny" size={13} /> Make shiny</button>}
                       <button className="btn sm ghost" onClick={() => { if (donate(id, x.id, 1)) sfx.tap(); }} title="Donate one copy to the museum">Donate 1</button>
                       <button className="btn sm ghost" onClick={() => { melt(id, x.id, 1); sfx.coin(); }} title="Melt one copy into shards">Melt 1 (+{fmt(meltValue(s, id, x.id))})</button>
                     </span>

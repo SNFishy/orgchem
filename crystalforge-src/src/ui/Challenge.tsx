@@ -8,6 +8,7 @@ import { useGame, weekKey } from "../game/store";
 import { Seg, Thumb, countdown, useNow } from "./common";
 import { Bar } from "./xcommon";
 import { sfx } from "./sfx";
+import { Icon } from "./icons";
 
 export function ChallengeView() {
   const s = useGame();
@@ -39,12 +40,12 @@ export function ChallengeView() {
               return (
                 <button key={i} className={`btn sm ${pair === i ? "on" : ""}`} onClick={() => setPair(i)} title={MINERALS[m].name}>
                   <i className="ore-dot" style={{ background: ORES[a].color, width: 8, height: 8 }} /><i className="ore-dot" style={{ background: ORES[b].color, width: 8, height: 8 }} />
-                  {ORES[a].name.split(" ")[0]} + {ORES[b].name.split(" ")[0]}{goal ? " ★" : ""}
+                  {ORES[a].name.split(" ")[0]} + {ORES[b].name.split(" ")[0]}{goal ? <Icon name="star" size={11} style={{ marginLeft: 4 }} /> : null}
                 </button>
               );
             })}
           </div>
-          <div className="small muted" style={{ margin: "8px 0" }}>Makes {MINERALS[mid].name}{goalMinerals.includes(mid) ? ", which has targets." : ", which has no targets."} ★ marks pairs with targets.</div>
+          <div className="small muted" style={{ margin: "8px 0" }}>Makes {MINERALS[mid].name}{goalMinerals.includes(mid) ? ", which has targets." : ", which has no targets."} A star marks pairs with targets.</div>
           <div className="label">Shape mould ({st.focus} left)</div>
           <div className="tabs-scroll"><Seg value={focus} onChange={setFocus} options={[{ id: -1, label: "None" }, ...HABITS.slice(0, 8).map((h) => ({ id: h.id, label: h.name, disabled: st.focus <= 0 }))]} /></div>
           <button className="btn primary block" style={{ marginTop: 12 }} disabled={st.done || st.forges >= CHAL_MAX_FORGES} onClick={() => { const r = chalForge(pair, focus); if (r) { sfx.ignite(); setLast(r); setFocus(-1); } }}>{st.done ? `Done in ${st.forges} forges` : "Forge"}</button>
