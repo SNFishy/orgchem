@@ -9,7 +9,7 @@ import { ITEM_BY_ID } from "../game/defs";
 import { store, useGame } from "../game/store";
 import type { Order } from "../game/types";
 import { Empty, Modal, Thumb, TierBadge, countdown, fmt, useNow } from "./common";
-import { Bar, SeedIcon } from "./xcommon";
+import { Bar, CardTags, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard, Icon } from "./icons";
 
@@ -53,8 +53,10 @@ export function Customers() {
             {candidates(s, serve, 60).map(([id, v, n]) => (
               <button key={`${id}:${v}`} className="pick" onClick={() => { if (fulfil(serve.id, id, v)) { sfx.coin(); setServe(null); } }}>
                 <Thumb id={id} variant={v} salt={s.best[id]?.[2] ?? 1} size={72} />
-                <span className="small">{crystal(id).name}</span>
-                <span className="small muted">{VARIANTS[v].name} ×{n}</span>
+                <span className="small pick-name">{crystal(id).name}</span>
+                <TierBadge tier={crystal(id).tier} />
+                <CardTags id={id} v={v} />
+                <span className="small muted">×{n} held</span>
               </button>
             ))}
           </div>
@@ -67,7 +69,10 @@ export function Customers() {
 export function TradingPost() {
   const s = useGame();
   const [mineral, setMineral] = useState<number | null>(null);
-  const spare = useMemo(() => spareTokens(s, s.settings.keepCopies), [store.rev]);
+  // keep 1 of each by default, like Inventory's Melt spares: the forge already melts Normal copies above the keep
+  // limit as they're grown, so counting from that limit left nothing to trade
+  const [keep, setKeep] = useState(1);
+  const spare = useMemo(() => spareTokens(s, keep), [store.rev, keep]);
   const known = MINERALS.filter((m) => s.minerals[m.id]);
   return (
     <>
@@ -75,8 +80,12 @@ export function TradingPost() {
         <div className="card">
           <h3>Trade in spares</h3>
           <div className="stat-v">{fmt(s.x.tokens)} <span className="small muted">tokens</span></div>
-          <p className="small muted">Normal copies above your keep limit ({s.settings.keepCopies}) are worth {TOKEN_IN.map((n, i) => `${n} for ${TIERS[i].name}`).join(", ")}.</p>
-          <button className="btn primary block" disabled={!spare.copies} onClick={() => { const n = tradeInSpares(s.settings.keepCopies); if (n) { sfx.coin(); store.toast({ kind: "good", title: `+${fmt(n)} tokens` }); } }}>Trade {fmt(spare.copies)} spares for {fmt(spare.tokens)} tokens</button>
+          <p className="small muted">Trade spare Normal copies for tokens, then spend tokens on seeds or missing crystals. Each spare is worth {TOKEN_IN.map((n, i) => `${n} for ${TIERS[i].name}`).join(", ")}. Locked copies are never traded.</p>
+          <div className="row gap-s wrap" style={{ marginBottom: 10 }}>
+            <span className="small muted">Keep</span>
+            {[1, 2, 3, 5].map((k) => <button key={k} className={`btn sm ${keep === k ? "primary" : "ghost"}`} onClick={() => setKeep(k)}>{k} of each</button>)}
+          </div>
+          <button className="btn primary block" disabled={!spare.copies} onClick={() => { const n = tradeInSpares(keep); if (n) { sfx.coin(); store.toast({ kind: "good", title: `+${fmt(n)} tokens` }); } }}>Trade {fmt(spare.copies)} spares for {fmt(spare.tokens)} tokens</button>
         </div>
         <div className="card">
           <h3>Seeds for tokens</h3>
