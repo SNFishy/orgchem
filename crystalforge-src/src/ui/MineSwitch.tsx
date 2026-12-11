@@ -1,9 +1,10 @@
 // The mine picker in the top bar: shows the mine you're in and lets you open or move to the others.
 import { useEffect, useRef, useState } from "react";
-import { WORLD } from "../gen/catalog";
+import { CODEX_SIZE, WORLD } from "../gen/catalog";
+import { MineEmblem, Meter } from "./MineArt";
 import { WORLDS } from "../gen/worlds";
 import { useGame } from "../game/store";
-import { rankOf } from "../game/defs";
+import { fmtK, rankOf } from "../game/defs";
 import { isOpen, mineSummaries, openBlock, openWorld, switchWorld } from "../game/mines";
 import { fmt } from "./common";
 import { Icon, Shard } from "./icons";
@@ -23,49 +24,70 @@ export function MineSwitch() {
     return () => { removeEventListener("pointerdown", down); removeEventListener("keydown", key); };
   }, [open]);
   const cur = WORLDS[WORLD];
-  const sums = open ? mineSummaries(s) : [];
+  const sums = mineSummaries(s);
   const rank = rankOf(s.xp).rank;
   const go = (w: number) => { setBusy(w); sfx.tap(); void switchWorld(w); };
+  const codexHere = Object.keys(s.own).length;
   return (
     <div className="mine-sw" ref={ref}>
-      <button className={`mine-sw-b ${open ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title="Switch mine">
-        <span className="mine-dot" style={{ background: cur.color }} />
+      <button className={`mine-sw-b ${open ? "on" : ""}`} onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} title="Switch mine" style={{ ["--c" as string]: cur.color }}>
+        <MineEmblem world={WORLD} size={24} />
         <span className="mine-sw-name">{cur.short}</span>
+        <span className="mine-sw-pct">{((codexHere / CODEX_SIZE) * 100).toFixed(2)}%</span>
         <Icon name="chev-down" size={14} />
       </button>
       {open && (
         <div className="mine-menu" role="menu">
-          <div className="mine-menu-h">Mines</div>
-          {WORLDS.map((m) => {
-            const here = m.id === WORLD;
-            const ok = isOpen(s, m.id);
-            const block = openBlock(s, m.id);
-            const sum = sums[m.id];
-            return (
-              <div key={m.id} className={`mine-row ${here ? "here" : ""}`} style={{ ["--c" as string]: m.color }}>
-                <span className="mine-bar" />
-                <div className="grow" style={{ minWidth: 0 }}>
-                  <div className="mine-row-t">{m.name}{here && <span className="faint small"> · you are here</span>}</div>
-                  <div className="small muted mine-row-b">{m.blurb}</div>
+          <div className="mine-menu-h"><span>Mines</span><span className="faint">{sums.filter((m) => m.open).length} of {WORLDS.length} open</span></div>
+          <div className="mine-cards">
+            {WORLDS.map((m) => {
+              const here = m.id === WORLD;
+              const ok = isOpen(s, m.id);
+              const block = openBlock(s, m.id);
+              const sum = sums[m.id];
+              const prevShut = m.id > 1 && !isOpen(s, m.id - 1);
+              return (
+                <div key={m.id} className={`mine-card ${here ? "here" : ""} ${ok ? "" : "shut"}`} style={{ ["--c" as string]: m.color }}>
+                  <div className="row gap" style={{ alignItems: "flex-start" }}>
+                    <MineEmblem world={m.id} size={48} dim={!ok && !!block} />
+                    <div className="grow" style={{ minWidth: 0 }}>
+                      <div className="row between gap-s">
+                        <b className="mine-card-t">{m.name}</b>
+                        {here ? <span className="here-tag">Here</span> : !ok && <span className="small faint row gap-s"><Icon name="lock" size={12} /> Locked</span>}
+                      </div>
+                      <div className="small muted clamp2">{m.blurb}</div>
+                    </div>
+                  </div>
                   {ok ? (
-                    <div className="small faint">{fmt(sum.codex)} crystals · {sum.minerals} / 250 minerals · {sum.layers} / 6 layers</div>
+                    <div className="mine-card-meters">
+                      <Meter label="Codex" value={sum.codex} max={CODEX_SIZE} right={`${((sum.codex / CODEX_SIZE) * 100).toFixed(2)}%`} color={m.color} />
+                      <Meter label="Minerals" value={sum.minerals} max={250} right={`${sum.minerals}/250`} color={m.color} />
+                      <Meter label="Layers" value={sum.layers} max={6} right={`${sum.layers}/6`} color={m.color} />
+                    </div>
+                  ) : prevShut ? (
+                    <div className="small faint" style={{ marginTop: 10 }}>Open {WORLDS[m.id - 1].name} first. Then it needs rank {m.rank} and {fmt(m.cost)} shards.</div>
                   ) : (
-                    <div className="small faint">Needs rank {m.rank} (you are {rank}) and <Shard size={11} /> {fmt(m.cost)}</div>
+                    <div className="mine-card-meters two">
+                      <Meter label="Rank" value={rank} max={m.rank} right={`${Math.min(rank, m.rank)} / ${m.rank}`} color={m.color} />
+                      <Meter label="Shards" value={s.shards} max={m.cost} right={`${fmtK(Math.min(s.shards, m.cost))} / ${fmtK(m.cost)}`} color={m.color} />
+                    </div>
+                  )}
+                  {!here && (ok || !prevShut) && (
+                    <div className="mine-card-act">
+                      {ok ? (
+                        <button className="btn sm primary" disabled={busy >= 0} onClick={() => go(m.id)}>{busy === m.id ? "Travelling" : `Travel to ${m.short}`}</button>
+                      ) : (
+                        <button className="btn sm primary" disabled={!!block} title={block ?? undefined} onClick={() => { if (openWorld(m.id)) { sfx.rankUp(); go(m.id); } }}>
+                          {block ? block : <>Open for <Shard size={11} /> {fmt(m.cost)}</>}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
-                <div className="mine-act">
-                  {here ? null : ok ? (
-                    <button className="btn sm primary" disabled={busy >= 0} onClick={() => go(m.id)}>{busy === m.id ? "Moving" : "Go"}</button>
-                  ) : (
-                    <button className="btn sm" disabled={!!block} title={block ?? undefined} onClick={() => { if (openWorld(m.id)) { sfx.tap(); go(m.id); } }}>
-                      {block ? <><Icon name="lock" size={13} /> Locked</> : "Open"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          <div className="small faint mine-menu-f">Shards, rank, items, potions and workshop upgrades come with you. Ores, drills, the Codex, seeds and mutations belong to each mine.</div>
+              );
+            })}
+          </div>
+          <div className="small faint mine-menu-f">Shards, rank, items, potions and Workshop upgrades come with you. Ores, drills, the Codex, seeds and mutations belong to each mine.</div>
         </div>
       )}
     </div>

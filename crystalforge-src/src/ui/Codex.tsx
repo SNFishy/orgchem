@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { PageHead } from "./PageHead";
 import {
-  BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
+  BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
@@ -27,13 +28,10 @@ export function Codex({ initial }: { initial?: string }) {
   const setMineral = (m: number | null) => (m === null ? ui.back() : ui.nav("codex", `m:${m}`));
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Codex</h1>
-          <p>{fmt(d.codex)} of {fmt(CODEX_SIZE)} crystals ({pct(d.codex, CODEX_SIZE, 2)}) · {d.minerals} of {MINERALS.length} minerals discovered</p>
-        </div>
+      <PageHead icon="codex" color="#8fb8ff" title="Codex" sub={<>Every crystal {WORLD_META.name} can grow: {fmt(CODEX_SIZE)} of them.</>}>
         <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> Glossary</button>
-      </div>
+      </PageHead>
+      {mineral === null && <CodexHero />}
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
           { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` },
@@ -45,6 +43,73 @@ export function Codex({ initial }: { initial?: string }) {
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
       {help && <Glossary onClose={() => setHelp(false)} />}
+    </div>
+  );
+}
+
+function Ring({ value, max, color, size = 92, children }: { value: number; max: number; color: string; size?: number; children: React.ReactNode }) {
+  const r = 40, c = 2 * Math.PI * r, f = max ? Math.min(1, value / max) : 0;
+  return (
+    <div className="ring" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="9" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${c * f} ${c}`} transform="rotate(-90 50 50)" />
+      </svg>
+      <div className="ring-in">{children}</div>
+    </div>
+  );
+}
+
+/** The dashboard at the top of the Codex: how much of this mine you've found, by tier, family, shape and colour. */
+function CodexHero() {
+  const s = useGame();
+  const d = derived(s);
+  const seen = useMemo(() => {
+    const h = new Set<number>(), t = new Set<number>();
+    for (const k in s.own) { if (!s.own[+k]) continue; const r = +k % PER_MINERAL; h.add(Math.floor(r / TINTS.length)); t.add(r % TINTS.length); }
+    return { h: h.size, t: t.size };
+  }, [d.codex]);
+  const muts = Object.keys(s.x.mut).length;
+  return (
+    <div className="codex-hero" style={{ ["--mc" as string]: WORLD_META.color }}>
+      <div className="ch-main">
+        <Ring value={d.minerals} max={MINERALS.length} color={WORLD_META.color}><b>{d.minerals}</b><span>of {MINERALS.length}</span></Ring>
+        <div style={{ minWidth: 0 }}>
+          <div className="label" style={{ marginBottom: 2 }}>Crystals found</div>
+          <div className="ch-big">{fmt(d.codex)}</div>
+          <div className="small muted">{pct(d.codex, CODEX_SIZE, 3)} of all {fmt(CODEX_SIZE)} · the ring is minerals discovered</div>
+          <div className="ch-mini">
+            <span><b>{seen.h}</b>/{HABITS.length} shapes</span>
+            <span><b>{seen.t}</b>/{TINTS.length} colours</span>
+            <span><b>{muts}</b>/{MUTATIONS.length} mutations</span>
+            <span><b>{fmt(d.shiny)}</b> shiny</span>
+          </div>
+        </div>
+      </div>
+      <div className="ch-tiers">
+        {TIERS.map((t) => (
+          <div key={t.id} className="ch-tier" style={{ ["--c" as string]: t.color }}>
+            <div className="row gap-s"><i className="tdot" /><span className="small">{t.name}</span></div>
+            <b className="num">{fmt(d.tiers[t.id])}</b>
+            <span className="small faint num">of {fmt(TIER_TOTALS[t.id])}</span>
+            <div className="meter-b"><span style={{ width: `${Math.max(d.tiers[t.id] ? 2 : 0, (d.tiers[t.id] / TIER_TOTALS[t.id]) * 100)}%`, background: t.color }} /></div>
+          </div>
+        ))}
+      </div>
+      <div className="ch-fams">
+        {FAMILIES.map((f) => {
+          const ms = MINERALS.filter((m) => m.family === f.id);
+          const n = ms.filter((m) => s.minerals[m.id]).length;
+          return (
+            <div key={f.id} className="ch-fam" title={`${f.name}: ${n} of ${ms.length} minerals`}>
+              <FamilyIcon family={f.id} size={16} color={f.color} />
+              <span className="ch-fam-n">{f.short}</span>
+              <span className="small faint num">{n}/{ms.length}</span>
+              <div className="meter-b"><span style={{ width: `${(n / ms.length) * 100}%`, background: f.color }} /></div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -99,7 +164,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
     const n = d.perMineral[m.id];
     const nx = toNext(n, PER_MINERAL);
     return (
-      <button key={m.id} className={`mcard ${found ? "" : "locked"}`} onClick={() => onOpen(m.id)}>
+      <button key={m.id} className={`mcard ${found ? "" : "locked"} ${n >= PER_MINERAL ? "done" : ""}`} style={{ ["--c" as string]: FAMILIES[m.family].color }} onClick={() => onOpen(m.id)}>
         <Thumb id={c?.id ?? crystalId(m.id, 0, 0)} variant={c?.v ?? 0} salt={c?.salt ?? 1} size={58} dim={!found} />
         <div className="grow">
           <div className="mc-name"><TierGem tier={nx.tier} size={11} /> {found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>

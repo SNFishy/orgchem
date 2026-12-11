@@ -1,4 +1,5 @@
 import { UPGRADES, fmtK, rankOf, upgradeCost } from "../game/defs";
+import { PageHead } from "./PageHead";
 import { useState } from "react";
 import { buyUpgrade, useGame } from "../game/store";
 import { reforge, reforgePreview } from "../game/extras";
@@ -12,12 +13,7 @@ export function Workshop() {
   const rank = rankOf(s.xp).rank;
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Workshop</h1>
-          <p>Spend shards on better tools. Drills are upgraded in the Mine.</p>
-        </div>
-      </div>
+      <PageHead icon="hammer" color="#ffb36b" title="Workshop" sub={<>Spend shards on better tools. Drills are upgraded in the Mine.</>} />
       <div className="ups">
         {UPGRADES.map((u) => {
           const lvl = s.up[u.id];

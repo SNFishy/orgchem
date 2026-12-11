@@ -2,7 +2,12 @@ import { useState } from "react";
 import { CODEX_SIZE, MINERALS, crystal } from "../gen/catalog";
 import { TITLES, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
-import { derived, rename, setTitle, titleCtx, toggleShowcase, useGame } from "../game/store";
+import { derived, rename, setTitle, store, titleCtx, toggleShowcase, useGame } from "../game/store";
+import { Viewer } from "../three/Viewer";
+import { pickQuality } from "../three/specimen";
+import { WORLDS } from "../gen/worlds";
+import { THEMES } from "../game/quests";
+import { BossArt } from "./Quests";
 import { useUI } from "../App";
 import { PetCard } from "./Pet";
 import { lookColor } from "../game/extras";
@@ -38,29 +43,7 @@ export function Profile() {
         </div>
       </div>
       <PetCard />
-      <div className="card">
-        <div className="card-head"><h3>Showcase</h3><span className="small muted">Your six favourite pieces. Add them from any crystal's page.</span></div>
-        <div className="showcase">
-          {Array.from({ length: 6 }, (_, i) => {
-            const it = s.showcase[i];
-            return it ? (
-              <button key={i} className="show-slot" style={{ borderStyle: "solid" }} onClick={() => ui.inspect(it[0], it[1])} title={crystal(it[0]).name}>
-                <Thumb id={it[0]} variant={it[1]} salt={s.best[it[0]]?.[2] ?? 1} size={160} />
-              </button>
-            ) : <div key={i} className="show-slot">Empty</div>;
-          })}
-        </div>
-        {s.showcase.length > 0 && (
-          <div className="col gap-s" style={{ marginTop: 12 }}>
-            {s.showcase.map(([id, v]) => (
-              <div key={`${id}:${v}`} className="row gap-s small">
-                <TierBadge tier={crystal(id).tier} /><VariantTag v={v} /><span className="grow">{crystal(id).name}</span>
-                <button className="btn sm ghost" onClick={() => toggleShowcase(id, v)}>Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <TrophyShelf />
       <div className="card">
         <div className="card-head"><h3>Titles</h3><span className="small muted">Shown under your name.</span></div>
         <div className="titles">
@@ -84,6 +67,76 @@ export function Profile() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The trophy shelf: six favourite pieces (the first turns in 3D), plus boss badges from every mine. */
+function TrophyShelf() {
+  const s = useGame();
+  const ui = useUI();
+  const best = () => {
+    const pool: [number, number, number][] = [];
+    for (const k in s.inv) {
+      const id = +k;
+      s.inv[k].forEach((n, v) => { if (n > 0) pool.push([id, v, crystal(id).tier * 10 + (v & 3) * 3 + (v >= 4 ? 4 : 0)]); });
+    }
+    pool.sort((a, b) => b[2] - a[2]);
+    const pick = pool.slice(0, 6).map(([id, v]) => [id, v] as [number, number]);
+    s.showcase.splice(0, s.showcase.length, ...pick);
+    store.emit();
+  };
+  const first = s.showcase[0];
+  const wins = s.x.bossWins ?? {};
+  return (
+    <div className="card trophy">
+      <div className="card-head">
+        <h3>Trophy shelf</h3>
+        <div className="row gap-s">
+          <button className="btn sm" onClick={best}>Fill with my best</button>
+        </div>
+      </div>
+      <div className="shelf">
+        <div className="shelf-main">
+          {first ? (
+            <button className="shelf-feature" onClick={() => ui.inspect(first[0], first[1])} title={crystal(first[0]).name}>
+              <Viewer id={first[0]} variant={first[1]} salt={s.best[first[0]]?.[2] ?? 1} quality={pickQuality(s.settings.quality)} className="shelf-viewer" />
+              <span className="shelf-cap"><b>{crystal(first[0]).name}</b><span className="row gap-s"><TierBadge tier={crystal(first[0]).tier} /><VariantTag v={first[1]} /></span></span>
+            </button>
+          ) : <div className="shelf-feature empty">Add a crystal from its page, or tap "Fill with my best".</div>}
+        </div>
+        <div className="shelf-row">
+          {Array.from({ length: 5 }, (_, j) => {
+            const i = j + 1;
+            const it = s.showcase[i];
+            return it ? (
+              <div key={i} className="shelf-slot">
+                <button className="shelf-b" onClick={() => ui.inspect(it[0], it[1])} title={crystal(it[0]).name}>
+                  <Thumb id={it[0]} variant={it[1]} salt={s.best[it[0]]?.[2] ?? 1} size={120} />
+                </button>
+                <span className="shelf-name">{crystal(it[0]).name}</span>
+                <button className="link small" onClick={() => toggleShowcase(it[0], it[1])}>Remove</button>
+              </div>
+            ) : <div key={i} className="shelf-slot empty"><span>Empty</span></div>;
+          })}
+        </div>
+      </div>
+      <div className="label" style={{ margin: "16px 0 8px" }}>Boss badges</div>
+      <div className="badges">
+        {WORLDS.map((w) => {
+          const n = wins[w.id] ?? 0;
+          const th = THEMES[w.id];
+          return (
+            <div key={w.id} className={`bbadge ${n ? "got" : ""}`} style={{ ["--bc" as string]: th.color }}>
+              <BossArt world={w.id} size={44} />
+              <div className="grow" style={{ minWidth: 0 }}>
+                <b>{th.badge}</b>
+                <span className="small muted">{n ? `${th.boss} beaten ${n}×` : `Beat ${th.boss} in ${w.short}`}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

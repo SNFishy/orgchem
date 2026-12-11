@@ -15,6 +15,7 @@ import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
 import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
+import { onlineConfigured } from "./online/config";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
 const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
@@ -25,13 +26,15 @@ const Gallery = lazy(() => import("./ui/Gallery").then((m) => ({ default: m.Gall
 const Goals = lazy(() => import("./ui/Goals").then((m) => ({ default: m.Goals })));
 const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Profile = lazy(() => import("./ui/Profile").then((m) => ({ default: m.Profile })));
+const CloudPrompt = lazy(() => import("./ui/Cloud").then((m) => ({ default: m.CloudPrompt })));
+const Friends = lazy(() => import("./ui/Friends").then((m) => ({ default: m.Friends })));
 const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
 const Settings = lazy(() => import("./ui/Settings").then((m) => ({ default: m.Settings })));
 const Lab = lazy(() => import("./ui/Lab").then((m) => ({ default: m.Lab })));
 const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
 const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.Inspector })));
 
-export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
+export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "friends" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
   forge: "M12 2c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.6 1.4-3.5C9.6 8 10 9 11 9.5 10.6 6.7 11 4 12 2ZM5 14h14l-1.5 8h-11L5 14Z",
   mine: "M14.7 3.3 20.7 9.3l-1.4 1.4-1.6-1.6-9.9 9.9-2.8-2.8 9.9-9.9-1.6-1.6 1.4-1.4ZM4 19l1.5-1.5 1 1L5 20H4v-1Z",
@@ -44,13 +47,14 @@ const ICONS: Record<Tab, string> = {
   goals: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z",
   workshop: "M21.7 18.6 13.4 10.3c.8-2.1.4-4.6-1.3-6.3-1.8-1.8-4.4-2.2-6.6-1.2l3.9 3.9-2.7 2.7-3.9-3.9C1.8 7.7 2.2 10.3 4 12.1c1.7 1.7 4.2 2.1 6.3 1.3l8.3 8.3c.4.4.9.4 1.3 0l1.8-1.8c.4-.4.4-1 0-1.3Z",
   profile: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z",
+  friends: "M8.5 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm7.5 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM8.5 13c3.6 0 6.5 1.8 6.5 4.2V20H2v-2.8C2 14.8 4.9 13 8.5 13Zm7.5.4c3.1.2 6 1.6 6 3.8V20h-5v-2.8c0-1.4-.4-2.7-1-3.8Z",
   stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
 };
-const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Inventory", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
-const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Inventory", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", friends: "Friends", stats: "Stats", settings: "Settings" };
+const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "friends", "stats", "settings"];
 const PHONE: Tab[] = ["forge", "mine", "codex", "museum", "goals"];
-const MORE: Tab[] = ["lab", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
+const MORE: Tab[] = ["lab", "vault", "gallery", "market", "workshop", "profile", "friends", "stats", "settings"];
 
 (window as unknown as { __cf?: unknown }).__cf = { store, actions, extras };
 
@@ -104,9 +108,15 @@ function Splash() {
 
 function Game() {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>("forge");
-  const [sub, setSub] = useState<string | undefined>();
+  const invite = /^#friend=([A-Za-z0-9]{4,12})$/.exec(location.hash)?.[1];
+  const [tab, setTab] = useState<Tab>(invite ? "friends" : "forge");
+  const [sub, setSub] = useState<string | undefined>(invite ? `add:${invite}` : undefined);
   const [inspect, setInspect] = useState<{ id: number; v?: number } | null>(null);
+  useEffect(() => {
+    if (invite) history.replaceState(history.state, "", location.pathname + location.search);
+    if (localStorage.getItem("cf:online") === "1") void import("./online/online").then((m) => m.startOnlineSync());
+    if (localStorage.getItem("sb-orgchem-auth")) { void import("./online/cloud").then((m) => m.startCloud()); }
+  }, []);
   const [dailyOpen, setDailyOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [away, setAway] = useState(store.away);
@@ -266,10 +276,12 @@ function Game() {
           {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
           {tab === "workshop" && <Workshop />}
           {tab === "profile" && <Profile />}
+          {tab === "friends" && <Friends key={sub ?? ""} initial={sub} />}
           {tab === "stats" && <Stats />}
           {tab === "settings" && <Settings />}
           </Suspense>
         </main>
+        <Suspense fallback={null}><CloudPrompt /></Suspense>
         {inspect && <Suspense fallback={null}><Inspector id={inspect.id} variant={inspect.v} onClose={closeInspect} /></Suspense>}
         {more && (
           <Modal onClose={() => setMore(false)} title="More">
@@ -285,7 +297,7 @@ function Game() {
           </Modal>
         )}
         <Toasts />
-        {s.tutorial === 0 && <Welcome />}
+        {s.tutorial === 0 && <Welcome onCloud={() => show("settings")} />}
         {s.tutorial >= 1 && away && <AwayModal onClose={() => { store.away = null; setAway(null); }} />}
         {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
       </div>
@@ -336,8 +348,8 @@ function Toasts() {
         const c = t.variant !== undefined ? VARIANTS[t.variant].color : t.tier !== undefined ? TIERS[t.tier].color : undefined;
         return (
           <div key={t.id} className={`toast ${t.kind}`} style={c ? { ["--c" as string]: c } : undefined} onClick={() => store.dismiss(t.id)}>
-            <b>{t.title}</b>
-            {t.body && <span>{t.body}</span>}
+            <b>{t.title}{(t.n ?? 1) > 1 && <em className="toast-n">×{t.n}</em>}</b>
+            {t.body && <span>{(t.n ?? 1) > 1 ? `Latest: ${t.body}` : t.body}</span>}
           </div>
         );
       })}
@@ -402,7 +414,7 @@ function AwayModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Welcome() {
+function Welcome({ onCloud }: { onCloud: () => void }) {
   const close = () => {
     store.save.tutorial = 1;
     store.emit();
@@ -418,8 +430,9 @@ function Welcome() {
           <li><b>Inventory</b>: fuse five copies into Silver, Silver into Gold, Gold into Rainbow.</li>
           <li><b>Gallery</b>: show off your best crystals on pedestals in a 3D hall.</li>
         </ol>
-        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. You can export it from Settings. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
+        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. Sign in under Settings to keep it on all your devices. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
         <button className="btn primary big block" onClick={close}>Light the forge</button>
+        {onlineConfigured() && <button className="btn ghost block" onClick={() => { close(); onCloud(); }}>Played on another device? Load your save</button>}
       </div>
     </Modal>
   );

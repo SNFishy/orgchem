@@ -1,5 +1,28 @@
 // Small hand-rolled SVG charts with hover readouts.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Modal } from "./common";
+
+/** The popup a bar or column opens: its value, its share of the whole and where it ranks. */
+function DataPop({ label, value, values, idx, compare, fmtV, onClose, extra }: { label: ReactNode; value: number; values: number[]; idx: number; compare?: number; fmtV: (v: number) => string; onClose: () => void; extra?: ReactNode }) {
+  const total = values.reduce((a, b) => a + b, 0);
+  const rank = [...values].sort((a, b) => b - a).indexOf(value) + 1;
+  const avg = total / Math.max(1, values.length);
+  const rows: [ReactNode, ReactNode][] = [
+    ["Value", fmtV(value)],
+    ["Share of the total", total ? `${((value / total) * 100).toFixed(1)}%` : "—"],
+    ["Rank", `${rank} of ${values.length}`],
+    ["Compared with the average", avg ? `${(value / avg).toFixed(2)}×` : "—"],
+    ["Total of all", fmtV(total)],
+  ];
+  if (compare !== undefined) rows.splice(1, 0, ["Expected", fmtV(compare)], ["Against expected", compare > 0 ? `${(value / compare).toFixed(2)}×` : "—"]);
+  if (idx > 0) rows.push(["Previous one", fmtV(values[idx - 1])]);
+  return (
+    <Modal onClose={onClose} title={label}>
+      <div className="kvl">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>
+      {extra}
+    </Modal>
+  );
+}
 
 const NUM = new Intl.NumberFormat();
 
@@ -103,11 +126,14 @@ export interface BarRow {
 export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) => string; max?: number }) {
   const m = max ?? Math.max(1, ...rows.map((r) => Math.max(r.value, r.compare ?? 0)));
   const f = fmtV ?? ((v: number) => NUM.format(Math.round(v)));
+  const [open, setOpen] = useState(-1);
   if (!rows.length) return <div className="chart-empty">No data yet.</div>;
+  const vals = rows.map((r) => r.value);
   return (
     <div className="hbars">
+      {open >= 0 && rows[open] && <DataPop label={rows[open].label} value={rows[open].value} values={vals} idx={open} compare={rows[open].compare} fmtV={f} onClose={() => setOpen(-1)} />}
       {rows.map((r, i) => (
-        <div key={i} className="hbar">
+        <div key={i} className="hbar tap" role="button" tabIndex={0} onClick={() => setOpen(i)} onKeyDown={(e) => e.key === "Enter" && setOpen(i)}>
           <div className="hb-label">{r.label}{r.sub && <span className="hb-sub">{r.sub}</span>}</div>
           <div className="hb-track">
             <span className="hb-fill" style={{ width: `${(r.value / m) * 100}%`, background: r.color ?? "var(--accent)" }} />
@@ -122,12 +148,14 @@ export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) 
 
 export function Columns({ values, labels, color = "var(--accent)", height = 140, fmtV, highlight }: { values: number[]; labels: string[]; color?: string | string[]; height?: number; fmtV?: (v: number) => string; highlight?: number }) {
   const [h, setH] = useState<number | null>(null);
+  const [open, setOpen] = useState(-1);
   const m = Math.max(1, ...values);
   const f = fmtV ?? ((v: number) => NUM.format(Math.round(v)));
   return (
     <div className="columns" style={{ height }}>
+      {open >= 0 && <DataPop label={labels[open]} value={values[open]} values={values} idx={open} fmtV={f} onClose={() => setOpen(-1)} />}
       {values.map((v, i) => (
-        <div key={i} className={`colm ${highlight === i ? "hl" : ""}`} onMouseEnter={() => setH(i)} onMouseLeave={() => setH(null)}>
+        <div key={i} className={`colm tap ${highlight === i ? "hl" : ""}`} onMouseEnter={() => setH(i)} onMouseLeave={() => setH(null)} onClick={() => setOpen(i)}>
           <span className="col-fill" style={{ height: `${(v / m) * 100}%`, background: Array.isArray(color) ? color[i] : color }} />
           {(labels.length <= 16 || i % Math.ceil(labels.length / 12) === 0) && <span className="col-l">{labels[i]}</span>}
           {h === i && <span className="col-tip">{labels[i]}: {f(v)}</span>}

@@ -1,9 +1,12 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
+import { PageHead } from "./PageHead";
 import { PotionStats } from "./Potions";
+import { EverythingStats, PersonalBests, PossibleStats } from "./StatsAll";
+import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
 import { WORLD_META } from "../gen/catalog";
 import { WORLDS } from "../gen/worlds";
 import { mineSummaries } from "../game/mines";
-import { useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
 } from "../gen/catalog";
@@ -21,31 +24,32 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines" | "minerals" | "shapes" | "sessions" | "forecast" | "everything" | "possible";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
 const DAY = 86400_000;
 
+const GoCtx = createContext<(t: Tab) => void>(() => {});
 export function Stats() {
-  const [tab, setTab] = useHist<Tab>("stats.tab", "overview");
+  const [tab, setTab] = useHist<Tab>("stats.tab", "everything");
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Stats</h1>
-          <p>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</p>
-        </div>
-      </div>
-      <div className="tabs-scroll">
-        <Seg value={tab} onChange={setTab} options={[
-          { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
-          { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
-          { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
-          { id: "mutations", label: "Mutations" }, { id: "potions", label: "Potions" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Mastery" }, { id: "adventures", label: "Adventures" },
-          { id: "log", label: "Find log" }, { id: "mines", label: "All mines" },
-        ]} />
-      </div>
+      <PageHead icon="chart" color="#8fb8ff" title="Stats" sub={<>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</>} />
+      <GoCtx.Provider value={setTab}>
+      <div className="stats-shell">
+        <nav className="stats-nav" aria-label="Stats sections">
+          {STAT_GROUPS.map((g) => (
+            <div key={g.name} className="sn-group">
+              <div className="sn-h">{g.name}</div>
+              {g.tabs.map(([id, label]) => <button key={id} className={`sn-b ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>{label}</button>)}
+            </div>
+          ))}
+        </nav>
+        <select className="input stats-pick" value={tab} onChange={(e) => setTab(e.target.value as Tab)} aria-label="Stats section">
+          {STAT_GROUPS.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</optgroup>)}
+        </select>
+        <div className="stats-main">
       {tab === "overview" && <Overview />}
       {tab === "collection" && <Collection />}
       {tab === "records" && <Records />}
@@ -61,9 +65,25 @@ export function Stats() {
       {tab === "adventures" && <AdventureStats />}
       {tab === "log" && <FindLog />}
       {tab === "mines" && <AllMines />}
+      {tab === "minerals" && <MineralStats />}
+      {tab === "shapes" && <ShapeColourStats />}
+      {tab === "sessions" && <SessionStats />}
+      {tab === "forecast" && <ForecastStats />}
+      {tab === "everything" && <EverythingStats />}
+      {tab === "possible" && <PossibleStats />}
+        </div>
+      </div>
+      </GoCtx.Provider>
     </div>
   );
 }
+const STAT_GROUPS: { name: string; tabs: [Tab, string][] }[] = [
+  { name: "Summary", tabs: [["everything", "Everything"], ["possible", "Possible crystals"], ["overview", "Overview"], ["forecast", "Forecast"], ["mines", "All mines"]] },
+  { name: "Collection", tabs: [["collection", "Collection"], ["minerals", "Every mineral"], ["shapes", "Shapes and colours"], ["mutations", "Mutations"], ["museum", "Mastery"]] },
+  { name: "Play", tabs: [["forging", "Forging"], ["luck", "Luck"], ["records", "Records"], ["sessions", "Sessions"], ["time", "Time"]] },
+  { name: "Economy", tabs: [["economy", "Shards"], ["mining", "Mining"], ["potions", "Potions"], ["lab", "Lab"], ["adventures", "Adventures"]] },
+  { name: "History", tabs: [["log", "Find log"]] },
+];
 
 // ---------- helpers ----------
 const keyOf = (t: number) => {
@@ -139,6 +159,7 @@ function codexSeries(s: SaveData): [number, number][] {
 
 // ---------- overview ----------
 function Overview() {
+  const go = useContext(GoCtx);
   const s = useGame();
   const d = derived(s);
   const ui = useUI();
@@ -161,20 +182,20 @@ function Overview() {
   return (
     <>
       <div className="stats-row">
-        <Stat label="Codex" value={fmt(d.codex)} sub={`${pct(d.codex, CODEX_SIZE, 3)} of ${fmt(CODEX_SIZE)}`} />
-        <Stat label="Minerals" value={`${d.minerals} / ${MINERALS.length}`} sub={`${Object.keys(s.recipes).length} of 136 ore pairs tried`} />
-        <Stat label="Crystals grown" value={fmt(s.counters.crystals)} sub={`${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
-        <Stat label="New-entry rate" value={pct(s.agg.outcome[0], s.agg.outcome.reduce((a, b) => a + b, 0), 1)} sub="of crystals were new to the Codex" />
-        <Stat label="This week" value={`+${fmt(newWeek)}`} sub={`new entries · ${fmt(sumDays(s, week, 1))} grown`} />
-        <Stat label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
-        <Stat label="Play time" value={dur(s.playMs)} sub={`${fmt(s.counters.crystals / hours)} crystals an hour`} />
-        <Stat label="Rank" value={r.rank} sub={`${fmt(s.xp)} XP · ${TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice"}`} />
-        <Stat label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ${fmt(s.shards)} now`} />
-        <Stat label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
-        <Stat label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
-        <Stat label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
-        <Stat label="Mutations" value={`${Object.keys(s.x.mutFirst).length} / ${MUTATIONS.length}`} sub={`${fmt(Object.values(s.x.mut).reduce((a, b) => a + b, 0))} mutated crystals`} />
-        <Stat label="Museum" value={fmt(Object.keys(s.x.museum).length)} sub={`exhibits · ${fmt(s.x.donations)} donations`} />
+        <Stat onClick={() => go("possible")} label="Codex" value={fmt(d.codex)} sub={`${pct(d.codex, CODEX_SIZE, 3)} of ${fmt(CODEX_SIZE)}`} />
+        <Stat onClick={() => go("minerals")} label="Minerals" value={`${d.minerals} / ${MINERALS.length}`} sub={`${Object.keys(s.recipes).length} of 136 ore pairs tried`} />
+        <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(s.counters.crystals)} sub={`${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
+        <Stat onClick={() => go("forging")} label="New-entry rate" value={pct(s.agg.outcome[0], s.agg.outcome.reduce((a, b) => a + b, 0), 1)} sub="of crystals were new to the Codex" />
+        <Stat onClick={() => go("forecast")} label="This week" value={`+${fmt(newWeek)}`} sub={`new entries · ${fmt(sumDays(s, week, 1))} grown`} />
+        <Stat onClick={() => go("forecast")} label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
+        <Stat onClick={() => go("sessions")} label="Play time" value={dur(s.playMs)} sub={`${fmt(s.counters.crystals / hours)} crystals an hour`} />
+        <Stat onClick={() => go("forecast")} label="Rank" value={r.rank} sub={`${fmt(s.xp)} XP · ${TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice"}`} />
+        <Stat onClick={() => go("economy")} label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ${fmt(s.shards)} now`} />
+        <Stat onClick={() => go("collection")} label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
+        <Stat onClick={() => go("everything")} label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
+        <Stat onClick={() => go("luck")} label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
+        <Stat onClick={() => go("mutations")} label="Mutations" value={`${Object.keys(s.x.mutFirst).length} / ${MUTATIONS.length}`} sub={`${fmt(Object.values(s.x.mut).reduce((a, b) => a + b, 0))} mutated crystals`} />
+        <Stat onClick={() => go("museum")} label="Museum" value={fmt(Object.keys(s.x.museum).length)} sub={`exhibits · ${fmt(s.x.donations)} donations`} />
       </div>
       <div className="grid2">
         <Card title="Codex growth" right={nextCodex ? <span className="small muted">Next: {fmt(nextCodex)}</span> : undefined}>
@@ -345,6 +366,7 @@ function Records() {
   if (!Object.keys(s.best).length) return <div className="card"><div className="chart-empty">Forge your first crystal to start setting records.</div></div>;
   return (
     <>
+      <PersonalBests />
       <div className="recs">
         {top(rec.biggest[0], "Biggest crystal", carats(s.best[rec.biggest[0]][1]))}
         {top(rec.clearest[0], "Clearest crystal", `clarity ${s.best[rec.clearest[0]][0]}`)}
@@ -779,6 +801,83 @@ function AllMines() {
           );
         })}
       </div>
+      <CompareMines />
     </>
+  );
+}
+
+/** Side-by-side numbers for every mine. Rarity uses the same rules in every mine, so it can be worked out from any mine's ids. */
+function CompareMines() {
+  const s = useGame();
+  const rows = useMemo(() => WORLDS.map((w) => {
+    const d = (w.id === WORLD_META.id ? s : s.worlds?.[w.id]) as Partial<SaveData> | undefined;
+    const own = d?.own ?? {};
+    const vars = [0, 0, 0, 0, 0, 0, 0, 0], tiers = [0, 0, 0, 0, 0, 0];
+    let codex = 0;
+    for (const k in own) {
+      const m = own[+k];
+      if (!m) continue;
+      codex++;
+      tiers[crystal(+k).tier]++;
+      for (let v = 0; v < 8; v++) if (m & (1 << v)) vars[v]++;
+    }
+    const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
+    return {
+      w, open: w.id === 0 || (s.opened ?? [0]).includes(w.id), codex, vars, tiers,
+      minerals: Object.keys(d?.minerals ?? {}).length, crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
+      shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0), mutKinds: Object.keys(x.mutFirst ?? {}).length,
+      seeds: Object.keys(x.seedFirst ?? {}).length, gems: (x.gems ?? []).length, ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? 0,
+      melted: d?.counters?.melted ?? 0, taps: d?.counters?.taps ?? 0,
+      bosses: s.x.bossWins?.[w.id] ?? 0, quests: x.quests?.done ?? 0, chests: x.quests?.chests ?? 0, sets: Object.keys(d?.sets ?? {}).length,
+      commissions: d?.counters?.commissions ?? 0, achs: Object.keys(d?.ach ?? {}).length,
+    };
+  }), [store.rev]);
+  const best = (vals: number[]) => Math.max(...vals);
+  const line = (label: ReactNode, get: (r: (typeof rows)[number]) => number, color?: string) => {
+    const vals = rows.map(get);
+    const top = best(vals);
+    return (
+      <tr key={String(label)}>
+        <th scope="row"><span className="row gap-s">{color && <i className="vdot" style={{ background: color }} />}{label}</span></th>
+        {rows.map((r, i) => <td key={r.w.id} className={`r ${vals[i] === top && top > 0 ? "cmp-top" : ""} ${r.open ? "" : "faint"}`}>{r.open ? fmt(vals[i]) : "—"}</td>)}
+      </tr>
+    );
+  };
+  return (
+    <Card title="Compare mines" note="The highest number in each row is highlighted.">
+      <div className="table-wrap cmp-wrap">
+        <table className="table cmp">
+          <thead><tr><th />{rows.map((r) => <th key={r.w.id} className="r"><span className="cmp-h" style={{ ["--c" as string]: r.w.color }}>{r.w.short}</span></th>)}</tr></thead>
+          <tbody>
+            <tr className="cmp-sec"><td colSpan={5}>Collection</td></tr>
+            {line("Codex entries", (r) => r.codex)}
+            {line("Minerals", (r) => r.minerals)}
+            {line("Mutation kinds", (r) => r.mutKinds)}
+            {line("Seeds found", (r) => r.seeds)}
+            <tr className="cmp-sec"><td colSpan={5}>Variants in the Codex</td></tr>
+            {VARIANTS.map((v) => line(v.name, (r) => r.vars[v.id], v.color))}
+            <tr className="cmp-sec"><td colSpan={5}>Rarity in the Codex</td></tr>
+            {TIERS.map((t) => line(t.name, (r) => r.tiers[t.id], t.color))}
+            <tr className="cmp-sec"><td colSpan={5}>Activity</td></tr>
+            {line("Crystals grown", (r) => r.crystals)}
+            {line("Forges", (r) => r.forges)}
+            {line("Shiny found", (r) => r.shiny)}
+            {line("Mutated crystals", (r) => r.mutTotal)}
+            {line("Gems held", (r) => r.gems)}
+            {line("Crystals melted", (r) => r.melted)}
+            {line("Ore mined", (r) => r.ore)}
+            {line("Taps", (r) => r.taps)}
+            {line("Layers open", (r) => r.layers)}
+            <tr className="cmp-sec"><td colSpan={5}>Goals</td></tr>
+            {line("Bosses beaten", (r) => r.bosses)}
+            {line("Quests done", (r) => r.quests)}
+            {line("Quest chests", (r) => r.chests)}
+            {line("Sets claimed", (r) => r.sets)}
+            {line("Commissions", (r) => r.commissions)}
+            {line("Achievements", (r) => r.achs)}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }

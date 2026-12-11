@@ -6,6 +6,7 @@ test("every mine has its own complete, unique content", async () => {
   for (const w of [1, 2, 3]) {
     (globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: () => String(w), setItem() {}, removeItem() {} };
     vi.resetModules();
+    await (await import("./gen/worlds")).loadWorldData(w);
     const c = await import("./gen/catalog");
     const x = await import("./game/extras-data");
     const d = await import("./game/defs");

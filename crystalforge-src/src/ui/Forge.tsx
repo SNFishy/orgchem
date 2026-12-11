@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   FAMILIES, HABITS, HEATS, MINERALS, ORES, TIERS, TINTS, TRACES, crystal, crystalId, COLOURS, TONES, tintOf, pairKey, recipeOf,
 } from "../gen/catalog";
-import { BATCH, ITEM_BY_ID, heatsOpen, kilnSeconds, temperZone } from "../game/defs";
+import { BATCH, ITEM_BY_ID, heatsOpen, kilnSeconds, oreCap, temperZone } from "../game/defs";
+import { CODEX_SIZE, WORLD, WORLD_META } from "../gen/catalog";
+import { MineEmblem } from "./MineArt";
 import {
-  canAfford, crystalOdds, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
+  canAfford, crystalOdds, dayKey, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
@@ -18,7 +20,7 @@ import { MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
 import { HabitIcon, Icon } from "./icons";
-import { Recipes } from "./Codex";
+const Recipes = lazy(() => import("./Codex").then((m) => ({ default: m.Recipes })));
 import { Radar } from "./CodexExtras";
 
 type Pick = "a" | "b" | "trace" | null;
@@ -111,40 +113,56 @@ export function Forge({ initial }: { initial?: string }) {
   });
 
   const oreLocked = (o: number) => ORES[o].layer >= s.layers;
+  const today = s.agg.days[dayKey()] ?? [];
+  const cap = oreCap(s.up.cart);
+  const stock = (have: number, need: number, color: string) => (
+    <span className="slot-m"><span style={{ width: `${Math.min(100, (have / cap) * 100)}%`, background: have < need ? "var(--danger)" : color }} /></span>
+  );
   const traceLocked = (t: number) => TRACES[t].layer >= s.layers;
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Forge</h1>
-          <p>Two ores decide the mineral. The trace element decides the colour. Heat and luck decide the shape.</p>
+      <div className="mine-hero forge-hero" style={{ ["--mc" as string]: WORLD_META.color }}>
+        <MineEmblem world={WORLD} size={64} />
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="label" style={{ marginBottom: 2 }}>Forge · {WORLD_META.name}</div>
+          <h1 style={{ margin: 0 }}>Forge</h1>
+          <p className="muted small" style={{ margin: "2px 0 0" }}>Two ores decide the mineral. The trace element decides the colour. Heat and luck decide the shape.</p>
         </div>
-        <div className="row gap-s wrap">
+        <div className="row gap-s wrap forge-hero-act">
           <button className="btn sm" onClick={() => setBook("recipes")}><Icon name="assay" size={13} /> Recipe book</button>
           <button className="btn sm" onClick={() => setBook("potions")}><Icon name="potion-2" size={13} /> Potions</button>
           <button className="btn sm" onClick={() => setBook("radar")}><Icon name="radar" size={13} /> Radar{s.items.t_radar ? ` ×${s.items.t_radar}` : ""}</button>
           <Seg value={s.settings.temper} onChange={(v) => { s.settings.temper = v; store.emit(); }} options={[{ id: "minigame", label: "By hand" }, { id: "quick", label: "Quick" }]} />
         </div>
       </div>
+      <div className="hero-tiles">
+        <div className="htile"><span>Grown today</span><b>{fmt(today[1] ?? 0)}<small> crystals</small></b></div>
+        <div className="htile"><span>New today</span><b>{fmt(today[2] ?? 0)}<small> entries</small></b></div>
+        <div className="htile"><span>Variants today</span><b>{fmt(today[4] ?? 0)}</b></div>
+        <div className="htile"><span>Shards today</span><b>{fmt(today[3] ?? 0)}</b></div>
+        <div className="htile"><span>Codex here</span><b>{((Object.keys(s.own).length / CODEX_SIZE) * 100).toFixed(2)}<small>%</small></b></div>
+      </div>
       <DayStrip onSet={(x) => setR((y) => ({ ...y, ...x }))} />
       <div className="forge-layout">
         <div>
           <div className="card">
             <div className="crucible">
-              <button className={`slot ${pick === "a" ? "on" : ""}`} onClick={() => setPick(pick === "a" ? null : "a")}>
+              <button className={`slot ${pick === "a" ? "on" : ""}`} style={{ ["--sc" as string]: ORES[r.a].color }} onClick={() => setPick(pick === "a" ? null : "a")}>
                 <span className="slot-l">Ore</span>
                 <span className="slot-n"><i className="ore-dot" style={{ background: ORES[r.a].color }} />{ORES[r.a].name}</span>
                 <span className="slot-s">{fmt(s.ores[r.a])} in stock</span>
+                {stock(s.ores[r.a], cost.ores[r.a] ?? 0, ORES[r.a].color)}
               </button>
               <span className="plus">+</span>
-              <button className={`slot ${pick === "b" ? "on" : ""}`} onClick={() => setPick(pick === "b" ? null : "b")}>
+              <button className={`slot ${pick === "b" ? "on" : ""}`} style={{ ["--sc" as string]: ORES[r.b].color }} onClick={() => setPick(pick === "b" ? null : "b")}>
                 <span className="slot-l">Ore</span>
                 <span className="slot-n"><i className="ore-dot" style={{ background: ORES[r.b].color }} />{ORES[r.b].name}</span>
                 <span className="slot-s">{fmt(s.ores[r.b])} in stock</span>
+                {stock(s.ores[r.b], cost.ores[r.b] ?? 0, ORES[r.b].color)}
               </button>
               <span className="plus">+</span>
-              <button className={`slot ${pick === "trace" ? "on" : ""}`} onClick={() => setPick(pick === "trace" ? null : "trace")}>
+              <button className={`slot ${pick === "trace" ? "on" : ""}`} style={{ ["--sc" as string]: TRACES[r.trace].color }} onClick={() => setPick(pick === "trace" ? null : "trace")}>
                 <span className="slot-l">Trace</span>
                 <span className="slot-n"><i className="ore-dot" style={{ background: TRACES[r.trace].color }} />{TRACES[r.trace].name}</span>
                 <span className="slot-s">{r.trace ? `${fmt(s.traces[r.trace])} in stock` : "Free"}</span>
@@ -167,8 +185,8 @@ export function Forge({ initial }: { initial?: string }) {
                     ))}
               </div>
             )}
-            <div className="result-line">
-              {showName ? <Thumb id={crystalId(mineral, 0, r.trace * 25)} size={52} /> : <div className="thumb" style={{ width: 52, height: 52 }}><span className="thumb-ph" style={{ ["--c" as string]: "#8b92a3" }} /></div>}
+            <div className="result-line" style={{ ["--tc" as string]: showName ? TIERS[Math.min(5, m.rar)].color : "#8b92a3" }}>
+              {showName ? <Thumb id={crystalId(mineral, 0, r.trace * 25)} size={64} /> : <div className="thumb" style={{ width: 64, height: 64 }}><span className="thumb-ph" style={{ ["--c" as string]: "#8b92a3" }} /></div>}
               <div className="grow">
                 <div className="small muted">{tried ? `Makes · forged ${fmt(tried)} time${tried === 1 ? "" : "s"}` : "Untried pair"}</div>
                 <div className="rl-name">{showName ? m.name : showFamily ? `Something from the ${FAMILIES[m.family].name.toLowerCase()}` : "Unknown mineral"}</div>
@@ -180,7 +198,7 @@ export function Forge({ initial }: { initial?: string }) {
             <Seg value={r.deep && deepOpen(s) ? 1 : 0} onChange={(v) => set({ deep: v === 1 })} options={[{ id: 0, label: "Normal" }, { id: 1, label: deepOpen(s) ? "Deep Press" : `Deep Press · rank ${DEEP_RANK}`, disabled: !deepOpen(s) }]} />
             <div className="small muted" style={{ margin: "6px 0 12px" }}>{r.deep && deepOpen(s) ? "Crushes the ores under huge pressure to grow the mineral's high-pressure sister. Uses twice the ore." : "Every ore pair has a second, rarer mineral that only forms in the Deep Press."}</div>
             <div className="label">Heat</div>
-            <Seg value={r.heat} onChange={(h) => set({ heat: h })} options={HEATS.map((h) => ({ id: h.id, label: h.name, disabled: h.id >= heats }))} />
+            <Seg value={r.heat} onChange={(h) => set({ heat: h })} options={HEATS.map((h) => ({ id: h.id, label: <span className="heat-l"><i style={{ background: h.color }} />{h.name}</span>, disabled: h.id >= heats }))} />
             <div className="small muted" style={{ marginTop: 6 }}>{HEATS[r.heat].temp} · {HEATS[r.heat].blurb}{r.heat >= heats ? "" : ""}{heats < 4 ? ` Upgrade the Bellows to open ${HEATS[heats].name}.` : ""}</div>
             {wild > 0 && <div className="small" style={{ marginTop: 4, color: "#c9a8ff" }}>Wild fusion chance: about {odds(wild)} per crystal with a good temper.</div>}
 
@@ -194,7 +212,7 @@ export function Forge({ initial }: { initial?: string }) {
               <div className="grow small muted forge-cost">
                 Uses {Object.entries(cost.ores).map(([o, n]) => `${n} ${ORES[+o].name}`).join(" + ")}{cost.trace ? ` + ${cost.trace} ${TRACES[r.trace].name}` : ""}
               </div>
-              <button className="btn primary big" onClick={go} disabled={!!err || tempering}>Forge {r.batch > 1 ? `${r.batch} crystals` : ""} <span className="kbd" style={{ color: "#3a3f4c", borderColor: "#c8ccd6" }}>Space</span></button>
+              <button className="btn primary big forge-btn" onClick={go} disabled={!!err || tempering}>Forge {r.batch > 1 ? `${r.batch} crystals` : ""} <span className="kbd" style={{ color: "#3a3f4c", borderColor: "#c8ccd6" }}>Space</span></button>
             </div>
             {err && <div className="small" style={{ color: "var(--danger)", marginTop: 8 }}>{err}</div>}
             {tempering && <Temper heat={r.heat} zoneK={temperZone(s.up.bellows)} onDone={finish} reduced={s.settings.reducedMotion} />}
@@ -254,7 +272,7 @@ export function Forge({ initial }: { initial?: string }) {
               <div><div className="label">Drink one</div><PotionShelf /></div>
               <button className="btn" onClick={() => ui.nav("lab", "potions")}>Brew more in the Lab</button>
             </div>
-          ) : book === "recipes" ? <Recipes onOpen={(m) => ui.nav("codex", `m:${m}`)} /> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
+          ) : book === "recipes" ? <Suspense fallback={<div className="muted small">Loading…</div>}><Recipes onOpen={(m) => ui.nav("codex", `m:${m}`)} /></Suspense> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
         </Modal>
       )}
       {focusPicker && <FocusPicker kind={focusPicker} trace={r.trace} onClose={() => setFocusPicker(null)} />}

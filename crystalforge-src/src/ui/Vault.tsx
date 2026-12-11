@@ -27,21 +27,28 @@ export function Vault({ initial }: { initial?: string }) {
   const seeds = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Inventory</h1>
-          <p>Everything you hold: copies, mutated specimens, gems, potions, seeds and items. Your Codex records what you've found, so using things here never takes anything out of it.</p>
+      <div className="mine-hero inv-hero" style={{ ["--mc" as string]: "#c9a86a" }}>
+        <span className="inv-emblem"><Icon name="cart" size={30} /></span>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="label" style={{ marginBottom: 2 }}>Inventory</div>
+          <h1 style={{ margin: 0 }}>{fmt(d.copies + s.x.mutSpecs.length + s.x.gems.length + potions + seeds + items)} things held</h1>
+          <p className="muted small" style={{ margin: "2px 0 0" }}>Your Codex records what you've found, so using things here never takes anything out of it.</p>
         </div>
       </div>
-      <div className="tabs-scroll inv-tabs">
-        <Seg value={tab} onChange={setTab} options={[
-          { id: "crystals", label: `Crystals ${fmt(d.copies)}` },
-          { id: "mutated", label: `Mutated ${fmt(s.x.mutSpecs.length)}` },
-          { id: "gems", label: `Gems ${fmt(s.x.gems.length)}` },
-          { id: "potions", label: `Potions ${fmt(potions)}` },
-          { id: "seeds", label: `Seeds ${fmt(seeds)}` },
-          { id: "items", label: `Items ${fmt(items)}` },
-        ]} />
+      <div className="inv-tiles">
+        {([
+          ["crystals", "Crystals", d.copies, "cluster", "#8fb8ff"],
+          ["mutated", "Mutated", s.x.mutSpecs.length, "mutation", "#c9a8ff"],
+          ["gems", "Gems", s.x.gems.length, "gem", "#6fe0c8"],
+          ["potions", "Potions", potions, "potion", "#ff9fc8"],
+          ["seeds", "Seeds", seeds, "seed", "#a5d86a"],
+          ["items", "Items", items, "token", "#ffc070"],
+        ] as [ITab, string, number, string, string][]).map(([id, name, n, icon, c]) => (
+          <button key={id} className={`inv-tile ${tab === id ? "on" : ""}`} style={{ ["--tc" as string]: c }} onClick={() => setTab(id)} aria-pressed={tab === id}>
+            <span className="inv-tile-i"><Icon name={icon as "gem"} size={18} /></span>
+            <span className="inv-tile-t"><b>{fmt(n)}</b><small>{name}</small></span>
+          </button>
+        ))}
       </div>
       {tab === "crystals" && <CopiesTab />}
       {tab === "mutated" && <MutatedTab />}
@@ -131,7 +138,7 @@ function CopiesTab() {
     const can = r.n >= FUSE_NEED && (r.v & 3) < 3 && !lk;
     const on = selecting && sel.has(key(r));
     return (
-      <div className={`ccard ${on ? "picked" : ""}`} onClick={() => (selecting ? toggle(r) : ui.inspect(r.id, r.v))}>
+      <div className={`ccard tiered ${on ? "picked" : ""}`} style={{ ["--tc" as string]: TIERS[c.tier].color }} onClick={() => (selecting ? toggle(r) : ui.inspect(r.id, r.v))}>
         <span className="cc-count">{lk && <Icon name="lock" size={11} />}×{r.n}</span>
         {selecting && <span className={`cc-check ${on ? "on" : ""}`}>{on && <Icon name="check" size={12} />}</span>}
         {r.v > 0 && <span className="cc-corner"><VariantTag v={r.v} /></span>}
@@ -146,12 +153,12 @@ function CopiesTab() {
   };
   return (
     <>
+      <div className="inv-vars">
+        {([["Silver", d.variantsOwned[1] + d.variantsOwned[5], VARIANTS[1].color], ["Gold", d.variantsOwned[2] + d.variantsOwned[6], VARIANTS[2].color], ["Rainbow", d.variantsOwned[3] + d.variantsOwned[7], VARIANTS[3].color], ["Shiny", d.shiny, VARIANTS[4].color]] as [string, number, string][]).map(([n, v, c]) => (
+          <span key={n} className="inv-var" style={{ ["--tc" as string]: c }}><i /><b>{fmt(v)}</b> {n}</span>
+        ))}
+      </div>
       <div className="inv-sum">
-        <span><b>{fmt(d.copies)}</b> copies</span>
-        <span><b>{fmt(d.variantsOwned[1] + d.variantsOwned[5])}</b> Silver</span>
-        <span><b>{fmt(d.variantsOwned[2] + d.variantsOwned[6])}</b> Gold</span>
-        <span><b>{fmt(d.variantsOwned[3] + d.variantsOwned[7])}</b> Rainbow</span>
-        <span><b>{fmt(d.shiny)}</b> Shiny</span>
         <span>Fuse {FUSE_NEED} copies into the next variant. Keeps {s.settings.keepCopies} normal copies of each, then melts the rest (change in Settings).</span>
       </div>
       <div className="inv-bar">
@@ -162,7 +169,7 @@ function CopiesTab() {
         <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => (selecting ? stopSel() : setSelecting(true))}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
       <div className="row between wrap gap" style={{ marginBottom: 14 }}>
-        <div className="tabs-scroll" style={{ marginBottom: 0 }}>
+        <div className="tabs-scroll inv-filter" style={{ marginBottom: 0 }}>
           <Seg value={filter} onChange={setFilter} options={[{ id: "all", label: "All" }, { id: "variants", label: "Silver and up" }, { id: "shiny", label: "Shiny" }, { id: "spare", label: "Spares" }, { id: "fuse", label: `Ready to fuse${fusable ? ` (${fusable})` : ""}` }, { id: "locked", label: "Locked" }]} />
         </div>
         <div className="row gap-s wrap">
