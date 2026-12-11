@@ -1,10 +1,11 @@
 // A modal for picking one copy or mutated specimen from the Inventory. Shared by the Lab and the pet.
 import { useMemo, useState } from "react";
-import { VARIANTS, crystal } from "../gen/catalog";
+import { crystal } from "../gen/catalog";
 import { MUTATIONS } from "../game/extras-data";
 import { isLocked, isSpecLocked, store, useGame } from "../game/store";
 import type { MutSpec } from "../game/types";
-import { Empty, Modal, Thumb } from "./common";
+import { Empty, Modal, Thumb, TierBadge } from "./common";
+import { CardTags } from "./xcommon";
 
 
 export type Pick = { id: number; v: number; spec?: MutSpec };
@@ -31,8 +32,9 @@ export function CopyPicker({ title, onClose, onPick, filter, mutated = true, exc
         {rows.map((r, i) => (
           <button key={i} className="pick" onClick={() => onPick(r)}>
             <Thumb id={r.id} variant={r.v} mut={r.spec ? r.spec[3] : -1} salt={r.spec ? r.spec[6] : s.best[r.id]?.[2] ?? 1} size={72} />
-            <span className="small">{crystal(r.id).name}</span>
-            <span className="small muted">{r.spec ? MUTATIONS[r.spec[3]].name : `${VARIANTS[r.v].name} ×${r.n}`}</span>
+            <span className="small pick-name">{crystal(r.id).name}</span>
+            <span className="pick-meta"><TierBadge tier={crystal(r.id).tier} />{!r.spec && <span className="small muted">×{r.n}</span>}</span>
+            <CardTags id={r.id} v={r.v} mut={r.spec ? r.spec[3] : -1} />
           </button>
         ))}
         {!rows.length && <Empty title="Nothing here" body="Grow some crystals first." />}

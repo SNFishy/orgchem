@@ -1616,3 +1616,10 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
   .tone-grid .cell { border-radius: 4px; min-height: 18px; }
 }
 .shape-chip.done .sc-gem { display: none; }
+/* crystal picker (gem cutting, pet): full name, rarity and tags */
+.pick-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.pick .pick-name { font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.5em; }
+.pick-meta { display: flex; gap: 6px; align-items: center; justify-content: center; }
+@media (max-width: 480px) { .pick-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
+.mut-tag { color: color-mix(in srgb, var(--c) 45%, #fff); border-color: color-mix(in srgb, var(--c) 60%, #8b92a3); background: color-mix(in srgb, var(--c) 24%, var(--surface-2)); }
+.col > .cc-tags { justify-content: flex-start; }
