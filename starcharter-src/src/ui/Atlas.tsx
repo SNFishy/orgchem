@@ -14,7 +14,7 @@ import { hash32 } from "../gen/rng";
 import { getGalaxies, getPlanet, SHAPE_NAMES, type PlanetDef } from "../gen/universe";
 import { MASTERY, masteryLevel } from "../game/economy";
 import { galaxyScanned, codexCount, useGame, worldName } from "../game/store";
-import { Empty, GradeMeter, Modal, PagedGrid, Portrait, Progress, Seg, Tags, TierBadge, VariantPips, VariantTag, dateStr, fmt, pct } from "./common";
+import { Chip, Empty, GradeMeter, Modal, PagedGrid, Portrait, Progress, Seg, Tags, TierBadge, VariantPips, VariantTag, dateStr, fmt, pct } from "./common";
 import { HALL_TIERS } from "../game/museum";
 import { toggleWish, universeCensus, type Census } from "../game/features";
 import { luckOf, variantChances } from "../game/defs";
@@ -37,7 +37,7 @@ export function bestVariant(mask: number): number {
   return best;
 }
 
-type Chapter = "all" | CodexChapter;
+type Chapter = "all" | "mutations" | CodexChapter;
 type Own = "all" | "owned" | "missing";
 type Sort = "codex" | "tier" | "grade" | "count" | "recent";
 type VFilter = "any" | "1" | "2" | "3" | "shiny" | "need1" | "need2" | "need3";
@@ -53,7 +53,7 @@ type FormTab = "forms" | "index";
 export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void; onGoto: (g: number, s: number) => void; initial?: string }) {
   const s = useGame();
   const [t0, t1] = (initial ?? "").split(":");
-  const [tab, setTab] = useState<CTab>((t0 as CTab) || "planets");
+  const [tab, setTab] = useState<CTab>(t0 === "mutations" ? "planets" : (t0 as CTab) || "planets");
   const [life, setLife] = useState<LifeTab>((t0 === "life" && (t1 as LifeTab)) || "moons");
   const [seeds, setSeeds] = useState<SeedTab>((t0 === "seeds" && (t1 as SeedTab)) || "seeds");
   const [leg, setLeg] = useState<LegTab>((t0 === "legends" && (t1 as LegTab)) || "myths");
@@ -76,9 +76,8 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
       ]} />
       <div className="tabs-scroll" style={{ marginBottom: 14 }}>
         <Seg value={tab} onChange={setTab} options={[
-          { id: "planets", label: <>Planets{n(codexCount(s), CODEX.length)}</> },
+          { id: "planets", label: <>Codex{n(codexCount(s) + st.muts, CODEX.length + T.muts)}</> },
           { id: "forms", label: <>Forms{n(st.forms, VARIANT_ENTRIES.length * STRAINS.length)}</> },
-          { id: "mutations", label: <>Mutations{n(st.muts, T.muts)}</> },
           { id: "life", label: <>Life and moons{n(st.moons + st.creatures + st.minerals + st.rings + st.consts, T.moons + T.creatures + T.minerals + T.rings + T.consts)}</> },
           { id: "seeds", label: <>Seeds and minis{n(st.minis, T.minis)}</> },
           { id: "legends", label: <>Legends{n(st.myths + st.seasonal + st.lore, T.myths + T.seasonal + T.lore)}</> },
@@ -86,14 +85,14 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
           { id: "galaxies", label: "Galaxies" },
         ]} />
       </div>
-      {tab === "planets" && <Codex onInspect={onInspect} onHunt={onHunt} />}
+      {(tab === "planets" || tab === "mutations") && <Codex onInspect={onInspect} onHunt={onHunt} initialChapter={t0 === "mutations" ? "mutations" : undefined} />}
       {tab === "forms" && (
         <>
           <div className="sub-seg"><Seg value={form} onChange={setForm} options={[{ id: "forms", label: "Colour forms and combos" }, { id: "index", label: "Variant index" }]} /></div>
           {form === "forms" ? <PlanetForms /> : <VariantIndex />}
         </>
       )}
-      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />}
+      {false && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />}
       {tab === "life" && (
         <>
           <div className="sub-seg"><Seg value={life} onChange={setLife} options={[
@@ -136,9 +135,10 @@ const CHAPTERS: { id: CodexChapter; label: string; icon: string }[] = [
   { id: "phenomena", label: "Phenomena", icon: "g:comet:#b27cff" },
 ];
 
-function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
+function Codex({ onInspect, onHunt, initialChapter }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void; initialChapter?: Chapter }) {
   const s = useGame();
-  const [chapter, setChapter] = useState<Chapter>("planets");
+  const [chapter, setChapter] = useState<Chapter>(initialChapter ?? "planets");
+  const mutTotal = MUTATIONS.length, mutHave = Object.keys(s.col.mutsSeen).length;
   const [own, setOwn] = useState<Own>("all");
   const [tierF, setTierF] = useState<number | null>(null);
   const [vf, setVf] = useState<VFilter>("any");
@@ -188,8 +188,8 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
       <div className="codex-summary">
         <button className={`cs-ch all ${chapter === "all" ? "on" : ""}`} onClick={() => setChapter("all" as Chapter)}>
           <div className="cs-ch-l">All entries</div>
-          <div className="cs-ch-n">{have}<small> / {total}</small></div>
-          <Progress value={have} max={total} />
+          <div className="cs-ch-n">{have + mutHave}<small> / {total + mutTotal}</small></div>
+          <Progress value={have + mutHave} max={total + mutTotal} />
         </button>
         {CHAPTERS.map((c) => {
           const l = CODEX.filter((e) => e.chapter === c.id);
@@ -202,7 +202,13 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
             </button>
           );
         })}
+        <button className={`cs-ch ${chapter === "mutations" ? "on" : ""}`} onClick={() => setChapter("mutations")}>
+          <div className="cs-ch-l">Mutations</div>
+          <div className="cs-ch-n">{mutHave}<small> / {mutTotal}</small></div>
+          <Progress value={mutHave} max={mutTotal} />
+        </button>
       </div>
+      {chapter === "mutations" ? <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} /> : <>
       <div className="filters">
         <input className="input search-in" placeholder="Search, e.g. “glacial ocean”" value={q} onChange={(e) => setQ(e.target.value)} />
         <Seg value={own} onChange={setOwn} options={[{ id: "all", label: "Any" }, { id: "owned", label: "Found" }, { id: "missing", label: "Missing" }]} />
@@ -257,11 +263,12 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
               })}
             </div>
           )}
-          <PagedGrid items={shown} min={148} rowH={214} resetKey={`${curGroup}|${curSub}|${chapter}|${sort}`}
+          <PagedGrid items={shown} min={148} rowH={242} resetKey={`${curGroup}|${curSub}|${chapter}|${sort}`}
             empty={<Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
             render={(e) => <CodexCard key={e.id} e={e} flipped={flipAll} onClick={() => setOpen(e.id)} />} />
         </div>
       </div>
+      </>}
       {open && <EntryModal id={open} onClose={() => setOpen(null)} onInspect={onInspect} onHunt={onHunt} />}
     </>
   );
@@ -310,6 +317,7 @@ function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void
   const [own, setOwn] = useState(false);
   const flip = own !== !!flipped;
   const reached = ENTRY_STEPS.filter((x) => n >= x).length;
+  const muts = [...new Set((s.col.combos[`p:${e.id}`] ?? []).map((x) => decodePlanet(x).mut).filter((m) => m > 0))];
   const known = n || e.chapter === "planets" || e.chapter === "colossal";
   return (
     <div className={`codex-card flipper ${flip ? "flipped" : ""} ${n ? "owned" : "missing"} m${ml} ${bv ? `var vm${bv & 3}` : ""} ${bv >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: TIERS[tier].color }}>
@@ -322,7 +330,8 @@ function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void
             {e.chapter === "anomalies" && !n && <span className="cc-q">?</span>}
           </div>
           <div className="cc-name">{known ? e.baseName ?? e.name : "???"}</div>
-          <Tags tier={tier} colour={known ? e.morphName : undefined} variant={bv || undefined} />
+          <Tags tier={tier} colour={known ? e.morphName : undefined} variant={bv || undefined} mut={muts[0]}
+            extra={muts.length > 1 ? <Chip kind="mut" c="#7dffb5" title={muts.map((m) => MUTATIONS[m - 1]?.name).join(", ")}>+{muts.length - 1} mutation{muts.length > 2 ? "s" : ""}</Chip> : undefined} />
           <div className="cc-foot">
             {n > 0 ? <span className="cc-count">×{n}</span> : <span className="cc-count">not found</span>}
             {reached > 0 && <span className="cc-tierword" style={{ color: HALL_TIERS[reached - 1].color }}>{HALL_TIERS[reached - 1].name}</span>}

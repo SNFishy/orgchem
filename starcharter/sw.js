@@ -1,5 +1,5 @@
 // Star Charter service worker. Scope is /orgchem/starcharter/, separate from the other sites.
-const CACHE = "sc-v1";
+const CACHE = "sc-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("sc-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
