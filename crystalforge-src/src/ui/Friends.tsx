@@ -5,8 +5,8 @@ import { WORLDS } from "../gen/worlds";
 import { useGame } from "../game/store";
 import { onlineConfigured } from "../online/config";
 import {
-  METRICS, accept, addFriend, currentUser, emailSignIn, friendships, goOnline, inviteLink, leaderboard, leaveOnline, linkEmail, placeOf, profilesById,
-  pushStats, removeFriend, rename, statsOf, wantsOnline, type Friendship, type Metric, type Profile,
+  METRICS, accept, addFriend, currentUser, friendships, goOnline, inviteLink, leaderboard, leaveOnline, linkEmail, placeOf, profilesById,
+  pushStats, removeFriend, rename, signOut, statsOf, wantsOnline, type Friendship, type Metric, type Profile,
 } from "../online/online";
 import { useUI } from "../App";
 import { Empty, Modal, Seg, Thumb, fmt } from "./common";
@@ -28,13 +28,14 @@ export function Friends({ initial }: { initial?: string }) {
   const [state, setState] = useState<"loading" | "off" | "on" | "error">(onlineConfigured() ? "loading" : "off");
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<FTab>(invite ? "friends" : "board");
+  const [signedAs, setSignedAs] = useState<string | null>(null);
 
   useEffect(() => {
     if (!onlineConfigured()) return;
     (async () => {
       try {
         const u = await currentUser();
-        if (!u) { setState("off"); return; }
+        if (!u || !wantsOnline()) { setSignedAs(u ? (u.email || "a guest account") : null); setState("off"); return; }
         setMe(await pushStats());
         setState("on");
       } catch (e) { setErr((e as Error).message); setState("error"); }
@@ -59,7 +60,7 @@ export function Friends({ initial }: { initial?: string }) {
   }
   if (state === "loading") return <div className="page">{head}<div className="card muted">Connecting…</div></div>;
   if (state !== "on" || !me) {
-    return <div className="page">{head}<JoinCard err={state === "error" ? err : ""} onJoined={(p) => { setMe(p); setState("on"); }} invite={invite} defaultName={s.name} /></div>;
+    return <div className="page">{head}<JoinCard err={state === "error" ? err : ""} onJoined={(p) => { setMe(p); setState("on"); }} invite={invite} defaultName={s.name} signedAs={signedAs} /></div>;
   }
   return (
     <div className="page">
@@ -81,29 +82,32 @@ export function Friends({ initial }: { initial?: string }) {
   );
 }
 
-function JoinCard({ onJoined, err, invite, defaultName }: { onJoined: (p: Profile) => void; err: string; invite?: string; defaultName: string }) {
+function JoinCard({ onJoined, err, invite, defaultName, signedAs }: { onJoined: (p: Profile) => void; err: string; invite?: string; defaultName: string; signedAs: string | null }) {
   const [name, setName] = useState(defaultName && defaultName !== "My Forge" ? defaultName : "");
   const [busy, setBusy] = useState(false);
   const [e, setE] = useState(err);
+  const [note, setNote] = useState("");
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState(false);
+  const [pw, setPw] = useState("");
   const s = useGame();
   const st = statsOf(s);
-  const join = async () => {
-    setBusy(true); setE("");
+  const join = async (auth?: { email: string; password: string; create: boolean } | "guest") => {
+    setBusy(true); setE(""); setNote("");
     try {
-      const { me } = await goOnline(name.trim() || "Forger");
+      const r = await goOnline(name.trim() || "Forger", auth);
+      if ("confirm" in r) { setNote("Account created. Check your email to confirm it, then sign in here."); setBusy(false); return; }
       if (invite) { try { await addFriend(invite); } catch { /* shown on the friends tab */ } }
       sfx.achievement();
-      onJoined(me);
+      onJoined(r.me);
     } catch (x) { setE((x as Error).message); }
     setBusy(false);
   };
+  const okForm = email.includes("@") && pw.length >= 6;
   return (
     <div className="grid2">
       <div className="card">
         <h3 style={{ marginTop: 0 }}>{invite ? "A friend invited you" : "Go online"}</h3>
-        <p className="muted small" style={{ marginTop: 0 }}>No email needed. You'll get a friend code to share, and appear on the leaderboards with your name and these numbers:</p>
+        <p className="muted small" style={{ marginTop: 0 }}>You'll get a friend code to share, and appear on the leaderboards with your name and these numbers:</p>
         <div className="kv" style={{ marginBottom: 14 }}>
           <span>Codex across mines</span><span>{fmt(st.codex)}</span>
           <span>Crystals grown</span><span>{fmt(st.crystals)}</span>
@@ -112,21 +116,36 @@ function JoinCard({ onJoined, err, invite, defaultName }: { onJoined: (p: Profil
           <span>Trophy shelf</span><span>{st.showcase.length} crystals</span>
         </div>
         <label className="label">Name others will see</label>
-        <div className="row gap-s">
-          <input className="input grow-in" maxLength={24} placeholder="Forger" value={name} onChange={(x) => setName(x.target.value)} />
-          <button className="btn primary" disabled={busy} onClick={join}>{busy ? "Joining…" : invite ? "Join and add friend" : "Go online"}</button>
-        </div>
-        {e && <p className="small" style={{ color: "var(--danger)" }}>{e}</p>}
+        <input className="input" style={{ width: "100%" }} maxLength={24} placeholder="Forger" value={name} onChange={(x) => setName(x.target.value)} />
         <p className="small faint" style={{ marginBottom: 0 }}>Your save itself stays on this device. You can leave at any time from Account, which deletes your public profile.</p>
       </div>
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Already online on another device?</h3>
-        <p className="muted small" style={{ marginTop: 0 }}>If you linked an email there, we'll send you a sign-in link.</p>
-        <div className="row gap-s">
-          <input className="input grow-in" type="email" placeholder="you@example.com" value={email} onChange={(x) => setEmail(x.target.value)} />
-          <button className="btn" disabled={!email.includes("@") || sent} onClick={async () => { try { await emailSignIn(email.trim()); setSent(true); } catch (x) { setE((x as Error).message); } }}>{sent ? "Link sent" : "Send link"}</button>
-        </div>
-        {sent && <p className="small muted">Check your inbox and open the link on this device.</p>}
+        {signedAs ? (
+          <>
+            <h3 style={{ marginTop: 0 }}>You're signed in</h3>
+            <p className="muted small" style={{ marginTop: 0 }}>As {signedAs}, the same account as the other games on this site.</p>
+            <div className="row gap-s wrap">
+              <button className="btn primary" disabled={busy} onClick={() => join()}>{busy ? "Joining…" : invite ? "Join and add friend" : "Go online"}</button>
+              <button className="btn ghost" onClick={async () => { await signOut(); location.reload(); }}>Use another account</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h3 style={{ marginTop: 0 }}>Sign in</h3>
+            <p className="muted small" style={{ marginTop: 0 }}>Use the same account as the other games on this site, or make one. It lets you sign in on any device.</p>
+            <div className="col gap-s">
+              <input className="input" type="email" autoComplete="email" placeholder="Email" value={email} onChange={(x) => setEmail(x.target.value)} />
+              <input className="input" type="password" autoComplete="current-password" placeholder="Password (6+ characters)" value={pw} onChange={(x) => setPw(x.target.value)} onKeyDown={(x) => x.key === "Enter" && okForm && join({ email: email.trim(), password: pw, create: false })} />
+              <div className="row gap-s wrap">
+                <button className="btn primary" disabled={busy || !okForm} onClick={() => join({ email: email.trim(), password: pw, create: false })}>{busy ? "Working…" : "Sign in"}</button>
+                <button className="btn" disabled={busy || !okForm} onClick={() => join({ email: email.trim(), password: pw, create: true })}>Create account</button>
+                <button className="btn ghost" disabled={busy} onClick={() => join("guest")}>Play as guest</button>
+              </div>
+            </div>
+          </>
+        )}
+        {note && <p className="small muted">{note}</p>}
+        {e && <p className="small" style={{ color: "var(--danger)" }}>{e}</p>}
       </div>
     </div>
   );
@@ -334,7 +353,7 @@ function Account({ me, onChange, onLeave }: { me: Profile; onChange: (p: Profile
           <input className="input grow-in" maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
           <button className="btn" disabled={!name.trim() || name === me.name} onClick={async () => { try { await rename(name); onChange({ ...me, name: name.trim() }); setMsg("Saved."); } catch (e) { setMsg((e as Error).message); } }}>Save</button>
         </div>
-        <h3>Keep your account</h3>
+        <h3>Guest? Keep your account</h3>
         <p className="small muted" style={{ marginTop: 0 }}>Link an email so you can sign in on another device, or get back in if this browser's data is cleared. We only use it for sign-in links.</p>
         <div className="row gap-s">
           <input className="input grow-in" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -344,10 +363,10 @@ function Account({ me, onChange, onLeave }: { me: Profile; onChange: (p: Profile
       </div>
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Leave online play</h3>
-        <p className="small muted" style={{ marginTop: 0 }}>Deletes your public profile, friends and leaderboard places. Your save on this device is not touched.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>Deletes your Crystal Forge profile, friends and leaderboard places. Your save on this device and your account for the other games are not touched.</p>
         {confirm
           ? <div className="row gap-s"><button className="btn" onClick={() => setConfirm(false)}>Cancel</button><button className="btn danger" onClick={async () => { await leaveOnline(); onLeave(); }}>Delete my profile</button></div>
-          : <button className="btn" onClick={() => setConfirm(true)}>Leave</button>}
+          : <div className="row gap-s"><button className="btn" onClick={() => setConfirm(true)}>Leave</button><button className="btn ghost" onClick={async () => { await signOut(); onLeave(); }}>Sign out</button></div>}
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
--- Crystal Forge online: profiles, friends and leaderboards.
+-- Crystal Forge online: profiles, friends and leaderboards (cf_* tables, next to the other games' tables).
 -- Paste all of this into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 
 -- ---------- profiles: one per player, readable by every signed-in player ----------
-create table if not exists public.profiles (
+create table if not exists public.cf_profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null default 'Forger' check (char_length(name) between 1 and 24),
   code text not null unique default upper(substr(md5(random()::text || clock_timestamp()::text), 1, 7)),
@@ -23,57 +23,57 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-alter table public.profiles enable row level security;
+alter table public.cf_profiles enable row level security;
 
-drop policy if exists "profiles: signed-in players can read" on public.profiles;
-create policy "profiles: signed-in players can read" on public.profiles
+drop policy if exists "profiles: signed-in players can read" on public.cf_profiles;
+create policy "profiles: signed-in players can read" on public.cf_profiles
   for select to authenticated using (true);
-drop policy if exists "profiles: create your own" on public.profiles;
-create policy "profiles: create your own" on public.profiles
+drop policy if exists "profiles: create your own" on public.cf_profiles;
+create policy "profiles: create your own" on public.cf_profiles
   for insert to authenticated with check (id = auth.uid());
-drop policy if exists "profiles: update your own" on public.profiles;
-create policy "profiles: update your own" on public.profiles
+drop policy if exists "profiles: update your own" on public.cf_profiles;
+create policy "profiles: update your own" on public.cf_profiles
   for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
-drop policy if exists "profiles: delete your own" on public.profiles;
-create policy "profiles: delete your own" on public.profiles
+drop policy if exists "profiles: delete your own" on public.cf_profiles;
+create policy "profiles: delete your own" on public.cf_profiles
   for delete to authenticated using (id = auth.uid());
 
 -- players can't change their friend code
-create or replace function public.keep_code() returns trigger language plpgsql as $$
+create or replace function public.cf_keep_code() returns trigger language plpgsql as $$
 begin
   new.code := old.code;
   new.updated_at := now();
   return new;
 end $$;
-drop trigger if exists keep_code on public.profiles;
-create trigger keep_code before update on public.profiles for each row execute function public.keep_code();
+drop trigger if exists cf_keep_code on public.cf_profiles;
+create trigger cf_keep_code before update on public.cf_profiles for each row execute function public.cf_keep_code();
 
-create index if not exists profiles_codex on public.profiles (codex desc);
-create index if not exists profiles_crystals on public.profiles (crystals desc);
-create index if not exists profiles_rank on public.profiles (rank desc);
-create index if not exists profiles_bosses on public.profiles (bosses desc);
-create index if not exists profiles_achievements on public.profiles (achievements desc);
+create index if not exists cf_profiles_codex on public.cf_profiles (codex desc);
+create index if not exists cf_profiles_crystals on public.cf_profiles (crystals desc);
+create index if not exists cf_profiles_rank on public.cf_profiles (rank desc);
+create index if not exists cf_profiles_bosses on public.cf_profiles (bosses desc);
+create index if not exists cf_profiles_achievements on public.cf_profiles (achievements desc);
 
 -- ---------- friendships: a request from one player to another ----------
-create table if not exists public.friendships (
-  requester uuid not null references public.profiles (id) on delete cascade,
-  addressee uuid not null references public.profiles (id) on delete cascade,
+create table if not exists public.cf_friendships (
+  requester uuid not null references public.cf_profiles (id) on delete cascade,
+  addressee uuid not null references public.cf_profiles (id) on delete cascade,
   status text not null default 'pending' check (status in ('pending', 'accepted')),
   created_at timestamptz not null default now(),
   primary key (requester, addressee),
   check (requester <> addressee)
 );
-alter table public.friendships enable row level security;
+alter table public.cf_friendships enable row level security;
 
-drop policy if exists "friends: see your own" on public.friendships;
-create policy "friends: see your own" on public.friendships
+drop policy if exists "friends: see your own" on public.cf_friendships;
+create policy "friends: see your own" on public.cf_friendships
   for select to authenticated using (auth.uid() in (requester, addressee));
-drop policy if exists "friends: send a request" on public.friendships;
-create policy "friends: send a request" on public.friendships
+drop policy if exists "friends: send a request" on public.cf_friendships;
+create policy "friends: send a request" on public.cf_friendships
   for insert to authenticated with check (requester = auth.uid() and status = 'pending');
-drop policy if exists "friends: accept a request to you" on public.friendships;
-create policy "friends: accept a request to you" on public.friendships
+drop policy if exists "friends: accept a request to you" on public.cf_friendships;
+create policy "friends: accept a request to you" on public.cf_friendships
   for update to authenticated using (addressee = auth.uid()) with check (addressee = auth.uid() and status = 'accepted');
-drop policy if exists "friends: remove" on public.friendships;
-create policy "friends: remove" on public.friendships
+drop policy if exists "friends: remove" on public.cf_friendships;
+create policy "friends: remove" on public.cf_friendships
   for delete to authenticated using (auth.uid() in (requester, addressee));
