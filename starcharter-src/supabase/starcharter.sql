@@ -1,6 +1,9 @@
 -- Star Charter online play. Run once in the Supabase SQL editor (same project as the other sites).
 -- Safe to run again: everything is "if not exists" / "or replace".
 
+-- This project doesn't grant new tables to signed-in users automatically, so every grant is spelled out.
+grant usage on schema public to anon, authenticated;
+
 -- Cloud saves: one row per save slot. Only you can read or write your own.
 create table if not exists sc_saves (
   user_id uuid not null references auth.users on delete cascade default auth.uid(),
@@ -92,3 +95,6 @@ create policy "read sky" on sc_sky for select using (true);
 create policy "add sky" on sc_sky for insert to authenticated with check (auth.uid() = user_id);
 grant select on sc_sky to anon, authenticated;
 grant insert on sc_sky to authenticated;
+
+-- the trade ids come from an identity sequence
+grant usage, select on all sequences in schema public to authenticated;
