@@ -9,12 +9,16 @@ import {
 import {
   BATCH, COM_TEMPLATES, DAILY, GEODE_PRICE, GEODE_RANK, ITEM_BY_ID, SETS, TITLES, XP, drillCost, drillRate, heatsOpen, kilnSeconds,
   layerOres, layerTraces, marketOffers, offlineHours, oreCap, rankOf, rankReward, rollVariant, setProgress, tapPower, upgradeCost,
-  type Luck, type UpId,
+  POTION_BY_KIND, STRENGTHS, variantOdds, type Luck, type PotionKind, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
+import { questProgress } from "./quests";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
-import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
+import { logPotions, lootPotion } from "./potions";
+import { checkGoals } from "./goals";
+import { checkRecords } from "./records";
+import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type MutSpec, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
 export const HALL_SIZE = 12;
@@ -27,7 +31,7 @@ export const CARAT_LABELS = ["<0.5", "0.5–1", "1–1.5", "1.5–2", "2–3", "
 const caratBucket = (c: number) => { let i = 0; while (i < CARAT_EDGES.length && c >= CARAT_EDGES[i]) i++; return i; };
 /** Probability of each variant for one forged crystal at these odds. */
 export function variantProbs(L: Luck): number[] {
-  const pr = L.variant / VARIANTS[3].odds, pg = (L.variant * (L.gold ?? 1)) / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
+  const [ps, pg, pr] = variantOdds(L);
   const mat = [1 - pr - pg - ps, ps, pg, pr];
   const sh = Math.min(1, L.shiny / 300);
   return [...mat.map((m) => m * (1 - sh)), ...mat.map((m) => m * sh)];
@@ -108,6 +112,11 @@ export interface Toast {
   body?: string;
   tier?: number;
   variant?: number;
+  /** Toasts with the same group merge into one, e.g. "3 halls levelled up". */
+  group?: string;
+  /** Title for a merged toast; {n} is replaced with the count. */
+  groupTitle?: string;
+  n?: number;
 }
 type Listener = () => void;
 class Store {
@@ -135,16 +144,29 @@ class Store {
     }
     for (const l of this.listeners) l();
   }
+  private toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
   toast(t: Omit<Toast, "id">) {
-    const id = ++this.toastId;
-    this.toasts = [...this.toasts.slice(-3), { ...t, id }];
+    const life = t.kind === "ach" || t.kind === "rank" || t.kind === "variant" || t.kind === "mineral" ? 5200 : 3400;
+    const same = t.group ? this.toasts.find((x) => x.group === t.group) : undefined;
+    let id: number;
+    if (same) {
+      id = same.id;
+      const n = (same.n ?? 1) + 1;
+      const merged = { ...same, n, title: (t.groupTitle ?? "{n} updates").replace("{n}", String(n)), body: t.kind === "rank" || t.kind === "ach" || !t.body ? t.title : `${t.title.replace(/!$/, "")} · ${t.body}`, tier: t.tier ?? same.tier, variant: t.variant ?? same.variant };
+      this.toasts = [...this.toasts.filter((x) => x.id !== id), merged];
+      clearTimeout(this.toastTimers.get(id));
+    } else {
+      id = ++this.toastId;
+      this.toasts = [...this.toasts.slice(-2), { ...t, id, n: 1 }];
+    }
     this.emitToasts();
-    setTimeout(() => {
+    this.toastTimers.set(id, setTimeout(() => {
+      this.toastTimers.delete(id);
       // a toast pushed out by newer ones is already gone, so there is nothing to redraw
       if (!this.toasts.some((x) => x.id === id)) return;
       this.toasts = this.toasts.filter((x) => x.id !== id);
       this.emitToasts();
-    }, t.kind === "ach" || t.kind === "rank" || t.kind === "variant" || t.kind === "mineral" ? 5200 : 3400);
+    }, life));
     for (const l of this.toastListeners) l(t);
   }
   dismiss(id: number) {
@@ -308,26 +330,32 @@ const SYS_BIAS: Record<string, Partial<Record<string, number>>> = {
   triclinic: { plates: 1.8, rosette: 1.4, tablet: 2, blades: 2, twin: 1.5, cube: 0.3, octa: 0.4 },
   amorphous: { stalactite: 3, radiating: 1.5, trapezo: 0.2, rhombo: 0.15, botryoid: 5, geode: 2.5, druze: 1.5, cube: 0.15, octa: 0.15, dodeca: 0.15, hopper: 0.15, needles: 0.3, blades: 0.3 },
 };
+/** Multiplier from an active potion of this kind (1 when none). */
+export const potionMult = (s: SaveData, kind: PotionKind) => { const p = s.x.potions[kind]; return p ? STRENGTHS[p.lvl].mult : 1; };
+const potionK = (s: SaveData, kind: PotionKind) => { const p = s.x.potions[kind]; return p ? STRENGTHS[p.lvl].k : 1; };
 export interface OddsCtx {
   heat: number;
   attune: number;
   heatBoost: boolean;
+  /** extra rare-shape and rare-colour factors from potions */
+  shapeK?: number;
+  colourK?: number;
 }
-export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune + bonuses(s).attune, heatBoost: !!s.boosts.b_heat });
+export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune + bonuses(s).attune, heatBoost: !!s.boosts.b_heat, shapeK: potionK(s, "shape"), colourK: potionK(s, "colour") });
 const rareK = (c: OddsCtx) => HEAT_K[c.heat] * (1 + c.attune * 0.12) * (c.heatBoost ? 1.6 : 1);
 export function habitWeights(m: Mineral, c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.shapeK ?? 1);
   const bias = SYS_BIAS[m.system] ?? {};
   return HABITS.map((h) => HABIT_W[h.rar] * Math.pow(k, h.rar) * (bias[h.kind] ?? 1));
 }
 /** Weights of the 5 colours of a trace element. */
 export function tintWeights(trace: number, c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.colourK ?? 1);
   return COLOURS.filter((t) => t.trace === trace).map((t) => TINT_W[t.rar] * Math.pow(k, t.rar));
 }
 /** Weights of the 5 tones (Pure, Pale, Dusky, Misty, Vivid). Heat makes the rarer tones likelier. */
 export function toneWeights(c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.colourK ?? 1);
   return TONES.map((t) => TONE_W[t.id] * Math.pow(k, t.rar));
 }
 /** Probability of each of the trace's 5 colours, with the Colour Lens applied. */
@@ -358,9 +386,11 @@ export function crystalOdds(s: SaveData, r: Recipe, id: number): number {
 export function luckOf(s: SaveData): Luck {
   const ev = eventOf().key;
   return {
-    variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1) * bonuses(s).variant * (ev === "variant" ? 1.5 : 1),
-    shiny: 1 + s.up.resonator * 0.05,
-    gold: ev === "gold" ? 2 : 1,
+    variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1) * bonuses(s).variant * (ev === "variant" ? 1.5 : 1) * potionMult(s, "luck"),
+    shiny: (1 + s.up.resonator * 0.05) * potionMult(s, "shiny"),
+    gold: (ev === "gold" ? 2 : 1) * potionMult(s, "gold"),
+    silver: potionMult(s, "silver"),
+    rainbow: potionMult(s, "rainbow"),
   };
 }
 export const wildFusionChance = (s: SaveData, r: Recipe, temper: number) =>
@@ -400,6 +430,28 @@ export function maxBatch(s: SaveData, r: Omit<Recipe, "batch">): number {
 let forgeSeq = 0;
 export const meltValue = (s: SaveData, id: number, v: number) => Math.max(1, Math.round(TIERS[crystal(id).tier].shards * 0.5 * (1 + s.up.polish * 0.15) * VARIANT_VALUE[v] * bonuses(s).melt));
 export const newValue = (id: number, v: number) => Math.round(TIERS[crystal(id).tier].shards * 2 * VARIANT_VALUE[v] * (eventOf().key === "newshards" ? 2 : 1) * bonuses(store.save).newShard);
+
+/** Locked copies are never melted, fused, brewed, traded, cut, fed or handed over. */
+export const isLocked = (s: SaveData, id: number, v: number) => (((s.x.locked[id] ?? 0) >> v) & 1) === 1;
+export const specKey = (sp: MutSpec) => `${sp[0]}:${sp[1]}:${sp[3]}:${sp[6]}`;
+export const isSpecLocked = (s: SaveData, sp: MutSpec) => !!s.x.lockedSpecs[specKey(sp)];
+export function setLock(id: number, v: number, on: boolean) {
+  const s = store.save;
+  const m = (s.x.locked[id] ?? 0) & ~(1 << v);
+  if (on || m) s.x.locked[id] = m | (on ? 1 << v : 0);
+  else delete s.x.locked[id];
+  colRev++;
+  store.dirty = true;
+  store.emit();
+}
+export function setSpecLock(sp: MutSpec, on: boolean) {
+  const s = store.save;
+  if (on) s.x.lockedSpecs[specKey(sp)] = 1;
+  else delete s.x.lockedSpecs[specKey(sp)];
+  colRev++;
+  store.dirty = true;
+  store.emit();
+}
 
 export function addCopy(s: SaveData, id: number, v: number, n = 1) {
   colRev++;
@@ -487,7 +539,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
       s.minerals[mid] = now;
       newMineral = mid;
       xp += XP.newMineral;
-      store.toast({ kind: "mineral", title: `New mineral: ${m.name}`, body: m.blurb, tier: Math.min(5, m.rar) });
+      store.toast({ kind: "mineral", title: `New mineral: ${m.name}`, body: m.blurb, tier: Math.min(5, m.rar), group: "mineral", groupTitle: "{n} new minerals" });
       progress(s, "mineral", 1);
     }
     shards += f.shards;
@@ -512,11 +564,12 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     const dt = new Date(now);
     s.agg.hourWeek[((dt.getDay() + 6) % 7) * 24 + dt.getHours()]++;
     if (variant >= 4) s.counters.shiny++;
-    if (variant && f.outcome <= 2) store.toast({ kind: "variant", title: `${["", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"][variant]}!`, body: d.name, variant });
+    if (variant && f.outcome <= 2) store.toast({ kind: "variant", title: `${["", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"][variant]}!`, body: d.name, variant, group: "variant", groupTitle: "{n} special finds" });
     progress(s, "forge", 1);
     progress(s, "trace", 1, r.trace);
     progress(s, "habit", 1, habit);
     progress(s, "tier", 1, d.tier);
+    progress(s, "family", 1, m.family);
     if (f.outcome === 0) progress(s, "new", 1);
     if (variant & 3) progress(s, "variant", 1);
   }
@@ -541,11 +594,24 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   afterForge(s, rng, n);
   // boosts
   for (const b of ["b_lucky", "b_heat", "b_twin"]) if (s.boosts[b]) { s.boosts[b]--; if (!s.boosts[b]) delete s.boosts[b]; }
+  logPotions(s, finds, L, ctx, baseMineral, r.trace);
+  tickPotions(s);
   if (!auto) s.focus = { habit: -1, tint: -1 };
   s.last = { ...r };
   addShards(s, shards, "forge");
   addXp(s, xp);
   return { id: batchId, at: now, recipe: { ...r }, temper, finds, newMineral, shards, xp, auto };
+}
+
+/** One forge used up: every active potion has one forge less. */
+export function tickPotions(s: SaveData) {
+  for (const k in s.x.potions) {
+    const p = s.x.potions[k];
+    if (--p.left <= 0) {
+      delete s.x.potions[k];
+      store.toast({ kind: "info", title: `${STRENGTHS[p.lvl].name} ${POTION_BY_KIND[k as PotionKind].name} wore off` });
+    }
+  }
 }
 
 /** Record one crystal: Codex, copies, best specimen, auto-melt, log. */
@@ -556,6 +622,7 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
   const newVar = !(mask & (1 << v));
   s.own[id] = mask | (1 << v);
   s.cnt[id] = (s.cnt[id] ?? 0) + 1;
+  (s.x.fc[id] ?? (s.x.fc[id] = [0, 0, 0, 0, 0, 0, 0, 0]))[v]++;
   let outcome = isNew ? 0 : newVar ? 1 : 2;
   let shards = 0;
   if (isNew) {
@@ -567,7 +634,7 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
     // mutated crystals are kept as specimens of their own
     keepMutation(s, mut, id, v, clarity, carats, salt);
     outcome = outcome === 2 ? 5 : outcome;
-  } else if (v === 0 && held >= s.settings.keepCopies) {
+  } else if (v === 0 && held >= s.settings.keepCopies && !isLocked(s, id, 0)) {
     outcome = outcome === 2 ? 3 : outcome;
     shards += meltValue(s, id, 0);
     s.counters.melted++;
@@ -625,7 +692,7 @@ export const FUSE_NEED = 5;
 export function fuse(id: number, v: number, times = 1): boolean {
   if (!guard()) return false;
   const s = store.save;
-  if ((v & 3) >= 3) return false;
+  if ((v & 3) >= 3 || isLocked(s, id, v)) return false;
   let done = 0;
   for (let i = 0; i < times; i++) {
     if ((s.inv[id]?.[v] ?? 0) < FUSE_NEED) break;
@@ -652,7 +719,7 @@ export function fuse(id: number, v: number, times = 1): boolean {
 export function melt(id: number, v: number, n: number): number {
   if (!guard()) return 0;
   const s = store.save;
-  const have = s.inv[id]?.[v] ?? 0;
+  const have = isLocked(s, id, v) ? 0 : s.inv[id]?.[v] ?? 0;
   n = Math.min(n, have);
   if (n <= 0) return 0;
   s.inv[id][v] -= n;
@@ -665,6 +732,43 @@ export function melt(id: number, v: number, n: number): number {
   store.emit();
   return val;
 }
+/** Save a list's settings under a name, to bring back with one tap. */
+export function saveView(where: string, name: string, state: Record<string, unknown>) {
+  const s = store.save;
+  const id = Math.max(0, ...s.x.views.map((v) => v.id)) + 1;
+  s.x.views.push({ id, where, name: name.trim().slice(0, 40) || `View ${id}`, state: JSON.parse(JSON.stringify(state)) });
+  store.dirty = true;
+  store.emit();
+}
+export function deleteView(id: number) {
+  const s = store.save;
+  s.x.views = s.x.views.filter((v) => v.id !== id);
+  store.dirty = true;
+  store.emit();
+}
+/** Melt several stacks at once (locked ones are skipped). */
+export function meltMany(list: [number, number, number][]): { n: number; shards: number } {
+  if (!guard()) return { n: 0, shards: 0 };
+  const s = store.save;
+  let n = 0, shards = 0;
+  for (const [id, v, want] of list) {
+    if (isLocked(s, id, v)) continue;
+    const k = Math.min(want, s.inv[id]?.[v] ?? 0);
+    if (k <= 0) continue;
+    s.inv[id][v] -= k;
+    addCopy(s, id, v, 0);
+    shards += meltValue(s, id, v) * k;
+    n += k;
+  }
+  if (n) {
+    addShards(s, shards, "melt");
+    s.counters.melted += n;
+    progress(s, "melt", n);
+    afterChange(s);
+    store.emit();
+  }
+  return { n, shards };
+}
 /** Melt every normal copy above `keep` for every crystal. */
 export function meltSpares(keep: number): { n: number; shards: number } {
   if (!guard()) return { n: 0, shards: 0 };
@@ -672,7 +776,7 @@ export function meltSpares(keep: number): { n: number; shards: number } {
   let n = 0, shards = 0;
   for (const k in s.inv) {
     const id = +k;
-    const extra = s.inv[id][0] - keep;
+    const extra = isLocked(s, id, 0) ? 0 : s.inv[id][0] - keep;
     if (extra > 0) {
       s.inv[id][0] -= extra;
       shards += meltValue(s, id, 0) * extra;
@@ -692,7 +796,7 @@ export function meltSpares(keep: number): { n: number; shards: number } {
 export function starshine(id: number, v: number): boolean {
   if (!guard()) return false;
   const s = store.save;
-  if (v >= 4 || (s.inv[id]?.[v] ?? 0) < 1 || !take(s, "t_star")) return false;
+  if (v >= 4 || (s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v) || !take(s, "t_star")) return false;
   s.inv[id][v]--;
   const nv = v + 4;
   s.own[id] = (s.own[id] ?? 0) | (1 << nv);
@@ -772,7 +876,8 @@ export function crackGeode(id: string): Loot[] | null {
       out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: "trace" });
     } else if (roll < 0.93) {
       const pool = lvl >= 1 ? ["b_lucky", "b_heat", "b_twin", "t_mould", "t_lens", "t_star", "b_drill"] : ["b_lucky", "t_mould", "t_lens", "b_drill"];
-      const it = r.pick(pool);
+      // about two in five item finds are potions
+      const it = r.chance(0.4) ? lootPotion(r, lvl) : r.pick(pool);
       give(s, it);
       out.push({ kind: "item", label: ITEM_BY_ID[it].name, amount: 1, color: ITEM_BY_ID[it].color, icon: ITEM_BY_ID[it].icon });
     } else {
@@ -867,7 +972,7 @@ export function tapRock(layer: number): TapResult | null {
   if (r.chance(0.0025 + layer * 0.001)) {
     give(s, layer >= 3 ? "g_fine" : "g_rough");
     res.geode = true;
-    store.toast({ kind: "good", title: "You found a geode!", body: "It's in your Vault, ready to crack." });
+    store.toast({ kind: "good", title: "You found a geode!", body: "It's in your Inventory, ready to crack." });
   }
   store.emit();
   return res;
@@ -1048,6 +1153,7 @@ export function ensureCommissions(s: SaveData) {
   }
 }
 export function progress(s: SaveData, kind: string, n: number, param?: number) {
+  questProgress(s, kind, n, param);
   const all = [...s.commissions.items, ...(s.commissions.weekly ? [s.commissions.weekly] : [])];
   for (const c of all) {
     if (c.done || c.kind !== kind) continue;
@@ -1211,6 +1317,9 @@ export function achContext(s: SaveData): AchCtx {
     layers: s.layers, oreMined: s.oreMined.reduce((a, b) => a + b, 0), taps: s.counters.taps, rank: rankOf(s.xp).rank, sets: d.setsDone,
     commissions: s.counters.commissions, bestPerfectStreak: s.counters.bestPerfectStreak, fusions: s.agg.fusions, dailyStreak: s.daily.streak,
     gallery: s.gallery.filter(Boolean).length, shardsEarned: s.counters.shardsEarned, autoForges: s.counters.autoForges, recipes: Object.keys(s.recipes).length,
+    mutations: Object.keys(s.x.mutFirst ?? {}).length, gems: s.x.cutTotal ?? 0, seeds: Object.keys(s.x.seedFirst ?? {}).length, potions: s.x.brewed ?? 0,
+    mines: (s.opened ?? [0]).length, bosses: Object.values(s.x.bossWins ?? {}).reduce((a, b) => a + b, 0), quests: s.x.quests?.done ?? 0, chests: s.x.quests?.chests ?? 0,
+    records: s.x.recordLog?.length ?? 0,
   };
 }
 export function checkAchievements(s: SaveData = store.save) {
@@ -1219,7 +1328,7 @@ export function checkAchievements(s: SaveData = store.save) {
     if (s.ach[a.id] || !a.test(c)) continue;
     s.ach[a.id] = Date.now();
     addShards(s, a.shards, "achievements");
-    store.toast({ kind: "ach", title: a.name, body: `${a.desc} · +${a.shards.toLocaleString()} shards` });
+    store.toast({ kind: "ach", title: a.name, body: `${a.desc} · +${a.shards.toLocaleString()} shards`, group: "ach", groupTitle: "{n} achievements unlocked" });
   }
 }
 let achTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1231,6 +1340,8 @@ export function afterChange(s: SaveData) {
     recordMilestones(s);
     checkAchievements(s);
     checkMastery(s);
+    checkGoals(s);
+    checkRecords(s);
     store.emit();
   }, 250);
 }

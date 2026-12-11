@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PageHead } from "./PageHead";
 import { crystal } from "../gen/catalog";
 import { HALL_SIZE, MAX_HALLS, autoFillHall, buyHall, hallCost, placeInGallery, store, topCrystals, useGame } from "../game/store";
 import { useUI } from "../App";
@@ -32,16 +33,10 @@ export function Gallery() {
   const hItem = hover && hover.i !== null ? s.gallery[base + hover.i] : null;
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Gallery</h1>
-          <p>{fmt(filled)} crystals on display across {s.halls} hall{s.halls === 1 ? "" : "s"}. Drag to look around, tap a pedestal to walk up to it.</p>
-        </div>
-        <div className="row gap-s">
+      <PageHead icon="home" color="#ffc070" title="Gallery" sub={<>{fmt(filled)} crystals on display across {s.halls} hall{s.halls === 1 ? "" : "s"}. Drag to look around, tap a pedestal to walk up to it.</>}>
           <button className="btn sm" onClick={() => autoFillHall(hall)}>Fill with my best</button>
           {s.halls < MAX_HALLS && <button className="btn sm" disabled={s.shards < hallCost(s.halls)} onClick={() => { if (!buyHall()) setHall(s.halls - 1); }}>New hall <span className="cost"><Shard size={11} /> {fmtK(hallCost(s.halls))}</span></button>}
-        </div>
-      </div>
+      </PageHead>
       {s.halls > 1 && (
         <div className="tabs-scroll" style={{ marginBottom: 12 }}>
           <Seg value={hall} onChange={(h) => { setHall(h); setSel(null); }} options={Array.from({ length: s.halls }, (_, i) => ({ id: i, label: HALL_NAMES[i] }))} />

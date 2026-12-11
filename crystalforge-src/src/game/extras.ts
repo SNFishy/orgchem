@@ -14,11 +14,13 @@ import {
   seasonOf, type Cosmetic, type Seed,
 } from "./extras-data";
 import {
-  addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
-  oddsCtx, progress, store, take, tintWeights, weekKey, type OddsCtx,
+  addCopy, addShards, addXp, isLocked, isSpecLocked, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
+  oddsCtx, potionMult, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
-import { MASTERY, hallTiers } from "./museum";
+import { MASTERY, hallTiers, tierOf } from "./museum";
+import { lootPotion } from "./potions";
+import { setBonusPct } from "./quests";
 
 export function newExtras(): Extras {
   return {
@@ -37,9 +39,34 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, sf: {}, mastery: FAMILIES.map(() => -1),
+    mf: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
+    potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
+
+/** Count one more of a form. */
+export function bump(rec: Record<number, Record<number, number>>, key: number, code: number, n = 1) {
+  const r = rec[key] ?? (rec[key] = {});
+  r[code] = (r[code] ?? 0) + n;
+}
+/** Older saves didn't count finds per variant: rebuild a best guess from the find log and the totals. */
+export function backfillFound(s: SaveData) {
+  if (Object.keys(s.x.fc).length) return;
+  for (const e of s.log) {
+    const a = s.x.fc[e[1]] ?? (s.x.fc[e[1]] = [0, 0, 0, 0, 0, 0, 0, 0]);
+    a[e[2]]++;
+  }
+  for (const k in s.own) {
+    const id = +k, mk = s.own[id];
+    if (!mk) continue;
+    const a = s.x.fc[id] ?? (s.x.fc[id] = [0, 0, 0, 0, 0, 0, 0, 0]);
+    for (let v = 0; v < 8; v++) if (mk & (1 << v) && !a[v]) a[v] = 1;
+    const sum = a.reduce((x, y) => x + y, 0);
+    if ((s.cnt[id] ?? 0) > sum) a[0] += s.cnt[id] - sum;
+  }
+}
+/** Times a crystal (or one of its forms) has been found. */
+export const foundOf = (s: SaveData, id: number) => s.x.fc[id] ?? [0, 0, 0, 0, 0, 0, 0, 0];
 
 /** Remember one form (variant, mutation) of a crystal or seed. Returns true if it is new. */
 export function addForm(rec: Record<number, number[]>, key: number, code: number): boolean {
@@ -67,7 +94,10 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   while (out.chambers.length < 1) out.chambers.push(null);
   while (out.exps.length < out.crews) out.exps.push(null);
   if (!x?.mf) { out.mf = {}; for (const sp of out.mutSpecs) addForm(out.mf, sp[1], sp[3] * 8 + sp[2]); }
-  if (x && !x.mastery) out.mastery = []; // filled in quietly on the first check
+  if (x && !x.mastery) out.mastery = [];
+  if (!x?.mfc) { out.mfc = {}; for (const sp of out.mutSpecs) bump(out.mfc, sp[1], sp[3] * 8 + sp[2]); }
+  if (!x?.sfc) { out.sfc = {}; for (const h of out.harvests) bump(out.sfc, h[1], (h[4] + 1) * 8 + h[3]); }
+  if (!x?.fc) out.fc = {}; // filled from the save's own records in backfillFound() // filled in quietly on the first check
   if (!x?.sf) { out.sf = {}; for (const h of out.harvests) addForm(out.sf, h[1], (h[4] + 1) * 8 + h[3]); }
   return out;
 }
@@ -96,18 +126,19 @@ let bCache: { key: string; b: Bonuses } | null = null;
 export function bonuses(s: SaveData): Bonuses {
   const x = s.x;
   if (!x.mastery?.length) x.mastery = hallTiers(derived(s).perMineral);
-  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}`;
+  const sb = 1 + setBonusPct(Object.keys(s.sets).length) / 100;
+  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}:${sb}`;
   if (bCache && bCache.key === key) return bCache.b;
   const wingLevels = FAMILIES.map((_, f) => (x.mastery[f] ?? -1) + 1);
   const e = emberBonus(x.embers);
   const p = petBonus(x.pet?.lvl ?? 0);
   const L = wingLevels;
   const b: Bonuses = {
-    shards: e.shards * p.shards * (1 + L[0] * 0.02),
+    shards: e.shards * p.shards * (1 + L[0] * 0.02) * sb,
     ore: e.ore * (1 + L[1] * 0.03),
     attune: L[2] * 0.17,
     melt: 1 + L[3] * 0.03,
-    variant: e.variant * (1 + L[4] * 0.02),
+    variant: e.variant * (1 + L[4] * 0.02) * sb,
     growth: 1 + L[5] * 0.04,
     mut: e.mut * p.mut * (1 + L[6] * 0.03),
     newShard: 1 + L[7] * 0.02,
@@ -130,7 +161,7 @@ export function oreMul(s: SaveData, layer: number) {
 export function mutChance(s: SaveData, boost = 1) {
   const ev = eventOf().key === "mutation" ? 2 : 1;
   const q = s.x.quintForges > 0 ? 10 : 1;
-  return Math.min(0.9, MUT_BASE * bonuses(s).mut * ev * q * boost);
+  return Math.min(0.9, MUT_BASE * bonuses(s).mut * ev * q * boost * potionMult(s, "mutation"));
 }
 /** Mutations that can appear from a source right now. */
 export function eligibleMutations(s: SaveData, src: string) {
@@ -154,9 +185,10 @@ export function keepMutation(s: SaveData, mut: number, id: number, v: number, cl
   if (isNew) x.mutFirst[mut] = t;
   x.mutSpecs.push([t, id, v, mut, clarity, carats, salt]);
   addForm(x.mf, id, mut * 8 + v);
+  bump(x.mfc, id, mut * 8 + v);
   if (x.mutSpecs.length > 3000) x.mutSpecs.splice(0, x.mutSpecs.length - 3000);
   const m = MUTATIONS[mut];
-  store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier });
+  store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier, ...(isNew ? {} : { group: "mut", groupTitle: "{n} mutations" }) });
   if (isNew) addXp(s, 40 + m.tier * 60);
 }
 export function removeMutSpec(s: SaveData, spec: MutSpec) {
@@ -284,6 +316,7 @@ export function harvest(chamber: number): Harvest | null {
   if (cracked) s.x.cracked++;
   s.x.harvests.push([now(), seed.id, id, v, mut, carats, clarity]);
   addForm(s.x.sf, seed.id, (mut + 1) * 8 + v);
+  bump(s.x.sfc, seed.id, (mut + 1) * 8 + v);
   if (s.x.harvests.length > 400) s.x.harvests.splice(0, s.x.harvests.length - 400);
   if (isNew) progress(s, "new", 1);
   petXp(s, 8);
@@ -305,6 +338,7 @@ export function cutGem(id: number, v: number, cut: number, spec?: MutSpec): numb
   const c = cutCost(s, id, cut, spec ? spec[2] : v);
   if (s.shards < c) return null;
   let clarity = s.best[id]?.[0] ?? 60, carats = s.best[id]?.[1] ?? 100, mut = -1, salt = s.best[id]?.[2] ?? 1;
+  if (spec ? isSpecLocked(s, spec) : isLocked(s, id, v)) return null;
   if (spec) {
     if (!s.x.mutSpecs.includes(spec)) return null;
     removeMutSpec(s, spec);
@@ -342,13 +376,29 @@ export function sellGem(i: number): number {
   return val;
 }
 
+/** Sell several gems at once, by index. */
+export function sellGems(idx: number[]): number {
+  if (!guard()) return 0;
+  const s = store.save;
+  let val = 0;
+  for (const i of [...new Set(idx)].sort((a, b) => b - a)) {
+    const g = s.x.gems[i];
+    if (!g) continue;
+    val += gemValue(s, g);
+    s.x.gems.splice(i, 1);
+    s.x.gemsSold++;
+  }
+  if (val) { addShards(s, val, "gems"); store.emit(); }
+  return val;
+}
+
 // ---------- museum mastery ----------
 /** Toast when a hall reaches a new mastery tier. Called after anything that adds crystals. */
 export function checkMastery(s: SaveData) {
   const now = hallTiers(derived(s).perMineral);
   const was = s.x.mastery ?? [];
   if (was.length) now.forEach((t, f) => {
-    if (t > (was[f] ?? -1) && t >= 0) store.toast({ kind: "rank", title: `${FAMILIES[f].name} Hall: ${MASTERY[t].name}`, body: `Mastery tier ${t + 1} of ${MASTERY.length}. Its hall bonus grew.` });
+    if (t > (was[f] ?? -1) && t >= 0) store.toast({ kind: "rank", title: `${FAMILIES[f].name} Hall: ${MASTERY[t].name}`, body: `Mastery tier ${t + 1} of ${MASTERY.length}. Its hall bonus grew.`, group: "mastery", groupTitle: "{n} halls levelled up" });
   });
   s.x.mastery = now;
   invalidateBonuses();
@@ -465,6 +515,7 @@ export interface BoulderLoot {
   isNew: boolean;
   seed: number;
   item: string;
+  potion: string;
   shards: number;
 }
 export function hitBoulder(dmg?: number): BoulderLoot | null {
@@ -511,13 +562,15 @@ function breakBoulder(s: SaveData): BoulderLoot {
   grantSeed(s, seed);
   const item = b.layer >= 3 ? "g_royal" : "g_fine";
   give(s, item);
+  const potion = lootPotion(r, b.layer >= 3 ? 2 : 1);
+  give(s, potion);
   const shards = Math.round(b.max / 4);
   addShards(s, shards, "boulder");
   addXp(s, 80 + b.layer * 30);
   store.toast({ kind: "good", title: `${["Granite", "Ironstone", "Geode", "Vein", "Magma", "Meteor"][b.layer]} Boulder broken!`, body: crystal(id).name });
   afterChange(s);
   store.emit();
-  return { id, v, mut, isNew, seed, item, shards };
+  return { id, v, mut, isNew, seed, item, potion, shards };
 }
 
 // ---------- customers ----------
@@ -539,7 +592,7 @@ function newOrder(s: SaveData, r: Rng): Order {
   const reward = Math.round(60 * value * (1 + rep * 0.35) * bonuses(s).cust);
   const o: Order = { id: ++s.x.orderSeq, who: r.pick(CUSTOMER_NAMES), kind, param, label, reward, rep: Math.round(3 + value * 2), at: now() };
   if (r.chance(0.3)) o.seed = randomSeed(s, r, Math.min(3, 1 + rep)).id;
-  else if (r.chance(0.2)) o.item = r.pick(["t_radar", "b_lucky", "t_lens", "t_mould", "g_fine"]);
+  else if (r.chance(0.2)) o.item = r.chance(0.5) ? lootPotion(r, Math.min(2, rep >> 1)) : r.pick(["t_radar", "b_lucky", "t_lens", "t_mould", "g_fine"]);
   return o;
 }
 export const repLevel = (rep: number) => REP_LEVELS.filter((n) => rep >= n).length - 1;
@@ -577,7 +630,7 @@ export function candidates(s: SaveData, o: Order, limit = 40): [number, number, 
   const out: [number, number, number][] = [];
   for (const k in s.inv) {
     const inv = s.inv[k];
-    for (let v = 0; v < 8; v++) if (inv[v] > 0 && fits(s, o, +k, v)) out.push([+k, v, inv[v]]);
+    for (let v = 0; v < 8; v++) if (inv[v] > 0 && !isLocked(s, +k, v) && fits(s, o, +k, v)) out.push([+k, v, inv[v]]);
   }
   out.sort((a, b) => b[2] - a[2] || crystal(a[0]).tier - crystal(b[0]).tier);
   return out.slice(0, limit);
@@ -587,7 +640,7 @@ export function fulfil(orderId: number, id: number, v: number): boolean {
   const s = store.save;
   const i = s.x.orders.findIndex((o) => o.id === orderId);
   const o = s.x.orders[i];
-  if (!o || (s.inv[id]?.[v] ?? 0) < 1 || !fits(s, o, id, v)) return false;
+  if (!o || (s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v) || !fits(s, o, id, v)) return false;
   addCopy(s, id, v, -1);
   addShards(s, o.reward, "customers");
   s.x.rep += o.rep;
@@ -611,7 +664,7 @@ export function dismissOrder(orderId: number) {
 export function spareTokens(s: SaveData, keep: number) {
   let n = 0, copies = 0;
   for (const k in s.inv) {
-    const extra = s.inv[k][0] - keep;
+    const extra = isLocked(s, +k, 0) ? 0 : s.inv[k][0] - keep;
     if (extra > 0) {
       n += extra * TOKEN_IN[crystal(+k).tier];
       copies += extra;
@@ -624,7 +677,7 @@ export function tradeInSpares(keep: number): number {
   const s = store.save;
   let n = 0;
   for (const k in s.inv) {
-    const extra = s.inv[k][0] - keep;
+    const extra = isLocked(s, +k, 0) ? 0 : s.inv[k][0] - keep;
     if (extra > 0) {
       s.inv[k][0] -= extra;
       n += extra * TOKEN_IN[crystal(+k).tier];
@@ -673,7 +726,7 @@ export function transmute(parts: [number, number][]): AlchemyResult | null {
   if (!guard()) return null;
   const s = store.save;
   if (parts.length !== 3 || new Set(parts.map((p) => p[0])).size !== 3) return null;
-  for (const [id, v] of parts) if ((s.inv[id]?.[v] ?? 0) < 1) return null;
+  for (const [id, v] of parts) if ((s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v)) return null;
   for (const [id, v] of parts) addCopy(s, id, v, -1);
   const r = rngFor(s, "alchemy", s.x.alchemy);
   const pts = parts.reduce((a, [id, v]) => a + ALCHEMY_TIER_POINTS[crystal(id).tier] * [1, 4, 15, 60][v & 3] * (v >= 4 ? 3 : 1), 0);
@@ -773,7 +826,7 @@ export function feedPet(id: number, v: number, n: number): number {
   if (!guard()) return 0;
   const s = store.save;
   if (!s.x.pet) return 0;
-  n = Math.min(n, s.inv[id]?.[v] ?? 0);
+  n = isLocked(s, id, v) ? 0 : Math.min(n, s.inv[id]?.[v] ?? 0);
   if (n <= 0) return 0;
   addCopy(s, id, v, -n);
   const xp = n * (2 + crystal(id).tier * 3) * [1, 4, 15, 50][v & 3];
@@ -789,7 +842,7 @@ export function cosmeticUnlocked(s: SaveData, c: Cosmetic) {
   if (n.ach && Object.keys(s.ach).length < n.ach) return false;
   if (n.codex && derived(s).codex < n.codex) return false;
   if (n.prestige && s.x.reforges < n.prestige) return false;
-  if (n.museum && s.x.donations < n.museum) return false;
+  if (n.museum && tierOf(derived(s).codex, CODEX_SIZE) + 1 < n.museum) return false;
   if (n.challenge && s.x.medals.reduce((a, b) => a + b, 0) < n.challenge) return false;
   return true;
 }

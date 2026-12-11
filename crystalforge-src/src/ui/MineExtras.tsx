@@ -68,7 +68,7 @@ export function MineExtras() {
           <Viewer id={bl.id} variant={bl.v} mut={bl.mut} salt={7} quality={pickQuality(s.settings.quality)} className="reveal-viewer" />
           <div className="row gap-s wrap" style={{ marginTop: 10 }}><TierBadge tier={crystal(bl.id).tier} /><VariantTag v={bl.v} /><MutTag mut={bl.mut} />{bl.isNew && <span className="pill">New entry</span>}</div>
           <h2 style={{ margin: "8px 0 4px" }}>{crystal(bl.id).name}</h2>
-          <div className="small muted">Also: a {SEEDS[bl.seed].name}, a {ITEM_BY_ID[bl.item].name} and <Shard size={11} /> {fmt(bl.shards)}.</div>
+          <div className="small muted">Also: a {SEEDS[bl.seed].name}, a {ITEM_BY_ID[bl.item].name}, a {ITEM_BY_ID[bl.potion].name} and <Shard size={11} /> {fmt(bl.shards)}.</div>
           <button className="btn primary block" style={{ marginTop: 14 }} onClick={() => setBl(null)}>Great</button>
         </Modal>
       )}

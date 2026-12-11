@@ -102,14 +102,9 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
   );
 }
 
-export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
-  return (
-    <div className="stat">
-      <div className="stat-l">{label}</div>
-      <div className="stat-v">{value}</div>
-      {sub && <div className="stat-s">{sub}</div>}
-    </div>
-  );
+export function Stat({ label, value, sub, onClick }: { label: string; value: ReactNode; sub?: ReactNode; onClick?: () => void }) {
+  const body = <><div className="stat-l">{label}</div><div className="stat-v">{value}</div>{sub && <div className="stat-s">{sub}</div>}</>;
+  return onClick ? <button className="stat tap" onClick={onClick}>{body}<span className="stat-go" aria-hidden="true">›</span></button> : <div className="stat">{body}</div>;
 }
 
 export function Progress({ value, max, color }: { value: number; max: number; color?: string }) {

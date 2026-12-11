@@ -1,56 +1,46 @@
 // The Museum: an Index of every hall and mineral, and a Hall Map of each family's floor.
 // Mastery climbs from Bronze to Prismatic in ten tiers, purely from what you've found.
+import { PageHead } from "./PageHead";
 import { useMemo, useRef, useState } from "react";
 import { CODEX_SIZE, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, crystal, crystalId } from "../gen/catalog";
 import { WINGS } from "../game/extras-data";
 import { bonuses } from "../game/extras";
 import { MASTERY, SHAPE_SIZE, bestIn, hallFound, hallSize, mineralsOf, shapeCounts, thresholds, tierOf, toNext } from "../game/museum";
 import { derived, useGame } from "../game/store";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { Seg, Thumb, fmt } from "./common";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
+import { TierGem, TierLabel } from "./Collection";
+import { SortSelect } from "./Sorting";
+import { Discoveries } from "./Discoveries";
+import { Totals } from "./Totals";
+import { Glossary } from "./Glossary";
 
-type View = "index" | "map";
+type View = "journal" | "index" | "map" | "totals";
 
-export function Museum() {
+export function Museum({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
-  const [view, setView] = useState<View>("index");
+  const [view, setView] = useHist<View>("col.view", (["journal", "index", "map", "totals"].includes(initial ?? "") ? initial : "journal") as View);
   const [hall, setHall] = useState(() => Math.max(0, FAMILIES.findIndex((f) => mineralsOf(f.id).some((m) => s.minerals[m.id]))));
-  const [mineral, setMineral] = useState<number | null>(null);
-  const all = toNext(d.codex, CODEX_SIZE);
+  const [mineral, setMineral] = useHist<number | null>("col.mineral", null);
+  const [help, setHelp] = useState(false);
   return (
     <div className="page museum">
-      <div className="page-head">
-        <div>
-          <h1>Museum</h1>
-          <p>Every crystal you find counts. Halls, minerals and shapes each climb ten mastery tiers, from Bronze to Prismatic, and each hall's tier gives a permanent bonus.</p>
-        </div>
-      </div>
-      <TierCard title="Museum mastery" found={d.codex} size={CODEX_SIZE} unit="crystals" />
+      <PageHead icon="museum" color="#c9a8ff" title="Collection" sub={<>Everything you've found, in one place. Halls, minerals and shapes climb ten tiers from Bronze to Prismatic just by finding more.</>}>
+        <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> What do the words mean?</button>
+      </PageHead>
       <div className="tabs-scroll" style={{ marginBottom: 12 }}>
-        <Seg value={view} onChange={setView} options={[{ id: "index", label: "Index" }, { id: "map", label: "Hall map" }]} />
+        <Seg value={view} onChange={setView} options={[{ id: "journal", label: "Journal" }, { id: "index", label: "Index" }, { id: "map", label: "Hall map" }, { id: "totals", label: "Totals" }]} />
       </div>
-      {view === "index"
-        ? <MuseumIndex hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />
-        : <HallMap hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
-      <p className="small faint" style={{ marginTop: 14 }}>Overall: {all.tier >= 0 ? MASTERY[all.tier].name : "no tier yet"}, {fmt(d.codex)} of {fmt(CODEX_SIZE)} crystals.</p>
+      {(view === "index" || view === "map") && <TierCard title="Museum mastery" found={d.codex} size={CODEX_SIZE} unit="crystals" />}
+      {view === "journal" && <Discoveries />}
+      {view === "index" && <MuseumIndex hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
+      {view === "map" && <HallMap hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
+      {view === "totals" && <Totals />}
+      {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
-}
-
-/** A tier badge: a small faceted gem in the tier's colour. */
-export function TierGem({ tier, size = 14 }: { tier: number; size?: number }) {
-  const c = tier >= 0 ? MASTERY[tier].color : "#3a3f4a";
-  return (
-    <svg className={`tier-gem ${tier === 9 ? "prism" : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2 21 9 12 22 3 9Z" fill={c} />
-      <path d="M12 2 15 9H9ZM3 9h18L12 22Z" fill="rgba(255,255,255,.18)" />
-    </svg>
-  );
-}
-export function TierLabel({ tier }: { tier: number }) {
-  return <span className="tier-label" style={{ ["--c" as string]: tier >= 0 ? MASTERY[tier].color : "#6a6f7a" }}><TierGem tier={tier} size={11} />{tier >= 0 ? MASTERY[tier].name : "None"}</span>;
 }
 
 /** The progress chart: ten segments from Bronze to Prismatic, with the current one partly filled. */
@@ -83,7 +73,15 @@ function MuseumIndex({ hall, setHall, mineral, setMineral }: { hall: number; set
   const s = useGame();
   const d = derived(s);
   const hf = hallFound(d.perMineral);
-  const ms = mineralsOf(hall);
+  const [order, setOrder] = useState<"cat" | "most" | "next" | "name">("cat");
+  const ms = useMemo(() => {
+    const l = [...mineralsOf(hall)];
+    const pm = d.perMineral;
+    if (order === "most") l.sort((a, b) => pm[b.id] - pm[a.id]);
+    else if (order === "next") l.sort((a, b) => (s.minerals[b.id] ? 1 : 0) - (s.minerals[a.id] ? 1 : 0) || toNext(pm[a.id], PER_MINERAL).need - toNext(pm[b.id], PER_MINERAL).need);
+    else if (order === "name") l.sort((a, b) => a.name.localeCompare(b.name));
+    return l;
+  }, [hall, order, d.codex]);
   const detail = useRef<HTMLDivElement>(null);
   const pick = (m: number) => {
     setMineral(m);
@@ -111,7 +109,10 @@ function MuseumIndex({ hall, setHall, mineral, setMineral }: { hall: number; set
         })}
       </div>
       <div className="mi-col mi-list">
-        <div className="label">{FAMILIES[hall].name} Hall · {ms.filter((m) => s.minerals[m.id]).length} of {ms.length} minerals</div>
+        <div className="row between gap-s wrap" style={{ marginBottom: 6 }}>
+          <div className="label" style={{ margin: 0 }}>{FAMILIES[hall].name} Hall · {ms.filter((m) => s.minerals[m.id]).length} of {ms.length} minerals</div>
+          <SortSelect value={order} onChange={setOrder} options={[["cat", "Catalogue order"], ["most", "Most found"], ["next", "Closest to next tier"], ["name", "Name"]]} />
+        </div>
         <div className="mi-rows">
           {ms.map((m) => {
             const found = !!s.minerals[m.id];

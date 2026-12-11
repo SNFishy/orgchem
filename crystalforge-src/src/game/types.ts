@@ -198,8 +198,40 @@ export interface Extras {
   mf: Record<number, number[]>;
   /** seed id -> forms harvested, each coded (mutation+1)×8 + variant (mutation −1 = none) */
   sf: Record<number, number[]>;
+  /** crystal id -> total ever found per variant (8), mutated ones included */
+  fc: Record<number, number[]>;
+  /** crystal id -> mutated form code (mutation×8 + variant) -> times found */
+  mfc: Record<number, Record<number, number>>;
+  /** seed id -> form code ((mutation+1)×8 + variant) -> times harvested */
+  sfc: Record<number, Record<number, number>>;
   /** last seen mastery tier of each hall, for tier-up notices */
   mastery: number[];
+  /** potions being drunk: kind -> strength (0 Minor, 1 Strong, 2 Grand) and forges left */
+  potions: Record<string, { lvl: number; left: number }>;
+  /** potions brewed and drunk, all time */
+  brewed: number;
+  drunk: number;
+  /** crystal id -> bitmask of variants locked against melting, fusing, brewing, trading and so on */
+  locked: Record<number, number>;
+  /** locked mutated specimens, by specKey() */
+  lockedSpecs: Record<string, 1>;
+  /** saved searches: where they live, a name, and the list's settings */
+  views: { id: number; where: string; name: string; state: Record<string, unknown> }[];
+  /** per potion kind: forges, crystals, boosted outcomes seen, outcomes expected without the potion */
+  potionLog: Record<string, [number, number, number, number]>;
+  /** pinned collection goals: a mineral, shape or colour, aiming for the next mastery tier */
+  goals: { kind: "mineral" | "shape" | "colour"; id: number; tier: number; at: number }[];
+  goalsDone: number;
+  /** personal bests: key -> [value, when set] */
+  quests?: import("./quests").QuestState;
+  boss?: import("./quests").BossState;
+  /** boss wins per mine (shared across mines) */
+  bossWins?: Record<number, number>;
+  /** which period a running record was last cheered in */
+  recordRun?: Record<string, string>;
+  records: Record<string, [number, number]>;
+  /** records beaten: time, key, new value, old value */
+  recordLog: [number, string, number, number][];
 }
 
 export interface SaveData {
@@ -275,4 +307,10 @@ export interface SaveData {
   };
   tutorial: number;
   x: Extras;
+  /** the mine this save is playing in (0 = Greystone) */
+  world?: number;
+  /** mines that have been unlocked */
+  opened?: number[];
+  /** the per-mine progress of every mine that is not the current one */
+  worlds?: Record<number, Partial<SaveData>>;
 }

@@ -1,9 +1,12 @@
 // Saving: IndexedDB (localStorage fallback), checksums, migrations, rolling backups, export/import,
 // and a guard so two open tabs can't overwrite each other.
 import { hash32 } from "../gen/rng";
+import { WORLD } from "../gen/catalog";
+import { WORLD_KEY } from "../gen/worlds";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, newAgg, store, startSession, tickPlay, ensureCommissions, checkAchievements, catchUp, HALL_SIZE } from "./store";
-import { migrateExtras } from "./extras";
+import { ensureBoss, ensureQuests } from "./quests";
+import { backfillFound, migrateExtras } from "./extras";
 
 const DB_NAME = "crystalforge";
 const STORE = "kv";
@@ -170,6 +173,7 @@ export function migrate(raw: unknown): SaveData {
   const g = out.gallery ?? [];
   while (g.length < out.halls * HALL_SIZE) g.push(null);
   out.gallery = g;
+  backfillFound(out);
   return out;
 }
 
@@ -287,6 +291,13 @@ export async function loadSlot(slot: number, newSession = true): Promise<{ resto
   }
   if (!s) s = newSave(slot);
   s.slot = slot;
+  // each mine has its own catalogue, built when the page loads, so a save from another mine reloads the page
+  if ((s.world ?? 0) !== WORLD) {
+    await kvSet("active", slot);
+    try { localStorage.setItem(WORLD_KEY, String(s.world ?? 0)); } catch { /* ignore */ }
+    location.reload();
+    return new Promise(() => {});
+  }
   store.save = s;
   await kvSet("active", slot);
   if (newSession) {
@@ -297,6 +308,8 @@ export async function loadSlot(slot: number, newSession = true): Promise<{ resto
   }
   if (newSession) store.away = catchUp(Date.now());
   ensureCommissions(s);
+  ensureQuests(s);
+  ensureBoss(s);
   checkAchievements();
   store.loaded = true;
   store.dirty = true;
@@ -396,6 +409,16 @@ export function parseImport(text: string): ImportPreview {
   const data = migrate(JSON.parse(json));
   return { data, codex: codexOf(data), minerals: mineralsOf(data), playMs: data.playMs, name: data.name };
 }
+
+/** Replace the active slot with another save (kept as a backup first). */
+export async function applySave(s: SaveData, reason: string) {
+  await pushBackup(store.save, reason);
+  s.slot = store.save.slot;
+  store.save = s;
+  await saveNow();
+  await loadSlot(s.slot, false);
+}
+export const codexCount = codexOf;
 
 export async function applyImport(p: ImportPreview) {
   await pushBackup(store.save, "Before import");

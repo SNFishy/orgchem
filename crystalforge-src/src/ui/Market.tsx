@@ -1,3 +1,5 @@
+import { useHist } from "../App";
+import { PageHead } from "./PageHead";
 import { useState } from "react";
 import { ITEM_BY_ID, GEODE_PRICE, GEODE_RANK, marketOffers, fmtK, rankOf } from "../game/defs";
 import { buyGeode, buyOffer, crackGeode, dayKey, store, useGame, type Loot } from "../game/store";
@@ -9,15 +11,10 @@ import { Shard, Icon, SeedGlyph } from "./icons";
 
 export function Market({ initial }: { initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<"shop" | "customers" | "trading">((initial as "shop") ?? "shop");
+  const [tab, setTab] = useHist<"shop" | "customers" | "trading">("market.tab", (initial as "shop") ?? "shop");
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Market</h1>
-          <p>Buy geodes and supplies, serve customers, and trade spare copies for crystals you're missing.</p>
-        </div>
-      </div>
+      <PageHead icon="wealth" color="#ffc451" title="Market" sub={<>Buy geodes and supplies, serve customers, and trade spare copies for crystals you're missing.</>} />
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[{ id: "shop", label: "Shop" }, { id: "customers", label: `Customers${s.x.orders.length ? ` (${s.x.orders.length})` : ""}` }, { id: "trading", label: "Trading post" }]} />
       </div>
@@ -58,10 +55,10 @@ function Shop() {
                 <div className="grow"><b>{it.name}</b><div className="small muted">{it.blurb}</div></div>
               </div>
               <div className="row gap-s">
-                <button className="btn primary grow" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => buyCrack(g)}>{locked ? `Rank ${GEODE_RANK[g]}` : <>Buy and crack <span className="cost"><Shard size={11} /> {fmtK(GEODE_PRICE[g])}</span></>}</button>
-                <button className="btn" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => { const e = buyGeode(g); if (!e) { sfx.coin(); store.toast({ kind: "good", title: `Bought a ${it.name}`, body: "It's in your Vault" }); } }} title="Keep it for later">Keep</button>
+                <button className="btn primary grow" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => buyCrack(g)}>{locked ? `Rank ${GEODE_RANK[g]}` : <>Crack now <span className="cost"><Shard size={11} /> {fmtK(GEODE_PRICE[g])}</span></>}</button>
+                <button className="btn" disabled={locked || s.shards < GEODE_PRICE[g]} onClick={() => { const e = buyGeode(g); if (!e) { sfx.coin(); store.toast({ kind: "good", title: `Bought a ${it.name}`, body: "It's in your Inventory" }); } }} title="Keep it for later">Keep</button>
               </div>
-              {(s.items[g] ?? 0) > 0 && <div className="small muted">You have {s.items[g]} in your Vault.</div>}
+              {(s.items[g] ?? 0) > 0 && <div className="small muted">You have {s.items[g]} in your Inventory.</div>}
             </div>
           );
         })}

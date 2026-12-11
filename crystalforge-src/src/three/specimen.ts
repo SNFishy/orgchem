@@ -17,7 +17,7 @@ export function geometryFor(id: number, salt: number, cut = -1): CrystalGeo {
     return g;
   }
   const d = crystal(id);
-  g = cut >= 0 ? buildGem(CUTS[cut]) : buildCrystal(d.habit.kind, d.mineral.system, hash32(id, salt));
+  g = cut >= 0 ? buildGem(CUTS[cut]) : buildCrystal(d.habit.kind, d.mineral.system, hash32(id, salt), d.habit.warp);
   geoCache.set(key, g);
   if (geoCache.size > 80) {
     const first = geoCache.keys().next().value as string;

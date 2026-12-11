@@ -1,7 +1,7 @@
 // Game definitions: upgrades, items, ranks and titles, daily rewards, collection sets, achievements,
 // commission templates and the daily market.
 import {
-  CODEX_SIZE, COLOURS, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, decode, mineralsOf, tintOf,
+  CODEX_SIZE, COLOURS, WORLD, crystal, homeSlot, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, decode, mineralsOf, tintOf,
 } from "../gen/catalog";
 import { Rng, hash32 } from "../gen/rng";
 import { SEEDS } from "./extras-data";
@@ -58,7 +58,7 @@ export const layerOres = (layer: number) => ORES.filter((o) => o.layer === layer
 export const layerTraces = (layer: number) => TRACES.filter((t) => t.layer === layer && t.id > 0);
 
 // ---------- items ----------
-export type ItemKind = "geode" | "boost" | "tool" | "trace";
+export type ItemKind = "geode" | "boost" | "tool" | "trace" | "potion";
 export interface Item {
   id: string;
   name: string;
@@ -81,6 +81,50 @@ export const ITEMS: Item[] = [
   { id: "t_radar", name: "Crystal Radar", icon: "radar", kind: "tool", color: "#7affc8", blurb: "Scans your Codex and shows the missing crystals you're most likely to grow, with the recipe and heat." },
   { id: "t_star", name: "Starshine", icon: "sparkle", kind: "tool", color: "#fff2b0", blurb: "Makes one copy of any crystal Shiny." },
 ];
+
+// ---------- potions ----------
+export type PotionKind = "silver" | "gold" | "rainbow" | "shiny" | "mutation" | "luck" | "shape" | "colour";
+export interface PotionDef {
+  kind: PotionKind;
+  name: string;
+  color: string;
+  /** what it boosts, for the label */
+  what: string;
+  /** what brewing it uses */
+  needs: string;
+  /** copies (or specimens) needed for Minor, Strong, Grand */
+  count: [number, number, number];
+  /** shard cost factor */
+  cost: number;
+}
+export const POTIONS: PotionDef[] = [
+  { kind: "silver", name: "Silver Draught", color: "#cfd8e6", what: "Silver odds", needs: "Silver copies", count: [3, 8, 20], cost: 1 },
+  { kind: "gold", name: "Gold Draught", color: "#ffc451", what: "Gold odds", needs: "Gold copies", count: [2, 5, 12], cost: 1.5 },
+  { kind: "rainbow", name: "Prism Draught", color: "#ff7ad9", what: "Rainbow odds", needs: "Rainbow copies", count: [1, 3, 6], cost: 2.5 },
+  { kind: "shiny", name: "Glimmer Tonic", color: "#fff2b0", what: "Shiny odds", needs: "Shiny copies", count: [1, 3, 6], cost: 2.5 },
+  { kind: "mutation", name: "Wild Elixir", color: "#7affc8", what: "Mutation odds", needs: "mutated specimens", count: [1, 3, 8], cost: 2 },
+  { kind: "luck", name: "Fortune Brew", color: "#6fd39c", what: "Silver, Gold and Rainbow odds", needs: "Rare-or-better copies", count: [10, 30, 80], cost: 2 },
+  { kind: "shape", name: "Shaper's Oil", color: "#a7d8ff", what: "rare-shape odds", needs: "copies in rare shapes", count: [8, 20, 50], cost: 1 },
+  { kind: "colour", name: "Dyer's Tincture", color: "#ff9ad0", what: "rare-colour and tone odds", needs: "copies in rare colours", count: [8, 20, 50], cost: 1 },
+];
+export const POTION_BY_KIND = Object.fromEntries(POTIONS.map((p) => [p.kind, p])) as Record<PotionKind, PotionDef>;
+/** Minor, Strong, Grand. `mult` multiplies the odds; `k` is the rare-shape/colour heat factor; `forges` is how long it lasts. */
+export const STRENGTHS = [
+  { name: "Minor", mult: 1.5, k: 1.15, forges: 15, shards: 600 },
+  { name: "Strong", mult: 2, k: 1.3, forges: 25, shards: 4000 },
+  { name: "Grand", mult: 3, k: 1.5, forges: 40, shards: 20000 },
+];
+export const potionId = (kind: PotionKind, lvl: number) => `p_${kind}_${lvl}`;
+export const parsePotion = (id: string): { kind: PotionKind; lvl: number } | null => {
+  const m = /^p_([a-z]+)_([012])$/.exec(id);
+  return m && POTION_BY_KIND[m[1] as PotionKind] ? { kind: m[1] as PotionKind, lvl: +m[2] } : null;
+};
+for (const p of POTIONS) {
+  STRENGTHS.forEach((st, lvl) => {
+    const eff = p.kind === "shape" || p.kind === "colour" ? `much better ${p.what}` : `${p.what} ×${st.mult}`;
+    ITEMS.push({ id: potionId(p.kind, lvl), name: `${st.name} ${p.name}`, icon: lvl === 0 ? "potion" : `potion-${lvl + 1}`, kind: "potion", color: p.color, forges: st.forges, blurb: `Drink for ${eff} for ${st.forges} forges.` });
+  });
+}
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<string, Item>;
 export const GEODE_PRICE: Record<string, number> = { g_rough: 400, g_fine: 2500, g_royal: 15000 };
 export const GEODE_RANK: Record<string, number> = { g_rough: 1, g_fine: 5, g_royal: 10 };
@@ -104,6 +148,7 @@ export function rankReward(rank: number): { shards: number; items: Record<string
   if (rank % 3 === 0) items.b_lucky = 1;
   if (rank % 4 === 0) items.t_mould = 1;
   if (rank % 7 === 0) items.t_star = 1;
+  if (rank % 6 === 0) items[potionId(POTIONS[(rank / 6) % POTIONS.length].kind, rank >= 60 ? 2 : rank >= 24 ? 1 : 0)] = 1;
   return { shards: Math.round(60 * Math.pow(rank, 1.5)), items };
 }
 export interface Title {
@@ -162,10 +207,11 @@ export interface SetDef {
   test?: (own: Record<number, number>) => number; // returns progress
   reward: { shards: number; items?: Record<string, number> };
 }
-const H = (kind: string) => HABITS.find((h) => h.kind === kind)!.id;
-/** A base colour (0..39) by name. */
-const Tn = (name: string) => COLOURS.find((t) => t.name === name)!.id;
-const M = (name: string) => MINERALS.find((m) => m.name === name)!.id;
+// Curated sets name mine-0 slots; every other mine has a twin in the same slot.
+const H = (kind: string) => homeSlot.habit(kind);
+/** A base colour (0..39) by its mine-0 name. */
+const Tn = (name: string) => homeSlot.colour(name);
+const M = (name: string) => homeSlot.mineral(name);
 const cid = (m: string, h: string, t: string) => crystalId(M(m), H(h), tintOf(Tn(t), 0));
 
 /** What the collection holds, indexed once per change so set checks never scan all 2,000,000 crystals. */
@@ -197,6 +243,11 @@ function ownIndex(own: Record<number, number>): OwnIndex {
 const sz = (m: Map<number, Set<number>>, k: number) => m.get(k)?.size ?? 0;
 
 const tierShards = (k: number) => Math.round(150 * Math.pow(k, 1.4));
+const WORLD_SET_NAMES = [
+  ["The Frozen Four", "Winter Calendar", "Aurora Lights", "Ice Cubes", "Comet-born", "Cold Steel", "Seven Frosts", "Ice Regalia", "Under the Ice", "The Aurora Family"],
+  ["The Fire Four", "Volcano Calendar", "Lava Light", "Cinder Cubes", "Phoenix-born", "Molten Metal", "Seven Flames", "Fire Regalia", "Under the Magma", "The Ember Family"],
+  ["The Pearl Four", "Tide Calendar", "Deep Glow", "Coral Cubes", "Leviathan-born", "Sunken Metal", "Seven Seas", "Sea Regalia", "Under the Trench", "The Reef Family"],
+];
 export const SETS: SetDef[] = [
   ...MINERALS.map<SetDef>((m) => ({
     id: `shape.${m.id}`, name: `${m.name}: every shape`, group: "Mineral shapes", need: HABITS.length,
@@ -252,13 +303,23 @@ export const SETS: SetDef[] = [
     ["crowns", "Royal Regalia", "Crowns and sceptres of Corundum, Beryl and Diamond.", ["Corundum", "Beryl", "Diamond"].flatMap((m) => [H("crown"), H("sceptre")].map((h) => ({ m: M(m), h }))).map((x) => x.m * 1000 + x.h), 10, "mineral-habit-any"],
     ["deepfour", "Under Pressure", "Four deep-press sisters: Malachite, Azurite, Tanzanite and Native Gold.", ["Malachite", "Azurite", "Tanzanite", "Native Gold"].map(M), 8, "minerals"],
     ["beryls", "The Beryl Family", "Beryl, Aquamarine, Morganite, Heliodor and Goshenite.", ["Beryl", "Aquamarine", "Morganite", "Heliodor", "Goshenite"].map(M), 9, "minerals"],
-  ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode]) => ({
-    id: `c.${id}`, name, group: "Showpieces", blurb, need: ids.length,
+  ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode], i) => ({
+    id: `c.${id}`, name: WORLD ? WORLD_SET_NAMES[WORLD - 1][i] : name, group: "Showpieces", blurb: WORLD ? worldSetBlurb(ids, mode) : blurb, need: ids.length,
     ids: mode ? undefined : ids,
     test: mode ? curatedTest(ids, mode) : undefined,
     reward: { shards: tierShards(k), items: (k >= 9 ? { g_royal: 1 } : { g_fine: 1 }) as Record<string, number> },
   })),
 ];
+function worldSetBlurb(ids: number[], mode?: string): string {
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  if (!mode) return `Collect ${list(uniq(ids.map((id) => crystal(id).name)).slice(0, 4))}${ids.length > 4 ? " and more" : ""}.`;
+  if (mode === "tints") return `One of each ${TRACES[7].name} colour, in any minerals.`;
+  if (mode === "minerals") return `${list(uniq(ids.map((m) => MINERALS[m].name)))}, in any form.`;
+  if (mode === "rainbow") return `${list(ids.map((c) => COLOURS[c].name))} in a single mineral.`;
+  if (mode === "mineral-habit-any") return `${list(uniq(ids.map((x) => `${MINERALS[Math.floor(x / 1000)].name} ${HABITS[x % 1000].name}`)).slice(0, 4))}${ids.length > 4 ? " and more" : ""}.`;
+  return "";
+}
 function curatedTest(ids: number[], mode: string): (own: Record<number, number>) => number {
   if (mode === "tints") return (own) => ids.filter((c) => sz(ownIndex(own).cm, c) > 0).length;
   if (mode === "minerals") return (own) => ids.filter((m) => ownIndex(own).mineral.has(m)).length;
@@ -327,6 +388,11 @@ export function marketOffers(day: string, layers: number, seed: number): Offer[]
     const sd = r.pick(seeds);
     out.push({ label: sd.name, icon: "seed", color: sd.color, price: 500 * (sd.tier + 1) * (sd.tier + 1), give: { seed: sd.id }, blurb: sd.blurb });
   }
+  for (const lvl of [0, 1]) {
+    const pk = r.pick(POTIONS);
+    const pid = potionId(pk.kind, lvl);
+    out.push({ label: ITEM_BY_ID[pid].name, icon: ITEM_BY_ID[pid].icon, color: pk.color, price: Math.round([2500, 14000][lvl] * pk.cost), give: { items: { [pid]: 1 } }, blurb: ITEM_BY_ID[pid].blurb });
+  }
   const boost = r.pick(["b_lucky", "b_heat", "b_twin", "b_drill"]);
   out.push({ label: ITEM_BY_ID[boost].name, icon: ITEM_BY_ID[boost].icon, color: ITEM_BY_ID[boost].color, price: 1200, give: { items: { [boost]: 1 } }, blurb: ITEM_BY_ID[boost].blurb });
   return out;
@@ -336,12 +402,20 @@ export function marketOffers(day: string, layers: number, seed: number): Offer[]
 export interface Luck {
   variant: number; // multiplier on silver/gold/rainbow odds
   shiny: number;
-  gold?: number; // extra multiplier on Gold only (weekly event)
+  gold?: number; // extra multiplier on Gold only (weekly event, Gold Draught)
+  silver?: number; // extra multiplier on Silver only (Silver Draught)
+  rainbow?: number; // extra multiplier on Rainbow only (Prism Draught)
+}
+/** Chance of Silver, Gold and Rainbow for one crystal. */
+export function variantOdds(L: Luck): [number, number, number] {
+  const o: [number, number, number] = [L.variant * (L.silver ?? 1) / VARIANTS[1].odds, L.variant * (L.gold ?? 1) / VARIANTS[2].odds, L.variant * (L.rainbow ?? 1) / VARIANTS[3].odds];
+  const tot = o[0] + o[1] + o[2];
+  return tot > 0.95 ? (o.map((x) => (x * 0.95) / tot) as [number, number, number]) : o;
 }
 export function rollVariant(r: Rng, L: Luck): number {
   let m = 0;
   const x = r.next();
-  const pr = L.variant / VARIANTS[3].odds, pg = (L.variant * (L.gold ?? 1)) / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
+  const [ps, pg, pr] = variantOdds(L);
   if (x < pr) m = 3;
   else if (x < pr + pg) m = 2;
   else if (x < pr + pg + ps) m = 1;

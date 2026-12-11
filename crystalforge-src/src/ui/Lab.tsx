@@ -1,43 +1,41 @@
 // The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
+import { PageHead } from "./PageHead";
 import { useMemo, useState } from "react";
-import { TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
+import { LAYERS, TIERS, TRACES, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
   FORMS_PER, buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
 import { store, useGame } from "../game/store";
-import type { MutSpec } from "../game/types";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
 import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard } from "./icons";
 import { FormsMap } from "./Collection";
+import { Brewery } from "./Potions";
 
-type Tab = "chamber" | "seeds" | "cutting" | "alchemy";
+type Tab = "chamber" | "seeds" | "potions" | "cutting" | "alchemy";
 
 export function Lab({ initial }: { initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "chamber");
+  const [tab, setTab] = useHist<Tab>("lab.tab", (initial as Tab) ?? "chamber");
   const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Lab</h1>
-          <p>Grow crystals from seeds, cut them into gems, and dissolve spares into rare essences.</p>
-        </div>
-      </div>
+      <PageHead icon="alchemy" color="#6fe0c8" title="Lab" sub={<>Grow crystals from seeds, brew potions, cut gems, and dissolve spares into rare essences.</>} />
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[
           { id: "chamber", label: "Growth chamber" }, { id: "seeds", label: `Seeds${seedN ? ` (${seedN})` : ""}` },
+          { id: "potions", label: "Potions" },
           { id: "cutting", label: `Cutting${s.x.gems.length ? ` (${s.x.gems.length})` : ""}` }, { id: "alchemy", label: "Alchemy" },
         ]} />
       </div>
       {tab === "chamber" && <Chambers />}
       {tab === "seeds" && <SeedBook />}
+      {tab === "potions" && <Brewery />}
       {tab === "cutting" && <Cutting />}
       {tab === "alchemy" && <Alchemy />}
     </div>
@@ -154,7 +152,7 @@ function SeedBook() {
   const [kind, setKind] = useState<"all" | "family" | "trace" | "habit" | "fusion" | "special">("all");
   const list = SEEDS.filter((x) => kind === "all" || x.kind === kind);
   const found = SEEDS.filter((x) => s.x.seedFirst[x.id]).length;
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useHist<number | null>("lab.seed", null);
   const forms = Object.values(s.x.sf).reduce((n, a) => n + a.length, 0);
   return (
     <>
@@ -171,7 +169,7 @@ function SeedBook() {
               <div className="row gap-s"><SeedIcon seed={x.id} /><div className="grow"><b>{x.name}</b><div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span></div></div>{have > 0 && <span className="pill">×{have}</span>}</div>
               <div className="small muted">{x.blurb}</div>
               <div className="seed-forms"><Bar value={s.x.sf[x.id]?.length ?? 0} max={FORMS_PER} /><span className="small faint">{s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</span></div>
-              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? "Drops once Starfall Crater is open." : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
+              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? `Drops once ${LAYERS[5].name} is open.` : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
             </button>
           );
         })}
@@ -200,13 +198,13 @@ function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
         <div><b>{dur(x.grow * 60_000)}</b><span>grow time</span></div>
       </div>
       <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
+        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
       </div>
       {hs.length > 0 && (
         <>
           <div className="label" style={{ marginTop: 12 }}>Recent harvests</div>
           <div className="thumb-row">
-            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => { onClose(); ui.inspect(h[2], h[3]); }} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
+            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => ui.inspect(h[2], h[3])} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
           </div>
         </>
       )}
@@ -215,39 +213,8 @@ function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
 }
 
 // ---------- cutting ----------
-type Pick = { id: number; v: number; spec?: MutSpec };
-export function CopyPicker({ title, onClose, onPick, filter, mutated = true, exclude = [] }: { title: string; onClose: () => void; onPick: (p: Pick) => void; filter?: (id: number, v: number) => boolean; mutated?: boolean; exclude?: number[] }) {
-  const s = useGame();
-  const [q, setQ] = useState("");
-  const rows = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    const out: (Pick & { n: number })[] = [];
-    if (mutated) for (const sp of [...s.x.mutSpecs].reverse()) if (!exclude.includes(sp[1]) && (!ql || crystal(sp[1]).name.toLowerCase().includes(ql) || MUTATIONS[sp[3]].name.toLowerCase().includes(ql))) out.push({ id: sp[1], v: sp[2], spec: sp, n: 1 });
-    for (const k in s.inv) {
-      const id = +k;
-      if (exclude.includes(id)) continue;
-      if (ql && !crystal(id).name.toLowerCase().includes(ql)) continue;
-      s.inv[k].forEach((n, v) => { if (n > 0 && (!filter || filter(id, v))) out.push({ id, v, n }); });
-    }
-    out.sort((a, b) => (b.spec ? 1 : 0) - (a.spec ? 1 : 0) || crystal(b.id).points - crystal(a.id).points || (b.v & 3) - (a.v & 3));
-    return out.slice(0, 120);
-  }, [q, store.rev]);
-  return (
-    <Modal onClose={onClose} title={title} wide>
-      <input className="input" placeholder="Search crystals or mutations" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
-      <div className="pick-grid" style={{ marginTop: 12 }}>
-        {rows.map((r, i) => (
-          <button key={i} className="pick" onClick={() => onPick(r)}>
-            <Thumb id={r.id} variant={r.v} mut={r.spec ? r.spec[3] : -1} salt={r.spec ? r.spec[6] : s.best[r.id]?.[2] ?? 1} size={72} />
-            <span className="small">{crystal(r.id).name}</span>
-            <span className="small muted">{r.spec ? MUTATIONS[r.spec[3]].name : `${VARIANTS[r.v].name} ×${r.n}`}</span>
-          </button>
-        ))}
-        {!rows.length && <Empty title="Nothing here" body="Grow some crystals first." />}
-      </div>
-    </Modal>
-  );
-}
+import { CopyPicker, type Pick } from "./CopyPicker";
+export { CopyPicker };
 
 function Cutting() {
   const s = useGame();

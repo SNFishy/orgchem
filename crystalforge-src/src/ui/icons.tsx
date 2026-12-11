@@ -22,6 +22,7 @@ const GLYPHS: Record<string, ReactNode> = {
   "arrow-right": S("M5 12h14M13 6l6 6-6 6", 2),
   "chev-left": S("M15 5l-7 7 7 7", 2),
   "chev-right": S("M9 5l7 7-7 7", 2),
+  "chev-down": S("M5 9l7 7 7-7", 2),
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2" />{S("M8 10.5V8a4 4 0 0 1 8 0v2.5", 2)}</>,
   camera: <>{P("M4 8h3l1.6-2.4h6.8L17 8h3v11H4Z")}<circle cx="12" cy="13.2" r="3.3" fill="var(--bg, #0b0d12)" /></>,
   seed: P("M12 3c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 2-7 6-10Z"),
@@ -75,6 +76,10 @@ const GLYPHS: Record<string, ReactNode> = {
   expedition: <>{P("M3 20 10 7l3 5 2-3 6 11Z")}<circle cx="17" cy="5" r="2" /></>,
   customer: <><circle cx="12" cy="8" r="4" />{P("M4 21a8 8 0 0 1 16 0Z")}</>,
   token: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />{P("M12 6 17 12 12 18 7 12Z")}</>,
+  // potion bottles: the fill level shows the strength (Minor, Strong, Grand)
+  potion: <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M6.4 17.2a6 6 0 0 0 11.2 0Z")}</>,
+  "potion-2": <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M5.5 14.4a6.2 6.2 0 0 0 13 0Z")}</>,
+  "potion-3": <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M6.2 11.6a6.3 6.3 0 1 0 11.6 0Z")}</>,
   alchemy: <>{S("M8 3h8M9.5 3v5L4 19a1.5 1.5 0 0 0 1.4 2h13.2a1.5 1.5 0 0 0 1.4-2L14.5 8V3", 1.8)}<circle cx="10" cy="16" r="1.6" /><circle cx="14" cy="14" r="1.2" /></>,
   gem: <>{P("M6 3h12l4 6-10 12L2 9Z")}{S("M2 9h20M8 3l4 18M16 3l-4 18", 0.9)}</>,
   calendar: <>{P("M3 6h18v15H3Z")}<rect x="3" y="6" width="18" height="4" fill="currentColor" />{S("M8 3v5M16 3v5", 2)}</>,
@@ -146,11 +151,36 @@ const HABIT_SHAPES: Record<HabitKind, ReactNode> = {
   dendrite: <>{S("M12 22V3M12 8l-5-4M12 8l5-4M12 13l-6-4M12 13l6-4M12 18l-7-4M12 18l7-4", 1.6)}</>,
   halo: <>{ngon(12, 12, 8, 10).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.9" />)}</>,
 };
-export function HabitIcon({ habit, size = 18, color }: { habit: number; size?: number; color?: string }) {
+/** A habit's outline, with the newer mines' bends and repeats drawn as SVG transforms. */
+export function habitShape(habit: number): ReactNode {
   const h = HABITS[habit];
+  const base = HABIT_SHAPES[h.kind];
+  const w = h.warp;
+  if (!w) return base;
+  const [sx, sy] = w.sc ?? [1, 1, 1];
+  const lean = (w.sh ?? 0) * 40 + (w.bd ?? 0) * 30;
+  const turn = (w.tw ?? 0) * 8;
+  const body = (
+    <g transform={`translate(12 12) rotate(${turn}) skewX(${-lean}) scale(${Math.min(1.25, sx)} ${Math.min(1.25, sy)}) translate(-12 -12)`}>{base}</g>
+  );
+  if (!w.arr) return body;
+  const n = w.n ?? ({ ring: 6, spiral: 5, stack: 3, mirror: 2, pair: 2, cross: 2 } as const)[w.arr];
+  const copies: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * 360;
+    if (w.arr === "ring") copies.push(`rotate(${a} 12 12) translate(12 5.5) scale(.38) translate(-12 -12)`);
+    else if (w.arr === "spiral") copies.push(`rotate(${a * 1.3} 12 12) translate(12 ${5.5 + k * 0.8}) scale(${0.4 - k * 0.03}) translate(-12 -12)`);
+    else if (w.arr === "stack") copies.push(`translate(12 ${18 - k * 6.5}) scale(${0.5 * Math.pow(0.8, k)}) translate(-12 -12)`);
+    else if (w.arr === "mirror") copies.push(k ? "translate(12 18) scale(.5 -.5) translate(-12 -12)" : "translate(12 6) scale(.5) translate(-12 -12)");
+    else if (w.arr === "pair") copies.push(`translate(${k ? 15 : 9} 12) rotate(${k ? 20 : -20}) scale(.72) translate(-12 -12)`);
+    else copies.push(`translate(12 12) rotate(${k ? 35 : -35}) scale(.85) translate(-12 -12)`);
+  }
+  return <>{copies.map((t, i) => <g key={i} transform={t}>{body}</g>)}</>;
+}
+export function HabitIcon({ habit, size = 18, color }: { habit: number; size?: number; color?: string }) {
   return (
     <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }} aria-hidden="true">
-      {HABIT_SHAPES[h.kind]}
+      {habitShape(habit)}
     </svg>
   );
 }
@@ -211,7 +241,7 @@ export function SeedGlyph({ seed, size = 28 }: { seed: number; size?: number }) 
     : sd.kind === "trace"
       ? <><circle cx="12" cy="13" r="7.5" fill={c} /><circle cx="12" cy="13" r="3" fill="rgba(255,255,255,.55)" /></>
       : sd.kind === "habit"
-        ? <><rect x="4" y="4" width="16" height="16" rx="5" fill={c} opacity=".9" /><g transform="translate(6.5 6.5) scale(.46)" fill="#0b0d12">{HABIT_SHAPES[HABITS[sd.habit ?? 0].kind]}</g></>
+        ? <><rect x="4" y="4" width="16" height="16" rx="5" fill={c} opacity=".9" /><g transform="translate(6.5 6.5) scale(.46)" fill="#0b0d12">{habitShape(sd.habit ?? 0)}</g></>
         : sd.kind === "special"
           ? <><path d="M12 2c5 4 7 8 7 12a7 7 0 0 1-14 0c0-4 2-8 7-12Z" fill={c} /><path d="M12 8.5l1.3 3 3.2.4-2.4 2.1.7 3.1L12 15.5l-2.8 1.6.7-3.1-2.4-2.1 3.2-.4Z" fill="rgba(11,13,18,.65)" /></>
           : <><path d="M12 3c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 2-7 6-10Z" fill={c} /><g transform="translate(8 9) scale(.34)" fill="rgba(11,13,18,.6)">{FAMILY_SHAPES[sd.family ?? 0]}</g></>;

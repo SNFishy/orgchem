@@ -1,6 +1,8 @@
 // Static data for the newer systems: seeds, mutations, gem cuts, the museum, expeditions, boulders,
 // seasons, weekly events, customers, cosmetics, pets, prestige, the mineral notebook and challenges.
-import { FAMILIES, HABITS, MINERALS, TINTS, TRACES, type Mineral } from "../gen/catalog";
+import { FAMILIES, HABITS, LAYERS, MINERALS, ORES, STARSTONE, TINTS, TRACES, WORLD, type Mineral } from "../gen/catalog";
+import { worldData } from "../gen/worlds";
+const WD = worldData();
 import { hash32 } from "../gen/rng";
 
 // ---------- mutations ----------
@@ -73,7 +75,7 @@ const MUT_LIST = [
   M("harvest", "Harvest", "zoned", "#e8903a", 2, "Banded in autumn colours. Only grows in autumn.", "season:autumn"),
   M("bouldersoul", "Boulder-soul", "phantom", "#c9a06a", 3, "Found at the heart of a giant boulder.", "boulder"),
 ];
-export const MUTATIONS: Mutation[] = MUT_LIST.map((m, id) => ({ id, ...m }));
+export const MUTATIONS: Mutation[] = MUT_LIST.map((m, id) => (WD ? { id, ...m, name: WD.muts[id][0], color: WD.muts[id][1], blurb: WD.muts[id][2] } : { id, ...m }));
 export const MUT_COUNT = MUTATIONS.length; // 50
 /** Relative weight of each mutation tier when a crystal mutates. */
 export const MUT_TIER_W = [60, 28, 12, 4.5, 1.4, 0.35];
@@ -109,7 +111,7 @@ export const SEEDS: Seed[] = [
   ...FAMILIES.filter((f) => f.id !== 10).map((f, i) => ({ ...seedBase, key: `fam${f.id}`, name: `${f.short} Seed`, kind: "family" as SeedKind, color: f.color, grow: 20 + i * 6, tier: i < 5 ? 0 : 1, family: f.id, blurb: `Grows a crystal of a random ${f.name.toLowerCase()} mineral.` })),
   ...TRACES.map((t, i) => ({ ...seedBase, key: `tr${t.id}`, name: `${t.name} Seed`, kind: "trace" as SeedKind, color: t.color, grow: 30 + i * 10, tier: Math.min(3, Math.floor(i / 2)), trace: t.id, blurb: `Grows any mineral you know, always in a ${t.name.toLowerCase()} colour.` })),
   ...HABITS.slice(0, 20).map((h) => ({ ...seedBase, key: `hb${h.id}`, name: `${h.name} Seed`, kind: "habit" as SeedKind, color: "#a7d8ff", grow: 25 + h.rar * 40 + (h.id % 5) * 8, tier: h.rar, habit: h.id, blurb: `Grows any mineral you know, always as a ${h.name.toLowerCase()}.` })),
-  ...FUSIONS.map((m, i) => ({ ...seedBase, key: `fu${i}`, name: `${m.name} Seed`, kind: "fusion" as SeedKind, color: "#c9a8ff", grow: 360 + i * 60, tier: 4, mineral: m.id, mutBoost: 6, blurb: `A fragment of Starstone. Grows ${m.name}, one of the fusion minerals.` })),
+  ...FUSIONS.map((m, i) => ({ ...seedBase, key: `fu${i}`, name: `${m.name} Seed`, kind: "fusion" as SeedKind, color: "#c9a8ff", grow: 360 + i * 60, tier: 4, mineral: m.id, mutBoost: 6, blurb: `A fragment of ${ORES[STARSTONE].name}. Grows ${m.name}, one of the fusion minerals.` })),
   { ...seedBase, key: "mutagen", name: "Mutagen Seed", kind: "special" as SeedKind, color: "#7affc8", grow: 120, tier: 3, mutBoost: 25, blurb: "A strange, twitching seed. Whatever grows from it is very likely to mutate." },
   { ...seedBase, key: "giant", name: "Titan Seed", kind: "special" as SeedKind, color: "#ffc451", grow: 240, tier: 3, sizeBoost: 3, blurb: "Grows one enormous crystal." },
   { ...seedBase, key: "clear", name: "Flawless Seed", kind: "special" as SeedKind, color: "#eceef3", grow: 180, tier: 3, clarityBoost: 30, blurb: "Grows slowly and perfectly clear." },
@@ -117,7 +119,10 @@ export const SEEDS: Seed[] = [
   { ...seedBase, key: "abyss", name: "Abyssal Seed", kind: "special" as SeedKind, color: "#3a5ae8", grow: 480, tier: 4, mutBoost: 12, variantBoost: 4, only: "expedition" as const, blurb: "Brought up from the deepest expedition sites. Better variant odds." },
   { ...seedBase, key: "ancient", name: "Ancient Seed", kind: "special" as SeedKind, color: "#c9a06a", grow: 600, tier: 4, mutBoost: 10, sizeBoost: 2, clarityBoost: 15, only: "expedition" as const, blurb: "Older than the mountains. Grows big, clear and strange." },
   { ...seedBase, key: "star", name: "Starseed", kind: "special" as SeedKind, color: "#b98cff", grow: 720, tier: 5, mutBoost: 20, variantBoost: 8, only: "expedition" as const, blurb: "Fell with the meteor. Rich in variants and mutations." },
-].map((s, id) => ({ ...s, id }));
+].map((s, id) => {
+  const w = WD && s.kind === "special" ? WD.seeds[s.key as keyof typeof WD.seeds] : null;
+  return w ? { ...s, id, name: w[0], blurb: w[1] } : { ...s, id };
+});
 export const SEED_COUNT = SEEDS.length; // 50
 export const SEED_BY_KEY = Object.fromEntries(SEEDS.map((s) => [s.key, s])) as Record<string, Seed>;
 export const CHAMBER_MAX = 4;
@@ -202,7 +207,7 @@ export const CREW_MAX = 3;
 export const crewCost = (n: number) => [0, 8000, 60000][n] ?? Infinity;
 
 // ---------- boulders ----------
-export const BOULDERS = [
+const HOME_BOULDERS = [
   { name: "Granite Boulder", color: "#8a8478" },
   { name: "Ironstone Boulder", color: "#a3483a" },
   { name: "Geode Boulder", color: "#4fa3a0" },
@@ -210,15 +215,19 @@ export const BOULDERS = [
   { name: "Magma Boulder", color: "#ff7a3d" },
   { name: "Meteor Boulder", color: "#c9a8ff" },
 ];
+const BOULDER_WORD = ["Boulder", "Ice Block", "Lava Bomb", "Reef Rock"][WORLD] ?? "Boulder";
+export const BOULDERS = WD ? LAYERS.map((l) => ({ name: `${l.name.split(" ")[0]} ${BOULDER_WORD}`, color: l.color })) : HOME_BOULDERS;
 export const boulderHp = (layer: number, beaten: number) => Math.round((1500 + layer * 2500) * Math.pow(1.08, Math.min(60, beaten)));
 
 // ---------- seasons and weekly events ----------
-export const SEASONS = [
+const HOME_SEASONS = [
   { key: "winter", name: "Winter", layer: 1, color: "#a7d8ff", blurb: "Frost creeps into the Iron Gallery: its drills run 50% faster, and Frostbitten crystals can form." },
   { key: "spring", name: "Spring", layer: 0, color: "#ff9ad0", blurb: "Meltwater floods the Surface Quarry: its drills run 50% faster, and Bloom crystals can form." },
   { key: "summer", name: "Summer", layer: 4, color: "#ffd23a", blurb: "The Magma Chamber is at its hottest: its drills run 50% faster, and Sunkissed crystals can form." },
   { key: "autumn", name: "Autumn", layer: 2, color: "#e8903a", blurb: "Echo Caverns ring with falling water: its drills run 50% faster, and Harvest crystals can form." },
 ];
+const SEASON_TEXT = ["The cold reaches the {L}", "Spring wakes the {L}", "Summer heat fills the {L}", "Autumn winds sweep the {L}"];
+export const SEASONS = WD ? HOME_SEASONS.map((x, i) => ({ ...x, blurb: `${SEASON_TEXT[i].replace("{L}", LAYERS[x.layer].name)}: its drills run 50% faster, and ${MUT_LIST.find((m) => m.only === "season:" + x.key) ? WD.muts[MUT_LIST.findIndex((m) => m.only === "season:" + x.key)][0] : "seasonal"} crystals can form.` })) : HOME_SEASONS;
 export const seasonOf = (t = Date.now()) => {
   const m = new Date(t).getMonth();
   return SEASONS[m === 11 || m <= 1 ? 0 : m <= 4 ? 1 : m <= 7 ? 2 : 3];
@@ -280,7 +289,7 @@ export interface Cosmetic {
   kind: "accent" | "pedestal" | "frame";
   name: string;
   color: string;
-  need: { ach?: number; codex?: number; prestige?: number; museum?: number; challenge?: number };
+  need: { ach?: number; codex?: number; prestige?: number; museum?: number /* museum mastery tier, 1 = Bronze */; challenge?: number };
 }
 export const COSMETICS: Cosmetic[] = [
   { id: "ac_violet", kind: "accent", name: "Amethyst", color: "#a99bff", need: {} },
@@ -288,13 +297,13 @@ export const COSMETICS: Cosmetic[] = [
   { id: "ac_rose", kind: "accent", name: "Rose quartz", color: "#f29ab8", need: { ach: 20 } },
   { id: "ac_amber", kind: "accent", name: "Amber", color: "#f2c55a", need: { ach: 35 } },
   { id: "ac_sky", kind: "accent", name: "Sky topaz", color: "#7ab8ff", need: { codex: 5000 } },
-  { id: "ac_lime", kind: "accent", name: "Peridot", color: "#a8e06a", need: { museum: 2000 } },
+  { id: "ac_lime", kind: "accent", name: "Peridot", color: "#a8e06a", need: { museum: 6 } },
   { id: "ac_ruby", kind: "accent", name: "Ruby", color: "#ff6b7a", need: { prestige: 1 } },
   { id: "ac_pearl", kind: "accent", name: "Pearl", color: "#e8e4dc", need: { challenge: 3 } },
   { id: "pd_basalt", kind: "pedestal", name: "Basalt", color: "#3a4150", need: {} },
   { id: "pd_marble", kind: "pedestal", name: "Marble", color: "#d8d4cc", need: { ach: 15 } },
   { id: "pd_obsidian", kind: "pedestal", name: "Obsidian", color: "#16141c", need: { ach: 30 } },
-  { id: "pd_brass", kind: "pedestal", name: "Brass", color: "#b08a4a", need: { museum: 500 } },
+  { id: "pd_brass", kind: "pedestal", name: "Brass", color: "#b08a4a", need: { museum: 3 } },
   { id: "pd_jade", kind: "pedestal", name: "Jade", color: "#3a8a6a", need: { codex: 10000 } },
   { id: "pd_glass", kind: "pedestal", name: "Glass", color: "#a8c8e8", need: { prestige: 2 } },
   { id: "fr_none", kind: "frame", name: "Plain", color: "#2a2f3c", need: {} },
@@ -321,11 +330,23 @@ const LUSTRE_DESC: Record<string, string> = {
   vitreous: "a glassy shine", adamantine: "a fierce, diamond-like brilliance", metallic: "the shine of polished metal", pearly: "a soft pearly sheen",
   resinous: "a warm, resin-like glow", waxy: "a soft, waxy finish", silky: "a silky, fibrous shimmer", opalescent: "a milky play of colour",
 };
-const ORIGINS = [
+const HOME_ORIGINS = [
   "in cooling granite, where slow-moving fluids leave it time to grow", "in hot springs, layer by patient layer", "in the walls of old volcanic vents",
   "where seawater dried away under a desert sun", "in pegmatite pockets beside ancient magma", "in cracks that opened as mountains rose",
   "deep underground under crushing pressure", "in the oxidised tops of metal ore bodies",
 ];
+const WORLD_ORIGINS = [
+  ["in meltwater that freezes again each night", "under the glacier, where ice grinds rock to flour", "in brine pockets that never quite freeze",
+    "inside frozen springs, layer by layer", "where comet ice struck the snow", "in permafrost that has not thawed for a million years",
+    "beneath crushing ice at the glacier's bed", "on cave walls lit by the aurora"],
+  ["in cooling lava, minutes after it stops moving", "on the walls of fumaroles breathing sulfur", "in gas bubbles trapped in obsidian",
+    "where lava meets the sea and shatters into glass", "in the roof of a lava tube as it drains", "deep in the magma heart, under fierce heat",
+    "in ash beds baked hard by the next eruption", "in the caldera where the phoenix rock fell"],
+  ["inside shells on the sea floor, layer by pearly layer", "around black smoker vents in water hot enough to melt lead", "in the cold mud of the trench floor",
+    "on coral that died and turned to stone", "in rock pools left by the tide", "in the dark twilight zone where nothing photosynthesises",
+    "in whale-fall bones resting on the abyss", "under pressure a thousand times the air above"],
+];
+const ORIGINS = WD ? WORLD_ORIGINS[WORLD - 1] : HOME_ORIGINS;
 const STORIES = [
   "Miners once carried a piece for luck on their first day underground.", "Victorian collectors paid fortunes for clean specimens.",
   "It was ground into pigment for medieval manuscripts.", "Sailors believed it calmed storms.", "Old jewellers used it to test the hardness of other stones.",
