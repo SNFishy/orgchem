@@ -1,0 +1,303 @@
+// The "Everything" stats page: every count the game keeps, in clean tappable tiles. Tapping a tile opens the full story.
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  CODEX_SIZE, COLOURS, FAMILIES, HABITS, HEATS, LAYERS, MINERALS, ORES, PER_MINERAL, TIERS, TIER_TOTALS, TINTS, TONES, TRACES, VARIANTS, crystal,
+} from "../gen/catalog";
+import { ITEMS, POTIONS, rankOf } from "../game/defs";
+import { MUTATIONS, SEEDS } from "../game/extras-data";
+import { derived, luckOf, useGame, variantProbs } from "../game/store";
+import type { SaveData } from "../game/types";
+import { useUI } from "../App";
+import { HBars } from "./charts";
+import { Modal, Thumb, dateStr, dateTime, dur, fmt, fmt1, odds, pct } from "./common";
+import { FamilyIcon, HabitIcon } from "./icons";
+
+const TIER_NAMES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
+
+interface Pop { title: ReactNode; body: () => ReactNode }
+type Open = (p: Pop) => void;
+
+/** One pass over the collection. */
+function useIndex(s: SaveData) {
+  const d = derived(s);
+  return useMemo(() => {
+    const famTier = FAMILIES.map(() => [0, 0, 0, 0, 0, 0]);
+    const famFound = FAMILIES.map(() => 0);
+    const hFound = HABITS.map(() => 0), tFound = TINTS.map(() => 0);
+    const held = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const k in s.own) {
+      const id = +k;
+      if (!s.own[id]) continue;
+      const c = crystal(id);
+      famTier[c.mineral.family][c.tier]++;
+      famFound[c.mineral.family]++;
+      hFound[c.habit.id]++;
+      tFound[c.tint.id]++;
+    }
+    for (const k in s.inv) s.inv[+k].forEach((n, v) => (held[v] += n));
+    const specVar = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const sp of s.x.mutSpecs) specVar[sp[2]]++;
+    return { famTier, famFound, hFound, tFound, held, specVar };
+  }, [d.codex, s.counters.crystals, s.x.mutSpecs.length]);
+}
+
+function Tile({ label, value, sub, color, onClick, big }: { label: ReactNode; value: ReactNode; sub?: ReactNode; color?: string; onClick?: () => void; big?: boolean }) {
+  return (
+    <button className={`etile ${big ? "big" : ""}`} style={color ? { ["--c" as string]: color } : undefined} onClick={onClick} disabled={!onClick}>
+      <span className="etile-l">{label}</span>
+      <b className="etile-v">{value}</b>
+      {sub !== undefined && <span className="etile-s">{sub}</span>}
+    </button>
+  );
+}
+
+function Section({ title, count, children, start = true }: { title: string; count?: ReactNode; children: ReactNode; start?: boolean }) {
+  const [open, setOpen] = useState(start);
+  return (
+    <section className="esec">
+      <button className="esec-h" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <span className="esec-t">{title}</span>{count !== undefined && <span className="esec-c">{count}</span>}<span className="grow" /><span className="esec-x">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && <div className="egrid">{children}</div>}
+    </section>
+  );
+}
+
+/** Key-value rows for popups. */
+function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
+  return <div className="kv">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>;
+}
+function Finds({ list }: { list: { id: number; v: number; salt: number; t: number; mut?: number }[] }) {
+  const ui = useUI();
+  if (!list.length) return <p className="small muted">None in your recent log.</p>;
+  return (
+    <div className="pop-finds">
+      {list.map((f, i) => (
+        <button key={i} className="pop-find" onClick={() => ui.inspect(f.id, f.v)}>
+          <Thumb id={f.id} variant={f.v} salt={f.salt} size={64} mut={f.mut ?? -1} />
+          <span className="ellipsis small">{crystal(f.id).name}</span>
+          <span className="faint small">{dateStr(f.t)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+const PopH = ({ children }: { children: ReactNode }) => <div className="label" style={{ margin: "16px 0 8px" }}>{children}</div>;
+
+export function EverythingStats() {
+  const s = useGame();
+  const d = derived(s);
+  const ix = useIndex(s);
+  const [pop, setPop] = useState<Pop | null>(null);
+  const open: Open = setPop;
+  const L = luckOf(s);
+  const vp = variantProbs(L);
+  const mutTotal = Object.values(s.x.mut).reduce((a, b) => a + b, 0);
+  const forgeRolls = s.agg.forgeVar.reduce((a, b) => a + b, 0);
+  const recent = (pred: (f: SaveData["log"][number]) => boolean) => s.log.filter(pred).slice(-8).reverse().map((f) => ({ id: f[1], v: f[2], salt: f[5], t: f[0], mut: f[9] }));
+
+  const variantPop = (v: number): Pop => ({
+    title: <span className="row gap-s"><i className="vdot" style={{ background: VARIANTS[v].color }} />{VARIANTS[v].name}</span>,
+    body: () => (
+      <>
+        <KV rows={[
+          ["Codex entries owned in this variant", fmt(d.variantsOwned[v])],
+          ["Share of your Codex", pct(d.variantsOwned[v], d.codex, 2)],
+          ["Copies you hold now", fmt(ix.held[v])],
+          ["Mutated specimens in this variant", fmt(ix.specVar[v])],
+          ["Rolled at the forge", fmt(s.agg.forgeVar[v] ?? 0)],
+          ["Expected at the forge", fmt1(s.agg.expVar[v] ?? 0)],
+          ["Your luck", (s.agg.expVar[v] ?? 0) > 0.5 ? `${((s.agg.forgeVar[v] ?? 0) / s.agg.expVar[v]).toFixed(2)}× expected` : "—"],
+          ["Chance per crystal right now", odds(vp[v])],
+          ["Value multiplier", `×${[1, 4, 15, 60, 20, 60, 200, 800][v]}`],
+        ]} />
+        <PopH>Latest {VARIANTS[v].name} finds</PopH>
+        <Finds list={recent((f) => f[2] === v)} />
+      </>
+    ),
+  });
+  const tierPop = (t: number): Pop => ({
+    title: <span className="row gap-s"><i className="vdot" style={{ background: TIERS[t].color }} />{TIERS[t].name}</span>,
+    body: () => (
+      <>
+        <KV rows={[
+          ["Codex entries", `${fmt(d.tiers[t])} of ${fmt(TIER_TOTALS[t])}`],
+          ["Complete", pct(d.tiers[t], TIER_TOTALS[t], 3)],
+          ["Crystals grown in this tier", fmt(s.agg.tier[t] ?? 0)],
+          ["Expected from the odds", fmt1(s.agg.expTier[t] ?? 0)],
+          ["Shards for a new one", fmt(TIERS[t].shards)],
+        ]} />
+        <PopH>By family</PopH>
+        <HBars rows={FAMILIES.map((f, i) => ({ label: f.short, value: ix.famTier[i][t], color: f.color }))} />
+        <PopH>Latest {TIERS[t].name} finds</PopH>
+        <Finds list={recent((f) => crystal(f[1]).tier === t)} />
+      </>
+    ),
+  });
+  const mutPop = (m: number): Pop => {
+    const mu = MUTATIONS[m];
+    const specs = s.x.mutSpecs.filter((x) => x[3] === m);
+    return {
+      title: <span className="row gap-s"><i className="vdot" style={{ background: mu.color }} />{mu.name}</span>,
+      body: () => (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>{mu.blurb}</p>
+          <KV rows={[
+            ["Rarity", TIER_NAMES[mu.tier] ?? "—"],
+            ["Times it happened", fmt(s.x.mut[m] ?? 0)],
+            ["Share of all mutations", pct(s.x.mut[m] ?? 0, mutTotal, 1)],
+            ["First seen", s.x.mutFirst[m] ? dateTime(s.x.mutFirst[m]) : "Not yet"],
+            ["Specimens you hold", fmt(specs.length)],
+            ["Only from", mu.only ? mu.only.replace("season:", "the season: ") : "Anywhere"],
+          ]} />
+          <PopH>Specimens</PopH>
+          <Finds list={specs.slice(-8).reverse().map((x) => ({ id: x[1], v: x[2], salt: x[6], t: x[0], mut: x[3] }))} />
+        </>
+      ),
+    };
+  };
+  const famPop = (f: number): Pop => {
+    const ms = MINERALS.filter((m) => m.family === f);
+    const pm = d.perMineral;
+    return {
+      title: <span className="row gap-s"><FamilyIcon family={f} size={18} color={FAMILIES[f].color} />{FAMILIES[f].name}</span>,
+      body: () => (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>{FAMILIES[f].blurb}</p>
+          <KV rows={[["Minerals found", `${ms.filter((m) => s.minerals[m.id]).length} of ${ms.length}`], ["Codex entries", fmt(ix.famFound[f])], ["Crystals grown", fmt(s.agg.family[f] ?? 0)], ["Of every form", pct(ix.famFound[f], ms.length * PER_MINERAL, 3)]]} />
+          <PopH>By rarity</PopH>
+          <HBars rows={TIERS.map((t) => ({ label: t.name, value: ix.famTier[f][t.id], color: t.color }))} />
+          <PopH>Minerals</PopH>
+          <HBars rows={ms.filter((m) => s.minerals[m.id]).sort((a, b) => pm[b.id] - pm[a.id]).map((m) => ({ label: m.name, value: pm[m.id], color: FAMILIES[f].color }))} />
+        </>
+      ),
+    };
+  };
+  const shapePop = (h: number): Pop => ({
+    title: <span className="row gap-s"><HabitIcon habit={h} size={18} />{HABITS[h].name}</span>,
+    body: () => {
+      const per = new Map<number, number>();
+      for (const k in s.own) { const id = +k; if (s.own[id] && Math.floor((id % PER_MINERAL) / TINTS.length) === h) { const m = Math.floor(id / PER_MINERAL); per.set(m, (per.get(m) ?? 0) + 1); } }
+      const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+      return (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>{HABITS[h].blurb}</p>
+          <KV rows={[["Rarity", TIER_NAMES[HABITS[h].rar]], ["Codex entries", `${fmt(ix.hFound[h])} of ${fmt(MINERALS.length * TINTS.length)}`], ["Crystals grown", fmt(s.agg.habit[h] ?? 0)], ["Minerals seen in this shape", per.size]]} />
+          <PopH>Most found minerals in this shape</PopH>
+          <HBars rows={top.map(([m, n]) => ({ label: MINERALS[m].name, value: n, color: FAMILIES[MINERALS[m].family].color }))} />
+        </>
+      );
+    },
+  });
+  const colourPop = (c: number): Pop => ({
+    title: <span className="row gap-s"><i className="vdot" style={{ background: COLOURS[c].hex }} />{COLOURS[c].name}</span>,
+    body: () => (
+      <>
+        <KV rows={[["Trace element", TRACES[COLOURS[c].trace].name], ["Codex entries", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + ix.tFound[c * 5 + k], 0))], ["Crystals grown", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + (s.agg.tint[c * 5 + k] ?? 0), 0))]]} />
+        <PopH>By tone</PopH>
+        <HBars rows={TONES.map((t) => ({ label: TINTS[c * 5 + t.id].name, value: ix.tFound[c * 5 + t.id], color: TINTS[c * 5 + t.id].hex }))} />
+      </>
+    ),
+  });
+  const simple = (title: string, rows: [ReactNode, ReactNode][], note?: string): Pop => ({ title, body: () => <>{note && <p className="muted" style={{ marginTop: 0 }}>{note}</p>}<KV rows={rows} /></> });
+
+  const c = s.counters;
+  const x = s.x;
+  const gems = x.gems.length;
+  const potionsHeld = ITEMS.filter((i) => i.kind === "potion").reduce((a, i) => a + (s.items[i.id] ?? 0), 0);
+  const seedsHeld = Object.values(x.seeds).reduce((a, b) => a + b, 0);
+  return (
+    <>
+      <div className="ehero">
+        <button className="ehero-main" onClick={() => open(simple("Crystals grown", [["All crystals ever grown", fmt(c.crystals)], ["From forges", fmt(c.forges)], ["Average per forge", fmt1(c.crystals / Math.max(1, c.forges))], ["Auto-Kiln forges", fmt(c.autoForges)], ["Kept as copies", fmt(s.agg.outcome[2] ?? 0)], ["Melted", fmt(c.melted)], ["New to the Codex", fmt(s.agg.outcome[0] ?? 0)]]))}>
+          <span className="etile-l">Crystals grown, all time</span>
+          <b className="ehero-n">{fmt(c.crystals)}</b>
+          <span className="etile-s">{fmt(c.forges)} forges · {dur(s.playMs)} played</span>
+        </button>
+        <div className="ehero-side">
+          <Tile big label="In your Codex" value={fmt(d.codex)} sub={`${pct(d.codex, CODEX_SIZE, 3)} of ${fmt(CODEX_SIZE)}`} color="#a99bff" onClick={() => open({ title: "Your Codex", body: () => <><KV rows={[["Entries", fmt(d.codex)], ["Of", fmt(CODEX_SIZE)], ["Minerals", `${d.minerals} of ${MINERALS.length}`]]} /><PopH>By rarity</PopH><HBars rows={TIERS.map((t) => ({ label: t.name, value: d.tiers[t.id], color: t.color }))} /></> })} />
+          <Tile big label="Copies held" value={fmt(d.copies)} sub={`${fmt(ix.held.slice(1).reduce((a, b) => a + b, 0))} are special variants`} color="#8b92a3" onClick={() => open({ title: "Copies held", body: () => <HBars rows={VARIANTS.map((v) => ({ label: v.name, value: ix.held[v.id], color: v.color }))} /> })} />
+          <Tile big label="Mutated crystals" value={fmt(mutTotal)} sub={`${Object.keys(x.mutFirst).length} of ${MUTATIONS.length} kinds`} color="#ff6b93" onClick={() => open({ title: "Mutations", body: () => <HBars rows={MUTATIONS.filter((m) => x.mut[m.id]).sort((a, b) => (x.mut[b.id] ?? 0) - (x.mut[a.id] ?? 0)).map((m) => ({ label: m.name, value: x.mut[m.id], color: m.color }))} /> })} />
+          <Tile big label="Shiny found" value={fmt(c.shiny)} sub={`${fmt(d.shiny)} shiny Codex entries`} color="#ffc451" onClick={() => open(variantPop(4))} />
+        </div>
+      </div>
+
+      <Section title="Variants" count={`${VARIANTS.length}`}>
+        {VARIANTS.map((v) => <Tile key={v.id} label={v.name} value={fmt(d.variantsOwned[v.id])} sub={`${fmt(ix.held[v.id])} held · ${fmt(s.agg.forgeVar[v.id] ?? 0)} rolled`} color={v.color} onClick={() => open(variantPop(v.id))} />)}
+      </Section>
+      <Section title="Rarity tiers" count={`${TIERS.length}`}>
+        {TIERS.map((t) => <Tile key={t.id} label={t.name} value={fmt(d.tiers[t.id])} sub={`of ${fmt(TIER_TOTALS[t.id])} · ${fmt(s.agg.tier[t.id] ?? 0)} grown`} color={t.color} onClick={() => open(tierPop(t.id))} />)}
+      </Section>
+      <Section title="Mutations" count={`${Object.keys(x.mutFirst).length} / ${MUTATIONS.length} found · ${fmt(mutTotal)} total`}>
+        {MUTATIONS.map((m) => <Tile key={m.id} label={m.name} value={fmt(x.mut[m.id] ?? 0)} sub={x.mutFirst[m.id] ? TIER_NAMES[m.tier] : `${TIER_NAMES[m.tier]} · not found`} color={x.mut[m.id] ? m.color : undefined} onClick={() => open(mutPop(m.id))} />)}
+      </Section>
+      <Section title="Families" count={`${FAMILIES.length}`}>
+        {FAMILIES.map((f) => <Tile key={f.id} label={f.name} value={fmt(ix.famFound[f.id])} sub={`${MINERALS.filter((m) => m.family === f.id && s.minerals[m.id]).length} / ${MINERALS.filter((m) => m.family === f.id).length} minerals`} color={f.color} onClick={() => open(famPop(f.id))} />)}
+      </Section>
+      <Section title="Shapes" count={`${ix.hFound.filter((n) => n).length} / ${HABITS.length}`} start={false}>
+        {HABITS.map((h) => <Tile key={h.id} label={<span className="row gap-s"><HabitIcon habit={h.id} size={14} />{h.name}</span>} value={fmt(ix.hFound[h.id])} sub={`${fmt(s.agg.habit[h.id] ?? 0)} grown · ${TIER_NAMES[h.rar]}`} onClick={() => open(shapePop(h.id))} />)}
+      </Section>
+      <Section title="Colours" count={`${ix.tFound.filter((n) => n).length} / ${TINTS.length} tints`} start={false}>
+        {COLOURS.map((cl) => <Tile key={cl.id} label={cl.name} value={fmt([0, 1, 2, 3, 4].reduce((a, k) => a + ix.tFound[cl.id * 5 + k], 0))} sub={TRACES[cl.trace].name} color={cl.hex} onClick={() => open(colourPop(cl.id))} />)}
+      </Section>
+      <Section title="Trace elements" count={`${TRACES.length}`} start={false}>
+        {TRACES.map((t) => <Tile key={t.id} label={t.name} value={fmt(s.traces[t.id])} sub={`${fmt(s.traceSpent[t.id] ?? 0)} used · ${fmt(s.agg.trace[t.id] ?? 0)} crystals`} color={t.color} onClick={() => open(simple(t.name, [["In stock", fmt(s.traces[t.id])], ["Used", fmt(s.traceSpent[t.id] ?? 0)], ["Crystals grown with it", fmt(s.agg.trace[t.id] ?? 0)], ["Found in", LAYERS[t.layer].name]], t.blurb))} />)}
+      </Section>
+      <Section title="Ores" count={`${ORES.length}`} start={false}>
+        {ORES.map((o) => <Tile key={o.id} label={o.name} value={fmt(s.ores[o.id])} sub={`${fmt(s.oreMined[o.id])} mined · ${fmt(s.oreSpent[o.id])} used`} color={o.color} onClick={() => open(simple(o.name, [["In stock", fmt(s.ores[o.id])], ["Mined", fmt(s.oreMined[o.id])], ["Used", fmt(s.oreSpent[o.id])], ["Layer", LAYERS[o.layer].name], ["Formula", o.formula]], o.blurb))} />)}
+      </Section>
+      <Section title="Heats" count={`${HEATS.length}`} start={false}>
+        {HEATS.map((h) => <Tile key={h.id} label={h.name} value={fmt(s.agg.heat[h.id] ?? 0)} sub={`forges · ${pct(s.agg.heat[h.id] ?? 0, s.agg.heat.reduce((a, b) => a + b, 0), 0)}`} color={h.color} onClick={() => open(simple(h.name, [["Forges at this heat", fmt(s.agg.heat[h.id] ?? 0)], ["Temperature", h.temp]], h.blurb))} />)}
+      </Section>
+      <Section title="Seeds" count={`${Object.keys(x.seedFirst).length} / ${SEEDS.length} found`} start={false}>
+        {SEEDS.map((sd) => <Tile key={sd.id} label={sd.name} value={fmt(x.seeds[sd.id] ?? 0)} sub={x.seedFirst[sd.id] ? `held · found ${dateStr(x.seedFirst[sd.id])}` : "not found yet"} color={x.seedFirst[sd.id] ? sd.color : undefined} onClick={() => open(simple(sd.name, [["Held", fmt(x.seeds[sd.id] ?? 0)], ["First found", x.seedFirst[sd.id] ? dateTime(x.seedFirst[sd.id]) : "Not yet"], ["Grown from it", fmt(x.harvests.filter((h) => h[1] === sd.id).length)], ["Grow time", `${sd.grow} min`]], sd.blurb))} />)}
+      </Section>
+      <Section title="Items and potions" count={`${potionsHeld} potions held`} start={false}>
+        {ITEMS.map((it) => <Tile key={it.id} label={it.name} value={fmt(s.items[it.id] ?? 0)} sub="held" color={it.color} onClick={() => open(simple(it.name, [["Held", fmt(s.items[it.id] ?? 0)]], it.blurb))} />)}
+        {POTIONS.map((p) => { const lg = x.potionLog[p.kind]; return <Tile key={p.kind} label={`${p.name} used`} value={fmt(lg?.[0] ?? 0)} sub={`forges boosted · ${fmt(lg?.[2] ?? 0)} hits`} color={p.color} onClick={() => open(simple(p.name, [["Forges it was active", fmt(lg?.[0] ?? 0)], ["Crystals it touched", fmt(lg?.[1] ?? 0)], ["Hits", fmt(lg?.[2] ?? 0)], ["Hits expected without it", fmt1(lg?.[3] ?? 0)]], p.what))} />; })}
+      </Section>
+      <Section title="Everything else">
+        {([
+          ["Rank", rankOf(s.xp).rank, `${fmt(s.xp)} XP`],
+          ["Shards now", fmt(s.shards), `${fmt(c.shardsEarned)} earned · ${fmt(c.shardsSpent)} spent`],
+          ["Ore pairs tried", Object.keys(s.recipes).length, "of 136"],
+          ["Taps", fmt(c.taps), `${fmt(s.agg.oreSrc[0] ?? 0)} ore by hand`],
+          ["Drill ore", fmt((s.agg.oreSrc[1] ?? 0) + (s.agg.oreSrc[2] ?? 0)), `${fmt(s.agg.oreSrc[2] ?? 0)} while away`],
+          ["Time away", dur(c.offlineMs), "offline progress"],
+          ["Melted", fmt(c.melted), "crystals"],
+          ["Fused", fmt(c.fused), `${fmt(s.agg.fusions)} fusion minerals`],
+          ["Geodes cracked", fmt(c.geodes), ""],
+          ["Market buys", fmt(c.marketBuys), ""],
+          ["Commissions", fmt(c.commissions), "completed"],
+          ["Perfect tempers", fmt(s.agg.temper[0]), `${fmt(s.agg.temper[1])} good · ${fmt(s.agg.temper[2])} missed`],
+          ["Best perfect streak", fmt(c.bestPerfectStreak), `${fmt(c.perfectStreak)} now`],
+          ["Biggest crystal", `${(s.agg.bestCarats / 100).toFixed(2)} ct`, ""],
+          ["Clearest crystal", `${s.agg.bestClarity}`, "clarity"],
+          ["Seeds planted", fmt(x.planted), `${fmt(x.harvests.length)} harvested`],
+          ["Chambers cracked", fmt(x.cracked), ""],
+          ["Gems cut", fmt(x.cutTotal), `${fmt(gems)} held · ${fmt(x.gemsSold)} sold`],
+          ["Museum exhibits", fmt(Object.keys(x.museum).length), `${fmt(x.donations)} donations`],
+          ["Expeditions", fmt(x.expDone), `${x.crews} crews`],
+          ["Boulders broken", fmt(x.boulder?.beaten ?? 0), ""],
+          ["Crystal of the day", fmt(x.cotdFound), "found"],
+          ["Customers served", fmt(x.served), `${fmt(x.rep)} reputation`],
+          ["Trades", fmt(x.traded), `${fmt(x.tokens)} tokens now`],
+          ["Alchemy", fmt(x.alchemy), `${fmt(x.quint)} Quintessence`],
+          ["Reforges", fmt(x.reforges), `${fmt(x.embers)} embers`],
+          ["Pet", x.pet ? x.pet.name : "None", x.pet ? `level ${x.pet.lvl} · fed ${fmt(x.petFed)}×` : ""],
+          ["Challenge medals", fmt((x.medals ?? []).reduce((a, b) => a + b, 0)), (x.medals ?? []).join(" / ")],
+          ["Radar uses", fmt(x.radarUses), ""],
+          ["Potions brewed", fmt(x.brewed), `${fmt(x.drunk)} drunk · ${potionsHeld} held`],
+          ["Seeds held", fmt(seedsHeld), ""],
+          ["Goals reached", fmt(x.goalsDone), `${x.goals.length} pinned`],
+          ["Locked crystals", fmt(Object.keys(x.locked).length), ""],
+          ["Sets", fmt(d.setsDone), `${d.setsClaimable} to claim`],
+          ["Achievements", fmt(Object.keys(s.ach).length), ""],
+          ["Sessions", fmt(s.sessions.length), dur(s.playMs)],
+          ["Forge rolls checked", fmt(forgeRolls), "for luck stats"],
+        ] as [string, ReactNode, string][]).map(([l, v, sub]) => <Tile key={l} label={l} value={v} sub={sub || undefined} onClick={() => open(simple(l, [[l, v], ...(sub ? [["Details", sub] as [ReactNode, ReactNode]] : [])]))} />)}
+      </Section>
+      {pop && <Modal onClose={() => setPop(null)} title={pop.title}>{pop.body()}</Modal>}
+    </>
+  );
+}
