@@ -64,9 +64,16 @@ export function Portrait({ planet, size = 96, silhouette, className = "", varian
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setVisible(true), { rootMargin: "200px" });
+    // only paint planets that stay on screen for a moment, so a fast scroll past hundreds of
+    // cards doesn't queue hundreds of renders that keep the CPU busy afterwards
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const io = new IntersectionObserver((es) => {
+      const on = es[es.length - 1].isIntersecting;
+      if (t) { clearTimeout(t); t = null; }
+      if (on) t = setTimeout(() => { setVisible(true); io.disconnect(); }, 90);
+    }, { rootMargin: "150px" });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { if (t) clearTimeout(t); io.disconnect(); };
   }, []);
   useEffect(() => {
     if (!visible || !planet) return;
