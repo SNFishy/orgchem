@@ -1693,3 +1693,11 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .ehero-main { container-type: inline-size; }
 .ehero-n { font-size: clamp(26px, 12.5cqi, 64px); }
 .ehero-main .etile-s { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Stats → Seeds: one pip per variant */
+.seed-vars { display: inline-flex; align-items: center; gap: 4px; }
+.seed-vars .vp { width: 9px; height: 9px; border-radius: 50%; opacity: .18; box-shadow: 0 0 0 1px #0b0d12cc; }
+.seed-vars .vp.on { opacity: 1; }
+.seed-vars .vp.m0 { background: #a7b0bf; } .seed-vars .vp.m1 { background: #eef2f8; } .seed-vars .vp.m2 { background: #ffd35a; }
+.seed-vars .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
+.seed-vars .vp.sh.on { box-shadow: 0 0 0 1px #0b0d12cc, 0 0 0 2.5px #ffe16b; }
+.seed-vars b { margin-left: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }

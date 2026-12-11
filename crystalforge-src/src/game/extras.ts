@@ -710,18 +710,25 @@ export function tradeInSpares(keep: number): number {
   return n;
 }
 export const tokenPrice = (id: number) => TOKEN_OUT[crystal(id).tier];
-export function buyWithTokens(id: number): boolean {
-  if (!guard()) return false;
+/** Chance a crystal bought at the trading post arrives mutated (without paying for a guaranteed one). */
+export const TRADE_MUT_CHANCE = 0.2;
+/** Paying this many times the price guarantees a mutation. */
+export const TRADE_MUT_PRICE = 3;
+/** Buy a missing crystal with tokens. It may arrive mutated; `sure` pays extra to guarantee a mutation. Returns the mutation (−1 for none), or null if it couldn't be bought. */
+export function buyWithTokens(id: number, sure = false): number | null {
+  if (!guard()) return null;
   const s = store.save;
-  const c = tokenPrice(id);
-  if (s.x.tokens < c || s.own[id] || !s.minerals[crystal(id).mineral.id]) return false;
+  const c = tokenPrice(id) * (sure ? TRADE_MUT_PRICE : 1);
+  if (s.x.tokens < c || s.own[id] || !s.minerals[crystal(id).mineral.id]) return null;
   s.x.tokens -= c;
   s.x.tokensOut += c;
   s.x.traded++;
-  commitCrystal(s, id, 0, 60, 120, 1 + (id % 997), -5, -5, now());
+  const r = rngFor(s, "trade", s.x.traded);
+  const mut = sure || r.chance(TRADE_MUT_CHANCE) ? pickMutation(s, r, "market") : -1;
+  commitCrystal(s, id, 0, 60, 120, 1 + (id % 997), -5, -5, now(), mut);
   afterChange(s);
   store.emit();
-  return true;
+  return mut;
 }
 export function buySeedWithTokens(seed: number): boolean {
   if (!guard()) return false;
