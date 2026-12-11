@@ -1,6 +1,33 @@
 // Renders crystal thumbnails with one shared offscreen WebGL renderer, a queue and an LRU cache of blob URLs.
 import * as THREE from "three";
 import { envForRenderer, lightRig, makeSpecimen, type Quality } from "./specimen";
+import { WORLD } from "../gen/catalog";
+
+// Rendered thumbnails are also kept in IndexedDB, so each crystal is drawn once ever, not on every visit.
+const TDB_VER = 1;
+let tdb: Promise<IDBDatabase | null> | null = null;
+function thumbDB(): Promise<IDBDatabase | null> {
+  if (!tdb) tdb = new Promise((res) => {
+    try {
+      const r = indexedDB.open("crystalforge-thumbs", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("t");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch { res(null); }
+  });
+  return tdb;
+}
+const dbKey = (key: string, q: Quality) => `${TDB_VER}:${WORLD}:${q}:${key}`;
+async function dbGet(k: string): Promise<Blob | null> {
+  const db = await thumbDB();
+  if (!db) return null;
+  return new Promise((res) => {
+    try { const g = db.transaction("t").objectStore("t").get(k); g.onsuccess = () => res((g.result as Blob) ?? null); g.onerror = () => res(null); } catch { res(null); }
+  });
+}
+function dbPut(k: string, b: Blob) {
+  void thumbDB().then((db) => { try { db?.transaction("t", "readwrite").objectStore("t").put(b, k); } catch { /* full or blocked: skip */ } });
+}
 
 interface Job {
   key: string;
@@ -48,7 +75,7 @@ function pump() {
   running = true;
   const step = () => {
     const t0 = performance.now();
-    while (queue.length && performance.now() - t0 < 14) {
+    while (queue.length && performance.now() - t0 < 8) {
       const j = queue.shift()!;
       renderJob(j);
     }
@@ -70,11 +97,18 @@ function renderJob(j: Job) {
   r.render(scene, camera);
   scene.remove(sp.group);
   sp.dispose();
-  const url = r.domElement.toDataURL("image/webp", 0.86);
-  cache.set(j.key, url);
-  pending.delete(j.key);
-  if (cache.size > MAX) cache.delete(cache.keys().next().value as string);
-  j.resolve(url);
+  // toBlob snapshots the canvas now and encodes off the main thread (toDataURL encoded synchronously and stalled scrolling)
+  const done = (url: string) => {
+    cache.set(j.key, url);
+    pending.delete(j.key);
+    if (cache.size > MAX) cache.delete(cache.keys().next().value as string);
+    j.resolve(url);
+  };
+  r.domElement.toBlob((b) => {
+    if (!b) return done("");
+    dbPut(dbKey(j.key, j.quality), b);
+    done(URL.createObjectURL(b));
+  }, "image/webp", 0.86);
 }
 
 const keyOf = (id: number, variant: number, salt: number, size: number, mut: number, cut: number) => `${id}:${variant}:${salt}:${size}:${mut}:${cut}`;
@@ -89,8 +123,19 @@ export function thumb(id: number, variant: number, salt: number, size: number, q
   const p = pending.get(key);
   if (p) return p;
   const pr = new Promise<string>((resolve) => {
-    queue.push({ key, id, variant, salt, size, quality, mut, cut, resolve });
-    pump();
+    void dbGet(dbKey(key, quality)).then((b) => {
+      if (b) {
+        const url = URL.createObjectURL(b);
+        cache.set(key, url);
+        pending.delete(key);
+        if (cache.size > MAX) cache.delete(cache.keys().next().value as string);
+        resolve(url);
+        return;
+      }
+      if (!pending.has(key)) return; // cancelled while we looked
+      queue.push({ key, id, variant, salt, size, quality, mut, cut, resolve });
+      pump();
+    });
   });
   pending.set(key, pr);
   return pr;

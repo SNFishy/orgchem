@@ -8,6 +8,7 @@ import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { derived, store, toggleWish, useGame } from "../game/store";
+import { CardTags } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
 import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
@@ -114,17 +115,19 @@ function CodexHero() {
   );
 }
 
-/** The best crystal you own of a mineral, for its card. */
-function coverOf(s: ReturnType<typeof useGame>, mid: number): { id: number; v: number; salt: number } | null {
-  let best: { id: number; v: number; salt: number; sc: number } | null = null;
-  const lo = mid * PER_MINERAL, hi = lo + PER_MINERAL;
+/** Every mineral's cover crystal in one pass over the Codex (was one pass per mineral). */
+function allCovers(s: ReturnType<typeof useGame>): ({ id: number; v: number; salt: number } | null)[] {
+  const best: ({ id: number; v: number; salt: number; sc: number } | null)[] = MINERALS.map(() => null);
   for (const k in s.own) {
     const id = +k;
-    if (id < lo || id >= hi || !s.own[id]) continue;
+    if (!s.own[id]) continue;
+    const mid = Math.floor(id / PER_MINERAL);
+    if (!s.minerals[mid]) continue;
     const b = s.best[id];
     const v = b ? b[3] : 0;
+    const cur = best[mid];
     const sc = v * 100 + crystal(id).points;
-    if (!best || sc > best.sc) best = { id, v, salt: b ? b[2] : 1, sc };
+    if (!cur || sc > cur.sc) best[mid] = { id, v, salt: b ? b[2] : 1, sc };
   }
   return best;
 }
@@ -139,7 +142,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const [shut, setShut] = useState<Set<number>>(new Set());
   const ui = useUI();
   const hf = hallFound(d.perMineral);
-  const covers = useMemo(() => MINERALS.map((m) => (s.minerals[m.id] ? coverOf(s, m.id) : null)), [d.codex]);
+  const covers = useMemo(() => allCovers(s), [d.codex]);
   const shown = MINERALS.filter((m) => {
     if (press !== "all" && (press === "deep") !== m.deep) return false;
     const found = !!s.minerals[m.id];
@@ -175,6 +178,25 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
     );
   };
   const preset = (st: typeof status, so: MSort) => { setStatus(st); setSort(so); };
+  // the grid only changes when the Codex or the filters do, not on every game tick
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const grid = useMemo(() => shown.length === 0 ? <Empty title="Nothing matches" body="Try another filter." /> : sort === "family" ? FAMILIES.map((f) => {
+        const ms = shown.filter((m) => m.family === f.id);
+        if (!ms.length) return null;
+        const found = ms.filter((m) => s.minerals[m.id]).length;
+        const open = !shut.has(f.id);
+        const flip = () => { const n = new Set(shut); if (open) n.add(f.id); else n.delete(f.id); setShut(n); };
+        return (
+          <div key={f.id}>
+            <div className="fam-head">
+              <button className="plain row gap-s" onClick={flip} aria-expanded={open} style={{ minWidth: 0 }}><Icon name={open ? "chev-down" : "chev-right"} size={13} /><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2></button>
+              <span className="small muted">{found} / {ms.length} minerals</span><span className="grow" />
+              <button className="plain" onClick={() => ui.nav("museum", "map")} title="Open this hall in the Collection"><TierLabel tier={tierOf(hf[f.id], hallSize(f.id))} /></button>
+            </div>
+            {open && <div className="mgrid">{ms.map(card)}</div>}
+          </div>
+        );
+      }) : <div className="mgrid">{sorted.map(card)}</div>, [d.codex, sort, press, status, shut, covers, shown.length]);
   return (
     <>
       <p className="small muted desk-only" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
@@ -192,23 +214,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
         <SortSelect value={sort} onChange={setSort} options={[["family", "Group by family"], ["next", "Closest to next tier"], ["most", "Most found"], ["fewest", "Fewest found"], ["newest", "Newest discovered"], ["name", "Name"]]} />
         <span className="small muted">{shown.length} mineral{shown.length === 1 ? "" : "s"}</span>
       </div>
-      {shown.length === 0 ? <Empty title="Nothing matches" body="Try another filter." /> : sort === "family" ? FAMILIES.map((f) => {
-        const ms = shown.filter((m) => m.family === f.id);
-        if (!ms.length) return null;
-        const found = ms.filter((m) => s.minerals[m.id]).length;
-        const open = !shut.has(f.id);
-        const flip = () => { const n = new Set(shut); if (open) n.add(f.id); else n.delete(f.id); setShut(n); };
-        return (
-          <div key={f.id}>
-            <div className="fam-head">
-              <button className="plain row gap-s" onClick={flip} aria-expanded={open} style={{ minWidth: 0 }}><Icon name={open ? "chev-down" : "chev-right"} size={13} /><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2></button>
-              <span className="small muted">{found} / {ms.length} minerals</span><span className="grow" />
-              <button className="plain" onClick={() => ui.nav("museum", "map")} title="Open this hall in the Collection"><TierLabel tier={tierOf(hf[f.id], hallSize(f.id))} /></button>
-            </div>
-            {open && <div className="mgrid">{ms.map(card)}</div>}
-          </div>
-        );
-      }) : <div className="mgrid">{sorted.map(card)}</div>}
+      {grid}
     </>
   );
 }
@@ -253,6 +259,37 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const o = useMemo(() => mineralOwn(s, id), [id, d.codex]);
   const sis = sisterOf(id);
   const shapeN = o.perHabit[shape];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const toneGrid = useMemo(() => (
+        <div className="tone-grid">
+          {TRACES.map((tr) => (
+            <div key={tr.id} className="tg-row">
+              <span className="tg-label">{tr.name}</span>
+              <div className="tg-cells">
+                {COLOURS.filter((c) => c.trace === tr.id).map((c) => (
+                  <div key={c.id} className="tg-colour" title={c.name}>
+                    {TONES.map((tn) => {
+                      const t = tintOf(c.id, tn.id);
+                      const cid = crystalId(id, shape, t);
+                      const mk = s.own[cid] ?? 0;
+                      const top = mk & 8 || mk & 128 ? 3 : mk & 4 || mk & 64 ? 2 : mk & 2 || mk & 32 ? 1 : 0;
+                      return (
+                        <button
+                          key={tn.id}
+                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
+                          style={{ ["--c" as string]: TINTS[t].hex }}
+                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}`}
+                          onClick={() => ui.inspect(cid)}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+  ), [id, shape, d.codex, s.wish.length]);
   const h = HABITS[shape];
   return (
     <div>
@@ -312,34 +349,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length} <span className="muted small" style={{ fontWeight: 500 }}>· found {fmt(o.habitFound[shape])}×</span></h3>
           <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
-        <div className="tone-grid">
-          {TRACES.map((tr) => (
-            <div key={tr.id} className="tg-row">
-              <span className="tg-label">{tr.name}</span>
-              <div className="tg-cells">
-                {COLOURS.filter((c) => c.trace === tr.id).map((c) => (
-                  <div key={c.id} className="tg-colour" title={c.name}>
-                    {TONES.map((tn) => {
-                      const t = tintOf(c.id, tn.id);
-                      const cid = crystalId(id, shape, t);
-                      const mk = s.own[cid] ?? 0;
-                      const top = mk & 8 || mk & 128 ? 3 : mk & 4 || mk & 64 ? 2 : mk & 2 || mk & 32 ? 1 : 0;
-                      return (
-                        <button
-                          key={tn.id}
-                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
-                          style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}`}
-                          onClick={() => ui.inspect(cid)}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        {toneGrid}
         <div className="tg-legend small muted">
           <span><i className="cell own" style={{ ["--c" as string]: "#8aa" }} /> owned</span>
           <span><i className="cell" style={{ ["--c" as string]: "#8aa" }} /> missing</span>
@@ -411,7 +421,7 @@ function AllCrystals() {
     else if (sort === "name") out.sort((a, b) => crystal(a).name.localeCompare(crystal(b).name));
     else out.sort((a, b) => a - b);
     return out;
-  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex, store.rev]);
+  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex, s.counters.crystals]);
   const preset = (o: typeof own, so: typeof sort) => { setOwn(o); setSort(so); };
   const applyView = (v: Record<string, unknown>) => {
     const n = (k: string) => (typeof v[k] === "number" ? (v[k] as number) : -1);
@@ -429,6 +439,7 @@ function AllCrystals() {
         <Thumb id={id} variant={b?.[3] ?? 0} salt={b?.[2] ?? 1} size={130} dim={!mk} />
         <span className="cc-name">{c.name}</span>
         <span className="cc-meta"><TierBadge tier={c.tier} />{mk ? <VariantPips mask={mk} /> : null}</span>
+        <CardTags id={id} v={b?.[3] ?? 0} />
       </button>
     );
   };
@@ -460,7 +471,7 @@ function AllCrystals() {
         <span className="small muted">{ids.length >= SEARCH_CAP && own !== "owned" ? `First ${fmt(SEARCH_CAP)} matches` : `${fmt(ids.length)} crystal${ids.length === 1 ? "" : "s"}`}</span>
       </div>
       {ids.length === 0 ? <div className="empty"><div className="empty-t">Nothing here yet</div><div className="empty-b">Grow some crystals in the Forge, or change the filters.</div></div> : (
-        group === "none" ? <VirtualGrid items={ids} minCol={150} rowH={212} render={cardOf} /> : <Grouped items={ids} sectionFor={(id) => sectionOf(group, id)} render={cardOf} />
+        group === "none" ? <VirtualGrid items={ids} minCol={150} rowH={238} render={cardOf} /> : <Grouped items={ids} sectionFor={(id) => sectionOf(group, id)} render={cardOf} />
       )}
     </>
   );

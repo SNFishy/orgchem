@@ -1,4 +1,4 @@
-import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
@@ -297,7 +297,7 @@ function Game() {
           </Modal>
         )}
         <Toasts />
-        {s.tutorial === 0 && <Welcome onCloud={() => show("settings")} />}
+        {s.tutorial === 0 && <Welcome />}
         {s.tutorial >= 1 && away && <AwayModal onClose={() => { store.away = null; setAway(null); }} />}
         {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
       </div>
@@ -326,12 +326,54 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
       <PetFloater />
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
-        <button className="ts" title="Crystals collected" onClick={() => onNav("codex")}><i>Codex</i><b>{fmt(codexCount(s))}<small> / {fmt(CODEX_SIZE)}</small></b></button>
-        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><Shard size={13} /> {fmt(s.shards)}</b></button>
+        <Counter title="Crystals collected" label="Codex" value={codexCount(s)} onClick={() => onNav("codex")} suffix={<small> / {fmt(CODEX_SIZE)}</small>} />
+        <Counter title="Shards" label="Shards" value={s.shards} onClick={() => onNav("workshop")} icon={<Shard size={13} />} />
+        <FullscreenBtn />
         <SaveDot />
       </div>
     </header>
   );
+}
+
+/** A top-bar number that pops and shows "+N" when it goes up. */
+function Counter({ title, label, value, onClick, suffix, icon }: { title: string; label: string; value: number; onClick: () => void; suffix?: ReactNode; icon?: ReactNode }) {
+  const prev = useRef(value);
+  const [gain, setGain] = useState<{ n: number; k: number } | null>(null);
+  useEffect(() => {
+    const d = value - prev.current;
+    prev.current = value;
+    if (d <= 0) return;
+    setGain((g) => ({ n: d, k: (g?.k ?? 0) + 1 }));
+    const t = setTimeout(() => setGain(null), 1000);
+    return () => clearTimeout(t);
+  }, [value]);
+  return (
+    <button className={`ts ${gain ? "bump" : ""}`} key={gain?.k} title={title} onClick={onClick}>
+      <i>{label}</i><b>{icon}{icon ? " " : ""}{fmt(value)}{suffix}</b>
+      {gain && <span className="gain">+{fmt(gain.n)}</span>}
+    </button>
+  );
+}
+
+/** Fullscreen on and off (also the F key). */
+export function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen?.();
+  else void document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+}
+function FullscreenBtn() {
+  const [on, setOn] = useState(!!document.fullscreenElement);
+  useEffect(() => {
+    const f = () => setOn(!!document.fullscreenElement);
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey && !(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable))) toggleFullscreen();
+    };
+    document.addEventListener("fullscreenchange", f);
+    addEventListener("keydown", k);
+    return () => { document.removeEventListener("fullscreenchange", f); removeEventListener("keydown", k); };
+  }, []);
+  if (!document.fullscreenEnabled) return null;
+  return <button className="top-icon" onClick={toggleFullscreen} title={on ? "Leave fullscreen (F)" : "Fullscreen (F)"} aria-label="Fullscreen"><Icon name={on ? "shrink" : "expand"} size={16} /></button>;
 }
 
 function SaveDot() {
@@ -414,11 +456,42 @@ function AwayModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Welcome({ onCloud }: { onCloud: () => void }) {
+const CloudSignIn = lazy(() => import("./ui/Cloud"));
+function Welcome() {
+  const [step, setStep] = useState<"ask" | "new" | "back">(onlineConfigured() ? "ask" : "new");
   const close = () => {
     store.save.tutorial = 1;
     store.emit();
   };
+  if (step === "ask") return (
+    <Modal onClose={() => setStep("new")} title="Welcome to Crystal Forge" className="welcome">
+      <div className="col gap">
+        <p style={{ margin: 0 }}>Have you played Crystal Forge before, on this or another device?</p>
+        <div className="welcome-pick">
+          <button className="cloud-opt" onClick={() => setStep("new")}>
+            <span className="label">New here</span>
+            <b>Start a new forge</b>
+            <span className="small muted">A quick tour, then straight into forging.</span>
+          </button>
+          <button className="cloud-opt" onClick={() => setStep("back")}>
+            <span className="label">Played before</span>
+            <b>Load my save</b>
+            <span className="small muted">Sign in to bring your progress here.</span>
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+  if (step === "back") return (
+    <Modal onClose={() => setStep("ask")} title="Load your save" className="welcome">
+      <div className="col gap">
+        <p className="small muted" style={{ margin: 0 }}>Sign in with the account you used for Cloud save. Your save loads here straight away and keeps syncing as you play.</p>
+        <p className="small muted" style={{ margin: 0 }}>Never turned on Cloud save? Open the game where you played, sign in under Settings → Cloud save, then come back here and sign in.</p>
+        <Suspense fallback={<p className="small muted">Loading…</p>}><CloudSignIn create={false} onDone={() => { if (store.save.tutorial === 0) close(); }} /></Suspense>
+        <button className="btn ghost sm" onClick={() => setStep("ask")}>Back</button>
+      </div>
+    </Modal>
+  );
   return (
     <Modal onClose={close} title="Welcome to Crystal Forge">
       <div className="col gap">
@@ -432,7 +505,6 @@ function Welcome({ onCloud }: { onCloud: () => void }) {
         </ol>
         <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. Sign in under Settings to keep it on all your devices. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
         <button className="btn primary big block" onClick={close}>Light the forge</button>
-        {onlineConfigured() && <button className="btn ghost block" onClick={() => { close(); onCloud(); }}>Played on another device? Load your save</button>}
       </div>
     </Modal>
   );

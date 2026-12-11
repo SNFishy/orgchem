@@ -29,7 +29,7 @@ export function MutationBook() {
           const sp = latest(m.id);
           return (
             <button key={m.id} className={`mut-card ${n ? "" : "unseen"}`} style={{ ["--c" as string]: m.color }} onClick={() => sp && ui.inspect(sp[1], sp[2])}>
-              {sp ? <Thumb id={sp[1]} variant={sp[2]} mut={m.id} salt={sp[6]} size={88} /> : <div className="mut-ph"><MutIcon mut={m.id} size={30} /></div>}
+              <div className={`mut-ph ${n ? "found" : ""}`}><MutIcon mut={m.id} size={n ? 40 : 30} /></div>
               <div className="mut-name">{n ? m.name : "???"}</div>
               <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{n ? ` · found ${n}×` : ""}</div>
               <div className="small muted">{n ? m.blurb : m.only?.startsWith("season") ? `Only in ${m.only.split(":")[1]}.` : m.only === "expedition" ? "Only from expeditions." : m.only === "chamber" ? "Only from a cracked growth chamber." : m.only === "alchemy" ? "Only with Quintessence." : m.only === "boulder" ? "Only from boulders." : "Not found yet."}</div>

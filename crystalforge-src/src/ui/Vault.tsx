@@ -1,5 +1,5 @@
 // The Inventory: copies, mutated specimens, gems, potions, seeds and items, each with search, sorting and grouping.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { ITEMS, ITEM_BY_ID } from "../game/defs";
 import { CUTS, GRADES, MUTATIONS, SEEDS } from "../game/extras-data";
@@ -8,7 +8,7 @@ import { FUSE_NEED, crackGeode, derived, fuse, isLocked, isSpecLocked, meltMany,
 import type { MutSpec } from "../game/types";
 import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, VirtualGrid, carats, dur, fmt } from "./common";
-import { GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { CardTags, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard, Icon, MutIcon } from "./icons";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
@@ -22,6 +22,7 @@ export function Vault({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const [tab, setTab] = useHist<ITab>("inv.tab", ITABS.includes(initial as ITab) ? (initial as ITab) : "crystals");
+  useEffect(() => { if (ITABS.includes(initial as ITab)) setTab(initial as ITab); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   const potions = Object.entries(s.items).filter(([k, n]) => k.startsWith("p_") && n > 0).reduce((a, [, n]) => a + n, 0);
   const items = Object.entries(s.items).filter(([k, n]) => !k.startsWith("p_") && n > 0 && ITEM_BY_ID[k]).reduce((a, [, n]) => a + n, 0);
   const seeds = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
@@ -141,9 +142,9 @@ function CopiesTab() {
       <div className={`ccard tiered ${on ? "picked" : ""}`} style={{ ["--tc" as string]: TIERS[c.tier].color }} onClick={() => (selecting ? toggle(r) : ui.inspect(r.id, r.v))}>
         <span className="cc-count">{lk && <Icon name="lock" size={11} />}×{r.n}</span>
         {selecting && <span className={`cc-check ${on ? "on" : ""}`}>{on && <Icon name="check" size={12} />}</span>}
-        {r.v > 0 && <span className="cc-corner"><VariantTag v={r.v} /></span>}
         <Thumb id={r.id} variant={r.v} salt={s.best[r.id]?.[2] ?? 1} size={120} />
         <span className="cc-name">{c.name}</span>
+        <CardTags id={r.id} v={r.v} />
         <span className="cc-meta">
           <TierBadge tier={c.tier} />
           {can && !selecting && <button className="btn sm" style={{ padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); if (fuse(r.id, r.v)) sfx.fuse(); }}>Fuse to {VARIANTS[r.v + 1].name}</button>}
@@ -158,6 +159,13 @@ function CopiesTab() {
           <span key={n} className="inv-var" style={{ ["--tc" as string]: c }}><i /><b>{fmt(v)}</b> {n}</span>
         ))}
       </div>
+      {s.x.mutSpecs.length > 0 && (
+        <div className="inv-note">
+          <MutIcon mut={s.x.mutSpecs[s.x.mutSpecs.length - 1][3]} size={18} />
+          <span className="grow small">You have <b>{fmt(s.x.mutSpecs.length)} mutated crystal{s.x.mutSpecs.length === 1 ? "" : "s"}</b>. They're kept separately so you can't melt them by mistake.</span>
+          <button className="btn sm" onClick={() => ui.nav("vault", "mutated")}>Show mutated</button>
+        </div>
+      )}
       <div className="inv-sum">
         <span>Fuse {FUSE_NEED} copies into the next variant. Keeps {s.settings.keepCopies} normal copies of each, then melts the rest (change in Settings).</span>
       </div>
@@ -178,7 +186,7 @@ function CopiesTab() {
         </div>
       </div>
       {rows.length === 0 ? <Empty title="Nothing here" body={q || filter !== "all" ? "Try another search or filter." : "Copies of the crystals you forge collect here."} /> : group === "none" ? (
-        <VirtualGrid items={rows} minCol={150} rowH={226} render={card} />
+        <VirtualGrid items={rows} minCol={150} rowH={252} render={card} />
       ) : (
         <Grouped items={rows} sectionFor={(r) => sectionOf(group, r.id, r.v)} render={card} extra={(l) => <span className="small muted">{fmt(l.reduce((a, r) => a + r.n, 0))} copies</span>} />
       )}
@@ -239,10 +247,10 @@ function MutatedTab() {
     <div className={`ccard ${selecting && sel.has(sp) ? "picked" : ""}`} onClick={() => (selecting ? toggle(sp) : ui.inspect(sp[1], sp[2]))}>
       {isSpecLocked(s, sp) && <span className="cc-count"><Icon name="lock" size={11} /></span>}
       {selecting && <span className={`cc-check ${sel.has(sp) ? "on" : ""}`}>{sel.has(sp) && <Icon name="check" size={12} />}</span>}
-      {sp[2] > 0 && <span className="cc-corner"><VariantTag v={sp[2]} /></span>}
       <Thumb id={sp[1]} variant={sp[2]} mut={sp[3]} salt={sp[6]} size={120} />
       <span className="cc-name">{crystal(sp[1]).name}</span>
-      <span className="cc-meta"><MutTag mut={sp[3]} /><span className="small muted">{carats(sp[5])}</span></span>
+      <CardTags id={sp[1]} v={sp[2]} mut={sp[3]} />
+      <span className="cc-meta"><TierBadge tier={crystal(sp[1]).tier} /><span className="small muted">{carats(sp[5])}</span></span>
     </div>
   );
   const sectionFor = (sp: MutSpec): Section => {
@@ -261,7 +269,7 @@ function MutatedTab() {
         </select>
         <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
-      {list.length === 0 ? <Empty title="Nothing matches" body="Try another search." /> : group === "none" ? <VirtualGrid items={list} minCol={150} rowH={226} render={card} /> : <Grouped items={list} sectionFor={sectionFor} render={card} />}
+      {list.length === 0 ? <Empty title="Nothing matches" body="Try another search." /> : group === "none" ? <VirtualGrid items={list} minCol={150} rowH={252} render={card} /> : <Grouped items={list} sectionFor={sectionFor} render={card} />}
       {selecting && (
         <div className="bulk-bar">
           <span className="grow"><b>{sel.size}</b> selected</span>

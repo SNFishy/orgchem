@@ -171,7 +171,7 @@ function Overview() {
   const left = CODEX_SIZE - d.codex;
   const pace = newWeek / 7;
   const days = rangeDays(s, range);
-  const growth = useMemo(() => codexSeries(s), [store.rev]);
+  const growth = useMemo(() => codexSeries(s), [s.counters.crystals, d.codex]);
   const rarest = useMemo(() => {
     let best: SaveData["log"][number] | null = null;
     const sc = (f: SaveData["log"][number]) => crystal(f[1]).points * 10 + (f[2] & 3) * 30 + (f[2] >= 4 ? 25 : 0);
@@ -250,7 +250,7 @@ function Collection() {
     }
     for (const k in s.inv) s.inv[k].forEach((n, v) => (copies[v] += n));
     return { fam, tint, habit, copies };
-  }, [d.codex, store.rev]);
+  }, [d.codex, s.counters.crystals]);
   const mins = MINERALS.map((m) => ({ m, n: d.perMineral[m.id] }));
   const closest = mins.filter((x) => x.n > 0 && x.n < PER_MINERAL).sort((a, b) => b.n - a.n).slice(0, 10);
   const exportCol = () => {
@@ -714,7 +714,7 @@ function FindLog() {
       if (ql && !c.name.toLowerCase().includes(ql) && !c.no.toLowerCase().includes(ql)) return false;
       return true;
     });
-  }, [s.log.length, store.rev, only, tier, q]);
+  }, [s.log.length, s.counters.crystals, only, tier, q]);
   const rows = all.slice(0, limit);
   const exportLog = () => {
     const out: unknown[][] = [["time", "no", "crystal", "rarity", "variant", "mutation", "carats", "clarity", "source", "result"]];

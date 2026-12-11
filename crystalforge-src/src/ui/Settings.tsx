@@ -59,6 +59,7 @@ export function Settings() {
           {s.settings.sound && <Row label="Volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.volume} onChange={(e) => updateSettings({ volume: +e.target.value })} /></Row>}
           <Toggle label="Music" desc="Calm ambient music, generated as you play." value={s.settings.music} onChange={(v) => { updateSettings({ music: v }); syncMusic(); }} />
           {s.settings.music && <Row label="Music volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.musicVolume} onChange={(e) => { updateSettings({ musicVolume: +e.target.value }); syncMusic(); }} /></Row>}
+          {document.fullscreenEnabled && <Row label="Fullscreen" desc="Hide the browser bars and fill the screen. Press F to switch on a keyboard."><button className="btn sm" onClick={() => void import("../App").then((m) => m.toggleFullscreen())}>Fullscreen</button></Row>}
           <Toggle label="Reduced motion" desc="Fewer animations." value={s.settings.reducedMotion} onChange={(v) => updateSettings({ reducedMotion: v })} />
           <Row label="3D quality" desc="High uses real glass refraction. Auto picks Low on small phones.">
             <Seg value={s.settings.quality} onChange={(v) => updateSettings({ quality: v })} options={[{ id: "auto", label: "Auto" }, { id: "high", label: "High" }, { id: "low", label: "Low" }]} />

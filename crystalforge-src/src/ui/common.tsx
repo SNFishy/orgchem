@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { ITEM_BY_ID } from "../game/defs";
@@ -89,7 +90,8 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [onClose]);
-  return (
+  // portalled to <body> so a moving or transformed parent (page fade-in, hover lift) can't trap or hide it
+  return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? "wide" : ""} ${className}`} role="dialog" aria-modal="true">
         <div className="modal-head">
@@ -98,7 +100,8 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
         </div>
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.querySelector(".app") ?? document.body,
   );
 }
 
