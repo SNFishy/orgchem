@@ -325,7 +325,7 @@ export function tintWeights(trace: number, c: OddsCtx): number[] {
   const k = rareK(c);
   return COLOURS.filter((t) => t.trace === trace).map((t) => TINT_W[t.rar] * Math.pow(k, t.rar));
 }
-/** Weights of the 5 tones (Pure, Pale, Deep, Misty, Vivid). Heat makes the rarer tones likelier. */
+/** Weights of the 5 tones (Pure, Pale, Dusky, Misty, Vivid). Heat makes the rarer tones likelier. */
 export function toneWeights(c: OddsCtx): number[] {
   const k = rareK(c);
   return TONES.map((t) => TONE_W[t.id] * Math.pow(k, t.rar));

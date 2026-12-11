@@ -112,7 +112,7 @@ export const COLOURS: (Omit<Tint, "colour" | "tone">)[] = TINT_GROUPS.flatMap((g
 export const TONES = [
   { id: 0, key: "pure", name: "Pure", prefix: "", rar: 0, l: 0, s: 0 },
   { id: 1, key: "pale", name: "Pale", prefix: "Pale ", rar: 0, l: 0.16, s: -0.12 },
-  { id: 2, key: "deep", name: "Deep", prefix: "Deep ", rar: 1, l: -0.14, s: 0.06 },
+  { id: 2, key: "deep", name: "Dusky", prefix: "Dusky ", rar: 1, l: -0.14, s: 0.06 },
   { id: 3, key: "misty", name: "Misty", prefix: "Misty ", rar: 1, l: 0.05, s: -0.35 },
   { id: 4, key: "vivid", name: "Vivid", prefix: "Vivid ", rar: 2, l: 0.02, s: 0.3 },
 ] as const;

@@ -185,7 +185,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
       <div className="card">
         <div className="card-head">
           <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length}</h3>
-          <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Deep, Misty, Vivid). Tap any cell.</span>
+          <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
         <div className="tone-grid">
           {TRACES.map((tr) => (

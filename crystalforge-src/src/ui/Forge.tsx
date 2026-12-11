@@ -181,7 +181,7 @@ export function Forge() {
                 <b className="num">{r.batch}</b>
                 <button className="btn sm ghost" onClick={() => set({ batch: Math.max(1, mb) })} disabled={mb < 1}>Max</button>
               </div>
-              <div className="grow small muted">
+              <div className="grow small muted forge-cost">
                 Uses {Object.entries(cost.ores).map(([o, n]) => `${n} ${ORES[+o].name}`).join(" + ")}{cost.trace ? ` + ${cost.trace} ${TRACES[r.trace].name}` : ""}
               </div>
               <button className="btn primary big" onClick={go} disabled={!!err || tempering}>Forge {r.batch > 1 ? `${r.batch} crystals` : ""} <span className="kbd" style={{ color: "#3a3f4c", borderColor: "#c8ccd6" }}>Space</span></button>
@@ -206,7 +206,8 @@ export function Forge() {
                   <div key={t.id} className={`chance ${s.focus.tint === t.id ? "focus" : ""}`} title={`${t.name}: you own ${n} of ${HABITS.length} shapes${showName ? ` of ${m.name}` : ""}`}>
                     <div className="sw" style={{ background: t.hex }} />
                     <b>{t.name}</b>
-                    <small>{Math.round(p * 100)}% · {showName ? `${n}/${HABITS.length}` : "?"}</small>
+                    <small>{Math.round(p * 100)}%</small>
+                    <small className="faint">{showName ? `${n}/${HABITS.length}` : "?"}</small>
                   </div>
                 );
               })}
@@ -275,7 +276,7 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
   const wish = s.wish.slice(0, 6);
   return (
     <div className="col gap">
-      <div className="card tight" style={{ marginBottom: 0 }}>
+      <div className="card tight side-ores" style={{ marginBottom: 0 }}>
         <div className="label">Ore</div>
         <div className="side-list">
           {ORES.filter((o) => o.layer < s.layers).map((o) => (
