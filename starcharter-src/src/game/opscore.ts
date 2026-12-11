@@ -371,4 +371,6 @@ export function lookOpen(def: LookDef, ctx: LookCtx, owned: string[], slot: Look
 export const opsHooks: {
   commit: ((s: SaveData, systems: { g: number; s: number }[], finds: { tier: number }[]) => void) | null;
   tick: ((s: SaveData, now: number) => void) | null;
+  /** a sky event was watched (online play shares the count) */
+  sky?: ((type: string) => void) | null;
 } = { commit: null, tick: null };

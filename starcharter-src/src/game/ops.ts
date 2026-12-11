@@ -255,6 +255,7 @@ function observe(s: SaveData, e: SkyEvent) {
   addMat(s, def.mat, r.mat);
   addXp(s, r.xp);
   if (def.rarity >= 3) o.packs[0]++;
+  opsHooks.sky?.(e.type);
   store.toast({ kind: def.rarity >= 3 ? "ach" : "good", title: `${first ? "New sky event: " : ""}${def.name}`, body: `+${(r.dust * (first ? 2 : 1)).toLocaleString()} Stardust · ${r.mat} ${ING_BY_ID[def.mat].name}${def.rarity >= 3 ? " · a free card pack" : ""}`, icon: `g:${def.glyph}:${def.color}` });
   return true;
 }

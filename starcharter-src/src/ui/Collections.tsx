@@ -16,6 +16,7 @@ import { Modal, Portrait, Progress, VariantTag, fmt } from "./common";
 import { sfx } from "./sfx";
 import { CatalogGrid } from "./Catalog";
 import { Tap } from "./Detail";
+import { XCard, XHero } from "./XCard";
 
 /** Simple page state for long lists. */
 function usePaged<T>(list: T[], per: number) {
@@ -376,23 +377,14 @@ export function Binder({ onInspect }: { onInspect: (pid: string, v?: number, sp?
   const list = owned.slice(page * PER, page * PER + PER);
   return (
     <>
-      <p className="lead">A card for every planet entry you own. Frames come from collectors, auctions and caches: tap a card to change its frame.</p>
+      <XHero eyebrow="Your card binder" title={`${owned.length} planet cards`} unit="cards" value={owned.length} of={CODEX.filter((e) => e.chapter === "planets" || e.chapter === "colossal").length}
+        blurb="A card for every planet entry you own. Frames come from collectors, auctions, caches and card packs: tap a card to change its frame."
+        stats={[{ v: `${FRAMES.filter((f) => s.col.frames[f.id]).length}/${FRAMES.length}`, l: "Frames owned" }, ...[3, 4, 5].map((t) => ({ v: owned.filter((e) => e.tier === t).length, l: `${TIERS[t].name} cards` }))]} />
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
         {FRAMES.filter((f) => s.col.frames[f.id]).map((f) => <span key={f.id} className="frame-chip has" style={{ ["--fr" as string]: f.css }}><i />{f.name} ×{s.col.frames[f.id]}</span>)}
-        <span className="muted small">{FRAMES.filter((f) => s.col.frames[f.id]).length}/{FRAMES.length} frames owned</span>
       </div>
-      <div className="binder">
-        {list.map((e) => {
-          const sp = s.specimens[e.id];
-          const p = getPlanet(s.seed, sp.pid);
-          return (
-            <button key={e.id} className="binder-slot" onClick={() => setEdit(e.id)}>
-              <FramedCard frame={s.col.cardFrame[e.id] ?? "std"} title={e.name} sub={<>{TIERS[e.tier].name}{sp.v ? <> · <VariantTag v={sp.v} small /></> : null}</>}>
-                <Portrait planet={p} size={84} variant={sp.v} />
-              </FramedCard>
-            </button>
-          );
-        })}
+      <div className="xcard-grid">
+        {list.map((e) => <XCard key={e.id} cid={e.id} finish={0} owned={s.ops?.cards[e.id] ?? 0} frame={s.col.cardFrame[e.id] ?? "std"} onOpen={() => setEdit(e.id)} />)}
       </div>
       <div className="row gap center" style={{ marginTop: 14 }}>
         <button className="btn sm" disabled={page === 0} onClick={() => setPage(page - 1)}>‹ Page</button>

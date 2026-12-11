@@ -46,3 +46,21 @@ describe("frontier operations", () => {
     expect(rivalScore(5, "w", rv[0], 0, 10, ws + 6 * 86400_000, ws)).toBeGreaterThan(rivalScore(5, "w", rv[0], 0, 10, ws + 86400_000, ws));
   });
 });
+
+import "fake-indexeddb/auto";
+import { profileRow, skyKey } from "./net/online";
+import { newSave } from "./game/store";
+describe("online play", () => {
+  it("builds a public profile row from a save", () => {
+    const s = newSave(0, "Tester", 7);
+    const r = profileRow(s, "Cap");
+    expect(r.name).toBe("Cap");
+    expect(r.rank).toBeGreaterThanOrEqual(1);
+    expect(r.cards).toBe(0);
+    expect(r.look.hull).toBe("survey");
+  });
+  it("shares sky event keys per window and type", () => {
+    expect(skyKey("nova", 0)).toBe("0:nova");
+    expect(skyKey("nova", 3 * 3600_000 + 5)).toBe("1:nova");
+  });
+});

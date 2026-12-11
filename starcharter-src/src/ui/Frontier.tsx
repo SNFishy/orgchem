@@ -23,6 +23,18 @@ import { Glyph, Ico } from "./icons";
 import { Modal, Portrait, Progress, Seg, countdown, fmt, useNow } from "./common";
 import { ShipArt } from "./Fleet";
 import { PageTour } from "./Tour";
+import { RarityPills, XCard, XCardGhost, XHero } from "./XCard";
+import { useEffect } from "react";
+import { board, skyCounts, type Player } from "../net/online";
+import { useNet } from "./Online";
+
+/** Real captains from the online board, when you're signed in. */
+function useBoard(kind: "week" | "worm") {
+  const net = useNet();
+  const [rows, setRows] = useState<Player[] | null>(null);
+  useEffect(() => { if (net.user && net.tables) void board(kind, 20).then(setRows); }, [kind, net.user?.id, net.tables, net.me?.t]);
+  return { rows, net };
+}
 
 type FTab = "colonies" | "sky" | "rivals" | "wormhole" | "cards";
 const matsTxt = (m: Partial<Record<IngId, number>>) => Object.entries(m).map(([k, n]) => <span key={k} className="op-mat"><Ico i={`ing:${k}`} size={14} />{n}</span>);
@@ -263,6 +275,10 @@ function Sky({ now, onGoto }: { now: number; onGoto: (g: number, s: number) => v
   const seen = Object.values(o.sky).reduce((a, b) => a + b, 0);
   const types = SKY.filter((e) => o.sky[e.id]).length;
   const next = (skyWindow(now) + 1) * SKY_MS - now;
+  const net = useNet();
+  const [seenBy, setSeenBy] = useState<Record<string, number>>({});
+  const typesKey = evs.map((e) => e.type).join(",");
+  useEffect(() => { if (net.tables) void skyCounts(typesKey.split(",")).then(setSeenBy); }, [typesKey, net.tables, o.skySeen.length]);
   return (
     <>
       <p className="muted lead">Comets, flares and supernovae appear for three hours at a time somewhere in the galaxies you've opened. Fly there and scan the system to watch it, or watch straight away if you've charted it already. Some only turn up once in a long while.</p>
@@ -286,6 +302,7 @@ function Sky({ now, onGoto }: { now: number; onGoto: (g: number, s: number) => v
                 <b>{d.name}</b>
                 <span className="muted small">{sys?.name ?? "A system"} in {gals[e.g]?.name}</span>
                 <span className="muted small">{d.blurb}</span>
+                {seenBy[e.type] ? <small className="sky-online"><Glyph name="user" size={12} /> {seenBy[e.type]} captain{seenBy[e.type] > 1 ? "s" : ""} online caught one</small> : null}
                 <small className="sky-rew">✦ {fmt(r.dust * (o.sky[e.type] ? 1 : 2))} · <Ico i={`ing:${d.mat}`} size={12} /> {r.mat} · {r.xp} XP{d.rarity >= 3 ? " · free pack" : ""}</small>
                 {got ? <span className="op-tag">Watched</span>
                   : charted ? <button className="btn sm primary" onClick={() => observeSky(e.id)}>Watch it</button>
@@ -348,6 +365,7 @@ function Rivals({ now }: { now: number }) {
         ))}
       </div>
       {o.rival.pts > 0 && <p className="muted small">This week: {o.rival.systems} new systems and {o.rival.epic} Epic-or-better finds.</p>}
+      <RealLeague kind="week" title="Real captains this week" value={(p) => p.week_pts} unit="pts" />
       <div className="two-col" style={{ marginTop: 14 }}>
         <div className="card">
           <h4 style={{ marginTop: 0 }}>Prizes</h4>
@@ -424,6 +442,7 @@ function Wormhole() {
           </div>
         </div>
       )}
+      <RealLeague kind="worm" title="Real captains: best wormhole haul this week" value={(p) => p.worm_haul} unit="✦" />
       <div className="op-strip" style={{ marginTop: 14 }}>
         <div><small>Deepest</small><b>{f.worm.bestDepth}</b></div>
         <div><small>Best haul</small><b>✦ {fmt(f.worm.bestHaul)}</b></div>
@@ -433,7 +452,7 @@ function Wormhole() {
       </div>
       <div className="two-col" style={{ marginTop: 14 }}>
         <div className="card">
-          <h4 style={{ marginTop: 0 }}>This week's leaderboard</h4>
+          <h4 style={{ marginTop: 0 }}>This week's leaderboard <small className="muted">AI crews</small></h4>
           {board.map((b, i) => (
             <div key={b.name + i} className={`rival-row sm ${b.you ? "you" : ""}`}>
               <span className="rival-pl">{i + 1}</span>
@@ -456,22 +475,6 @@ function Wormhole() {
 }
 
 // ---------------------------------------------------------------- card packs
-export function PlanetCard({ cid, finish, size = 84 }: { cid: string; finish: number; size?: number }) {
-  const s = useGame();
-  const e = CODEX_BY_ID[cid];
-  const sp = s.specimens[cid];
-  const p = sp ? getPlanet(s.seed, sp.pid) : null;
-  return (
-    <div className={`pc fin${finish}`}>
-      <div className="pc-in">
-        <div className="pc-art"><Portrait planet={p} size={finish >= 3 ? size * 1.35 : size} variant={finish === 4 ? 2 : 0} /></div>
-        <b>{e?.name ?? cid}</b>
-        <small><span style={{ color: TIERS[e?.tier ?? 0].color }}>{TIERS[e?.tier ?? 0].name}</span> · {FINISHES[finish].name}</small>
-      </div>
-      {finish > 0 && <span className="pc-shine" />}
-    </div>
-  );
-}
 function Cards() {
   const s = useGame();
   const o = ensureOps(s);
@@ -479,10 +482,13 @@ function Cards() {
   const [reveal, setReveal] = useState<PackCard[] | null>(null);
   const [flipped, setFlipped] = useState(0);
   const [filter, setFilter] = useState<number>(-1);
+  const [tier, setTier] = useState<number>(-1);
   const [page, setPage] = useState(0);
   const owned = cardsOwned(o);
   const byFin = FINISHES.map((_, i) => Object.values(o.cards).filter((m) => m & (1 << i)).length);
-  const list = pool.filter((cid) => (filter < 0 ? (o.cards[cid] ?? 0) > 0 : (o.cards[cid] ?? 0) & (1 << filter)))
+  const have = [...new Set([...pool, ...Object.keys(o.cards)])].filter((cid) => (o.cards[cid] ?? 0) > 0 && CODEX_BY_ID[cid]);
+  const tierCounts = TIERS.map((_, i) => have.filter((cid) => CODEX_BY_ID[cid].tier === i).length);
+  const list = have.filter((cid) => (filter < 0 || (o.cards[cid] ?? 0) & (1 << filter)) && (tier < 0 || CODEX_BY_ID[cid].tier === tier))
     .sort((a, b) => (CODEX_BY_ID[b].tier - CODEX_BY_ID[a].tier) || popcount(o.cards[b] ?? 0) - popcount(o.cards[a] ?? 0));
   const PER = 24;
   const pages = Math.max(1, Math.ceil(list.length / PER));
@@ -490,9 +496,12 @@ function Cards() {
     const r = openPack(k, free);
     if (r) { setReveal(r); setFlipped(0); }
   };
+  const full = pool.filter((cid) => popcount(o.cards[cid] ?? 0) === FINISHES.length).length;
   return (
     <>
-      <p className="muted lead">Packs hold 5 cards drawn from planets you own. Each card comes in a finish: plain, foil, holo, full art or gold art. Collect every finish of every world. Doubles turn into Stardust, and sometimes a pack holds a card frame.</p>
+      <XHero eyebrow="Your planet cards" title={owned ? `${fmt(owned)} cards in the binder` : "Empty binder"} unit="cards" value={owned} of={pool.length * FINISHES.length}
+        blurb={<>Packs hold 5 cards drawn from planets you own. Each comes in a finish: plain, foil, holo, full art or gold art. Collect every finish of every world.</>}
+        stats={[{ v: `${have.length} / ${pool.length}`, l: "Worlds with a card" }, { v: full, l: "All 5 finishes" }, { v: byFin[3] + byFin[4], l: "Full and gold art" }, { v: o.opened, l: "Packs opened" }]} />
       <div className="pack-row">
         {PACKS.map((p) => (
           <div key={p.id} className={`pack p${p.id}`}>
@@ -506,25 +515,16 @@ function Cards() {
           </div>
         ))}
       </div>
-      <div className="op-strip">
-        <div><small>Cards</small><b>{owned} / {pool.length * FINISHES.length}</b></div>
-        {FINISHES.map((f, i) => <div key={f.id}><small style={{ color: f.color }}>{f.name}</small><b>{byFin[i]}</b></div>)}
-        <div><small>Packs opened</small><b>{o.opened}</b></div>
+      <RarityPills counts={tierCounts} value={tier} onChange={(v) => { setTier(v); setPage(0); }} />
+      <div className="tabs-scroll" style={{ margin: "0 0 14px" }}>
+        <Seg value={String(filter)} onChange={(v) => { setFilter(Number(v)); setPage(0); }} options={[{ id: "-1", label: "All finishes" }, ...FINISHES.map((f, i) => ({ id: String(i), label: <>{f.name} <small className="muted">{byFin[i]}</small></> }))]} />
       </div>
-      <div className="tabs-scroll" style={{ margin: "12px 0" }}>
-        <Seg value={String(filter)} onChange={(v) => { setFilter(Number(v)); setPage(0); }} options={[{ id: "-1", label: "All" }, ...FINISHES.map((f, i) => ({ id: String(i), label: f.name }))]} />
-      </div>
-      {!list.length ? <p className="muted">No cards here yet. Open a pack.</p> : (
-        <div className="pc-binder">
+      {!list.length ? <div className="empty-coll"><XCardGhost /><b>No cards here yet</b><span className="muted">Open a pack to start the binder.</span></div> : (
+        <div className="xcard-grid">
           {list.slice(page * PER, page * PER + PER).map((cid) => {
             const m = o.cards[cid] ?? 0;
             const best = filter >= 0 ? filter : 31 - Math.clz32(m);
-            return (
-              <div key={cid} className="pc-slot">
-                <PlanetCard cid={cid} finish={best} />
-                <div className="pc-fins">{FINISHES.map((f, i) => <i key={f.id} className={m & (1 << i) ? "on" : ""} style={{ ["--fc" as string]: f.color }} title={f.name} />)}</div>
-              </div>
-            );
+            return <XCard key={cid} cid={cid} finish={best} owned={m} />;
           })}
         </div>
       )}
@@ -539,16 +539,16 @@ function Cards() {
         <Modal onClose={() => setReveal(null)} title="Pack opened" wide>
           <div className="reveal-row">
             {reveal.map((c, i) => (
-              <button key={i} className={`flip ${i < flipped ? "up" : ""}`} onClick={() => setFlipped(Math.max(flipped, i + 1))}>
+              <div key={i} className={`flip ${i < flipped ? "up" : ""}`} onClick={() => setFlipped(Math.max(flipped, i + 1))}>
                 <div className="flip-in">
                   <div className="flip-back"><Glyph name="cards" size={34} /></div>
                   <div className="flip-front">
-                    <PlanetCard cid={c.cid} finish={c.finish} size={70} />
+                    <XCard cid={c.cid} finish={c.finish} owned={o.cards[c.cid] ?? 0} isNew={c.isNew} size={80} />
                     <small className={c.isNew ? "new-tag" : "muted"}>{c.isNew ? "New!" : `Double · +✦ ${c.dupe}`}</small>
                     {c.frame && <small className="frame-chip has" style={{ ["--fr" as string]: FRAME_BY_ID[c.frame]?.css }}><i />Frame: {FRAME_BY_ID[c.frame]?.name}</small>}
                   </div>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
           <div className="row gap center" style={{ marginTop: 14 }}>
@@ -557,5 +557,24 @@ function Cards() {
         </Modal>
       )}
     </>
+  );
+}
+
+function RealLeague({ kind, title, value, unit }: { kind: "week" | "worm"; title: string; value: (p: Player) => number; unit: string }) {
+  const { rows, net } = useBoard(kind);
+  if (!net.user) return <div className="net-hint"><Glyph name="globe" size={18} /> Sign in on the Online page to race real captains here too.</div>;
+  if (net.tables === false) return null;
+  return (
+    <div className="card" style={{ marginTop: 14 }}>
+      <h4 style={{ marginTop: 0 }}>{title}</h4>
+      {!rows ? <p className="muted small">Loading…</p> : !rows.length ? <p className="muted small">Nobody has scored yet this week.</p> : rows.slice(0, 10).map((p, i) => (
+        <div key={p.user_id} className={`rival-row sm ${p.user_id === net.user?.id ? "you" : ""}`}>
+          <span className="rival-pl">{i + 1}</span>
+          <span className="rival-dot" style={{ background: "var(--cyan)" }} />
+          <div className="rival-n"><b>{p.user_id === net.user?.id ? `${p.name} (you)` : p.name}</b><small className="muted">rank {p.rank}</small></div>
+          <b className="rival-pts">{unit === "✦" ? `✦ ${fmt(value(p))}` : `${fmt(value(p))} ${unit}`}</b>
+        </div>
+      ))}
+    </div>
   );
 }

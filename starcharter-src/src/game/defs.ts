@@ -104,7 +104,7 @@ export const TITLES: { id: string; name: string; rank: number }[] = [
   { id: "endless", name: "The Endless Charter", rank: 100 },
 ];
 export const THEMES: { id: string; name: string; rank: number; a: string; b: string }[] = [
-  { id: "nebula", name: "Nebula", rank: 1, a: "#7c8cff", b: "#5fd3ff" },
+  { id: "nebula", name: "Nebula", rank: 1, a: "#8a49ff", b: "#3fe6f0" },
   { id: "aurora", name: "Aurora", rank: 3, a: "#3fdc9c", b: "#5fd3ff" },
   { id: "solar", name: "Solar", rank: 6, a: "#ffb84a", b: "#ff7a5c" },
   { id: "rose", name: "Rose Nebula", rank: 10, a: "#ff6fa8", b: "#c77dff" },

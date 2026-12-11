@@ -238,6 +238,7 @@ export async function saveNow(): Promise<void> {
   saving = true;
   try {
     tickPlay();
+    store.save.updated = Date.now();
     await kvSet(`slot${store.save.slot}`, wrap(store.save));
     store.dirty = false;
     store.savedAt = Date.now();
