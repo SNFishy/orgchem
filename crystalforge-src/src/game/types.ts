@@ -142,7 +142,9 @@ export interface Extras {
   // seeds and the growth chamber
   seeds: Record<number, number>;
   seedFirst: Record<number, number>;
-  chambers: ({ seed: number; at: number } | null)[];
+  chambers: ({ seed: number; at: number; /** mutation the seed carries, if any */ mut?: number } | null)[];
+  /** mutated seeds in the bag: seed id -> mutation -> count */
+  mseeds: Record<number, Record<number, number>>;
   harvests: [number, number, number, number, number, number, number][]; // time, seed, crystal, variant, mutation, carats, clarity
   planted: number;
   cracked: number;

@@ -40,7 +40,7 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, swept: {}, bay: newBay(), sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
+    mf: {}, mseeds: {}, swept: {}, bay: newBay(), sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
     potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
@@ -247,15 +247,32 @@ export function chamberState(s: SaveData, i: number, t = now()) {
   const seed = SEEDS[c.seed];
   const ms = seedGrowMs(s, seed);
   const f = (t - c.at) / ms;
-  return { seed, frac: Math.min(1, f), over: Math.min(OVERGROW, f), ready: f >= 1, msLeft: Math.max(0, ms - (t - c.at)), msFull: ms };
+  return { seed, mut: c.mut ?? -1, frac: Math.min(1, f), over: Math.min(OVERGROW, f), ready: f >= 1, msLeft: Math.max(0, ms - (t - c.at)), msFull: ms };
 }
-export function plantSeed(chamber: number, seed: number): boolean {
+/** Seeds of one kind in the bag, plain plus mutated. */
+export const seedsHeld = (s: SaveData, seed: number) => (s.x.seeds[seed] ?? 0) + Object.values(s.x.mseeds[seed] ?? {}).reduce((a, b) => a + b, 0);
+export const mutSeedCount = (s: SaveData) => { let n = 0; for (const k in s.x.mseeds) for (const m in s.x.mseeds[+k]) n += s.x.mseeds[+k][+m]; return n; };
+export function grantMutSeed(s: SaveData, seed: number, mut: number, n = 1) {
+  const r = s.x.mseeds[seed] ?? (s.x.mseeds[seed] = {});
+  r[mut] = (r[mut] ?? 0) + n;
+  if (!s.x.seedFirst[seed]) s.x.seedFirst[seed] = now();
+}
+/** Plant a seed. A mutated seed (mut ≥ 0) always grows a crystal with its mutation. */
+export function plantSeed(chamber: number, seed: number, mut = -1): boolean {
   if (!guard()) return false;
   const s = store.save;
-  if (s.x.chambers[chamber] || (s.x.seeds[seed] ?? 0) < 1) return false;
-  s.x.seeds[seed]--;
-  if (!s.x.seeds[seed]) delete s.x.seeds[seed];
-  s.x.chambers[chamber] = { seed, at: now() };
+  if (s.x.chambers[chamber]) return false;
+  if (mut >= 0) {
+    const r = s.x.mseeds[seed];
+    if (!r || (r[mut] ?? 0) < 1) return false;
+    if (!--r[mut]) delete r[mut];
+    if (!Object.keys(r).length) delete s.x.mseeds[seed];
+  } else {
+    if ((s.x.seeds[seed] ?? 0) < 1) return false;
+    s.x.seeds[seed]--;
+    if (!s.x.seeds[seed]) delete s.x.seeds[seed];
+  }
+  s.x.chambers[chamber] = mut >= 0 ? { seed, at: now(), mut } : { seed, at: now() };
   s.x.planted++;
   store.emit();
   return true;
@@ -323,6 +340,7 @@ export function harvest(chamber: number): Harvest | null {
   const cracked = st.over >= OVERGROW * 0.8 && r.chance(0.3);
   let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : r.chance(seedMutChance(s, seed, st.over)) ? pickSeedMutation(s, r, seed.id) : -1;
   if (mut < 0 && cracked) mut = MUTATIONS.find((m) => m.key === "twinned")!.id;
+  if (st.mut >= 0) mut = st.mut; // a mutated seed always passes its mutation on
   const carats = Math.round((0.8 + st.over * 1.2) * seed.sizeBoost * Math.exp(r.normal() * 0.25) * 100);
   const clarity = Math.max(10, Math.min(100, Math.round(55 + st.over * 10 + seed.clarityBoost + r.range(-8, 12))));
   const salt = r.int(1, 9999);
@@ -737,17 +755,23 @@ export function buyWithTokens(id: number, sure = false): number | null {
   store.emit();
   return mut;
 }
-export function buySeedWithTokens(seed: number): boolean {
-  if (!guard()) return false;
+/** Buy a seed with tokens. It may come mutated (TRADE_MUT_CHANCE); `sure` pays TRADE_MUT_PRICE× to guarantee it.
+ * Mutations this seed hasn't grown yet are favoured. Returns the seed's mutation (−1 for none), or null if it couldn't be bought. */
+export function buySeedWithTokens(seed: number, sure = false): number | null {
+  if (!guard()) return null;
   const s = store.save;
   const sd = SEEDS[seed];
-  const c = SEED_TOKEN_COST(sd.tier);
-  if (sd.only || s.x.tokens < c) return false;
+  const c = SEED_TOKEN_COST(sd.tier) * (sure ? TRADE_MUT_PRICE : 1);
+  if (sd.only || s.x.tokens < c) return null;
   s.x.tokens -= c;
   s.x.tokensOut += c;
-  grantSeed(s, seed);
+  s.x.traded++;
+  const r = rngFor(s, "tradeseed", s.x.traded);
+  const mut = sure || r.chance(TRADE_MUT_CHANCE) ? pickSeedMutation(s, r, seed) : -1;
+  if (mut >= 0) grantMutSeed(s, seed, mut);
+  else grantSeed(s, seed);
   store.emit();
-  return true;
+  return mut;
 }
 
 // ---------- alchemy ----------
@@ -1040,7 +1064,7 @@ export function extrasTick(s: SaveData, dtMs: number) {
 
 /** Stats helpers. */
 export function seedsOwned(s: SaveData) {
-  return Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
+  return Object.values(s.x.seeds).reduce((a, b) => a + b, 0) + mutSeedCount(s);
 }
 export const CODEX_TOTAL = CODEX_SIZE;
 export { decode };

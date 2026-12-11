@@ -1796,3 +1796,4 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 @media (max-width: 600px) { .sw-found { display: none; } .sw-hero { flex-direction: column; align-items: flex-start; } }
 .sw-slot .sw-block { align-self: flex-start; }
 .sw-slots + .label { margin-top: 16px; }
+.seed-row.mutseed { border-color: color-mix(in srgb, var(--c) 45%, var(--hair)); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%), var(--surface-2); }

@@ -56,3 +56,28 @@ describe("trading post mutations", () => {
     expect(s.x.mf[id]?.length).toBe(1);
   });
 });
+
+import { buySeedWithTokens, harvest, plantSeed, seedsHeld } from "./game/extras";
+import { SEEDS, SEED_TOKEN_COST } from "./game/extras-data";
+describe("mutated seeds from the trading post", () => {
+  it("can arrive mutated, a guaranteed one always does, and it grows its mutation", () => {
+    store.save = newSave(11);
+    const s = store.save;
+    const sd = SEEDS.find((x) => !x.only && x.tier === 0)!;
+    s.x.tokens = 100_000;
+    let mutated = 0;
+    for (let i = 0; i < 200; i++) if (buySeedWithTokens(sd.id)! >= 0) mutated++;
+    expect(mutated).toBeGreaterThan(15);
+    expect(mutated).toBeLessThan(70);
+    const before = s.x.tokens;
+    const mut = buySeedWithTokens(sd.id, true)!;
+    expect(mut).toBeGreaterThanOrEqual(0);
+    expect(before - s.x.tokens).toBe(SEED_TOKEN_COST(sd.tier) * 3);
+    expect(seedsHeld(s, sd.id)).toBe(201);
+    expect(plantSeed(0, sd.id, mut)).toBe(true);
+    s.x.chambers[0]!.at = Date.now() - 1e10;
+    const h = harvest(0)!;
+    expect(h).toBeTruthy();
+    expect(s.x.harvests[s.x.harvests.length - 1][4]).toBe(mut);
+  });
+});
