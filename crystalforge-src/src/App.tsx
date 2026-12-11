@@ -1,0 +1,349 @@
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { CODEX_SIZE, TIERS, VARIANTS, crystal } from "./gen/catalog";
+import { boot, takeOver } from "./game/persist";
+import {
+  claimDaily, codexCount, dailyState, derived, drillActive, kilnTick, store, tickMine, useGame, useStoreRev,
+} from "./game/store";
+import { DAILY, ITEM_BY_ID, TITLES, rankOf } from "./game/defs";
+import { Modal, RankRing, dur, fmt, Thumb } from "./ui/common";
+import { sfx, wireToastSounds } from "./ui/sfx";
+import { Forge } from "./ui/Forge";
+import { Mine } from "./ui/Mine";
+import { Codex } from "./ui/Codex";
+import { Vault } from "./ui/Vault";
+import { Market } from "./ui/Market";
+import { Gallery } from "./ui/Gallery";
+import { Goals } from "./ui/Goals";
+import { Workshop } from "./ui/Workshop";
+import { Profile } from "./ui/Profile";
+import { Stats } from "./ui/Stats";
+import { Settings } from "./ui/Settings";
+import { Inspector } from "./ui/Inspector";
+import * as actions from "./game/store";
+import * as extras from "./game/extras";
+import { Lab } from "./ui/Lab";
+import { Museum } from "./ui/Museum";
+import { PetFloater } from "./ui/Pet";
+import { syncMusic } from "./ui/music";
+import { extrasTick, lookColor } from "./game/extras";
+
+export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
+const ICONS: Record<Tab, string> = {
+  forge: "M12 2c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.6 1.4-3.5C9.6 8 10 9 11 9.5 10.6 6.7 11 4 12 2ZM5 14h14l-1.5 8h-11L5 14Z",
+  mine: "M14.7 3.3 20.7 9.3l-1.4 1.4-1.6-1.6-9.9 9.9-2.8-2.8 9.9-9.9-1.6-1.6 1.4-1.4ZM4 19l1.5-1.5 1 1L5 20H4v-1Z",
+  codex: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm5 1.5 3 3-3 4.5-3-4.5 3-3Z",
+  lab: "M9 2h6v2h-1v5.2l5.6 9.4A2 2 0 0 1 17.9 22H6.1a2 2 0 0 1-1.7-3.4L10 9.2V4H9V2Zm3 9.3-2.6 4.7h5.2L12 11.3Z",
+  museum: "M12 2 2 7v2h20V7L12 2Zm0 2.3L17.6 7H6.4L12 4.3ZM4 10h3v8H4v-8Zm6.5 0h3v8h-3v-8ZM17 10h3v8h-3v-8ZM2 19h20v3H2v-3Z",
+  vault: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z",
+  gallery: "M12 2 3 7v2h18V7l-9-5ZM5 11h2v7H5v-7Zm4 0h2v7H9v-7Zm4 0h2v7h-2v-7Zm4 0h2v7h-2v-7ZM3 20h18v2H3v-2Z",
+  market: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z",
+  goals: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z",
+  workshop: "M21.7 18.6 13.4 10.3c.8-2.1.4-4.6-1.3-6.3-1.8-1.8-4.4-2.2-6.6-1.2l3.9 3.9-2.7 2.7-3.9-3.9C1.8 7.7 2.2 10.3 4 12.1c1.7 1.7 4.2 2.1 6.3 1.3l8.3 8.3c.4.4.9.4 1.3 0l1.8-1.8c.4-.4.4-1 0-1.3Z",
+  profile: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z",
+  stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
+  settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
+};
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Museum", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
+const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
+const PHONE: Tab[] = ["forge", "mine", "codex", "goals"];
+const MORE: Tab[] = ["lab", "museum", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
+
+(window as unknown as { __cf?: unknown }).__cf = { store, actions, extras };
+
+export interface UI {
+  nav: (t: Tab, sub?: string) => void;
+  inspect: (id: number, v?: number) => void;
+}
+const UICtx = createContext<UI>({ nav: () => {}, inspect: () => {} });
+export const useUI = () => useContext(UICtx);
+
+export function App() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    wireToastSounds();
+    boot().then(() => setReady(true));
+  }, []);
+  if (!ready) return <Splash />;
+  return <Game />;
+}
+
+export function Logo({ className = "logo" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2 25 11 16 30 7 11Z" fill="#a99bff" />
+      <path d="M16 2 20.5 11H11.5Z" fill="#d8d0ff" />
+      <path d="M7 11h18L16 30Z" fill="#7e6cf0" opacity=".9" />
+      <path d="M11.5 11 16 30 20.5 11Z" fill="#c4b8ff" opacity=".7" />
+    </svg>
+  );
+}
+
+function Splash() {
+  return (
+    <div className="splash">
+      <Logo />
+      <div className="splash-t">Crystal Forge</div>
+      <div className="muted">Lighting the furnace…</div>
+    </div>
+  );
+}
+
+function Game() {
+  const s = useGame();
+  const [tab, setTab] = useState<Tab>("forge");
+  const [sub, setSub] = useState<string | undefined>();
+  const [inspect, setInspect] = useState<{ id: number; v?: number } | null>(null);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const [away, setAway] = useState(store.away);
+  const daily = dailyState(s);
+  const d = derived(s);
+  const comReady = s.commissions.items.filter((c) => c.done && !c.claimed).length + (s.commissions.weekly?.done && !s.commissions.weekly.claimed ? 1 : 0);
+  const dots: Partial<Record<Tab, boolean>> = {
+    goals: comReady > 0 || d.setsClaimable > 0 || daily.claimable,
+    vault: Object.keys(s.items).some((k) => k.startsWith("g_")),
+    lab: s.x.chambers.some((c, i) => c && (extras.chamberState(s, i)?.ready ?? false)),
+    market: s.x.orders.some((o) => extras.candidates(s, o, 1).length > 0),
+    mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
+  };
+
+  const nav = (t: Tab, sb?: string) => {
+    if (t !== tab) sfx.tab();
+    setTab(t);
+    setSub(sb);
+    setMore(false);
+    document.querySelector(".page")?.scrollTo(0, 0);
+  };
+  const ui: UI = { nav, inspect: (id, v) => setInspect({ id, v }) };
+
+  // game loop: drills and the auto-kiln
+  useEffect(() => {
+    let last = Date.now();
+    let n = 0;
+    const t = setInterval(() => {
+      if (store.readOnly) return;
+      const now = Date.now();
+      tickMine(store.save, now, false);
+      kilnTick(now - last);
+      extrasTick(store.save, now - last);
+      last = now;
+      if (++n % 2 === 0 || drillActive(store.save, now)) store.emit(false);
+      store.dirty = true;
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    if (s.tutorial >= 1 && daily.claimable && !store.readOnly && !away) {
+      const t = setTimeout(() => setDailyOpen(true), 900);
+      return () => clearTimeout(t);
+    }
+  }, [s.tutorial, away]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector(".modal-back")) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 9) nav(DESK[n - 1]);
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  });
+
+  return (
+    <UICtx.Provider value={ui}>
+      <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: lookColor(s, "accent") }} onPointerDown={() => s.settings.music && syncMusic()}>
+        <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
+        {store.readOnly && (
+          <div className="banner sticky">
+            Crystal Forge is open in another tab, so this one is read-only.
+            <button className="btn sm" onClick={() => takeOver()}>Play here instead</button>
+          </div>
+        )}
+        <nav className="nav">
+          {DESK.map((t, i) => (
+            <button key={t} className={`nav-b desk ${tab === t ? "on" : ""} ${t === "stats" ? "sec sec-first" : t === "settings" ? "sec" : ""}`} onClick={() => nav(t)} title={`${LABEL[t]}${i < 9 ? ` (${i + 1})` : ""}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[t]} /></svg>
+              <span>{LABEL[t]}</span>
+              {dots[t] && <i className="dot" />}
+            </button>
+          ))}
+          {PHONE.map((t) => (
+            <button key={`p-${t}`} className={`nav-b phone ${tab === t ? "on" : ""}`} onClick={() => nav(t)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[t]} /></svg>
+              <span>{LABEL[t]}</span>
+              {dots[t] && <i className="dot" />}
+            </button>
+          ))}
+          <button className={`nav-b phone ${MORE.includes(tab) ? "on" : ""}`} onClick={() => setMore(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z" /></svg>
+            <span>{MORE.includes(tab) ? LABEL[tab] : "More"}</span>
+            {MORE.some((t) => dots[t]) && <i className="dot" />}
+          </button>
+        </nav>
+        <main className="main">
+          {tab === "forge" && <Forge />}
+          {tab === "mine" && <Mine />}
+          {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
+          {tab === "vault" && <Vault />}
+          {tab === "gallery" && <Gallery />}
+          {tab === "market" && <Market key={sub ?? ""} initial={sub} />}
+          {tab === "lab" && <Lab key={sub ?? ""} initial={sub} />}
+          {tab === "museum" && <Museum />}
+          {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
+          {tab === "workshop" && <Workshop />}
+          {tab === "profile" && <Profile />}
+          {tab === "stats" && <Stats />}
+          {tab === "settings" && <Settings />}
+        </main>
+        {inspect && <Inspector id={inspect.id} variant={inspect.v} onClose={() => setInspect(null)} />}
+        {more && (
+          <Modal onClose={() => setMore(false)} title="More">
+            <div className="more-sheet">
+              {MORE.map((t) => (
+                <button key={t} onClick={() => nav(t)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[t]} /></svg>
+                  {LABEL[t]}
+                  {dots[t] && <i className="dot" />}
+                </button>
+              ))}
+            </div>
+          </Modal>
+        )}
+        <Toasts />
+        {s.tutorial === 0 && <Welcome />}
+        {s.tutorial >= 1 && away && <AwayModal onClose={() => { store.away = null; setAway(null); }} />}
+        {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
+      </div>
+    </UICtx.Provider>
+  );
+}
+
+function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => void }) {
+  const s = useGame();
+  const r = rankOf(s.xp);
+  const title = TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice";
+  const daily = dailyState(s);
+  return (
+    <header className="topbar">
+      <button className="brand" onClick={() => onNav("profile")} title="Your profile" style={{ ["--frame" as string]: lookColor(s, "frame") }}>
+        <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
+        <div style={{ minWidth: 0 }}>
+          <div className="brand-t">{s.name}</div>
+          <div className="brand-s">Rank {r.rank} · {title}</div>
+        </div>
+      </button>
+      <PetFloater />
+      <div className="top-stats">
+        {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
+        <button className="ts" title="Crystals collected" onClick={() => onNav("codex")}><i>Codex</i><b>{fmt(codexCount(s))}<small> / {fmt(CODEX_SIZE)}</small></b></button>
+        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><span className="shard">◆</span> {fmt(s.shards)}</b></button>
+        <SaveDot />
+      </div>
+    </header>
+  );
+}
+
+function SaveDot() {
+  useStoreRev();
+  const saving = store.dirty && !store.readOnly;
+  return <span className={`save-dot ${saving ? "saving" : ""}`} title={store.savedAt ? `Saved ${new Date(store.savedAt).toLocaleTimeString()}` : "Saving"} />;
+}
+
+function Toasts() {
+  useSyncExternalStore(store.subscribeToasts, () => store.toastRev);
+  return (
+    <div className="toasts" aria-live="polite">
+      {store.toasts.map((t) => {
+        const c = t.variant !== undefined ? VARIANTS[t.variant].color : t.tier !== undefined ? TIERS[t.tier].color : undefined;
+        return (
+          <div key={t.id} className={`toast ${t.kind}`} style={c ? { ["--c" as string]: c } : undefined} onClick={() => store.dismiss(t.id)}>
+            <b>{t.title}</b>
+            {t.body && <span>{t.body}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function DailyModal({ onClose }: { onClose: () => void }) {
+  const s = useGame();
+  const st = dailyState(s);
+  const [claimed, setClaimed] = useState(false);
+  const claim = () => {
+    if (claimDaily()) {
+      sfx.crack(2);
+      setClaimed(true);
+    }
+  };
+  return (
+    <Modal onClose={onClose} title="Daily reward">
+      <p className="muted" style={{ marginTop: 0 }}>Come back every day to keep your streak going. Miss a day and it starts again from day one.</p>
+      <div className="daily-track">
+        {DAILY.map((d, i) => {
+          const done = claimed ? i <= st.idx : i < st.idx;
+          return (
+            <div key={i} className={`daily-day ${done ? "done" : ""} ${i === st.idx ? "today" : ""}`}>
+              <b>Day {i + 1}</b>
+              {d.label}
+              {done && <div className="muted">✓</div>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="row between wrap gap">
+        <span className="muted small">Streak: <b>{st.streak}</b> day{st.streak === 1 ? "" : "s"} · {s.daily.total} claimed in total</span>
+        {st.claimable && !claimed ? <button className="btn primary" onClick={claim}>Claim day {st.idx + 1}</button> : <button className="btn" onClick={onClose}>{claimed ? "Done" : "Come back tomorrow"}</button>}
+      </div>
+    </Modal>
+  );
+}
+
+function AwayModal({ onClose }: { onClose: () => void }) {
+  const a = store.away!;
+  const ore = a.ores.reduce((x, y) => x + y, 0);
+  return (
+    <Modal onClose={onClose} title="While you were away">
+      <p className="muted" style={{ marginTop: 0 }}>You were gone for {dur(a.ms)}. Your drills kept running{a.forges ? " and the Auto-Kiln kept forging" : ""}.</p>
+      <div className="away-grid">
+        <div className="stat"><div className="stat-l">Ore mined</div><div className="stat-v">{fmt(ore)}</div></div>
+        {a.forges > 0 && <div className="stat"><div className="stat-l">Crystals grown</div><div className="stat-v">{fmt(a.crystals)}</div></div>}
+        {a.forges > 0 && <div className="stat"><div className="stat-l">New to Codex</div><div className="stat-v">{fmt(a.newEntries)}</div></div>}
+        {a.shards > 0 && <div className="stat"><div className="stat-l">Shards</div><div className="stat-v">{fmt(a.shards)}</div></div>}
+      </div>
+      {a.best && (
+        <div className="row gap" style={{ marginBottom: 14 }}>
+          <Thumb id={a.best.id} variant={a.best.v} size={64} />
+          <div className="small"><div className="muted">Best find</div><b>{a.best.v ? VARIANTS[a.best.v].name + " " : ""}{crystal(a.best.id).name}</b></div>
+        </div>
+      )}
+      <button className="btn primary block" onClick={onClose}>Back to the forge</button>
+    </Modal>
+  );
+}
+
+function Welcome() {
+  const close = () => {
+    store.save.tutorial = 1;
+    store.emit();
+  };
+  return (
+    <Modal onClose={close} title="Welcome to Crystal Forge">
+      <div className="col gap">
+        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: 125 minerals, each in 20 shapes and 40 colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
+        <ol style={{ margin: 0, paddingLeft: 20 }} className="col gap-s">
+          <li><b>Forge</b>: pick two ores and a trace element, then tap as the needle crosses the bright zone. The ores decide the mineral, the trace decides the colour.</li>
+          <li><b>Mine</b>: tap the rock for ore. Drills keep digging, even while you're away.</li>
+          <li><b>Codex</b>: every crystal you grow fills a slot. Try new ore pairs to discover new minerals.</li>
+          <li><b>Vault</b>: fuse five copies into Silver, Silver into Gold, Gold into Rainbow.</li>
+          <li><b>Gallery</b>: show off your best crystals on pedestals in a 3D hall.</li>
+        </ol>
+        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. You can export it from Settings. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Vault.</p>
+        <button className="btn primary big block" onClick={close}>Light the forge</button>
+      </div>
+    </Modal>
+  );
+}

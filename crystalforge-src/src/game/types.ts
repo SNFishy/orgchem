@@ -1,0 +1,270 @@
+import type { UpId } from "./defs";
+
+export const SAVE_VERSION = 1;
+
+/** One forged crystal: [time, crystalId, variant, clarity, carats×100, salt, outcome(0 new entry, 1 new variant, 2 copy, 3 melted, 4 donated, 5 mutated), heat, batchId, mutation?] */
+export type FindEv = [number, number, number, number, number, number, number, number, number, number?];
+
+export interface Session {
+  start: number;
+  end: number;
+  forges: number;
+  crystals: number;
+  newEntries: number;
+  shards: number;
+}
+
+export interface Recipe {
+  a: number;
+  b: number;
+  trace: number;
+  heat: number;
+  batch: number;
+}
+
+export interface Find {
+  id: number;
+  variant: number;
+  clarity: number;
+  carats: number; // ×100
+  salt: number;
+  outcome: number; // 0 new entry, 1 new variant, 2 copy kept, 3 melted
+  shards: number;
+  fusion: boolean;
+  best: boolean; // became the specimen for its entry
+  mut: number; // mutation id, -1 for none
+}
+
+export interface ForgeResult {
+  id: number;
+  at: number;
+  recipe: Recipe;
+  temper: number; // 0..1
+  finds: Find[];
+  newMineral: number | null;
+  shards: number;
+  xp: number;
+  auto: boolean;
+}
+
+export interface Commission {
+  id: string;
+  kind: string;
+  label: string;
+  target: number;
+  progress: number;
+  param?: number;
+  reward: { shards?: number; items?: Record<string, number>; xp?: number };
+  done: boolean;
+  claimed: boolean;
+}
+
+export interface Settings {
+  sound: boolean;
+  volume: number;
+  reducedMotion: boolean;
+  quality: "auto" | "high" | "low";
+  temper: "minigame" | "quick";
+  /** normal copies kept per crystal before extras melt into shards */
+  keepCopies: number;
+  autoKiln: boolean;
+  compact: boolean;
+  /** what happens to copies past keepCopies */
+  extras: "melt" | "donate";
+  music: boolean;
+  musicVolume: number;
+}
+
+export interface Agg {
+  tier: number[]; // 6
+  variant: number[]; // 8
+  heat: number[]; // 4 (forges)
+  trace: number[]; // 8 (crystals)
+  habit: number[]; // 20
+  tint: number[]; // 40
+  family: number[]; // 11
+  hourWeek: number[]; // 168 crystals forged by weekday×hour
+  /** day -> forges, crystals, new entries, shards earned, variants found, ms played */
+  days: Record<string, number[]>;
+  temper: [number, number, number]; // perfect, good, miss
+  shardsIn: Record<string, number>;
+  shardsOut: Record<string, number>;
+  fusions: number;
+  bestCarats: number;
+  bestClarity: number;
+  /** variants rolled by the forge only (geodes and Starshine excluded), for honest luck stats */
+  forgeVar: number[]; // 8
+  /** expected counts at the odds in force when each crystal was forged */
+  expVar: number[]; // 8
+  expTier: number[]; // 6
+  /** crystals forged since the last Silver-or-better, Gold-or-better, Rainbow, Shiny; and the longest such droughts */
+  since: number[]; // 4
+  dry: number[]; // 4
+  clarity: number[]; // 10 buckets of 10
+  carats: number[]; // 8 buckets, see CARAT_BUCKETS
+  batch: Record<number, number>; // batch size -> forges
+  outcome: number[]; // 6: new entry, new variant, copy kept, melted, donated, mutated
+  /** ore by source: taps, drills while playing, drills while away */
+  oreSrc: number[]; // 3
+  /** first time each milestone was reached (codex:100, minerals:10, tier:5, var:3 …) */
+  ms: Record<string, number>;
+  /** day -> end-of-day snapshot: codex, shard balance, xp, minerals */
+  snap: Record<string, number[]>;
+  /** purchases: time, what, level reached, cost */
+  buys: [number, string, number, number][];
+}
+
+/** A mutated specimen, kept apart from ordinary copies: time, crystal id, variant, mutation, clarity, carats×100, salt */
+export type MutSpec = [number, number, number, number, number, number, number];
+/** A cut gem: time, crystal id, variant, cut, grade (0..4), carats×100, mutation (-1 none), salt */
+export type Gem = [number, number, number, number, number, number, number, number];
+export interface Order {
+  id: number;
+  who: string;
+  kind: string;
+  param: number;
+  label: string;
+  reward: number;
+  rep: number;
+  item?: string;
+  seed?: number;
+  at: number;
+}
+export interface Extras {
+  /** crystal id -> first time it entered the Codex (for the timelapse) */
+  first: Record<number, number>;
+  // mutations
+  mut: Record<number, number>;
+  mutFirst: Record<number, number>;
+  mutSpecs: MutSpec[];
+  // seeds and the growth chamber
+  seeds: Record<number, number>;
+  seedFirst: Record<number, number>;
+  chambers: ({ seed: number; at: number } | null)[];
+  harvests: [number, number, number, number, number, number, number][]; // time, seed, crystal, variant, mutation, carats, clarity
+  planted: number;
+  cracked: number;
+  // gems
+  gems: Gem[];
+  cutTotal: number;
+  gemsSold: number;
+  // museum
+  museum: Record<number, number>; // crystal id -> donation weight
+  donations: number;
+  // expeditions
+  crews: number;
+  exps: ({ layer: number; kind: number; at: number } | null)[];
+  expDone: number;
+  expLog: [number, number, number, string][]; // time, layer, kind, summary
+  // boulder
+  boulder: { day: string; layer: number; hp: number; max: number; beaten: number; dmg: number };
+  // crystal of the day
+  cotd: { day: string; id: number; found: boolean };
+  cotdFound: number;
+  // customers
+  orders: Order[];
+  orderAt: number;
+  orderSeq: number;
+  rep: number;
+  served: number;
+  // trading post
+  tokens: number;
+  tokensIn: number;
+  tokensOut: number;
+  traded: number;
+  // alchemy
+  quint: number;
+  quintForges: number;
+  alchemy: number;
+  // prestige
+  embers: number;
+  reforges: number;
+  reforgeCodex: number;
+  reforgeLog: [number, number, number][]; // time, embers gained, codex then
+  // pet
+  pet: { id: number; v: number; mut: number; salt: number; name: string; lvl: number; xp: number; since: number } | null;
+  petFed: number;
+  // cosmetics
+  look: { accent: string; pedestal: string; frame: string };
+  // challenge
+  chal: { week: string; forges: number; got: number[]; focus: number; done: boolean; at: number } | null;
+  chalBest: Record<string, number>;
+  medals: number[]; // bronze, silver, gold counts
+  // radar
+  radarUses: number;
+}
+
+export interface SaveData {
+  v: number;
+  slot: number;
+  name: string;
+  seed: number;
+  created: number;
+  updated: number;
+  playMs: number;
+  shards: number;
+  ores: number[];
+  oreMined: number[];
+  oreSpent: number[];
+  traces: number[];
+  traceSpent: number[];
+  layers: number; // number of layers open
+  drills: number[];
+  lastTick: number;
+  tapCount: number;
+  up: Record<UpId, number>;
+  /** crystal id -> bitmask of variants ever owned (a set bit 0 means the normal one) */
+  own: Record<number, number>;
+  /** crystal id -> copies held per variant (length 8) */
+  inv: Record<number, number[]>;
+  /** crystal id -> best specimen [clarity, carats×100, salt, variant, time] */
+  best: Record<number, [number, number, number, number, number]>;
+  /** crystal id -> times forged */
+  cnt: Record<number, number>;
+  /** mineral id -> first discovered */
+  minerals: Record<number, number>;
+  /** pairKey -> times forged */
+  recipes: Record<string, number>;
+  items: Record<string, number>;
+  boosts: Record<string, number>;
+  xp: number;
+  rankPaid: number;
+  title: string;
+  daily: { last: string; streak: number; total: number };
+  market: { day: string; bought: number[] };
+  commissions: { day: string; items: Commission[]; week: string; weekly: Commission | null };
+  sets: Record<string, number>;
+  ach: Record<string, number>;
+  wish: number[];
+  favs: number[];
+  showcase: [number, number][]; // [crystalId, variant]
+  gallery: ([number, number] | null)[];
+  halls: number;
+  last: Recipe;
+  focus: { habit: number; tint: number }; // -1 none; set by moulds / lenses for the next forge
+  kiln: { acc: number; made: number };
+  log: FindEv[];
+  forgeLog: [number, number, number, number, number, number, number, number][]; // time, a, b, trace, heat, batch, temper×100, auto
+  agg: Agg;
+  sessions: Session[];
+  settings: Settings;
+  counters: {
+    forges: number;
+    crystals: number;
+    melted: number;
+    fused: number;
+    geodes: number;
+    marketBuys: number;
+    commissions: number;
+    perfectStreak: number;
+    bestPerfectStreak: number;
+    autoForges: number;
+    shiny: number;
+    shardsEarned: number;
+    shardsSpent: number;
+    taps: number;
+    offlineMs: number;
+  };
+  tutorial: number;
+  x: Extras;
+}

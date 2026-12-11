@@ -1,0 +1,316 @@
+// The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
+import { useMemo, useState } from "react";
+import { TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
+import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
+import {
+  buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
+} from "../game/extras";
+import { store, useGame } from "../game/store";
+import type { MutSpec } from "../game/types";
+import { Viewer } from "../three/Viewer";
+import { pickQuality } from "../three/specimen";
+import { useUI } from "../App";
+import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
+import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { sfx } from "./sfx";
+
+type Tab = "chamber" | "seeds" | "cutting" | "alchemy";
+
+export function Lab({ initial }: { initial?: string }) {
+  const s = useGame();
+  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "chamber");
+  const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Lab</h1>
+          <p>Grow crystals from seeds, cut them into gems, and dissolve spares into rare essences.</p>
+        </div>
+      </div>
+      <div className="tabs-scroll">
+        <Seg value={tab} onChange={setTab} options={[
+          { id: "chamber", label: "Growth chamber" }, { id: "seeds", label: `Seeds${seedN ? ` (${seedN})` : ""}` },
+          { id: "cutting", label: `Cutting${s.x.gems.length ? ` (${s.x.gems.length})` : ""}` }, { id: "alchemy", label: "Alchemy" },
+        ]} />
+      </div>
+      {tab === "chamber" && <Chambers />}
+      {tab === "seeds" && <SeedBook />}
+      {tab === "cutting" && <Cutting />}
+      {tab === "alchemy" && <Alchemy />}
+    </div>
+  );
+}
+
+// ---------- growth chamber ----------
+function Chambers() {
+  const s = useGame();
+  const now = useNow(1000);
+  const [plant, setPlant] = useState<number | null>(null);
+  const [res, setRes] = useState<Harvest | null>(null);
+  const ev = eventOf();
+  const next = s.x.chambers.length;
+  return (
+    <>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Plant a seed and let it grow in real time. It's ready when the bar fills, but it keeps growing bigger and clearer for up to {OVERGROW}× as long.
+        Leave it right to the end and the chamber may crack, giving a rare twinned crystal.
+        {ev.key === "growth" && <b> Greenhouse Thursday: seeds grow 50% faster today.</b>}
+      </p>
+      <div className="chambers">
+        {s.x.chambers.map((c, i) => {
+          const st = chamberState(s, i, now);
+          return (
+            <div key={i} className="card chamber">
+              <div className="label">Chamber {i + 1}</div>
+              {!c || !st ? (
+                <div className="col gap" style={{ alignItems: "center", padding: "18px 0" }}>
+                  <div className="chamber-empty" />
+                  <button className="btn primary" disabled={!Object.keys(s.x.seeds).length} onClick={() => setPlant(i)}>Plant a seed</button>
+                  {!Object.keys(s.x.seeds).length && <span className="small muted">No seeds yet. They drop from forging, expeditions, boulders, customers and the Market.</span>}
+                </div>
+              ) : (
+                <div className="col gap">
+                  <div className="row gap">
+                    <div className={`chamber-grow ${st.ready ? "ready" : ""}`} style={{ ["--c" as string]: st.seed.color, ["--k" as string]: String(0.35 + Math.min(1, st.over / OVERGROW) * 0.65) }}><SeedIcon seed={st.seed.id} size={40} /></div>
+                    <div className="grow">
+                      <b>{st.seed.name}</b>
+                      <div className="small muted">{st.ready ? `Size ×${(0.8 + st.over * 1.2).toFixed(1)} · keeps growing for ${dur(Math.max(0, st.msFull * OVERGROW - (now - c.at)))}` : `Ready in ${countdown(st.msLeft)}`}</div>
+                    </div>
+                  </div>
+                  <Bar value={st.ready ? st.over : st.frac} max={st.ready ? OVERGROW : 1} color={st.ready ? "#7affc8" : st.seed.color} />
+                  <button className="btn primary" disabled={!st.ready} onClick={() => { const h = harvest(i); if (h) { sfx.fuse(); setRes(h); } }}>{st.ready ? "Harvest" : "Growing…"}</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {next < CHAMBER_MAX && (
+          <div className="card chamber dashed">
+            <div className="label">Chamber {next + 1}</div>
+            <div className="col gap" style={{ alignItems: "center", padding: "18px 0" }}>
+              <span className="small muted">Grow more than one crystal at a time.</span>
+              <button className="btn" disabled={s.shards < chamberCost(next)} onClick={() => { const e = buyChamber(); if (e) store.toast({ kind: "warn", title: "Can't build", body: e }); else sfx.coin(); }}>Build <span className="cost">◆ {fmt(chamberCost(next))}</span></button>
+            </div>
+          </div>
+        )}
+      </div>
+      {s.x.harvests.length > 0 && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h3>Recent harvests</h3>
+          <div className="thumb-row">
+            {[...s.x.harvests].reverse().slice(0, 12).map((h, i) => (
+              <div key={i} className="mini" title={`${crystal(h[2]).name}${h[4] >= 0 ? ` · ${MUTATIONS[h[4]].name}` : ""}`}>
+                <Thumb id={h[2]} variant={h[3]} mut={h[4]} size={72} salt={h[0] % 9999} />
+                <span className="small muted">{SEEDS[h[1]].name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {plant !== null && <SeedPicker onClose={() => setPlant(null)} onPick={(id) => { if (plantSeed(plant, id)) sfx.tap(); setPlant(null); }} />}
+      {res && <HarvestModal h={res} onClose={() => setRes(null)} />}
+    </>
+  );
+}
+
+function SeedPicker({ onClose, onPick }: { onClose: () => void; onPick: (id: number) => void }) {
+  const s = useGame();
+  const owned = SEEDS.filter((x) => (s.x.seeds[x.id] ?? 0) > 0);
+  return (
+    <Modal onClose={onClose} title="Choose a seed">
+      <div className="seed-list">
+        {owned.map((x) => (
+          <button key={x.id} className="seed-row" onClick={() => onPick(x.id)}>
+            <SeedIcon seed={x.id} />
+            <div className="grow" style={{ textAlign: "left" }}><b>{x.name}</b> <span className="muted">×{s.x.seeds[x.id]}</span><div className="small muted">{x.blurb}</div></div>
+            <span className="small muted nowrap">{dur(x.grow * 60_000)}</span>
+          </button>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+function HarvestModal({ h, onClose }: { h: Harvest; onClose: () => void }) {
+  const s = useGame();
+  const c = crystal(h.id);
+  return (
+    <Modal onClose={onClose} title={h.cracked ? "The chamber cracked!" : "Harvested"}>
+      <Viewer id={h.id} variant={h.v} salt={h.salt} mut={h.mut} clarity={h.clarity} quality={pickQuality(s.settings.quality)} className="reveal-viewer" />
+      <div className="row gap-s wrap" style={{ marginTop: 10 }}><TierBadge tier={c.tier} /><VariantTag v={h.v} /><MutTag mut={h.mut} />{h.isNew && <span className="pill">New entry</span>}</div>
+      <h2 style={{ margin: "8px 0 4px" }}>{c.name}</h2>
+      <div className="muted small">{carats(h.carats)} · clarity {h.clarity} · from a {SEEDS[h.seed].name}</div>
+      <button className="btn primary block" style={{ marginTop: 14 }} onClick={onClose}>Lovely</button>
+    </Modal>
+  );
+}
+
+// ---------- seed catalogue ----------
+function SeedBook() {
+  const s = useGame();
+  const [kind, setKind] = useState<"all" | "family" | "trace" | "habit" | "fusion" | "special">("all");
+  const list = SEEDS.filter((x) => kind === "all" || x.kind === kind);
+  const found = SEEDS.filter((x) => s.x.seedFirst[x.id]).length;
+  return (
+    <>
+      <div className="row between wrap gap" style={{ marginBottom: 12 }}>
+        <span className="muted">{found} of {SEEDS.length} seed types found</span>
+        <Seg value={kind} onChange={setKind} options={[{ id: "all", label: "All" }, { id: "family", label: "Mineral" }, { id: "trace", label: "Colour" }, { id: "habit", label: "Shape" }, { id: "fusion", label: "Fusion" }, { id: "special", label: "Special" }]} />
+      </div>
+      <div className="seed-grid">
+        {list.map((x) => {
+          const have = s.x.seeds[x.id] ?? 0;
+          const seen = !!s.x.seedFirst[x.id];
+          return (
+            <div key={x.id} className={`seed-card ${seen ? "" : "unseen"}`}>
+              <div className="row gap-s"><SeedIcon seed={x.id} /><div className="grow"><b>{x.name}</b><div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span></div></div>{have > 0 && <span className="pill">×{have}</span>}</div>
+              <div className="small muted">{x.blurb}</div>
+              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? "Drops once Starfall Crater is open." : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+// ---------- cutting ----------
+type Pick = { id: number; v: number; spec?: MutSpec };
+export function CopyPicker({ title, onClose, onPick, filter, mutated = true, exclude = [] }: { title: string; onClose: () => void; onPick: (p: Pick) => void; filter?: (id: number, v: number) => boolean; mutated?: boolean; exclude?: number[] }) {
+  const s = useGame();
+  const [q, setQ] = useState("");
+  const rows = useMemo(() => {
+    const ql = q.trim().toLowerCase();
+    const out: (Pick & { n: number })[] = [];
+    if (mutated) for (const sp of [...s.x.mutSpecs].reverse()) if (!exclude.includes(sp[1]) && (!ql || crystal(sp[1]).name.toLowerCase().includes(ql) || MUTATIONS[sp[3]].name.toLowerCase().includes(ql))) out.push({ id: sp[1], v: sp[2], spec: sp, n: 1 });
+    for (const k in s.inv) {
+      const id = +k;
+      if (exclude.includes(id)) continue;
+      if (ql && !crystal(id).name.toLowerCase().includes(ql)) continue;
+      s.inv[k].forEach((n, v) => { if (n > 0 && (!filter || filter(id, v))) out.push({ id, v, n }); });
+    }
+    out.sort((a, b) => (b.spec ? 1 : 0) - (a.spec ? 1 : 0) || crystal(b.id).points - crystal(a.id).points || (b.v & 3) - (a.v & 3));
+    return out.slice(0, 120);
+  }, [q, store.rev]);
+  return (
+    <Modal onClose={onClose} title={title} wide>
+      <input className="input" placeholder="Search crystals or mutations" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
+      <div className="pick-grid" style={{ marginTop: 12 }}>
+        {rows.map((r, i) => (
+          <button key={i} className="pick" onClick={() => onPick(r)}>
+            <Thumb id={r.id} variant={r.v} mut={r.spec ? r.spec[3] : -1} salt={r.spec ? r.spec[6] : s.best[r.id]?.[2] ?? 1} size={72} />
+            <span className="small">{crystal(r.id).name}</span>
+            <span className="small muted">{r.spec ? MUTATIONS[r.spec[3]].name : `${VARIANTS[r.v].name} ×${r.n}`}</span>
+          </button>
+        ))}
+        {!rows.length && <Empty title="Nothing here" body="Grow some crystals first." />}
+      </div>
+    </Modal>
+  );
+}
+
+function Cutting() {
+  const s = useGame();
+  const ui = useUI();
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [cut, setCut] = useState(0);
+  const [sort, setSort] = useState<"new" | "value">("new");
+  const gems = useMemo(() => s.x.gems.map((g, i) => ({ g, i, val: gemValue(s, g) })).sort((a, b) => (sort === "value" ? b.val - a.val : b.g[0] - a.g[0])), [s.x.gems.length, sort, store.rev]);
+  const cost = pick ? cutCost(s, pick.id, cut, pick.v) : 0;
+  return (
+    <>
+      <div className="grid2">
+        <div className="card">
+          <h3>Cut a gem</h3>
+          <p className="small muted" style={{ marginTop: -6 }}>A cut gem is worth far more than the rough crystal, and mutations carry over. Cutting uses one copy.</p>
+          {pick ? (
+            <>
+              <Viewer id={pick.id} variant={pick.v} salt={pick.spec?.[6] ?? s.best[pick.id]?.[2] ?? 1} mut={pick.spec?.[3] ?? -1} cut={cut} quality={pickQuality(s.settings.quality)} className="cut-viewer" />
+              <div className="row between gap-s wrap" style={{ margin: "8px 0" }}><b>{crystal(pick.id).name}</b><span className="row gap-s"><VariantTag v={pick.v} />{pick.spec && <MutTag mut={pick.spec[3]} />}</span></div>
+            </>
+          ) : <div className="cut-empty" onClick={() => setPicking(true)}>Choose a crystal to cut</div>}
+          <div className="cuts">
+            {CUTS.map((c) => <button key={c.id} className={`btn sm ${cut === c.id ? "on" : ""}`} onClick={() => setCut(c.id)} title={c.blurb}>{c.name}</button>)}
+          </div>
+          <div className="small muted" style={{ margin: "8px 0" }}>{CUTS[cut].blurb} Sells for about {CUTS[cut].value * 6}× a melted copy, more with a good polish.</div>
+          <div className="row gap-s">
+            <button className="btn" onClick={() => setPicking(true)}>{pick ? "Change crystal" : "Choose crystal"}</button>
+            <button className="btn primary grow" disabled={!pick || s.shards < cost} onClick={() => {
+              if (!pick) return;
+              const g = cutGem(pick.id, pick.v, cut, pick.spec);
+              if (g === null) return;
+              sfx.fuse();
+              store.toast({ kind: "good", title: `${GRADES[g]} ${CUTS[cut].name}`, body: crystal(pick.id).name });
+              setPick(null);
+            }}>Cut <span className="cost">◆ {fmt(cost)}</span></button>
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-head"><h3>Your gems ({s.x.gems.length})</h3><Seg value={sort} onChange={setSort} options={[{ id: "new", label: "Newest" }, { id: "value", label: "Value" }]} /></div>
+          {gems.length ? (
+            <div className="gem-list">
+              {gems.slice(0, 60).map(({ g, i, val }) => (
+                <div key={g[0] + ":" + i} className="gem-row">
+                  <button className="plain" onClick={() => ui.inspect(g[1], g[2])}><Thumb id={g[1]} variant={g[2]} mut={g[6]} cut={g[3]} salt={g[7]} size={56} /></button>
+                  <div className="grow" style={{ minWidth: 0 }}>
+                    <div className="ellipsis"><b>{crystal(g[1]).name}</b></div>
+                    <div className="row gap-s wrap"><GemLabel cut={g[3]} grade={g[4]} /><span className="small muted">· {carats(g[5])}</span>{g[6] >= 0 && <MutTag mut={g[6]} />}</div>
+                  </div>
+                  <button className="btn sm" onClick={() => { const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+◆ ${fmt(v)}` }); } }}>Sell ◆ {fmt(val)}</button>
+                </div>
+              ))}
+            </div>
+          ) : <Empty title="No gems yet" body="Cut your first crystal on the left." />}
+        </div>
+      </div>
+      {picking && <CopyPicker title="Choose a crystal to cut" onClose={() => setPicking(false)} onPick={(p) => { setPick(p); setPicking(false); }} />}
+    </>
+  );
+}
+
+// ---------- alchemy ----------
+function Alchemy() {
+  const s = useGame();
+  const [parts, setParts] = useState<[number, number][]>([]);
+  const [picking, setPicking] = useState(false);
+  const [res, setRes] = useState<AlchemyResult | null>(null);
+  const pts = parts.reduce((a, [id, v]) => a + [1, 2, 4, 8, 16, 32][crystal(id).tier] * [1, 4, 15, 60][v & 3] * (v >= 4 ? 3 : 1), 0);
+  return (
+    <div className="grid2">
+      <div className="card">
+        <h3>Transmute</h3>
+        <p className="small muted" style={{ marginTop: -6 }}>Dissolve three different crystals into deep trace elements, and maybe Quintessence: a trace no mine can reach. Rarer crystals give more.</p>
+        <div className="alch-slots">
+          {[0, 1, 2].map((i) => {
+            const p = parts[i];
+            return (
+              <button key={i} className="alch-slot" onClick={() => (p ? setParts(parts.filter((_, j) => j !== i)) : setPicking(true))}>
+                {p ? <><Thumb id={p[0]} variant={p[1]} size={72} salt={s.best[p[0]]?.[2] ?? 1} /><span className="small ellipsis">{crystal(p[0]).name}</span></> : <span className="muted">+ Add</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="small muted" style={{ margin: "10px 0" }}>Potency {pts} · Quintessence chance {Math.round(Math.min(0.95, pts / 30) * 100)}% · seed chance {Math.round(Math.min(0.5, pts / 80) * 100)}%</div>
+        <button className="btn primary block" disabled={parts.length < 3} onClick={() => { const r = transmute(parts); if (r) { sfx.fuse(); setRes(r); setParts([]); } }}>Transmute</button>
+        {res && (
+          <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
+            <div className="label">Result</div>
+            <div className="small">{res.traces.map(([t, n]) => `${n} ${TRACES[t].name}`).join(", ")}{res.quint ? `, ${res.quint} Quintessence` : ""}{res.seed !== null ? `, a ${SEEDS[res.seed].name}` : ""}</div>
+          </div>
+        )}
+      </div>
+      <div className="card">
+        <h3>Quintessence</h3>
+        <div className="stat-v" style={{ marginBottom: 6 }}>{s.x.quint}</div>
+        <p className="small muted">Feed one to the forge and your next 10 forges have ten times the mutation odds, with a chance of the Quintessent mutation that can't be found any other way.</p>
+        {s.x.quintForges > 0 && <div className="pill" style={{ marginBottom: 10 }}>Active: {s.x.quintForges} forges left</div>}
+        <button className="btn block" disabled={s.x.quint < 1} onClick={() => { if (useQuint()) sfx.ignite(); }}>Feed the forge</button>
+        <div className="small faint" style={{ marginTop: 12 }}>{s.x.alchemy} transmutations so far.</div>
+      </div>
+      {picking && <CopyPicker title="Choose a crystal to dissolve" mutated={false} exclude={parts.map((p) => p[0])} onClose={() => setPicking(false)} onPick={(p) => { setParts([...parts, [p.id, p.v]]); setPicking(false); }} />}
+    </div>
+  );
+}
+
