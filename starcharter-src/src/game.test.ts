@@ -447,3 +447,25 @@ describe("multiverse saves", () => {
     expect(pm(s, "gold")).toBe(1);
   });
 });
+
+describe("endless frontier", () => {
+  test("charting most of a galaxy opens another wave of systems, forever", async () => {
+    const U = await import("./gen/universe");
+    const S = await import("./game/store");
+    store.save = newSave(6, "x", 777);
+    const s = store.save;
+    const g = U.getGalaxies(s.seed)[0];
+    const base = g.baseCount;
+    const first = U.getSystems(s.seed, g).slice(0, 5).map((x) => x.name);
+    for (let i = 0; i < Math.ceil(base * U.FRONTIER_AT); i++) s.scanned[`0-${i}`] = { at: 0, best: 0, seen: {} } as never;
+    expect(S.expandFrontier(s, 0)).toBe(U.frontierStep(g));
+    expect(g.systemCount).toBe(base + U.frontierStep(g));
+    const sys = U.getSystems(s.seed, g);
+    expect(sys).toHaveLength(g.systemCount);
+    expect(sys.slice(0, 5).map((x) => x.name)).toEqual(first);
+    expect(U.getPlanets(s.seed, sys[sys.length - 1]).length).toBeGreaterThan(0);
+    expect(S.expandFrontier(s, 0)).toBe(0);
+    U.applyFrontier(s.seed, {});
+    expect(g.systemCount).toBe(base);
+  });
+});

@@ -11,6 +11,7 @@ import {
 import { useGame } from "../game/store";
 import { Modal, Portrait, Progress, Seg, countdown, fmt, useNow } from "./common";
 import { Glyph } from "./icons";
+import { RealmArt } from "./RealmArt";
 import { PageTour } from "./Tour";
 
 type Go = (tab: string, sub?: string) => void;
@@ -170,7 +171,7 @@ function Universes({ sums }: { sums: RealmSummary[] }) {
           const here = m.id === realmOf(s);
           return (
             <div key={m.id} className={`realm-card ${here ? "here" : ""} ${lock ? "locked" : ""}`} style={{ ["--rc" as string]: m.color, ["--ra" as string]: m.accent }}>
-              <div className="realm-art"><Glyph name={lock ? "lock" : m.icon} size={34} /></div>
+              <div className="realm-art"><RealmArt realm={m.id} />{lock && <span className="realm-lock"><Glyph name="lock" size={26} /></span>}</div>
               <div className="row between gap-s"><h3>{m.name}</h3>{here && <span className="pill sm">You're here</span>}</div>
               <p className="small muted">{m.tagline}</p>
               <p className="small"><b>Twist:</b> {m.twist}</p>

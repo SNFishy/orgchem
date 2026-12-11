@@ -1,7 +1,7 @@
 // The collection layer: specials (mutations, sizes, Void, first editions, mint), seeds and the
 // garden, moons, creatures, minerals, rings, constellations, myths, seasonal worlds, fusion,
 // lore, card frames, the museum, collectors and auctions.
-import { realmGrowth, realmVoid, rollLimited, rollPet, rollRift } from "./multiverse";
+import { realmGrowth, realmVoid, rollLimited, rollPet, rollRift } from "./mvcore";
 import { LIMITED, RIFTS } from "../gen/multi";
 import { hash32, Rng } from "../gen/rng";
 import { ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, VARIANTS, VARIANT_VALUE, type ArchetypeId } from "../gen/catalog";
@@ -332,7 +332,7 @@ export const parseSeedKey = (k: string) => { const [id, v, mut] = k.split(":").m
 
 export function constellationsFor(s: SaveData) {
   const gals = getGalaxies(s.seed);
-  return constellations(s.seed, gals.length, (g) => getSystems(s.seed, gals[g]).length);
+  return constellations(s.seed, gals.length, (g) => gals[g].baseCount);
 }
 function checkConstellations(s: SaveData, pend: PendingScan, toast: Toast, dust: (n: number, src: string) => void) {
   const touched = new Set(pend.systems.map((x) => x.g));

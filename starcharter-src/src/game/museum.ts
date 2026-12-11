@@ -65,7 +65,7 @@ export interface Hall { g: number; name: string; sections: Section[]; found: num
 interface Present { rows: Map<SectionId, Map<string, { ref?: string; name: string; sys: number }>> }
 const presentCache = new Map<string, Present>();
 function present(seed: number, g: number): Present {
-  const k = `${seed}:${g}`;
+  const k = `${seed}:${g}:${getGalaxies(seed)[g].systemCount}`;
   const hit = presentCache.get(k);
   if (hit) return hit;
   const gal = getGalaxies(seed)[g];
@@ -157,7 +157,8 @@ export function hallFor(s: SaveData, g: number): Hall {
   const tot = sections.reduce((a, x) => a + x.total, 0);
   const fnd = sections.reduce((a, x) => a + x.found, 0);
   const frac = tot ? fnd / tot : 0;
-  return { g, name: gal.name, sections, found: fnd, total: tot, frac, tier: tierFor(fnd, tot) };
+  // the frontier keeps adding to a hall, so a tier once reached is never lost
+  return { g, name: gal.name, sections, found: fnd, total: tot, frac, tier: Math.max(tierFor(fnd, tot), s.col.hallTier?.[g] ?? 0) };
 }
 
 export const sectionTier = (sec: Section) => tierFor(sec.found, sec.total);

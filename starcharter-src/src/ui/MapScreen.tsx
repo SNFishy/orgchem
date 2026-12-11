@@ -157,7 +157,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
   const phenOf = (g: number, si: number) => s.scanned[sysKey(g, si)]?.ph ?? [];
 
   // drive the engine from the layer
-  const layerKey = layer.kind === "universe" ? `u:${s.unlocked.join(",")}` : layer.kind === "galaxy" ? `g:${layer.g}` : `s:${layer.g}:${layer.s}`;
+  const layerKey = layer.kind === "universe" ? `u:${s.unlocked.join(",")}` : layer.kind === "galaxy" ? `g:${layer.g}:${s.frontier?.[layer.g] ?? 0}` : `s:${layer.g}:${layer.s}`;
   useEffect(() => {
     const e = engine.current;
     if (!e) return;

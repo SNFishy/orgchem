@@ -10,7 +10,7 @@ import {
   type ArchetypeId, type Tier, type TraitId,
 } from "../gen/catalog";
 import {
-  GALAXY_COUNT, detectPhenomena, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
+  FRONTIER_AT, applyFrontier, frontierStep, GALAXY_COUNT, detectPhenomena, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
   gradeOf, rarityOf, type Gear, type PlanetDef, type SystemDef,
 } from "../gen/universe";
 import { ITEM_BY_ID, SETS, XP, indexCount, luckOf, rankOf, rankReward, recycleValue, rollVariant, setProgress, type Luck } from "./defs";
@@ -154,6 +154,27 @@ export const gearOf = (s: SaveData): Gear => {
 export const sysKey = (g: number, s: number) => `${g}-${s}`;
 export const codexCount = (s: SaveData) => CODEX.filter((c) => (s.found[c.id] ?? 0) > 0).length;
 
+/** Opens the next frontier wave in a galaxy if enough of it is charted. Returns how many systems were added. */
+export function expandFrontier(s: SaveData, gi: number): number {
+  const g = getGalaxies(s.seed)[gi];
+  if (!g || galaxyScanned(s, gi) < FRONTIER_AT * g.systemCount) return 0;
+  const f = (s.frontier ??= {});
+  f[gi] = (f[gi] ?? 0) + 1;
+  applyFrontier(s.seed, s.frontier);
+  const n = frontierStep(g);
+  store.toast({ kind: "variant", title: `The frontier opens: ${n} new systems`, body: `${g.name} reaches further out. Wave ${f[gi]} is on the map.` });
+  return n;
+}
+/** For saves from before the frontier: open every wave their charting has already earned, quietly. */
+export function catchUpFrontier(s: SaveData) {
+  for (const gi of s.unlocked) {
+    const g = getGalaxies(s.seed)[gi];
+    for (let i = 0; g && i < 50 && galaxyScanned(s, gi) >= FRONTIER_AT * g.systemCount; i++) {
+      (s.frontier ??= {})[gi] = (s.frontier[gi] ?? 0) + 1;
+      applyFrontier(s.seed, s.frontier);
+    }
+  }
+}
 export function galaxyScanned(s: SaveData, g: number): number {
   let n = 0;
   const pre = `${g}-`;
@@ -591,6 +612,9 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
     }
   }
 
+  // the frontier: once enough of a galaxy is charted, another wave of systems opens up, without end
+  for (const gi of new Set(pend.systems.map((x) => x.g))) expandFrontier(s, gi);
+
   // Lab requests: lucky finds with a potion active
   if (Object.keys(ensurePot(s).active).length) {
     const lucky = newFinds.filter((f) => f.variant >= 1).length;
@@ -840,7 +864,7 @@ export function achContext(s: SaveData): AchCtx {
     bestStreak: s.counters.bestStreak,
     dustEarned: s.log.dust.reduce((a, d) => a + (d[1] > 0 ? d[1] : 0), 0),
     maxedUpgrades: UPGRADES.filter((u) => s.up[u.id] >= u.costs.length).length,
-    galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.systemCount).length,
+    galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.baseCount).length,
     archetypesComplete: ARCHETYPES.filter((a) => a.subtypes.every((st) => CODEX.some((c) => c.archetype === a.id && c.subtype === st.key && s.found[c.id]))).length,
     probes: s.counters.probes,
     leadsUsed: s.counters.leadsUsed,

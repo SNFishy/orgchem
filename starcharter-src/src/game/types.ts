@@ -262,6 +262,8 @@ export interface SaveData {
   visited?: number[];
   /** shared across universes: multiverse milestones claimed, rift worlds, weekly limited mutations, companions */
   mv?: { claimed: string[]; rifts: Record<number, number>; limited: Record<number, number>; pets: Record<number, number>; pet?: number; petsFound: number };
+  /** frontier waves opened per galaxy (each adds more systems) */
+  frontier?: Record<number, number>;
   /** Ember: heat from scanning (0..100) */
   heat?: number;
 }
