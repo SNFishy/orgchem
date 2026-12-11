@@ -319,7 +319,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
             <Stat label="Systems charted" value={fmt(st.systems)} sub={`${st.emptySystems} with no planets`} />
             <Stat label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
             <Stat label="Codex" value={`${codexCount(s)}/${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} accent="#7cf7c8" />
-            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(st.spent)} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
+            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(Math.abs(st.spent))} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
             <Stat label="Stardust per hour" value={s.playMs > 5 * 60000 ? fmt(st.earned / (s.playMs / 3600000)) : "—"} sub={s.playMs > 5 * 60000 ? undefined : "after 5 minutes of play"} />
             <Stat label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
             <Stat label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} accent={TIERS[2].color} />
