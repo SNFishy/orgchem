@@ -2,14 +2,15 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ARCHETYPES, CODEX, CODEX_BY_ID, STARS, STRAINS, TIERS, TRAITS, VARIANTS } from "../gen/catalog";
 import { getGalaxies, getSystem } from "../gen/universe";
-import { CREATURES, MINERALS, MINIS_PER_SEED, MOON_TYPES, MUTATIONS, MYTHS, RING_STYLES, SEASONAL, HYBRIDS, SEEDS, FRAMES, rarityColor, rarityName } from "../gen/collect";
+import { CREATURES, MINERALS, MINIS_PER_SEED, MOON_TYPES, MUTATIONS, MUTATION_ODDS, MYTHS, RING_STYLES, SEASONAL, HYBRIDS, SEEDS, FRAMES, rarityColor, rarityName } from "../gen/collect";
 import { LIMITED, PETS, RIFTS } from "../gen/multi";
 import { ITEM_BY_ID, indexCount } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/economy";
 import { BADGES, M1, decodePlanet } from "../game/collect";
 import { HALL_TIERS } from "../game/museum";
 import type { SaveData } from "../game/types";
-import { Modal, dateStr, dur, fmt } from "./common";
+import { Modal, Seg, Stat, dateStr, dur, fmt } from "./common";
+import { HBars, LineChart } from "./charts";
 import { Glyph, Ico } from "./icons";
 
 export interface Row { key: string; name: string; color?: string; sub?: string; vals: (number | string)[] }
@@ -33,6 +34,8 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
   for (const m of Object.values(s.vars)) for (let v = 0; v < 8; v++) if (m & (1 << v)) entries[v]++;
   for (const sp of c.specials) specials[sp.v]++;
   const mutForms = new Map<number, number>();
+  const mutFirst = new Map<number, number>();
+  for (const sp of c.specials) if (sp.mut && (!mutFirst.has(sp.mut) || sp.at < mutFirst.get(sp.mut)!)) mutFirst.set(sp.mut, sp.at);
   const strainEntries = Array(STRAINS.length).fill(0);
   for (const [k, a] of Object.entries(c.combos)) {
     if (k[0] === "p") {
@@ -91,16 +94,16 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
       rows: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => vRow(v, [scanned[v], entries[v], forms[v], vault[v]])) },
     { id: "garden", tiles: true, title: "Garden by variant", group: "Variants", total: true, cols: ["Seeds held", "Seed forms", "Mini forms", "Specials"],
       rows: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => vRow(v, [seedsHeld[v], seedForms[v], miniForms[v], specials[v]])) },
-    { id: "tiers", tiles: true, title: "Planets by rarity", group: "Rarity", total: true, cols: ["Scanned", "Codex", "Of"],
+    { id: "tiers", title: "Planets by rarity", group: "Rarity", total: true, cols: ["Scanned", "Codex", "Of"],
       rows: TIERS.map((t) => ({ key: `t${t.id}`, name: t.name, color: t.color, vals: [tierFinds[t.id], CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length] })) },
-    { id: "mutrar", tiles: true, title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
+    { id: "mutrar", title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
       rows: [0, 1, 2, 3, 4, 5].map((r) => {
         const ms = MUTATIONS.filter((m) => Math.min(5, m.rarity) === r);
         return { key: `mr${r}`, name: rarityName(r), color: rarityColor(r), vals: [ms.filter((m) => c.mutsSeen[m.id]).length, ms.length, ms.reduce((a, m) => a + (c.mutsSeen[m.id] ?? 0), 0)] };
       }) },
-    { id: "muts", title: "Every mutation", group: "Mutations", cols: ["Seen", "Forms", "Rarity"], limit: 12,
+    { id: "muts", title: "Every mutation", group: "Mutations", cols: ["Seen", "Forms", "Rarity", "First seen"], limit: 25,
       note: `${fmt(Object.keys(c.mutsSeen).length)} of ${fmt(MUTATIONS.length)} mutations seen. Search to find any of them.`,
-      rows: MUTATIONS.map((m) => ({ key: `m${m.id}`, name: m.name, color: m.color, vals: [c.mutsSeen[m.id] ?? 0, mutForms.get(m.id) ?? 0, rarityName(m.rarity)] })).sort((a, b) => (b.vals[0] as number) - (a.vals[0] as number)) },
+      rows: MUTATIONS.map((m) => ({ key: `m${m.id}`, name: m.name, color: m.color, vals: [c.mutsSeen[m.id] ?? 0, mutForms.get(m.id) ?? 0, rarityName(m.rarity), mutFirst.has(m.id) ? dateStr(mutFirst.get(m.id)!) : "—"] })).sort((a, b) => (b.vals[0] as number) - (a.vals[0] as number)) },
     { id: "strains", title: "Colour forms", group: "Forms", total: true, cols: ["Entries", "Of"], note: "How many Codex entries you own in each colour form.",
       rows: STRAINS.map((st, i) => ({ key: `st${i}`, name: st.name, color: st.color, vals: [strainEntries[i], CODEX.length] })) },
     { id: "chapters", title: "Codex chapters", group: "Worlds", total: true, cols: ["Found", "Of"],
@@ -181,12 +184,12 @@ export function chapterSection(s: SaveData, chapter: string): Section {
   };
 }
 
-// ---------------------------------------------------------------- clean list
+// ---------------------------------------------------------------- section views (Crystal Forge style: stat tiles, bar charts, tables)
 const isNum = (v: unknown): v is number => typeof v === "number";
 const show = (v: number | string) => (isNum(v) ? fmt(v) : v);
 /** Turn a row's columns into a headline value and small labelled facts; "Of" columns merge into the one before as "a / b". */
 function facts(sec: Section, r: Row) {
-  const out: { label: string; value: string; frac?: number }[] = [];
+  const out: { label: string; value: string; frac?: number; raw?: number }[] = [];
   sec.cols.forEach((c, i) => {
     if (c === "Of" && out.length) {
       const prev = out[out.length - 1];
@@ -195,83 +198,136 @@ function facts(sec: Section, r: Row) {
       if (isNum(a) && isNum(b) && b > 0) prev.frac = a / b;
       return;
     }
-    out.push({ label: c, value: show(r.vals[i]) });
+    out.push({ label: c, value: show(r.vals[i]), raw: isNum(r.vals[i]) ? (r.vals[i] as number) : undefined });
   });
   return out;
 }
+const Dot = ({ c }: { c?: string }) => <i className="cl-dot" style={{ background: c ?? "var(--hair-2)" }} />;
 
 export function StatTable({ sec, query = "", bare }: { sec: Section; query?: string; bare?: boolean }) {
-  const [az, setAz] = useState(false);
+  const [az, setAz] = useState<"most" | "az">("most");
   const [all, setAll] = useState(false);
   const q = query.trim().toLowerCase();
   let rows = q ? sec.rows.filter((r) => r.name.toLowerCase().includes(q) || (r.sub ?? "").toLowerCase().includes(q)) : sec.rows;
-  if (az) rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+  if (az === "az") rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
   if (q && !rows.length) return null;
-  const limit = sec.limit ?? 20;
-  const shown = all || q ? rows : rows.slice(0, limit);
   const totals = sec.total && rows.length > 1 ? sec.cols.map((c, i) => (c !== "Of" && rows.every((r) => isNum(r.vals[i])) ? rows.reduce((a, r) => a + (r.vals[i] as number), 0) : null)) : null;
+  const totalLine = totals && <div className="cl-total">{sec.cols.map((c, i) => (totals[i] === null ? null : <span key={c}><b>{fmt(totals[i]!)}</b> {c.toLowerCase()}</span>))}</div>;
+  const mode = sec.tiles ? "tiles" : !sec.limit && rows.length <= 20 && rows.every((r) => isNum(r.vals[0])) ? "bars" : "table";
+  const limit = sec.limit ?? 25;
+  const shown = all || q || mode !== "table" ? rows : rows.slice(0, limit);
 
-  const body = sec.tiles ? (
-    <div className="cl-tiles">
-      {shown.map((r) => {
-        const f = facts(sec, r);
-        return (
-          <div key={r.key} className="cl-tile" style={{ ["--c" as string]: r.color ?? "var(--accent)" }}>
-            <div className="cl-tile-name">{r.name}</div>
-            <div className="cl-tile-big">{f[0].value}</div>
-            <div className="cl-tile-lab">{f[0].label}</div>
-            {f.length > 1 && <div className="cl-tile-facts">{f.slice(1).map((x) => <span key={x.label}>{x.label} <b>{x.value}</b></span>)}</div>}
-            {r.sub && <div className="cl-tile-sub">{r.sub}</div>}
-          </div>
-        );
-      })}
-    </div>
-  ) : (
-    <div className="cl-list">
-      {shown.length === 0 && <div className="small muted cl-empty">Nothing yet.</div>}
-      {shown.map((r) => {
-        const f = facts(sec, r);
-        const main = f[0];
-        return (
-          <div key={r.key} className={`cl-row ${main.value === "0" ? "zero" : ""}`}>
-            <i className="cl-dot" style={{ background: r.color ?? "var(--hair-2)" }} />
-            <div className="cl-main">
-              <div className="cl-name"><span className="ellipsis">{r.name}</span>{r.sub && <small>{r.sub}</small>}</div>
-              {(f.length > 1 || main.frac !== undefined) && (
-                <div className="cl-meta">
-                  {f.slice(1).map((x) => <span key={x.label}>{x.label && <>{x.label} </>}<b>{x.value}</b></span>)}
-                </div>
-              )}
-              {main.frac !== undefined && <div className="cl-bar"><i style={{ width: `${Math.min(100, main.frac * 100)}%`, background: r.color ?? "var(--accent)" }} /></div>}
+  let body: ReactNode;
+  if (mode === "tiles") {
+    body = (
+      <div className="cl-tiles">
+        {shown.map((r) => {
+          const f = facts(sec, r);
+          return (
+            <div key={r.key} className="cl-tile" style={{ ["--c" as string]: r.color ?? "var(--accent)" }}>
+              <div className="cl-tile-name">{r.name}</div>
+              <div className="cl-tile-big">{f[0].value}</div>
+              <div className="cl-tile-lab">{f[0].label}</div>
+              {f.length > 1 && <div className="cl-tile-facts">{f.slice(1).map((x) => <span key={x.label}>{x.label} <b>{x.value}</b></span>)}</div>}
+              {r.sub && <div className="cl-tile-sub">{r.sub}</div>}
             </div>
-            <div className="cl-val">{main.value}</div>
-          </div>
-        );
-      })}
-    </div>
-  );
-  const head = bare && !totals ? null : (
-    <div className="cl-head">
-      <div className="grow" style={{ minWidth: 0 }}>
-        {!bare && <h3>{sec.title}</h3>}
-        {totals && <div className="cl-total">{sec.cols.map((c, i) => (totals[i] === null ? null : <span key={c}><b>{fmt(totals[i]!)}</b> {c.toLowerCase()}</span>))}</div>}
+          );
+        })}
       </div>
-    </div>
-  );
-  return (
-    <div className={bare ? "cl" : "card cl"} id={`tt-${sec.id}`}>
-      {head}
-      {sec.note && <p className="cl-note">{sec.note}</p>}
-      {!sec.tiles && (
-        <div className="cl-colhead">
-          {rows.length > 3 ? <button className="cl-sort" onClick={() => setAz(!az)}>Sort: {az ? "A–Z" : `most ${sec.cols[0].toLowerCase()}`}</button> : <span>Name</span>}
-          <span>{sec.cols[0]}</span>
+    );
+  } else if (mode === "bars") {
+    const fr = sec.cols[1] === "Of";
+    body = (
+      <HBars
+        max={fr ? 1 : undefined}
+        rows={shown.map((r) => {
+          const f = facts(sec, r);
+          const rest = f.slice(1).filter((x) => x.value !== "").map((x) => (x.label ? `${x.label} ${x.value}` : x.value)).join(" · ");
+          return {
+            label: <span className="hb-name"><Dot c={r.color} />{r.name}</span>,
+            sub: [r.sub, rest].filter(Boolean).join(" · ") || undefined,
+            value: fr ? f[0].frac ?? 0 : (r.vals[0] as number),
+            right: f[0].value,
+          };
+        })}
+      />
+    );
+  } else {
+    body = (
+      <>
+        <div className="table-wrap">
+          <table className="table cl-table">
+            <thead><tr><th>Name</th>{sec.cols.map((c, i) => <th key={i} className={rows.some((r) => isNum(r.vals[i])) ? "r" : ""}>{c}</th>)}</tr></thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.key} className={r.vals[0] === 0 ? "faint" : ""}>
+                  <td><span className="cl-cell"><Dot c={r.color} /><span className="ellipsis">{r.name}</span>{r.sub && <small>{r.sub}</small>}</span></td>
+                  {r.vals.map((v, i) => <td key={i} className={isNum(v) ? "r num" : "muted"}>{show(v)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+        {shown.length === 0 && <div className="chart-empty">Nothing yet.</div>}
+        {!q && rows.length > limit && <button className="btn block cl-more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${fmt(rows.length)}`}</button>}
+      </>
+    );
+  }
+  return (
+    <div className="card cl">
+      <div className="cl-head">
+        <div className="grow" style={{ minWidth: 0 }}>
+          <h3>{sec.title}</h3>
+          {totalLine}
+        </div>
+        {mode === "table" && rows.length > 3 && <Seg value={az} onChange={setAz} options={[{ id: "most", label: `Most ${sec.cols[0].toLowerCase()}` }, { id: "az", label: "A–Z" }]} />}
+      </div>
+      {sec.note && <p className="small muted stat-note">{sec.note}</p>}
       {body}
-      {!q && rows.length > limit && <button className="btn sm cl-more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${fmt(rows.length)}`}</button>}
+      {bare ? null : null}
     </div>
   );
+}
+
+// ---------------------------------------------------------------- headline numbers per topic
+export interface StatBox { label: string; value: string; sub?: string; accent?: string }
+function groupStats(s: SaveData, g: string): StatBox[] {
+  const c = s.col;
+  const finds = s.log.finds.filter((f) => f[5] !== 3);
+  if (g === "Variants") {
+    const v = finds.filter((f) => (f[10] ?? 0) > 0).length, sh = finds.filter((f) => (f[10] ?? 0) >= 4).length;
+    const best = finds.reduce((m, f) => Math.max(m, VARIANTS[f[10] ?? 0].odds), 1);
+    return [
+      { label: "Variant planets", value: fmt(v), sub: `${finds.length ? ((v / finds.length) * 100).toFixed(1) : 0}% of finds` },
+      { label: "Shiny planets", value: fmt(sh), sub: "1 in 250 base odds" },
+      { label: "Rarest variant", value: VARIANTS.find((x) => x.odds === best)?.name ?? "Normal", sub: best > 1 ? `1 in ${fmt(best)}` : "none yet" },
+      { label: "Copies in vault", value: fmt(Object.values(s.inv).reduce((a, inv) => a + inv.reduce((x, y) => x + y, 0), 0)) },
+    ];
+  }
+  if (g === "Mutations") {
+    const seen = Object.keys(c.mutsSeen).length, times = Object.values(c.mutsSeen).reduce((a, b) => a + b, 0);
+    const rarest = MUTATIONS.filter((m) => c.mutsSeen[m.id]).sort((a, b) => b.rarity - a.rarity)[0];
+    return [
+      { label: "Mutations found", value: `${fmt(seen)} / ${fmt(MUTATIONS.length)}`, sub: `${((seen / MUTATIONS.length) * 100).toFixed(1)}%` },
+      { label: "Mutated finds", value: fmt(times), sub: `base chance 1 in ${MUTATION_ODDS} per find` },
+      { label: "Your mutation rate", value: times ? `1 in ${fmt(Math.round(finds.length / times))}` : "—", sub: "of all planets catalogued" },
+      { label: "Rarest found", value: rarest?.name ?? "—", sub: rarest ? rarityName(rarest.rarity) : "none yet" },
+    ];
+  }
+  if (g === "Worlds") return [
+    { label: "Planets catalogued", value: fmt(finds.length) },
+    { label: "Codex entries", value: `${fmt(Object.values(s.found).filter(Boolean).length)} / ${fmt(CODEX.length)}` },
+    { label: "Archetypes", value: `${new Set(CODEX.filter((e) => s.found[e.id] && e.archetype).map((e) => e.archetype)).size} / ${ARCHETYPES.length}` },
+  ];
+  if (g === "Galaxies") {
+    const gals = getGalaxies(s.seed);
+    return [
+      { label: "Systems charted", value: fmt(Object.keys(s.scanned).length), sub: `of ${fmt(gals.reduce((a, x) => a + x.systemCount, 0))} so far` },
+      { label: "Galaxies open", value: `${s.unlocked.length} / ${gals.length}` },
+      { label: "Frontier waves", value: fmt(Object.values(s.frontier ?? {}).reduce((a, b) => a + b, 0)), sub: "new systems open at 60% charted" },
+    ];
+  }
+  return [];
 }
 
 // ---------------------------------------------------------------- "All totals" tab
@@ -287,6 +343,7 @@ export function AllTotals({ s, sourceNames }: { s: SaveData; sourceNames: Record
   const searching = q.trim().length > 0;
   const shown = searching ? secs : secs.filter((x) => x.group === grp);
   const hits = searching ? secs.reduce((a, x) => a + x.rows.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase())).length, 0) : 0;
+  const boxes = searching ? [] : groupStats(s, grp);
   return (
     <div className="cl-page">
       <aside className="cl-side">
@@ -305,6 +362,7 @@ export function AllTotals({ s, sourceNames }: { s: SaveData; sourceNames: Record
       </aside>
       <div className="cl-body">
         <div className="cl-title">{searching ? <>{fmt(hits)} result{hits === 1 ? "" : "s"} for “{q.trim()}”</> : grp}</div>
+        {boxes.length > 0 && <div className="stat-grid cl-stats">{boxes.map((b) => <Stat key={b.label} label={b.label} value={b.value} sub={b.sub} accent={b.accent} />)}</div>}
         {shown.map((x) => <StatTable key={`${x.id}:${grp}`} sec={x} query={q} />)}
         {searching && hits === 0 && <div className="card small muted">Nothing matches that. Try a mutation, variant, galaxy or counter name.</div>}
       </div>
@@ -312,50 +370,66 @@ export function AllTotals({ s, sourceNames }: { s: SaveData; sourceNames: Record
   );
 }
 
-// ---------------------------------------------------------------- detail popup for a Discoveries card
+// ---------------------------------------------------------------- popups
+/** A Crystal Forge style detail popup: headline stat tiles, a short explanation, then charts and tables. */
+export function InfoPopup({ title, icon, stats, blurb, children, onClose, footer }: {
+  title: ReactNode; icon?: string; stats: StatBox[]; blurb?: ReactNode; children?: ReactNode; onClose: () => void; footer?: ReactNode;
+}) {
+  return (
+    <Modal onClose={onClose} wide className="cat-modal" title={<span className="row gap-s">{icon && <Ico i={icon} size={18} />}{title}</span>}>
+      <div className="stat-grid cl-stats">{stats.map((b) => <Stat key={b.label} label={b.label} value={b.value} sub={b.sub} accent={b.accent} />)}</div>
+      {blurb && <div className="cat-blurb">{blurb}</div>}
+      <div className="cat-body">{children}</div>
+      {footer && <div className="row" style={{ marginTop: 14 }}>{footer}</div>}
+    </Modal>
+  );
+}
+
 export interface DetailCat { key: string; name: string; icon: string; found: number; total: number; blurb: string; go: [string, string?] }
 const DETAIL: Record<string, string[]> = {
-  codex: ["chapters", "tiers"], planets: ["ch:planets", "arch"], colossal: ["ch:colossal"], anomalies: ["ch:anomalies", "traits"], stars: ["ch:stars", "starsys"], phen: ["ch:phenomena"],
+  codex: ["chapters", "tiers"], planets: ["arch", "ch:planets"], colossal: ["ch:colossal"], anomalies: ["traits", "ch:anomalies"], stars: ["starsys", "ch:stars"], phen: ["ch:phenomena"],
   arch: ["arch"], forms: ["strains"], variants: ["variants"], muts: ["mutrar", "muts"], pcombos: ["variants", "strains", "mutrar"],
   seeds: ["seeds"], scombos: ["garden"], minis: ["seeds"], mcombos: ["garden"], systems: ["galaxies", "starsys"], galaxies: ["galaxies"],
   moons: ["moons"], life: ["creatures"], minerals: ["minerals"], rings: ["rings"], consts: ["consts"], myths: ["myths"], seasonal: ["seasonal"],
   hybrids: ["hybrids"], lore: [], frames: ["frames"], ach: ["achs"], badges: ["badges"], halls: ["galaxies"], mastery: ["galaxies"],
   "tier:0": ["tiers"], "tier:1": ["tiers"], "tier:2": ["tiers"], "tier:3": ["tiers"], "tier:4": ["tiers"], "tier:5": ["tiers"], "tier:6": ["tiers"],
 };
+const CODEX_CATS: Record<string, string | null> = { codex: null, planets: "planets", colossal: "colossal", anomalies: "anomalies", stars: "stars", phen: "phenomena" };
 
-export function CatDetail({ cat, s, steps, goName, onGo, onClose, sourceNames, ring }: {
-  cat: DetailCat; s: SaveData; steps: number[]; goName?: string; onGo?: () => void; onClose: () => void; sourceNames: Record<string, string>; ring: ReactNode;
+export function CatDetail({ cat, s, steps, goName, onGo, onClose, sourceNames }: {
+  cat: DetailCat; s: SaveData; steps: number[]; goName?: string; onGo?: () => void; onClose: () => void; sourceNames: Record<string, string>; ring?: ReactNode;
 }) {
   const secs = useMemo(() => {
     const all = buildSections(s, sourceNames);
     return (DETAIL[cat.key] ?? []).map((id) => (id.startsWith("ch:") ? chapterSection(s, id.slice(3)) : all.find((x) => x.id === id))).filter(Boolean) as Section[];
   }, [cat.key]);
+  const growth = useMemo(() => {
+    if (!(cat.key in CODEX_CATS)) return null;
+    const ch = CODEX_CATS[cat.key];
+    const pts: [number, number][] = [];
+    let n = 0;
+    for (const f of s.log.finds) if (f[5] === 0 && (!ch || CODEX_BY_ID[f[2]]?.chapter === ch)) pts.push([f[0], ++n]);
+    return pts.length > 1 ? pts : null;
+  }, [cat.key]);
   const next = steps.find((n) => n > cat.found);
-  const left = Math.max(0, cat.total - cat.found);
+  const pctv = (cat.found / Math.max(1, cat.total)) * 100;
   return (
-    <Modal onClose={onClose} wide className="cat-modal" title={<span className="row gap-s"><Ico i={cat.icon} size={18} />{cat.name}</span>}>
-      <div className="cat-top">
-        {ring}
-        <div className="cat-nums">
-          <div><b>{fmt(cat.found)}</b><small>found</small></div>
-          <div><b>{fmt(cat.total)}</b><small>total</small></div>
-          <div><b>{fmt(left)}</b><small>to go</small></div>
-          <div><b>{next ? fmt(next) : "Done"}</b><small>next milestone</small></div>
-        </div>
-      </div>
-      <p className="small muted" style={{ margin: "4px 0 10px" }}>{cat.blurb}</p>
-      <div className="disc-steps">
-        {steps.map((n) => <span key={n} className={cat.found >= n ? "on" : ""}><Glyph name={cat.found >= n ? "check" : "lock"} size={10} />{fmt(n)}</span>)}
-      </div>
-      {secs.map((x) => (
-        <div key={x.id} className="cat-sec">
-          <div className="disc-group">{x.title}</div>
-          {x.note && <p className="small muted tt-note">{x.note}</p>}
-          <StatTable sec={x} bare />
-        </div>
-      ))}
-      {cat.key === "lore" && <p className="small">You've collected {fmt(s.col.lore)} lore pages. Read them in the Codex under Legends.</p>}
-      {onGo && <div className="row" style={{ marginTop: 14 }}><button className="btn primary" onClick={onGo}>Go to {goName}</button></div>}
-    </Modal>
+    <InfoPopup title={cat.name} icon={cat.icon} onClose={onClose}
+      stats={[
+        { label: "Found", value: fmt(cat.found), sub: `${pctv === 0 ? "0" : pctv < 0.1 ? "<0.1" : pctv.toFixed(pctv < 10 ? 1 : 0)}% complete` },
+        { label: "Possible", value: fmt(cat.total) },
+        { label: "Still to find", value: fmt(Math.max(0, cat.total - cat.found)) },
+        { label: "Next milestone", value: next ? fmt(next) : "Done", sub: next ? `${fmt(next - cat.found)} to go` : "every milestone reached" },
+      ]}
+      blurb={<>
+        <p className="small muted" style={{ margin: "0 0 8px" }}>{cat.blurb}</p>
+        <div className="disc-steps">{steps.map((n) => <span key={n} className={cat.found >= n ? "on" : ""}><Glyph name={cat.found >= n ? "check" : "lock"} size={10} />{fmt(n)}</span>)}</div>
+      </>}
+      footer={onGo && <button className="btn primary" onClick={onGo}>Go to {goName}</button>}
+    >
+      {growth && <div className="card"><h3>Discovered over time</h3><LineChart series={[{ name: cat.name, color: "#7cf7c8", points: growth }]} xFmt={(t) => dateStr(t)} /></div>}
+      {secs.map((x) => <StatTable key={x.id} sec={x} />)}
+      {cat.key === "lore" && <div className="card small">You've collected {fmt(s.col.lore)} lore pages. Read them in the Codex under Legends.</div>}
+    </InfoPopup>
   );
 }

@@ -17,8 +17,9 @@ import { STRAINS } from "../gen/catalog";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { AllTotals, CatDetail } from "./StatsMore";
+import { Possible } from "./StatsPossible";
 
-type Tab = "journal" | "totals" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+type Tab = "journal" | "totals" | "possible" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
 
 const DAY = 86400000;
 const dayStart = (t: number) => {
@@ -297,7 +298,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
   const [tab, setTab] = useState<Tab>("journal");
   const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
   const tabs: { id: Tab; label: string }[] = [
-    { id: "journal", label: "Discoveries" }, { id: "totals", label: "All totals" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
+    { id: "journal", label: "Discoveries" }, { id: "totals", label: "All totals" }, { id: "possible", label: "What's out there" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
     { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
   ];
   const dx = (t: number) => shortDate(t);
@@ -313,6 +314,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
 
       {tab === "journal" && <Discoveries onInspect={onInspect} onNav={onNav} />}
       {tab === "totals" && <AllTotals s={s} sourceNames={SOURCE_NAMES} />}
+      {tab === "possible" && <Possible s={s} />}
 
       {tab === "overview" && (
         <>
@@ -846,7 +848,6 @@ function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number
     <div className="disc">
       {openCat && (
         <CatDetail cat={openCat} s={s} steps={msSteps(openCat.total)} sourceNames={SOURCE_NAMES} onClose={() => setOpen(null)}
-          ring={<JRing frac={openCat.found / Math.max(1, openCat.total)} />}
           goName={GO_NAME[openCat.go[0]] ?? openCat.go[0]} onGo={onNav ? () => { setOpen(null); onNav(openCat.go[0], openCat.go[1]); } : undefined} />
       )}
       <div className="card dh">
