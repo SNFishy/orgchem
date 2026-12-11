@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Rng, hash32, newUniverseSeed } from "../gen/rng";
 import {
-  CODEX_SIZE, COLOURS, FUSION_IDS, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, STARSTONE, TIERS, TINTS, TONES, TRACES, VARIANTS, VARIANT_VALUE, tintOf,
+  CODEX_SIZE, COLOURS, FAMILIES, FUSION_IDS, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, STARSTONE, TIERS, TINTS, TONES, TRACES, VARIANTS, VARIANT_VALUE, tintOf,
   crystal, crystalId, decode, pairKey, recipeOf, type Habit, type Mineral,
 } from "../gen/catalog";
 import {
@@ -14,7 +14,7 @@ import {
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { questProgress } from "./quests";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
-import { eventOf } from "./extras-data";
+import { MUT_COUNT, eventOf } from "./extras-data";
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
 import { checkRecords } from "./records";
@@ -130,6 +130,15 @@ class Store {
   reveal: ForgeResult | null = null;
   away: AwayReport | null = null;
   private listeners = new Set<Listener>();
+  private savedListeners = new Set<Listener>();
+  /** For the save indicator only: fires after a save without re-rendering the whole game. */
+  subscribeSaved = (l: Listener) => {
+    this.savedListeners.add(l);
+    return () => this.savedListeners.delete(l);
+  };
+  emitSaved() {
+    for (const l of this.savedListeners) l();
+  }
   toastListeners = new Set<(t: Omit<Toast, "id">) => void>();
   private toastId = 0;
   subscribe = (l: Listener) => {
@@ -250,6 +259,33 @@ export function derived(s: SaveData = store.save): Derived {
   return dCache;
 }
 export const codexCount = (s: SaveData) => derived(s).codex;
+/** Each crystal can be found plain or with any one of the mutations: 51 forms per crystal. */
+export const FORM_MULT = MUT_COUNT + 1;
+/** Every form there is to find in a mine: 2,000,000 crystals × 51 = 102,000,000. */
+export const ALL_FORMS = CODEX_SIZE * FORM_MULT;
+/** Mutated forms found (distinct crystal × mutation), split the same ways as the Codex. */
+export interface MutIndex { total: number; mineral: number[]; habit: number[]; tint: number[]; tier: number[]; family: number[] }
+let miKey = "", miVal: MutIndex | null = null;
+export function mutIndex(s: SaveData): MutIndex {
+  const mf = s.x?.mf ?? {};
+  const key = `${s.counters.crystals}|${Object.keys(mf).length}|${s.seed}`;
+  if (key === miKey && miVal) return miVal;
+  const o: MutIndex = { total: 0, mineral: new Array(MINERALS.length).fill(0), habit: new Array(HABITS.length).fill(0), tint: new Array(TINTS.length).fill(0), tier: new Array(TIERS.length).fill(0), family: new Array(FAMILIES.length).fill(0) };
+  for (const k in mf) {
+    const list = mf[+k];
+    if (!list?.length) continue;
+    const seen = new Set<number>();
+    for (const c of list) seen.add(Math.floor(c / 8));
+    const n = seen.size, id = +k;
+    const m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL;
+    o.total += n; o.mineral[m] += n; o.habit[Math.floor(r / TINTS.length)] += n; o.tint[r % TINTS.length] += n;
+    o.tier[crystal(id).tier] += n; o.family[MINERALS[m].family] += n;
+  }
+  miKey = key; miVal = o;
+  return o;
+}
+/** Distinct mutated forms found (crystal × mutation). */
+export const mutatedCount = (s: SaveData) => mutIndex(s).total;
 
 // ---------- small helpers ----------
 export const dayKey = (t = Date.now()) => {
@@ -382,6 +418,21 @@ export function crystalOdds(s: SaveData, r: Recipe, id: number): number {
   const ph = s.focus.habit >= 0 ? (s.focus.habit === h ? 1 : 0) : norm(habitWeights(MINERALS[m], c))[h];
   const pt = colourProbs(s, r.trace, c)[Math.floor(t / 5) % 5] * norm(toneWeights(c))[t % 5];
   return ph * pt;
+}
+/** Chance the next crystal from this recipe is one you don't own yet. Same maths as summing crystalOdds over every
+ *  crystal of the recipe, but the shape, colour and tone odds are worked out once instead of a thousand times. */
+export function newCrystalChance(s: SaveData, r: Recipe): number {
+  const m = recipeOf(r.a, r.b, !!r.deep);
+  const c = oddsCtx(s, r.heat);
+  const hp = s.focus.habit >= 0 ? HABITS.map((_, h) => (h === s.focus.habit ? 1 : 0)) : norm(habitWeights(MINERALS[m], c));
+  const cp = colourProbs(s, r.trace, c);
+  const np = norm(toneWeights(c));
+  let p = 0;
+  for (let h = 0; h < HABITS.length; h++) {
+    if (!hp[h]) continue;
+    for (let t = 0; t < 25; t++) if (!s.own[crystalId(m, h, r.trace * 25 + t)]) p += hp[h] * cp[Math.floor(t / 5) % 5] * np[t % 5];
+  }
+  return p;
 }
 export function luckOf(s: SaveData): Luck {
   const ev = eventOf().key;

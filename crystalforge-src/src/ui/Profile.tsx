@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CODEX_SIZE, MINERALS, crystal } from "../gen/catalog";
 import { TITLES, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
-import { derived, rename, setTitle, store, titleCtx, toggleShowcase, useGame } from "../game/store";
+import { ALL_FORMS, derived, mutatedCount, rename, setTitle, store, titleCtx, toggleShowcase, useGame } from "../game/store";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { WORLDS } from "../gen/worlds";
@@ -35,7 +35,7 @@ export function Profile() {
             {s.x.reforges > 0 && <div className="small" style={{ marginTop: 4 }}><span className="badge-dot" style={{ background: PRESTIGE_BADGES[Math.min(PRESTIGE_BADGES.length - 1, s.x.reforges - 1)] }} /> Reforged {s.x.reforges}× · {s.x.embers} Embers</div>}
           </div>
           <div className="kv" style={{ minWidth: 220 }}>
-            <span>Codex</span><span>{fmt(d.codex)} ({pct(d.codex, CODEX_SIZE, 2)})</span>
+            <span>Codex</span><span>{fmt(d.codex + mutatedCount(s))} ({pct(d.codex + mutatedCount(s), ALL_FORMS, 4)})</span>
             <span>Minerals</span><span>{d.minerals} / {MINERALS.length}</span>
             <span>Crystals grown</span><span>{fmt(s.counters.crystals)}</span>
             <span>Achievements</span><span>{Object.keys(s.ach).length} / {ACHIEVEMENTS.length}</span>

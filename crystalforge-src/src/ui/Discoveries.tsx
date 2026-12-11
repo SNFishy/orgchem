@@ -6,7 +6,7 @@ import { ACHIEVEMENTS } from "../game/achievements";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
 import { FORMS_PER } from "../game/extras";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
-import { derived, useGame } from "../game/store";
+import { ALL_FORMS, FORM_MULT, derived, mutIndex, useGame } from "../game/store";
 import { useUI, type Tab, useHist } from "../App";
 import { Thumb, dateStr, fmt } from "./common";
 import { Icon } from "./icons";
@@ -33,6 +33,7 @@ export function Discoveries() {
   const s = useGame();
   const ui = useUI();
   const d = derived(s);
+  const mi = mutIndex(s);
   const [open, setOpen] = useHist<string | null>("col.cat", null);
   const cats = useMemo<Cat[]>(() => {
     const habits = new Set<number>(), colours = new Set<number>(), tones = new Set<number>(), tints = new Set<number>();
@@ -53,7 +54,7 @@ export function Discoveries() {
     const hf = hallFound(d.perMineral);
     const mineralTiers = MINERALS.reduce((n, m) => n + tierOf(d.perMineral[m.id], PER_MINERAL) + 1, 0);
     return [
-      { key: "crystals", name: "Crystals", icon: "codex", group: "Codex", found: d.codex, total: CODEX_SIZE, blurb: "Every mineral × shape × colour.", go: ["codex", "all"] },
+      { key: "crystals", name: "Codex forms", icon: "codex", group: "Codex", found: d.codex + mi.total, total: ALL_FORMS, blurb: `Every mineral × shape × colour, plain or with any of ${MUTATIONS.length} mutations.`, go: ["codex", "all"] },
       { key: "minerals", name: "Minerals", icon: "minerals", group: "Codex", found: d.minerals - deepFound, total: BASE_COUNT, blurb: "One for every pair of ores, plus the fusions.", go: ["codex", "minerals"] },
       { key: "deep", name: "Deep Press minerals", icon: "press", group: "Codex", found: deepFound, total: MINERALS.length - BASE_COUNT, blurb: "The pressed sisters. Use the Deep Press in the Forge.", go: ["codex", "minerals"] },
       { key: "shapes", name: "Shapes", icon: "mould", group: "Codex", found: habits.size, total: HABITS.length, blurb: "Crystal habits, from prisms to halos.", go: ["codex", "all"] },
@@ -87,7 +88,7 @@ export function Discoveries() {
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="label" style={{ margin: 0 }}>Discoveries</div>
           <h2 style={{ margin: "2px 0 4px" }}>{(overall * 100).toFixed(1)}% of the journal complete</h2>
-          <div className="small muted">{fmt(d.codex)} crystals · {d.minerals} minerals · {Object.keys(s.x.mut).length} mutations · {Object.keys(s.x.seedFirst).length} seeds. Museum: <TierGem tier={all.tier} size={11} /> {all.tier >= 0 ? MASTERY[all.tier].name : "not started"}.</div>
+          <div className="small muted">{fmt(d.codex + mi.total)} forms · {d.minerals} minerals · {Object.keys(s.x.mut).length} mutations · {Object.keys(s.x.seedFirst).length} seeds. Museum: <TierGem tier={all.tier} size={11} /> {all.tier >= 0 ? MASTERY[all.tier].name : "not started"}.</div>
         </div>
       </div>
       {groups.map((g) => (
@@ -129,9 +130,9 @@ export function Discoveries() {
           <button key={t.id} className="disc-card plain disc-main" onClick={() => ui.nav("codex", "all")}>
             <span className="disc-ic" style={{ color: t.color }}><Icon name={["shard", "shard", "star", "rare", "legendary", "mythic"][t.id]} size={18} /></span>
             <span className="grow" style={{ minWidth: 0 }}>
-              <span className="row between"><b style={{ color: t.color }}>{t.name}</b><span className="disc-pct">{pctS(d.tiers[t.id], TIER_TOTALS[t.id])}</span></span>
-              <span className="disc-bar"><i style={{ width: `${(d.tiers[t.id] / TIER_TOTALS[t.id]) * 100}%`, background: t.color }} /></span>
-              <span className="small muted">{fmt(d.tiers[t.id])} / {fmt(TIER_TOTALS[t.id])}</span>
+              <span className="row between"><b style={{ color: t.color }}>{t.name}</b><span className="disc-pct">{pctS(d.tiers[t.id] + mi.tier[t.id], TIER_TOTALS[t.id] * FORM_MULT)}</span></span>
+              <span className="disc-bar"><i style={{ width: `${((d.tiers[t.id] + mi.tier[t.id]) / (TIER_TOTALS[t.id] * FORM_MULT)) * 100}%`, background: t.color }} /></span>
+              <span className="small muted">{fmt(d.tiers[t.id] + mi.tier[t.id])} / {fmt(TIER_TOTALS[t.id] * FORM_MULT)}</span>
             </span>
           </button>
         ))}

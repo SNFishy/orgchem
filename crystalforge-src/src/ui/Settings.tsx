@@ -131,7 +131,7 @@ export function Settings() {
       </div>
       <section className="card">
         <h3>About</h3>
-        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · {CODEX_SIZE.toLocaleString()} crystals · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
+        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · {CODEX_SIZE.toLocaleString()} crystals in {(CODEX_SIZE * 51).toLocaleString()} forms · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
       </section>
       {confirm && (
         <Modal onClose={() => setConfirm(null)} title="Are you sure?">

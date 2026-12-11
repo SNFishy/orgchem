@@ -3,7 +3,13 @@
 import { WORLD } from "../gen/catalog";
 import { WORLDS, WORLD_KEY } from "../gen/worlds";
 import type { SaveData } from "./types";
-import { newSave, store } from "./store";
+import { mutatedCount, newSave, store } from "./store";
+
+const mutCountOf = (mf: Record<number, number[]> | undefined) => {
+  let n = 0;
+  for (const k in mf ?? {}) { const l = mf![+k]; if (l?.length) n += new Set(l.map((c) => Math.floor(c / 8))).size; }
+  return n;
+};
 import { rankOf } from "./defs";
 import { saveNow } from "./persist";
 
@@ -68,14 +74,14 @@ export async function switchWorld(w: number) {
 }
 
 /** A short summary of each mine for the All mines view. */
-export interface MineSummary { world: number; open: boolean; codex: number; minerals: number; crystals: number; forges: number; mutations: number; seeds: number; ore: number; layers: number }
+export interface MineSummary { world: number; open: boolean; codex: number; /** normal crystals plus mutated forms */ forms: number; minerals: number; crystals: number; forges: number; mutations: number; seeds: number; ore: number; layers: number }
 export function mineSummaries(s: SaveData): MineSummary[] {
   return WORLDS.map((m) => {
     const d = (m.id === WORLD ? s : s.worlds?.[m.id]) as Partial<SaveData> | undefined;
     const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
     return {
       world: m.id, open: isOpen(s, m.id),
-      codex: Object.keys(d?.own ?? {}).length, minerals: Object.keys(d?.minerals ?? {}).length,
+      codex: Object.keys(d?.own ?? {}).length, forms: Object.keys(d?.own ?? {}).length + (m.id === WORLD ? mutatedCount(s) : mutCountOf(x.mf)), minerals: Object.keys(d?.minerals ?? {}).length,
       crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
       mutations: Object.keys(x.mut ?? {}).length, seeds: Object.keys(x.seedFirst ?? {}).length,
       ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? (isOpen(s, m.id) ? 1 : 0),

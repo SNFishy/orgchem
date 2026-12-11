@@ -1,7 +1,7 @@
 // The deeper Stats pages: every mineral, every shape and colour, play sessions and a forecast of what's next.
 import { useMemo, useState, type ReactNode } from "react";
 import { COLOURS, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, TONES, TRACES, VARIANTS, pairsFor, pairKey } from "../gen/catalog";
-import { CODEX_MILESTONES, derived, useGame } from "../game/store";
+import { CODEX_MILESTONES, FORM_MULT, derived, mutIndex, useGame } from "../game/store";
 import { MASTERY, toNext } from "../game/museum";
 import { rankOf } from "../game/defs";
 import type { SaveData } from "../game/types";
@@ -58,6 +58,7 @@ const bestVar = (mask: number) => { for (let v = 7; v >= 0; v--) if (mask & (1 <
 type MS = "id" | "found" | "grown" | "pct" | "first" | "name" | "variants";
 export function MineralStats() {
   const s = useGame();
+  const mi = mutIndex(s);
   const ui = useUI();
   const b = useBreakdown(s);
   const [q, setQ] = useState("");
@@ -78,7 +79,7 @@ export function MineralStats() {
   const top = [...found].sort((a, c) => b.mGrown[c.id] - b.mGrown[a.id]).slice(0, 10);
   const famRows = FAMILIES.map((f) => {
     const ms = MINERALS.filter((m) => m.family === f.id);
-    return { label: f.short, value: ms.reduce((a, m) => a + b.mFound[m.id], 0), color: f.color, sub: `${ms.filter((m) => s.minerals[m.id]).length}/${ms.length}` };
+    return { label: f.short, value: ms.reduce((a, m) => a + b.mFound[m.id] + mi.mineral[m.id], 0), color: f.color, sub: `${ms.filter((m) => s.minerals[m.id]).length}/${ms.length}` };
   });
   const mastered = MASTERY.map((_, i) => found.filter((m) => toNext(b.mFound[m.id], PER_MINERAL).tier >= i).length);
   return (
@@ -86,7 +87,7 @@ export function MineralStats() {
       <div className="stats-row">
         <Stat label="Minerals discovered" value={`${found.length} / ${MINERALS.length}`} sub={pct(found.length, MINERALS.length, 0)} />
         <Stat label="Deep Press minerals" value={`${found.filter((m) => m.deep).length} / ${MINERALS.filter((m) => m.deep).length}`} />
-        <Stat label="Average per mineral" value={fmt(found.length ? found.reduce((a, m) => a + b.mFound[m.id], 0) / found.length : 0)} sub={`of ${fmt(PER_MINERAL)} forms`} />
+        <Stat label="Average per mineral" value={fmt(found.length ? found.reduce((a, m) => a + b.mFound[m.id] + mi.mineral[m.id], 0) / found.length : 0)} sub={`of ${fmt(PER_MINERAL * FORM_MULT)} forms`} />
         <Stat label="Bronze or better" value={mastered[0]} sub={`${mastered[2]} Gold or better`} />
         <Stat label="Most grown" value={top[0] ? top[0].name : "—"} sub={top[0] ? `${fmt(b.mGrown[top[0].id])} crystals` : ""} />
         <Stat label="Ore pairs tried" value={`${Object.keys(s.recipes).length} / 136`} />
@@ -98,7 +99,7 @@ export function MineralStats() {
       <Card title="Mastery ladder" note="How many minerals have reached each mastery tier.">
         <Columns values={mastered} labels={MASTERY.map((t) => t.name)} color={MASTERY.map((t) => t.color)} height={120} />
       </Card>
-      <Card title="Every mineral" right={<button className="btn sm" onClick={() => download("minerals.csv", [["Mineral", "Family", "Deep", "Found", "Of", "Grown", "Best variant", "First found"], ...MINERALS.map((m) => [m.name, FAMILIES[m.family].name, m.deep ? "yes" : "", b.mFound[m.id], PER_MINERAL, b.mGrown[m.id], bestVar(b.mVar[m.id]) >= 0 ? VARIANTS[bestVar(b.mVar[m.id])].name : "", s.minerals[m.id] ? new Date(s.minerals[m.id]).toISOString() : ""])])}>Download CSV</button>}>
+      <Card title="Every mineral" right={<button className="btn sm" onClick={() => download("minerals.csv", [["Mineral", "Family", "Deep", "Normal found", "Mutated found", "Of", "Grown", "Best variant", "First found"], ...MINERALS.map((m) => [m.name, FAMILIES[m.family].name, m.deep ? "yes" : "", b.mFound[m.id], mi.mineral[m.id], PER_MINERAL * FORM_MULT, b.mGrown[m.id], bestVar(b.mVar[m.id]) >= 0 ? VARIANTS[bestVar(b.mVar[m.id])].name : "", s.minerals[m.id] ? new Date(s.minerals[m.id]).toISOString() : ""])])}>Download CSV</button>}>
         <div className="inv-bar">
           <input className="input sm" placeholder="Search minerals" value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input sm auto" value={fam} onChange={(e) => setFam(+e.target.value)}><option value={-1}>Every family</option>{FAMILIES.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
@@ -116,7 +117,7 @@ export function MineralStats() {
                   <tr key={m.id} className="click" onClick={() => ui.nav("codex", `m:${m.id}`)}>
                     <td><span className="row gap-s"><FamilyIcon family={m.family} size={14} color={FAMILIES[m.family].color} />{s.minerals[m.id] ? m.name : <span className="faint">Undiscovered</span>}</span></td>
                     <td className="desk-only muted">{FAMILIES[m.family].short}{m.deep ? " · Deep" : ""}</td>
-                    <td className="r">{fmt(b.mFound[m.id])}<span className="faint"> ({pct(b.mFound[m.id], PER_MINERAL, 1)})</span></td>
+                    <td className="r">{fmt(b.mFound[m.id] + mi.mineral[m.id])}<span className="faint"> ({pct(b.mFound[m.id] + mi.mineral[m.id], PER_MINERAL * FORM_MULT, 2)})</span></td>
                     <td className="r">{fmt(b.mGrown[m.id])}</td>
                     <td className="desk-only"><span className="vdots">{VARIANTS.map((v) => <i key={v.id} title={v.name} style={b.mVar[m.id] & (1 << v.id) ? { background: v.color } : undefined} />)}</span></td>
                     <td className="desk-only"><span className="row gap-s"><TierGem tier={nx.tier} size={12} />{nx.tier >= 0 ? MASTERY[nx.tier].name : <span className="faint">None</span>}</span></td>
@@ -137,8 +138,10 @@ export function ShapeColourStats() {
   const s = useGame();
   const b = useBreakdown(s);
   const [view, setView] = useState<"shapes" | "colours">("shapes");
-  const per = MINERALS.length * TINTS.length;
-  const perT = MINERALS.length * HABITS.length;
+  const mi = mutIndex(s);
+  // every total counts each crystal plain and with each mutation (× 51)
+  const per = MINERALS.length * TINTS.length * FORM_MULT;
+  const perT = MINERALS.length * HABITS.length * FORM_MULT;
   const toneFound = TONES.map((t) => b.tFound.filter((_, i) => i % 5 === t.id).reduce((a, x) => a + x, 0));
   const traceFound = TRACES.map((t) => b.tFound.slice(t.id * 25, t.id * 25 + 25).reduce((a, x) => a + x, 0));
   return (
@@ -160,9 +163,9 @@ export function ShapeColourStats() {
           {HABITS.map((h) => (
             <div key={h.id} className="sc-card">
               <div className="row gap-s"><HabitIcon habit={h.id} size={22} /><b className="grow" style={{ minWidth: 0 }}>{h.name}</b><span className={`rar r${h.rar}`}>{["Common", "Uncommon", "Rare", "Epic"][h.rar]}</span></div>
-              <div className="sc-n"><b>{fmt(b.hFound[h.id])}</b><span className="faint"> / {fmt(per)}</span></div>
-              <div className="meter-b"><span style={{ width: `${Math.min(100, (b.hFound[h.id] / per) * 100 * 20)}%` }} /></div>
-              <div className="small muted">{b.hMin[h.id].size} minerals · {fmt(s.agg.habit[h.id] ?? 0)} grown</div>
+              <div className="sc-n"><b>{fmt(b.hFound[h.id] + mi.habit[h.id])}</b><span className="faint"> / {fmt(per)}</span></div>
+              <div className="meter-b"><span style={{ width: `${Math.min(100, ((b.hFound[h.id] + mi.habit[h.id]) / per) * 100 * 20)}%` }} /></div>
+              <div className="small muted">{fmt(b.hFound[h.id])} normal · {fmt(mi.habit[h.id])} mutated · {b.hMin[h.id].size} minerals · {fmt(s.agg.habit[h.id] ?? 0)} grown</div>
             </div>
           ))}
         </div>
@@ -170,13 +173,13 @@ export function ShapeColourStats() {
         <Card title="Colour grid" note={`Each square is one colour in one tone. Brighter means more found (out of ${fmt(perT)} each).`}>
           <div className="tone-head"><span />{TONES.map((t) => <span key={t.id}>{t.name}</span>)}<span className="r">Found</span></div>
           {COLOURS.map((c) => {
-            const tot = [0, 1, 2, 3, 4].reduce((a, k) => a + b.tFound[c.id * 5 + k], 0);
+            const tot = [0, 1, 2, 3, 4].reduce((a, k) => a + b.tFound[c.id * 5 + k] + mi.tint[c.id * 5 + k], 0);
             return (
               <div key={c.id} className="tone-row">
                 <span className="row gap-s" style={{ minWidth: 0 }}><i className="ore-dot" style={{ background: c.hex, width: 10, height: 10 }} /><span className="ellipsis">{c.name}</span></span>
                 {[0, 1, 2, 3, 4].map((k) => {
                   const t = TINTS[c.id * 5 + k], n = b.tFound[t.id];
-                  return <span key={k} className="tone-cell" title={`${t.name}: ${fmt(n)} found in ${b.tMin[t.id].size} minerals`} style={{ background: n ? t.hex : "var(--surface-3)", opacity: n ? 0.35 + Math.min(0.65, n / 120) : 1 }} />;
+                  return <span key={k} className="tone-cell" title={`${t.name}: ${fmt(n)} normal and ${fmt(mi.tint[t.id])} mutated found in ${b.tMin[t.id].size} minerals`} style={{ background: n ? t.hex : "var(--surface-3)", opacity: n ? 0.35 + Math.min(0.65, n / 120) : 1 }} />;
                 })}
                 <span className="r num small">{fmt(tot)}</span>
               </div>

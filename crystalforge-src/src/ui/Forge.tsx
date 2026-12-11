@@ -6,7 +6,7 @@ import { BATCH, ITEM_BY_ID, heatsOpen, kilnSeconds, oreCap, temperZone } from ".
 import { CODEX_SIZE, WORLD, WORLD_META } from "../gen/catalog";
 import { MineEmblem } from "./MineArt";
 import {
-  canAfford, crystalOdds, dayKey, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
+  ALL_FORMS, mutatedCount, canAfford, derived, newCrystalChance, crystalOdds, dayKey, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
@@ -56,15 +56,11 @@ export function Forge({ initial }: { initial?: string }) {
   const ownedTintShapes = (colour: number) => HABITS.filter((h) => TONES.some((tn) => s.own[crystalId(mineral, h.id, tintOf(colour, tn.id))])).length;
   const nw = toneWeights(ctx);
   const nsum = nw.reduce((a, b) => a + b, 0);
-  const newChance = useMemo(() => {
-    if (!showName) return null;
-    let p = 0;
-    for (let h = 0; h < HABITS.length; h++) for (let t = 0; t < 25; t++) {
-      const id = crystalId(mineral, h, r.trace * 25 + t);
-      if (!s.own[id]) p += crystalOdds(s, { ...r, deep: !!r.deep && deepOpen(s) }, id);
-    }
-    return p;
-  }, [mineral, r.trace, r.heat, s.up.attune, s.focus.habit, s.focus.tint, store.rev, showName]);
+  const codexN = derived(s).codex;
+  const newChance = useMemo(
+    () => (showName ? newCrystalChance(s, { ...r, deep: !!r.deep && deepOpen(s) }) : null),
+    [mineral, r.trace, r.heat, r.a, r.b, r.deep, ctx.attune, ctx.heatBoost, ctx.shapeK, ctx.colourK, s.focus.habit, s.focus.tint, codexN, showName],
+  );
 
   const go = () => {
     if (err) {
@@ -141,7 +137,7 @@ export function Forge({ initial }: { initial?: string }) {
         <div className="htile"><span>New today</span><b>{fmt(today[2] ?? 0)}<small> entries</small></b></div>
         <div className="htile"><span>Variants today</span><b>{fmt(today[4] ?? 0)}</b></div>
         <div className="htile"><span>Shards today</span><b>{fmt(today[3] ?? 0)}</b></div>
-        <div className="htile"><span>Codex here</span><b>{((Object.keys(s.own).length / CODEX_SIZE) * 100).toFixed(2)}<small>%</small></b></div>
+        <div className="htile"><span>Codex here</span><b>{(((codexN + mutatedCount(s)) / ALL_FORMS) * 100).toFixed(3)}<small>%</small></b></div>
       </div>
       <DayStrip onSet={(x) => setR((y) => ({ ...y, ...x }))} />
       <div className="forge-layout">
