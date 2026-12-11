@@ -2,10 +2,11 @@
 import { useMemo, useState } from "react";
 import { TIERS, VARIANTS } from "../gen/catalog";
 import { MUTATIONS, SEEDS } from "../game/extras-data";
-import { FORMS_PER, seedMutChance, seedsHeld } from "../game/extras";
+import { FORMS_PER, mutSeedCount, seedMutChance, seedsHeld, seedsOwned } from "../game/extras";
 import { useGame } from "../game/store";
 import { dateStr, fmt } from "./common";
 import { SeedIcon } from "./xcommon";
+import { MutIcon } from "./icons";
 import { SortSelect } from "./Sorting";
 import { SeedPage } from "./Lab";
 
@@ -25,8 +26,8 @@ export function SeedStats() {
     let grown = 0;
     for (const k in counts) grown += counts[+k];
     const vcount = VARIANTS.map((v) => { let n = 0; for (const k in counts) if (+k % 8 === v.id) n += counts[+k]; return n; });
-    return { sd, held: seedsHeld(s, sd.id), found: !!s.x.seedFirst[sd.id], first: s.x.seedFirst[sd.id], vmask, vn: VARIANTS.filter((v) => vmask & (1 << v.id)).length, vcount, muts: muts.size, forms: forms.length, grown };
-  }), [s.x.harvests.length, s.x.planted, Object.keys(s.x.seeds).length, Object.keys(s.x.mseeds).length, Object.keys(s.x.seedFirst).length]);
+    return { sd, held: seedsHeld(s, sd.id), mheld: Object.entries(s.x.mseeds[sd.id] ?? {}).map(([m, n]) => [+m, n] as [number, number]).filter(([, n]) => n > 0).sort((a, b) => MUTATIONS[b[0]].tier - MUTATIONS[a[0]].tier), found: !!s.x.seedFirst[sd.id], first: s.x.seedFirst[sd.id], vmask, vn: VARIANTS.filter((v) => vmask & (1 << v.id)).length, vcount, muts: muts.size, forms: forms.length, grown };
+  }), [s.x.harvests.length, s.x.harvests[s.x.harvests.length - 1]?.[0], s.x.planted, seedsOwned(s), mutSeedCount(s), Object.keys(s.x.seeds).length, Object.keys(s.x.seedFirst).length]);
   const list = rows
     .filter((r) => show === "all" || (show === "found" ? r.found : !r.found))
     .sort((a, b) => sort === "variants" ? b.vn - a.vn || b.forms - a.forms : sort === "forms" ? b.forms - a.forms : sort === "grown" ? b.grown - a.grown : sort === "held" ? b.held - a.held : a.sd.id - b.sd.id);
@@ -46,6 +47,7 @@ export function SeedStats() {
           <h2 style={{ margin: "2px 0 10px" }}>{found} seed types found</h2>
           <div className="sd-hero-stats">
             <span><b>{fmt(held)}</b> held</span>
+            {mutSeedCount(s) > 0 && <span><b>{fmt(mutSeedCount(s))}</b> mutated seeds held</span>}
             <span><b>{fmt(harvested)}</b> harvested</span>
             <span><b>{fmt(forms)}</b> / {fmt(SEEDS.length * FORMS_PER)} forms</span>
             <span><b>{allV}</b> with all 8 variants</span>
@@ -69,7 +71,7 @@ export function SeedStats() {
                 <b className="sd-name">{r.found ? r.sd.name : "Undiscovered seed"}</b>
                 <span className="sd-sub"><i style={{ background: TIERS[Math.min(5, r.sd.tier)].color }} />{TIERS[Math.min(5, r.sd.tier)].name} · {Math.round(seedMutChance(s, r.sd, 1) * 100)}% mutation</span>
               </span>
-              {r.held > 0 && <span className="sd-held" title="Seeds you hold">×{r.held}</span>}
+              {r.held > 0 && <span className="sd-held" title={r.mheld.length ? `${r.held} held, ${r.mheld.reduce((a, x) => a + x[1], 0)} of them mutated` : "Seeds you hold"}>×{r.held}{r.mheld.length ? <small> ({r.mheld.reduce((a, x) => a + x[1], 0)} mut)</small> : null}</span>}
             </div>
             <div className="sd-vars">
               {VARIANTS.map((v) => (
@@ -79,6 +81,11 @@ export function SeedStats() {
               ))}
               <b className="sd-vn">{r.vn}/8</b>
             </div>
+            {r.mheld.length > 0 && (
+              <div className="sd-mseeds" title="Mutated seeds in your bag: each grows a crystal with its mutation">
+                {r.mheld.map(([m, n]) => <span key={m} className="sd-mseed" style={{ ["--m" as string]: MUTATIONS[m].color }}><MutIcon mut={m} size={11} />{MUTATIONS[m].name}{n > 1 ? <b>×{n}</b> : null}</span>)}
+              </div>
+            )}
             <div className="sd-meter"><span style={{ width: `${Math.max(r.forms ? 1.5 : 0, (r.forms / FORMS_PER) * 100)}%` }} /></div>
             <div className="sd-foot">
               <span><b>{r.grown}</b> grown</span>
