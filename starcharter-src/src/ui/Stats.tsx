@@ -16,8 +16,9 @@ import { MINI_TOTAL, SEEDS } from "../gen/collect";
 import { STRAINS } from "../gen/catalog";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
+import { AllTotals, CatDetail } from "./StatsMore";
 
-type Tab = "journal" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+type Tab = "journal" | "totals" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
 
 const DAY = 86400000;
 const dayStart = (t: number) => {
@@ -296,7 +297,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
   const [tab, setTab] = useState<Tab>("journal");
   const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
   const tabs: { id: Tab; label: string }[] = [
-    { id: "journal", label: "Discoveries" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
+    { id: "journal", label: "Discoveries" }, { id: "totals", label: "All totals" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
     { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
   ];
   const dx = (t: number) => shortDate(t);
@@ -311,6 +312,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
       <div className="tab-scroll"><Seg value={tab} onChange={setTab} options={tabs} /></div>
 
       {tab === "journal" && <Discoveries onInspect={onInspect} onNav={onNav} />}
+      {tab === "totals" && <AllTotals s={s} sourceNames={SOURCE_NAMES} />}
 
       {tab === "overview" && (
         <>
@@ -820,15 +822,53 @@ function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number
   const firsts = Object.entries(s.ach).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const byTier = TIERS.map((t) => [CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length]);
   const tierTotal = s.unlocked.reduce((a, g) => a + (s.col.hallTier[g] ?? 0), 0);
+  const allFinds = s.log.finds.filter((f) => f[5] !== 3);
+  const planets = allFinds.length;
+  const sysN = Object.keys(s.scanned).length;
+  const tierN = TIERS.map((t) => allFinds.filter((f) => f[3] === t.id).length);
+  const varN = allFinds.filter((f) => (f[10] ?? 0) > 0).length;
+  const shinyN = allFinds.filter((f) => (f[10] ?? 0) >= 4).length;
+  const cs = colStats(s);
+  const earned = s.log.dust.reduce((a, d) => a + Math.max(0, d[1]), 0);
+  const tiles: { label: string; value: string; sub?: string; color: string; cat?: string }[] = [
+    { label: "Codex entries", value: fmt(codexCount(s)), sub: `of ${fmt(CODEX.length)}`, color: "#7cf7c8", cat: "codex" },
+    { label: "Variant finds", value: fmt(varN), sub: `${fmt(shinyN)} shiny`, color: "#ff7ae0", cat: "variants" },
+    { label: "Mutations seen", value: fmt(cs.muts), sub: `of ${fmt(COLLECTION_TOTALS.muts)}`, color: "#ffb05e", cat: "muts" },
+    { label: "Colour forms", value: fmt(comboTotals(s.col).forms), color: "#5ec8ff", cat: "forms" },
+    { label: "Mini planets", value: fmt(cs.minis), sub: `${fmt(s.col.harvests)} harvests`, color: "#9fffcf", cat: "minis" },
+    { label: "Life and moons", value: fmt(cs.moons + cs.creatures + cs.minerals + cs.rings), sub: "kinds found", color: "#c8b0ff", cat: "life" },
+    { label: "Stardust earned", value: fmt(Math.round(earned)), sub: `${fmt(Math.floor(s.stardust))} banked`, color: "#ffd36b" },
+    { label: "Achievements", value: fmt(Object.keys(s.ach).length), sub: `of ${fmt(ACHIEVEMENTS.length)}`, color: "#8fb8ff", cat: "ach" },
+  ];
+  const tierCats = TIERS.map((t) => ({ key: `tier:${t.id}`, name: `${t.name} entries`, icon: "g:star", group: "Rarity", found: byTier[t.id][0], total: byTier[t.id][1], blurb: `Codex entries whose usual rarity is ${t.name}.`, go: ["atlas"] as [string, string?] }));
+  const openCat = [...cats, ...tierCats].find((c) => c.key === open);
   return (
     <div className="disc">
-      <div className="card disc-hero">
-        <JRing frac={overall} />
-        <div className="grow" style={{ minWidth: 0 }}>
-          <div className="label" style={{ margin: 0 }}>Discoveries</div>
-          <h2 style={{ margin: "2px 0 4px" }}>{(overall * 100).toFixed(1)}% of the journal complete</h2>
-          <div className="small muted">{fmt(codexCount(s))} Codex entries · {fmt(Object.keys(s.scanned).length)} systems · {fmt(colStats(s).muts)} mutations · {fmt(s.col.harvests)} harvests. Museum: {tierTotal} hall tier{tierTotal === 1 ? "" : "s"}.</div>
+      {openCat && (
+        <CatDetail cat={openCat} s={s} steps={msSteps(openCat.total)} sourceNames={SOURCE_NAMES} onClose={() => setOpen(null)}
+          ring={<JRing frac={openCat.found / Math.max(1, openCat.total)} />}
+          goName={GO_NAME[openCat.go[0]] ?? openCat.go[0]} onGo={onNav ? () => { setOpen(null); onNav(openCat.go[0], openCat.go[1]); } : undefined} />
+      )}
+      <div className="card dh">
+        <div className="dh-main">
+          <div className="label" style={{ margin: 0 }}>Planets catalogued</div>
+          <div className="dh-big">{fmt(planets)}</div>
+          <div className="small muted">across {fmt(sysN)} systems in {s.unlocked.length} galax{s.unlocked.length === 1 ? "y" : "ies"} · {fmt1(planets / Math.max(1, sysN))} per system</div>
+          <div className="dh-bar">{TIERS.map((t) => tierN[t.id] ? <i key={t.id} title={`${t.name}: ${fmt(tierN[t.id])}`} style={{ flexGrow: tierN[t.id], background: t.color }} /> : null)}</div>
+          <div className="dh-legend">{TIERS.map((t) => <span key={t.id}><i style={{ background: t.color }} />{t.name} <b>{fmt(tierN[t.id])}</b></span>)}</div>
         </div>
+        <div className="dh-side">
+          <JRing frac={overall} />
+          <div className="small"><b>{(overall * 100).toFixed(1)}%</b> of the journal complete</div>
+          <div className="small muted">{tierTotal} museum hall tier{tierTotal === 1 ? "" : "s"}</div>
+        </div>
+      </div>
+      <div className="dh-tiles">
+        {tiles.map((x) => (
+          <button key={x.label} className="dh-tile plain" style={{ ["--tc" as string]: x.color }} onClick={() => x.cat && setOpen(x.cat)}>
+            <b>{x.value}</b><span>{x.label}</span>{x.sub && <small>{x.sub}</small>}
+          </button>
+        ))}
       </div>
       {groups.map((g) => (
         <div key={g}>
@@ -837,26 +877,17 @@ function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number
             {cats.filter((c) => c.group === g).map((c) => {
               const steps = msSteps(c.total);
               const next = steps.find((n) => n > c.found);
-              const isOpen = open === c.key;
               return (
-                <div key={c.key} className={`disc-card ${c.found >= c.total ? "done" : ""} ${isOpen ? "open" : ""}`}>
-                  <button className="plain disc-main" onClick={() => setOpen(isOpen ? null : c.key)}>
+                <div key={c.key} className={`disc-card ${c.found >= c.total ? "done" : ""}`}>
+                  <button className="plain disc-main" onClick={() => setOpen(c.key)}>
                     <span className="disc-ic"><Ico i={c.icon} size={18} /></span>
                     <span className="grow" style={{ minWidth: 0 }}>
                       <span className="row between"><b className="ellipsis">{c.name}</b><span className="disc-pct">{pctS(c.found, c.total)}</span></span>
                       <span className="disc-bar"><i style={{ width: `${Math.min(100, (c.found / c.total) * 100)}%` }} /></span>
                       <span className="small muted">{fmt(c.found)} / {fmt(c.total)}{next ? ` · next milestone ${fmt(next)}` : " · complete"}</span>
                     </span>
+                    <span className="disc-chev" aria-hidden="true">›</span>
                   </button>
-                  {isOpen && (
-                    <div className="disc-more">
-                      <div className="small muted">{c.blurb}</div>
-                      <div className="disc-steps">
-                        {steps.map((n) => <span key={n} className={c.found >= n ? "on" : ""}><Glyph name={c.found >= n ? "check" : "lock"} size={10} />{fmt(n)}</span>)}
-                      </div>
-                      {onNav && <button className="btn sm" onClick={() => onNav(c.go[0], c.go[1])}>Go to {GO_NAME[c.go[0]] ?? c.go[0]}</button>}
-                    </div>
-                  )}
                 </div>
               );
             })}
@@ -866,7 +897,7 @@ function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number
       <div className="disc-group">Rarity</div>
       <div className="disc-grid">
         {TIERS.map((t) => (
-          <button key={t.id} className="disc-card plain disc-main" onClick={() => onNav?.("atlas")}>
+          <button key={t.id} className="disc-card plain disc-main" onClick={() => setOpen(`tier:${t.id}`)}>
             <span className="disc-ic" style={{ color: t.color }}><Glyph name={["dot", "dot", "star", "gem", "crown", "sparkle", "infinity"][t.id] ?? "star"} size={18} color={t.color} /></span>
             <span className="grow" style={{ minWidth: 0 }}>
               <span className="row between"><b style={{ color: t.color }}>{t.name}</b><span className="disc-pct">{pctS(byTier[t.id][0], byTier[t.id][1])}</span></span>
