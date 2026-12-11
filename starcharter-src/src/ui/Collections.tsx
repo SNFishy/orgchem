@@ -1,20 +1,47 @@
 // Collections hub: mutations, moons, creatures, minerals, rings, constellations, myths, seasonal
 // worlds, the Fusion lab, lore, passport, badges, the card binder and your own solar system.
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CREATURES, FRAMES, FRAME_BY_ID, HYBRIDS, LORE, MINERALS, MOON_TYPES, MUTATIONS, MYTHS, MYTH_CLUES, RING_STYLES, SEASONAL, hybridFor, hybridRarity,
   rarityColor, rarityName, specialPlanet, type SimpleItem,
 } from "../gen/collect";
-import { ARCH_BY_ID, CODEX, CODEX_BY_ID, STARS, STAR_BY_ID, TIERS, VARIANTS, type ArchetypeId } from "../gen/catalog";
+import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STARS, STAR_BY_ID, STRAINS, TIERS, VARIANTS, VARIANT_ENTRIES, type ArchetypeId } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystems } from "../gen/universe";
 import {
-  BADGES, COLLECTION_TOTALS, FUSE_COPIES, colStats, constellationsFor, fuse, fusionCandidates, fusionCost, nameConstellation, setCardFrame, setOrrery, toggleBadge,
+  BADGES, COLLECTION_TOTALS, FUSE_COPIES, PLANET_COMBOS_PER, colStats, decodePlanet, constellationsFor, fuse, fusionCandidates, fusionCost, nameConstellation, setCardFrame, setOrrery, toggleBadge,
 } from "../game/collect";
 import { sysKey, useGame } from "../game/store";
 import { Modal, Portrait, Progress, VariantTag, fmt } from "./common";
 import { sfx } from "./sfx";
+import { CatalogGrid } from "./Catalog";
+import { Tap } from "./Detail";
 
-type Sec = "home" | "mutations" | "moons" | "creatures" | "minerals" | "rings" | "constellations" | "myths" | "seasonal" | "fusion" | "lore" | "passport" | "badges" | "binder" | "system";
+/** Simple page state for long lists. */
+function usePaged<T>(list: T[], per: number) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(list.length / per));
+  const pg = Math.min(page, pages - 1);
+  const slice = list.slice(pg * per, pg * per + per);
+  const pager = pages > 1 ? (
+    <div className="pager">
+      <button className="btn sm" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>
+      <span className="muted small">Page {pg + 1} of {pages}</span>
+      <button className="btn sm" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button>
+    </div>
+  ) : null;
+  return { slice, pager, setPage };
+}
+function FoundToggle({ only, set, n, total }: { only: boolean; set: (b: boolean) => void; n: number; total: number }) {
+  return (
+    <div className="chips-scroll" style={{ marginBottom: 12 }}>
+      <button className={`fchip ${only ? "on" : ""}`} onClick={() => set(true)}>Found · {fmt(n)}</button>
+      <button className={`fchip ${!only ? "on" : ""}`} onClick={() => set(false)}>All · {fmt(total)}</button>
+    </div>
+  );
+}
+
+type Sec = "home" | "types" | "mutations" | "moons" | "creatures" | "minerals" | "rings" | "constellations" | "myths" | "seasonal" | "fusion" | "lore" | "passport" | "badges" | "binder" | "system";
 
 export function Collections({ onGoto, onInspect }: { onGoto: (g: number, s: number) => void; onInspect: (pid: string, v?: number, sp?: number) => void }) {
   const s = useGame();
@@ -23,47 +50,49 @@ export function Collections({ onGoto, onInspect }: { onGoto: (g: number, s: numb
   const gals = getGalaxies(s.seed);
   const stamps = new Set(Object.keys(s.scanned).map((k) => k.split("-")[0])).size;
   const cards: { id: Sec; name: string; icon: string; have: number; total: number; blurb: string }[] = [
-    { id: "mutations", name: "Mutations", icon: "🧬", have: st.muts, total: COLLECTION_TOTALS.muts, blurb: "1 in 30 finds and harvests is mutated." },
-    { id: "moons", name: "Moons", icon: "🌙", have: st.moons, total: COLLECTION_TOTALS.moons, blurb: "Every moon you scan is a moon type." },
-    { id: "creatures", name: "Bestiary", icon: "🦊", have: st.creatures, total: COLLECTION_TOTALS.creatures, blurb: "Life on oceans, jungles, tundra and living worlds." },
-    { id: "minerals", name: "Minerals", icon: "💎", have: st.minerals, total: COLLECTION_TOTALS.minerals, blurb: "Samples from every kind of world." },
-    { id: "rings", name: "Ring styles", icon: "💍", have: st.rings, total: COLLECTION_TOTALS.rings, blurb: "Ringed planets come in twelve styles." },
-    { id: "constellations", name: "Constellations", icon: "✨", have: st.consts, total: COLLECTION_TOTALS.consts, blurb: "Chart every star in a pattern to light it up." },
-    { id: "myths", name: "Mythic worlds", icon: "📜", have: st.myths, total: COLLECTION_TOTALS.myths, blurb: "Find three clues to locate each one." },
-    { id: "seasonal", name: "Seasonal worlds", icon: "🍂", have: st.seasonal, total: COLLECTION_TOTALS.seasonal, blurb: "One per month, only in that month." },
-    { id: "fusion", name: "Fusion lab", icon: "⚗️", have: st.hybrids, total: COLLECTION_TOTALS.hybrids, blurb: "Fuse two kinds of planet into a hybrid." },
-    { id: "lore", name: "Lore", icon: "📚", have: st.lore, total: COLLECTION_TOTALS.lore, blurb: "The story of the universe, page by page." },
-    { id: "passport", name: "Passport", icon: "🛂", have: stamps, total: gals.length, blurb: "A stamp and medals for every galaxy." },
-    { id: "badges", name: "Badges", icon: "🎖️", have: BADGES.filter((b) => b.test(s, st)).length, total: BADGES.length, blurb: "Pin your favourites to your profile." },
-    { id: "binder", name: "Card binder", icon: "🃏", have: st.frames, total: FRAMES.length, blurb: "A card for every entry, with collectible frames." },
-    { id: "system", name: "My solar system", icon: "🪐", have: s.col.orrery.items.length, total: 8, blurb: "Build your own system from planets you own." },
+    { id: "types", name: "Planet forms", icon: "g:layers:#9fd8ff", have: st.forms, total: VARIANT_ENTRIES.length * STRAINS.length, blurb: "Every planet kind in 20 colour forms, each with 8 variants and every mutation." },
+    { id: "mutations", name: "Mutations", icon: "g:dna:#7dffb5", have: st.muts, total: COLLECTION_TOTALS.muts, blurb: "1 in 30 finds and harvests is mutated." },
+    { id: "moons", name: "Moons", icon: "g:moon:#d9d9e6", have: st.moons, total: COLLECTION_TOTALS.moons, blurb: "Every moon you scan is a moon type." },
+    { id: "creatures", name: "Bestiary", icon: "g:paw:#ff9a5a", have: st.creatures, total: COLLECTION_TOTALS.creatures, blurb: "Life on oceans, jungles, tundra and living worlds." },
+    { id: "minerals", name: "Minerals", icon: "g:gem:#b6f0ff", have: st.minerals, total: COLLECTION_TOTALS.minerals, blurb: "Samples from every kind of world." },
+    { id: "rings", name: "Ring styles", icon: "g:ring:#ffd36b", have: st.rings, total: COLLECTION_TOTALS.rings, blurb: "Every ringed planet has one of these styles." },
+    { id: "constellations", name: "Constellations", icon: "g:constellation:#fff3a0", have: st.consts, total: COLLECTION_TOTALS.consts, blurb: "Chart every star in a pattern to light it up." },
+    { id: "myths", name: "Mythic worlds", icon: "g:scroll:#e8d8b0", have: st.myths, total: COLLECTION_TOTALS.myths, blurb: "Find three clues to locate each one." },
+    { id: "seasonal", name: "Seasonal worlds", icon: "g:leaf:#ff9a3a", have: st.seasonal, total: COLLECTION_TOTALS.seasonal, blurb: "Twenty per month, only in that month." },
+    { id: "fusion", name: "Fusion lab", icon: "g:fuse:#b27cff", have: st.hybrids, total: COLLECTION_TOTALS.hybrids, blurb: "Fuse two kinds of planet into one of 20 hybrid forms." },
+    { id: "lore", name: "Lore", icon: "g:book:#b9a6ff", have: st.lore, total: COLLECTION_TOTALS.lore, blurb: "The story of the universe, page by page." },
+    { id: "passport", name: "Passport", icon: "g:passport:#5ec8ff", have: stamps, total: gals.length, blurb: "A stamp and medals for every galaxy." },
+    { id: "badges", name: "Badges", icon: "g:badge:#ffcf4a", have: BADGES.filter((b) => b.test(s, st)).length, total: BADGES.length, blurb: "Pin your favourites to your profile." },
+    { id: "binder", name: "Card binder", icon: "g:cards:#ff9fe0", have: st.frames, total: FRAMES.length, blurb: "A card for every entry, with collectible frames." },
+    { id: "system", name: "My solar system", icon: "g:ringed:#a8c8ff", have: s.col.orrery.items.length, total: 8, blurb: "Build your own system from planets you own." },
   ];
   const cur = cards.find((c) => c.id === sec);
   return (
     <div className="page collections-page">
       <div className="page-head">
-        {sec === "home" ? <h1>Collections</h1> : <div className="row gap"><button className="btn sm" onClick={() => setSec("home")}>← All collections</button><h1>{cur?.icon} {cur?.name}</h1></div>}
+        {sec === "home" ? <h1>Collections</h1> : <div className="row gap"><button className="btn sm" onClick={() => setSec("home")}><Glyph name="left" size={14} /> All</button><h1 className="row gap"><Ico i={cur?.icon} size={26} /> {cur?.name}</h1></div>}
         {sec === "home" && <span className="muted">Collection level <b className="text">{fmt(st.level)}</b></span>}
       </div>
       {sec === "home" && (
         <div className="col-grid">
           {cards.map((c) => (
             <button key={c.id} className="col-card" onClick={() => setSec(c.id)}>
-              <span className="cc-icon">{c.icon}</span>
+              <span className="cc-icon"><Ico i={c.icon} size={30} /></span>
               <span className="cc-body">
                 <b>{c.name}</b>
                 <small>{c.blurb}</small>
-                <span className="row between"><Progress value={c.have} max={c.total} /><em>{c.have}/{c.total}</em></span>
+                <span className="row between"><Progress value={c.have} max={c.total} /><em>{fmt(c.have)}/{fmt(c.total)}</em></span>
               </span>
             </button>
           ))}
         </div>
       )}
-      {sec === "mutations" && <SimpleGrid items={MUTATIONS.map((m) => ({ id: m.id, name: m.name, rarity: m.rarity, icon: m.icon, color: m.color, blurb: `${m.blurb} Worth ×${m.mult}.` }))} have={(i) => s.col.mutsSeen[i] ?? 0} />}
-      {sec === "moons" && <SimpleGrid items={MOON_TYPES} have={(i) => s.col.moons[i] ?? 0} />}
-      {sec === "creatures" && <SimpleGrid items={CREATURES} have={(i) => s.col.creatures[i] ?? 0} extra={(c) => `Lives on ${c.where} worlds`} />}
-      {sec === "minerals" && <SimpleGrid items={MINERALS} have={(i) => s.col.minerals[i] ?? 0} />}
-      {sec === "rings" && <SimpleGrid items={RING_STYLES} have={(i) => s.col.rings[i] ?? 0} />}
+      {sec === "types" && <PlanetForms />}
+      {sec === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0 }))} />}
+      {sec === "moons" && <SimpleCat kind="moon" items={MOON_TYPES} have={s.col.moons} unit="moon types" />}
+      {sec === "creatures" && <SimpleCat kind="cr" items={CREATURES} have={s.col.creatures} unit="creatures" />}
+      {sec === "minerals" && <SimpleCat kind="min" items={MINERALS} have={s.col.minerals} unit="minerals" />}
+      {sec === "rings" && <SimpleCat kind="ring" items={RING_STYLES} have={s.col.rings} unit="ring styles" />}
       {sec === "constellations" && <Constellations onGoto={onGoto} />}
       {sec === "myths" && <Myths onGoto={onGoto} />}
       {sec === "seasonal" && <Seasonal />}
@@ -77,22 +106,45 @@ export function Collections({ onGoto, onInspect }: { onGoto: (g: number, s: numb
   );
 }
 
-function SimpleGrid({ items, have, extra }: { items: SimpleItem[]; have: (i: number) => number; extra?: (it: SimpleItem) => string }) {
+function SimpleCat({ kind, items, have, unit }: { kind: string; items: SimpleItem[]; have: Record<number, number>; unit: string }) {
+  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0 })), [items, have, kind]);
+  return <CatalogGrid items={list} unit={unit} />;
+}
+
+/** Every codex planet kind: its forms and combos, with the archetype icons up top. */
+function PlanetForms() {
+  const s = useGame();
+  const [arch, setArch] = useState<ArchetypeId | "">("");
+  const list = VARIANT_ENTRIES.filter((e) => !arch || e.archetype === arch);
+  const { slice, pager, setPage } = usePaged(list, 40);
+  const st = colStats(s);
   return (
-    <div className="simple-grid">
-      {items.map((it) => {
-        const n = have(it.id);
-        return (
-          <div key={it.id} className={`simple ${n ? "has" : ""}`} style={{ ["--c" as string]: rarityColor(it.rarity), ["--ic" as string]: it.color }}>
-            <div className="si-icon">{n ? it.icon : "?"}</div>
-            <b>{n ? it.name : "???"}</b>
-            <span className="si-r" style={{ color: rarityColor(it.rarity) }}>{rarityName(it.rarity)}</span>
-            <small>{n ? it.blurb : extra ? extra(it) : "Not found yet"}</small>
-            {n > 0 && <em>×{n}</em>}
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <p className="lead">Every kind of planet comes in 20 colour forms, and each form can be any of 8 variants with any of {fmt(MUTATIONS.length)} mutations (or none). That's {fmt(PLANET_COMBOS_PER)} combos per kind and {fmt(PLANET_COMBOS_PER * VARIANT_ENTRIES.length)} in all. You've owned <b>{fmt(st.combos)}</b> combos across planets, seeds and minis.</p>
+      <div className="arch-row" style={{ marginBottom: 12 }}>
+        <button className={`arch-cell ${!arch ? "on" : ""}`} onClick={() => { setArch(""); setPage(0); }}><Glyph name="grid" size={26} /></button>
+        {ARCHETYPES.map((a) => <button key={a.id} className={`arch-cell ${arch === a.id ? "on" : ""}`} onClick={() => { setArch(a.id); setPage(0); }} title={a.name}><Ico i={`arch:${a.id}`} size={34} /></button>)}
+      </div>
+      {arch && <Tap r={`arch:${arch}`} className="link small">About {ARCH_BY_ID[arch].name.toLowerCase()}s</Tap>}
+      <div className="form-list">
+        {slice.map((e) => {
+          const codes = s.col.combos[`p:${e.id}`] ?? [];
+          const strains = new Set(codes.map((x) => decodePlanet(x).strain));
+          const sp = s.specimens[e.id];
+          return (
+            <Tap key={e.id} r={`codex:${e.id}`} className={`form-card ${codes.length ? "has" : ""}`}>
+              <span className="fc-art">{sp ? <Portrait planet={getPlanet(s.seed, sp.pid)} size={54} variant={sp.v} /> : <Ico i={`arch:${e.archetype}`} size={48} />}</span>
+              <span className="fc-body">
+                <b>{s.found[e.id] ? e.name : "Undiscovered"}</b>
+                <span className="fc-strains">{STRAINS.map((x) => <i key={x.id} className={strains.has(x.id) ? "on" : ""} style={{ ["--c" as string]: x.color }} title={x.name} />)}</span>
+                <small>{strains.size}/20 forms · {fmt(codes.length)}/{fmt(PLANET_COMBOS_PER)} combos</small>
+              </span>
+            </Tap>
+          );
+        })}
+      </div>
+      {pager}
+    </>
   );
 }
 
@@ -102,11 +154,15 @@ function Constellations({ onGoto }: { onGoto: (g: number, s: number) => void }) 
   const gals = getGalaxies(s.seed);
   const [naming, setNaming] = useState<number | null>(null);
   const [nm, setNm] = useState("");
+  const [only, setOnly] = useState(false);
+  const shown = only ? list.filter((k) => s.col.consts[k.id]) : [...list].sort((a, b) => Number(s.unlocked.includes(b.g)) - Number(s.unlocked.includes(a.g)) || a.g - b.g);
+  const cp = usePaged(shown, 24);
   return (
     <>
       <p className="lead">Each constellation is a pattern of star systems in one galaxy. Chart every system in it to complete it for Stardust and a seed, then give it your own name.</p>
+      <FoundToggle only={only} set={(b) => { setOnly(b); cp.setPage(0); }} n={Object.keys(s.col.consts).length} total={list.length} />
       <div className="const-grid">
-        {list.map((k) => {
+        {cp.slice.map((k) => {
           const done = k.systems.filter((si) => s.scanned[sysKey(k.g, si)]).length;
           const complete = !!s.col.consts[k.id];
           const reachable = s.unlocked.includes(k.g);
@@ -126,6 +182,7 @@ function Constellations({ onGoto }: { onGoto: (g: number, s: number) => void }) 
           );
         })}
       </div>
+      {cp.pager}
       {naming !== null && (
         <Modal onClose={() => setNaming(null)} title="Name your constellation">
           <input className="input" value={nm} maxLength={32} onChange={(e) => setNm(e.target.value)} />
@@ -151,11 +208,12 @@ function ConstArt({ pts, lit }: { pts: [number, number, number][]; lit: boolean[
 function Myths({ onGoto }: { onGoto: (g: number, s: number) => void }) {
   const s = useGame();
   const gals = getGalaxies(s.seed);
+  const pg = usePaged(MYTHS, 24);
   return (
     <>
-      <p className="lead">Twelve worlds from old stories. Scanning planets with anomalies can turn up clues. Find three clues and the world appears on your map as a lead.</p>
+      <p className="lead">{fmt(MYTHS.length)} worlds from old stories. Scanning planets with anomalies can turn up clues. Find three clues and the world appears on your map as a lead.</p>
       <div className="world-grid">
-        {MYTHS.map((m) => {
+        {pg.slice.map((m) => {
           const found = !!s.col.myths[m.id];
           const clues = s.col.mythClues[m.id] ?? 0;
           const loc = s.col.mythLoc[m.id];
@@ -169,6 +227,7 @@ function Myths({ onGoto }: { onGoto: (g: number, s: number) => void }) {
           );
         })}
       </div>
+      {pg.pager}
     </>
   );
 }
@@ -176,11 +235,16 @@ function Myths({ onGoto }: { onGoto: (g: number, s: number) => void }) {
 function Seasonal() {
   const s = useGame();
   const month = new Date().getMonth();
+  const [m, setM] = useState(month);
+  const list = SEASONAL.filter((w) => w.month === m);
   return (
     <>
-      <p className="lead">One world for each month of the year. During its month, about 1 in 120 planets you find also brings its seasonal world. Miss it and you'll wait a year.</p>
+      <p className="lead">Twenty worlds for each month of the year. During its month, about 1 in 120 planets you find also brings one of that month's worlds. Miss it and you'll wait a year.</p>
+      <div className="chips-scroll" style={{ marginBottom: 12 }}>
+        {Array.from({ length: 12 }, (_, i) => <button key={i} className={`fchip ${m === i ? "on" : ""}`} onClick={() => setM(i)}>{new Date(2026, i, 1).toLocaleString(undefined, { month: "short" })} <small>{SEASONAL.filter((w) => w.month === i && s.col.seasonal[w.id]).length}/20</small></button>)}
+      </div>
       <div className="world-grid">
-        {SEASONAL.map((w) => {
+        {list.map((w) => {
           const n = s.col.seasonal[w.id] ?? 0;
           return (
             <div key={w.id} className={`sw-card ${n ? "has" : ""} ${w.month === month ? "now" : ""}`} style={{ ["--c" as string]: w.color }}>
@@ -204,12 +268,14 @@ function Fusion() {
   const [b, setB] = useState<string>("");
   const [res, setRes] = useState<{ hybrid: number; isNew: boolean } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [only, setOnly] = useState(false);
+  const hp = usePaged(only ? HYBRIDS.filter((x) => s.col.hybrids[x.id]) : HYBRIDS, 36);
   const ea = CODEX_BY_ID[a], eb = CODEX_BY_ID[b];
   const h = ea && eb && ea.archetype !== eb.archetype ? hybridFor(ea.archetype!, eb.archetype!) : null;
   const opts = (exclude?: string) => archs.flatMap((ar) => cands[ar]!.filter((c) => CODEX_BY_ID[c].archetype !== exclude).map((c) => <option key={c} value={c}>{CODEX_BY_ID[c].name} (×{s.inv[c][0]})</option>));
   return (
     <>
-      <p className="lead">Pick two planets of different kinds that you hold at least {FUSE_COPIES} Normal copies of. The lab uses {FUSE_COPIES} copies of each and some Stardust to make a hybrid. There's one hybrid for every pair of planet kinds: {HYBRIDS.length} in all.</p>
+      <p className="lead">Pick two planets of different kinds that you hold at least {FUSE_COPIES} Normal copies of. The lab uses {FUSE_COPIES} copies of each and some Stardust to make a hybrid. Every pair of planet kinds has 20 hybrid forms, so there are {fmt(HYBRIDS.length)} in all. Rarer forms come up less often.</p>
       {err && <div className="banner warn" onClick={() => setErr(null)}>{err}</div>}
       <div className="fusion-box">
         <select className="input" value={a} onChange={(e) => setA(e.target.value)}><option value="">First planet…</option>{opts()}</select>
@@ -220,8 +286,9 @@ function Fusion() {
         </button>
       </div>
       {h && <div className="muted small" style={{ marginBottom: 16 }}>Makes: {s.col.hybrids[h.id] ? h.name : "an undiscovered hybrid"}</div>}
+      <FoundToggle only={only} set={(b) => { setOnly(b); hp.setPage(0); }} n={Object.values(s.col.hybrids).filter((x) => x > 0).length} total={HYBRIDS.length} />
       <div className="world-grid small">
-        {HYBRIDS.map((x) => {
+        {hp.slice.map((x) => {
           const n = s.col.hybrids[x.id] ?? 0;
           return (
             <div key={x.id} className={`sw-card ${n ? "has" : ""}`} title={n ? x.blurb : `${ARCH_BY_ID[x.a].name} + ?`}>
@@ -232,6 +299,7 @@ function Fusion() {
           );
         })}
       </div>
+      {hp.pager}
       {res && (
         <Modal onClose={() => setRes(null)} title={res.isNew ? "New hybrid!" : "Hybrid made"}>
           <div className="harvest">
@@ -249,17 +317,19 @@ function Fusion() {
 function Lore() {
   const s = useGame();
   const [open, setOpen] = useState<number | null>(null);
+  const lp = usePaged(LORE.map((p, i) => [p, i] as const), 40);
   return (
     <>
       <p className="lead">Pages turn up when you scan new systems, find mythic worlds and explore anomalies. {s.col.lore} of {LORE.length} found.</p>
       <div className="lore-list">
-        {LORE.map((p, i) => (
+        {lp.slice.map(([p, i]) => (
           <button key={i} className={`lore-row ${i < s.col.lore ? "has" : ""}`} disabled={i >= s.col.lore} onClick={() => setOpen(i)}>
             <span className="lore-n">{i + 1}</span>
             <span className="grow">{i < s.col.lore ? p.title : "Missing page"}</span>
           </button>
         ))}
       </div>
+      {lp.pager}
       {open !== null && <Modal onClose={() => setOpen(null)} title={`Page ${open + 1}: ${LORE[open].title}`}><p className="lore-text">{LORE[open].text}</p></Modal>}
     </>
   );
@@ -281,7 +351,7 @@ function Passport() {
               <div className="stamp-ring">{done ? "✓" : "?"}</div>
               <b>{done ? g.name : "Unvisited"}</b>
               <small className="muted">{done}/{total} systems</small>
-              <div className="medals">{[0.1, 0.5, 1].map((t, i) => <span key={t} className={`medal m${i} ${f >= t ? "on" : ""}`}>{["🥉", "🥈", "🥇"][i]}</span>)}</div>
+              <div className="medals">{[0.1, 0.5, 1].map((t, i) => <span key={t} className={`medal m${i} ${f >= t ? "on" : ""}`}><Ico i={["g:medal:#e0965a", "g:medal:#dfe6f0", "g:medal:#ffcf4a"][i]} size={18} /></span>)}</div>
             </div>
           );
         })}
@@ -297,16 +367,19 @@ function Passport() {
 function Badges() {
   const s = useGame();
   const st = colStats(s);
+  const [only, setOnly] = useState(true);
+  const bp = usePaged(only ? BADGES.filter((b) => b.test(s, st)) : BADGES, 48);
   return (
     <>
       <p className="lead">Tap a badge you've earned to pin it to your profile. You can pin up to eight.</p>
+      <FoundToggle only={only} set={(b) => { setOnly(b); bp.setPage(0); }} n={BADGES.filter((b) => b.test(s, st)).length} total={BADGES.length} />
       <div className="badge-grid">
-        {BADGES.map((b) => {
+        {bp.slice.map((b) => {
           const ok = b.test(s, st);
           const pinned = s.col.badges.includes(b.id);
           return (
             <button key={b.id} className={`badge-card ${ok ? "has" : ""} ${pinned ? "pinned" : ""}`} disabled={!ok} onClick={() => toggleBadge(b.id)}>
-              <span className="bd-i">{ok ? b.icon : "🔒"}</span>
+              <span className="bd-i"><Ico i={ok ? b.icon : "g:lock"} size={24} /></span>
               <b>{b.name}</b>
               <small>{b.desc}</small>
               {pinned && <em>Pinned</em>}
@@ -314,6 +387,7 @@ function Badges() {
           );
         })}
       </div>
+      {bp.pager}
     </>
   );
 }
@@ -342,7 +416,8 @@ function Binder({ onInspect }: { onInspect: (pid: string, v?: number, sp?: numbe
     <>
       <p className="lead">A card for every planet entry you own. Frames come from collectors, auctions and caches: tap a card to change its frame.</p>
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
-        {FRAMES.map((f) => <span key={f.id} className={`frame-chip ${s.col.frames[f.id] ? "has" : ""}`} style={{ ["--fr" as string]: f.css }}><i />{f.name}{s.col.frames[f.id] ? ` ×${s.col.frames[f.id]}` : ""}</span>)}
+        {FRAMES.filter((f) => s.col.frames[f.id]).map((f) => <span key={f.id} className="frame-chip has" style={{ ["--fr" as string]: f.css }}><i />{f.name} ×{s.col.frames[f.id]}</span>)}
+        <span className="muted small">{FRAMES.filter((f) => s.col.frames[f.id]).length}/{FRAMES.length} frames owned</span>
       </div>
       <div className="binder">
         {list.map((e) => {
@@ -365,7 +440,7 @@ function Binder({ onInspect }: { onInspect: (pid: string, v?: number, sp?: numbe
       {edit && (
         <Modal onClose={() => setEdit(null)} title={`Frame for ${CODEX_BY_ID[edit].name}`}>
           <div className="frame-pick">
-            {FRAMES.map((f) => (
+            {FRAMES.filter((f) => s.col.frames[f.id]).map((f) => (
               <button key={f.id} className={`frame-opt ${(s.col.cardFrame[edit] ?? "std") === f.id ? "on" : ""}`} disabled={!s.col.frames[f.id]} onClick={() => { setCardFrame(edit, f.id); setEdit(null); }} style={{ ["--fr" as string]: f.css }}>
                 <i /><span>{f.name}</span><small style={{ color: rarityColor(f.rarity) }}>{s.col.frames[f.id] ? rarityName(f.rarity) : "Not owned"}</small>
               </button>

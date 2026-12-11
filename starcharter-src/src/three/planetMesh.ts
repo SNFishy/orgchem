@@ -1,3 +1,4 @@
+import { MOON_TYPES, moonTypeOf } from "../gen/collect";
 import * as THREE from "three";
 import type { PlanetDef } from "../gen/universe";
 import type { TexResult } from "../gen/texture";
@@ -147,7 +148,7 @@ function sparkleField(radius: number, seed: number, color = "#fff6d0") {
 }
 
 export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number, opts: { moons?: boolean; detail?: number; traits?: string[]; variant?: number } = {}): PlanetObject {
-  const look = lookFor(p.archetype, p.subtype, p.morph);
+  const look = lookFor(p.archetype, p.subtype, p.morph, p.strain ?? 0);
   const variant = opts.variant ?? 0;
   const metal = (variant & 3) === 1 || (variant & 3) === 2;
   const group = new THREE.Group();
@@ -208,7 +209,7 @@ export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number,
       const pivot = new THREE.Object3D();
       pivot.rotation.y = m.phase;
       pivot.rotation.z = (hash32(p.seed, m.dist) % 100) / 600 - 0.08;
-      const mm = new THREE.Mesh(new THREE.SphereGeometry(radius * m.size, 32, 24), new THREE.MeshStandardMaterial({ color: m.color, roughness: 1 }));
+      const mm = new THREE.Mesh(new THREE.SphereGeometry(radius * m.size, 32, 24), moonMat(p, m.color, p.moons.indexOf(m), radius));
       mm.position.x = radius * m.dist;
       pivot.add(mm);
       group.add(pivot);
@@ -226,4 +227,11 @@ export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number,
       for (const m of moons) m.pivot.rotation.y += m.speed * dt;
     },
   };
+}
+
+function moonMat(p: PlanetDef, base: string, i: number, _r: number) {
+  const t = MOON_TYPES[moonTypeOf(p.id, i)];
+  const c = new THREE.Color(base).lerp(new THREE.Color(t?.color ?? base), 0.75);
+  const glow = t && t.rarity >= 3;
+  return new THREE.MeshStandardMaterial({ color: c, roughness: t && t.rarity >= 4 ? 0.35 : 1, metalness: t && t.rarity >= 4 ? 0.4 : 0, emissive: glow ? c : new THREE.Color(0), emissiveIntensity: glow ? 0.25 : 0 });
 }

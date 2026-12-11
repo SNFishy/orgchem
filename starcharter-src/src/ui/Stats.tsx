@@ -1,4 +1,5 @@
 // The statistics centre: everything the game logs, broken down every useful way.
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STARS, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, VARIANTS, VARIANT_ENTRIES } from "../gen/catalog";
 import { INDEX_STEPS, indexCount, indexLuck, luckOf, rankLuck, rankOf, variantChances, ITEM_BY_ID } from "../game/defs";
@@ -8,10 +9,14 @@ import {
 import { UPGRADES, UP_BY_ID } from "../game/economy";
 import { codexCount, galaxyScanned, gearOf, maskTraits, useGame, worldName } from "../game/store";
 import type { SaveData } from "../game/types";
+import { hallFor, tierColor, tierName, HALL_TIERS } from "../game/museum";
+import { COLLECTION_TOTALS, PLANET_COMBOS_PER, VM_PER, colStats, comboTotals } from "../game/collect";
+import { MINI_TOTAL, SEEDS } from "../gen/collect";
+import { STRAINS } from "../gen/catalog";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 
-type Tab = "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+type Tab = "explorer" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
 
 const DAY = 86400000;
 const dayStart = (t: number) => {
@@ -287,10 +292,10 @@ function computeStats(s: SaveData) {
 
 export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("explorer");
   const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
   const tabs: { id: Tab; label: string }[] = [
-    { id: "overview", label: "Overview" }, { id: "discoveries", label: "Discoveries" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
+    { id: "explorer", label: "Explorer log" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Discoveries" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
     { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
   ];
   const dx = (t: number) => shortDate(t);
@@ -303,6 +308,8 @@ export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => v
         <button className="btn sm" onClick={() => exportCsv(s)}>Export CSV</button>
       </div>
       <div className="tab-scroll"><Seg value={tab} onChange={setTab} options={tabs} /></div>
+
+      {tab === "explorer" && <ExplorerLog />}
 
       {tab === "overview" && (
         <>
@@ -349,14 +356,14 @@ export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => v
               <h3>By archetype</h3>
               <HBars rows={ARCHETYPES.filter((a) => st.byArch.has(a.id)).sort((a, b) => st.byArch.get(b.id)!.n - st.byArch.get(a.id)!.n).map((a) => {
                 const x = st.byArch.get(a.id)!;
-                return { label: <>{a.icon} {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG} · best ${TIERS[x.best].name}`, value: x.n, color: "#5ec8ff" };
+                return { label: <><Ico i={a.icon} size={14} /> {a.name}</>, sub: `avg grade ${Math.round(x.g / x.n)} · best G${x.bestG} · best ${TIERS[x.best].name}`, value: x.n, color: "#5ec8ff" };
               })} />
             </div>
             <div className="card">
               <h3>By star class</h3>
               <HBars rows={STARS.filter((x) => st.byStar.has(x.id)).map((x) => ({ label: x.name, value: st.byStar.get(x.id)!, color: x.color }))} />
               <h3 style={{ marginTop: 18 }}>Traits detected</h3>
-              <HBars rows={TRAITS.filter((t) => st.byTrait.has(t.id)).sort((a, b) => st.byTrait.get(b.id)! - st.byTrait.get(a.id)!).map((t) => ({ label: <>{t.icon} {t.name}</>, value: st.byTrait.get(t.id)!, color: t.anomaly ? "#ff8ad8" : "#8fb8ff", sub: pct(st.byTrait.get(t.id)!, tot, 1) }))} />
+              <HBars rows={TRAITS.filter((t) => st.byTrait.has(t.id)).sort((a, b) => st.byTrait.get(b.id)! - st.byTrait.get(a.id)!).map((t) => ({ label: <><Ico i={t.icon} size={14} /> {t.name}</>, value: st.byTrait.get(t.id)!, color: t.anomaly ? "#ff8ad8" : "#8fb8ff", sub: pct(st.byTrait.get(t.id)!, tot, 1) }))} />
             </div>
           </div>
           <div className="two-col">
@@ -705,7 +712,7 @@ function VariantStats({ s, onInspect }: { s: SaveData; onInspect: (pid: string, 
         <Stat label="Forged" value={fmt(c.forged)} sub={`${fmt(c.infused)} shiny infusions`} />
         <Stat label="Recycled copies" value={fmt(c.recycled)} />
         <Stat label="Caches opened" value={fmt(c.crates)} />
-        <Stat label="Boosts used" value={fmt(c.boostsUsed)} sub={Object.keys(s.boosts).length ? `${Object.keys(s.boosts).map((k) => ITEM_BY_ID[k].icon).join(" ")} active` : undefined} />
+        <Stat label="Boosts used" value={fmt(c.boostsUsed)} sub={Object.keys(s.boosts).length ? `${Object.keys(s.boosts).map((k) => ITEM_BY_ID[k].name).join(", ")} active` : undefined} />
         <Stat label="Trader purchases" value={fmt(c.traderBuys)} />
         <Stat label="Expeditions" value={fmt(c.expeditions)} sub={`${s.expeditions.length} out now`} />
         <Stat label="Autopilot scans" value={fmt(c.autoScans)} />
@@ -729,6 +736,85 @@ function VariantStats({ s, onInspect }: { s: SaveData; onInspect: (pid: string, 
             })}
           </div>
         )}
+      </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- explorer log (No Man's Sky style)
+function Ring({ v, total, color, label, sub }: { v: number; total: number; color: string; label: string; sub?: string }) {
+  const f = total ? Math.min(1, v / total) : 0;
+  const r = 26, c = 2 * Math.PI * r;
+  return (
+    <div className="xring">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.max(f * c, f > 0 ? 2 : 0)} ${c}`} transform="rotate(-90 32 32)" />
+        <text x="32" y="36" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">{f === 0 ? "0%" : f < 0.0001 ? "<0.01%" : f < 0.1 ? `${(f * 100).toFixed(f < 0.01 ? 2 : 1)}%` : `${Math.round(f * 100)}%`}</text>
+      </svg>
+      <div className="xring-t"><b>{label}</b><span>{fmt(v)} / {fmt(total)}</span>{sub && <span className="muted">{sub}</span>}</div>
+    </div>
+  );
+}
+
+function ExplorerLog() {
+  const s = useGame();
+  const gals = getGalaxies(s.seed);
+  const halls = useMemo(() => s.unlocked.map((g) => hallFor(s, g)), [s.unlocked.length, Object.keys(s.scanned).length, s.log.finds.length]);
+  const cs = colStats(s);
+  const ct = comboTotals(s.col);
+  const T = COLLECTION_TOTALS;
+  const secIds = halls[0]?.sections.map((x) => ({ id: x.id, name: x.name, icon: x.icon })) ?? [];
+  const tot = (id: string) => halls.reduce((a, h) => { const x = h.sections.find((y) => y.id === id)!; return [a[0] + x.found, a[1] + x.total]; }, [0, 0]);
+  const tiers = halls.reduce((a, h) => a + h.tier, 0);
+  return (
+    <>
+      <div className="card xlog-hero">
+        <div className="xlog-head">
+          <div>
+            <div className="eyebrow">Explorer log</div>
+            <h2>{halls.reduce((a, h) => a + h.found, 0).toLocaleString()} discoveries across {halls.length} galax{halls.length === 1 ? "y" : "ies"}</h2>
+            <div className="muted small">Collection level {fmt(cs.level)} · {tiers} hall tiers earned of {halls.length * HALL_TIERS.length}</div>
+          </div>
+        </div>
+        <div className="xring-grid">
+          <Ring label="Codex entries" v={cs.codex} total={CODEX.length} color="#7cf7c8" />
+          <Ring label="Planet forms" v={ct.forms} total={CODEX.length * STRAINS.length} color="#5ec8ff" sub="entry x colour form" />
+          <Ring label="Planet combos" v={ct.planets} total={CODEX.length * PLANET_COMBOS_PER} color="#ff7ae0" sub="form x variant x mutation" />
+          <Ring label="Seed combos" v={ct.seeds} total={SEEDS.length * VM_PER} color="#a8ff3a" />
+          <Ring label="Mini combos" v={ct.minis} total={MINI_TOTAL * VM_PER} color="#ffcf4a" />
+          <Ring label="Mutations" v={cs.muts} total={T.muts} color="#ff9f7f" />
+          <Ring label="Moon types" v={cs.moons} total={T.moons} color="#c9d1dc" />
+          <Ring label="Life forms" v={cs.creatures} total={T.creatures} color="#5fd39a" />
+          <Ring label="Minerals" v={cs.minerals} total={T.minerals} color="#b6f0ff" />
+          <Ring label="Ring styles" v={cs.rings} total={T.rings} color="#ffd36b" />
+          <Ring label="Constellations" v={cs.consts} total={T.consts} color="#b9a6ff" />
+          <Ring label="Mini planets" v={cs.minis} total={T.minis} color="#ff6b81" />
+        </div>
+      </div>
+      <div className="card">
+        <h3>Discoveries by galaxy</h3>
+        <p className="muted small">What you have logged in each galaxy you can reach, out of everything that exists there.</p>
+        <div className="table-wrap">
+          <table className="table xlog-table">
+            <thead><tr><th>Galaxy</th><th>Hall</th>{secIds.map((x) => <th key={x.id} title={x.name}><Ico i={x.icon} size={16} /> <span className="xth">{x.name}</span></th>)}</tr></thead>
+            <tbody>
+              {halls.map((h) => (
+                <tr key={h.g}>
+                  <td><b>{gals[h.g].name}</b><div className="muted small">{(h.frac * 100).toFixed(1)}% logged</div></td>
+                  <td><span className="xtier" style={{ color: tierColor(h.tier) }}>{tierName(h.tier)}</span></td>
+                  {h.sections.map((x) => (
+                    <td key={x.id}><div className="xcell"><span>{fmt(x.found)}<span className="muted">/{fmt(x.total)}</span></span><i style={{ width: `${x.total ? (x.found / x.total) * 100 : 0}%` }} /></div></td>
+                  ))}
+                </tr>
+              ))}
+              <tr className="xtot">
+                <td><b>All galaxies</b></td><td />
+                {secIds.map((x) => { const [a, b] = tot(x.id); return <td key={x.id}><b>{fmt(a)}</b><span className="muted">/{fmt(b)}</span></td>; })}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </>
   );

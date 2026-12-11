@@ -1,4 +1,5 @@
 // Your pilot profile: rank, title, theme, showcase and collection score.
+import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { CODEX, CODEX_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES } from "../gen/catalog";
 import { getPlanet, rarityOf } from "../gen/universe";
@@ -55,7 +56,7 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
 
       {s.col.badges.length > 0 && (
         <div className="badge-row">
-          {s.col.badges.map((id) => { const b = BADGES.find((x) => x.id === id); return b ? <span key={id} className="badge-pin" title={b.desc}><i>{b.icon}</i>{b.name}</span> : null; })}
+          {s.col.badges.map((id) => { const b = BADGES.find((x) => x.id === id); return b ? <span key={id} className="badge-pin" title={b.desc}><i><Ico i={b.icon} size={16} /></i>{b.name}</span> : null; })}
         </div>
       )}
       <div className="highlights">
@@ -79,7 +80,7 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
       <section className="card">
         <div className="row between wrap gap">
           <h3>Showcase</h3>
-          <span className="muted small">Pin up to six favourites from any planet's inspector (📌 Showcase).</span>
+          <span className="muted small">Pin up to six favourites from any planet's inspector (Showcase).</span>
         </div>
         <div className="showcase">
           {Array.from({ length: 6 }).map((_, i) => {
@@ -113,7 +114,7 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
           <div className="pick-list">
             {TITLES.map((t) => (
               <button key={t.id} className={`pick ${s.title === t.id ? "on" : ""}`} disabled={r.rank < t.rank} onClick={() => setProfile({ title: t.id })}>
-                {t.name}<small>{r.rank < t.rank ? `🔒 Rank ${t.rank}` : s.title === t.id ? "Equipped" : "Unlocked"}</small>
+                {t.name}<small>{r.rank < t.rank ? `Locked · Rank ${t.rank}` : s.title === t.id ? "Equipped" : "Unlocked"}</small>
               </button>
             ))}
           </div>
@@ -123,7 +124,7 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
           <div className="pick-list">
             {THEMES.map((t) => (
               <button key={t.id} className={`pick theme ${s.theme === t.id ? "on" : ""}`} disabled={r.rank < t.rank} onClick={() => setProfile({ theme: t.id })} style={{ ["--a" as string]: t.a, ["--b" as string]: t.b }}>
-                <span className="swatch" />{t.name}<small>{r.rank < t.rank ? `🔒 Rank ${t.rank}` : s.theme === t.id ? "Active" : "Unlocked"}</small>
+                <span className="swatch" />{t.name}<small>{r.rank < t.rank ? `Locked · Rank ${t.rank}` : s.theme === t.id ? "Active" : "Unlocked"}</small>
               </button>
             ))}
           </div>

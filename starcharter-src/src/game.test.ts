@@ -226,7 +226,7 @@ describe("saves", () => {
     };
     const m = migrate(v1);
     expect(m.v).toBe(3);
-    expect(m.col.seeds[0]).toBeGreaterThan(0);
+    expect(m.col.sbag["0:0:0"]).toBeGreaterThan(0);
     expect(m.found[p.codexId]).toBeGreaterThan(0);
     expect(m.found[oldId]).toBeUndefined();
     expect(m.specimens[p.codexId].v).toBe(0);
@@ -237,30 +237,66 @@ describe("saves", () => {
 });
 
 describe("seeds, minis, museum and mutations", () => {
-  it("50 mutations, 50 seeds with a secret tier, and 50,000 distinct minis", async () => {
-    const { MUTATIONS, SEEDS, MINI_TOTAL, miniTier, miniPlanet, miniBand, HYBRIDS } = await import("./gen/collect");
-    expect(MUTATIONS.length).toBe(50);
-    expect(SEEDS.length).toBe(50);
-    expect(SEEDS.filter((s) => s.rarity === 6).length).toBe(3);
-    expect(MINI_TOTAL).toBe(50000);
-    expect(miniTier(48, 5)).toBe(6);
-    const b = miniBand(0, 5);
-    expect(b[1]).toBe(1000);
-    expect(miniPlanet(3, 10).id).toBe("mini-3-10");
-    expect(HYBRIDS.length).toBe(153);
+  it("20x catalogues: 1,000 mutations, 1,000 seeds, 1,000,000 minis", async () => {
+    const g = await import("./gen/collect");
+    const { STRAINS, VARIANT_ENTRIES } = await import("./gen/catalog");
+    expect(g.MUTATIONS.length).toBe(1000);
+    expect(g.MUTATIONS[0].name).toBe("Molten");
+    expect(g.SEEDS.length).toBe(1000);
+    expect(g.SEEDS.filter((s) => s.rarity === 6).length).toBe(60);
+    expect(g.MINI_TOTAL).toBe(1000000);
+    expect(g.miniTier(48, 5)).toBe(6);
+    expect(g.miniBand(0, 5)[1]).toBe(1000);
+    expect(g.miniPlanet(3, 10).id).toBe("mini-3-10");
+    expect(g.HYBRIDS.length).toBe(3060);
+    expect(g.MOON_TYPES.length).toBe(520);
+    expect(g.CREATURES.length).toBe(880);
+    expect(g.MINERALS.length).toBe(640);
+    expect(g.RING_STYLES.length).toBe(240);
+    expect(g.MYTHS.length).toBe(240);
+    expect(g.SEASONAL.length).toBe(240);
+    expect(g.LORE.length).toBe(760);
+    expect(g.FRAMES.length).toBe(160);
+    expect(g.COLLECTORS.length).toBe(120);
+    expect(g.CON_COUNT).toBe(600);
+    expect(STRAINS.length).toBe(20);
+    expect(new Set(g.MUTATIONS.map((m) => m.name)).size).toBe(1000);
+    expect(new Set(g.SEEDS.map((m) => m.name)).size).toBe(1000);
+    expect(VARIANT_ENTRIES.length * STRAINS.length).toBe(14660);
+    const c = await import("./game/collect");
+    expect(c.BADGES.length).toBe(800);
+    expect(c.PLANET_COMBOS_PER).toBe(20 * 8 * 1001);
+  });
+  it("combos are recorded and decoded", async () => {
+    const c = await import("./game/collect");
+    const col = c.newCollect();
+    expect(c.addCombo(col, "p:x", c.planetCombo(3, 5, 777))).toBe(true);
+    expect(c.addCombo(col, "p:x", c.planetCombo(3, 5, 777))).toBe(false);
+    c.addCombo(col, "p:x", c.planetCombo(0, 0, 0));
+    expect(col.combos["p:x"]).toEqual([0, c.planetCombo(3, 5, 777)]);
+    expect(c.decodePlanet(c.planetCombo(19, 7, 1000))).toEqual({ strain: 19, v: 7, mut: 1000 });
+    expect(c.hasCombo(col, "p:x", c.planetCombo(3, 5, 777))).toBe(true);
   });
   it("plant, grow, harvest and show in the museum", async () => {
     const { store, newSave } = await import("./game/store");
     const c = await import("./game/collect");
     store.save = newSave(0, "T", 4242);
     const s = store.save;
-    expect(c.plant(0, 0, false)).toBeNull();
+    expect(c.plant(0, "0:0:0")).toBeNull();
     expect(c.harvest(0)).toBeNull(); // not grown yet
     s.col.plots[0]!.end = Date.now() - 1;
     const h = c.harvest(0)!;
     expect(h.isNew).toBe(true);
     expect(c.hasMini(s.col, 0, h.idx)).toBe(true);
     expect(c.miniCount(s.col)).toBe(1);
+    expect(s.col.combos[`m:0-${h.idx}`]?.length).toBe(1);
+    // a gold mutated seed passes both on
+    c.giveSeed(s, 5, 12, 1, 2);
+    expect(c.plant(1, "5:2:12")).toBeNull();
+    s.col.plots[1]!.end = Date.now() - 1;
+    const h2 = c.harvest(1)!;
+    expect(h2.mut).toBe(12);
+    expect(h2.v & 3).toBeGreaterThanOrEqual(2);
     expect(c.placeInMuseum(0, `mini:0-${h.idx}`)).toBeNull();
     expect(c.museumRate(s)).toBeGreaterThan(0);
     expect(s.col.miniInv[`0-${h.idx}`]).toBe(0);

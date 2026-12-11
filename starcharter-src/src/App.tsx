@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+import { Ico, Glyph } from "./ui/icons";
 import { CODEX, TIERS, VARIANTS } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import { codexCount, store, useGame, useStoreRev } from "./game/store";
 import { DAILY, EVENT_DEFS, ITEM_BY_ID, THEMES, TITLES, eventAt, rankOf } from "./game/defs";
 import { claimDaily, claimableCounts, dailyState } from "./game/features";
 import { MapScreen } from "./ui/MapScreen";
-import { Atlas } from "./ui/Atlas";
+import { Atlas, EntryModal } from "./ui/Atlas";
+import { DetailHost } from "./ui/Detail";
 import { Settings, Shipyard, Goals } from "./ui/Screens";
 import { Market } from "./ui/Market";
 import { Vault } from "./ui/Vault";
@@ -147,7 +149,7 @@ function Game() {
         {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
         {tab === "album" && <Collections onGoto={gotoSystem} onInspect={onInspect} />}
         {tab === "garden" && <Garden initial={sub} />}
-        {tab === "museum" && <Museum />}
+        {tab === "museum" && <Museum onGoto={gotoSystem} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
@@ -157,6 +159,7 @@ function Game() {
         {tab === "settings" && <Settings />}
       </main>
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
+      <DetailHost renderCodex={(cid, close) => <EntryModal id={cid} onClose={close} onInspect={(pid, v) => { close(); onInspect(pid, v); }} onHunt={(id) => { close(); setHuntFor(id); nav("market", "leads"); }} />} />
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
       {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
@@ -179,12 +182,24 @@ function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
         </div>
       </button>
       <div className="top-stats">
-        {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready">🎁<i /></button>}
+        <FeedBell />
+        {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready"><Glyph name="gift" size={18} /><i /></button>}
         <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>
         <span className="ts dust" title="Stardust"><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></span>
         <SaveDot />
       </div>
     </header>
+  );
+}
+
+function FeedBell() {
+  useStoreRev();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="bell-btn" onClick={() => setOpen(true)} title="Recent discoveries"><Glyph name="bell" size={18} />{store.unread > 0 && <em>{store.unread > 99 ? "99+" : store.unread}</em>}</button>
+      {open && <Feed onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -206,12 +221,34 @@ function Toasts() {
         const c = t.variant !== undefined ? VARIANTS[t.variant].color : t.tier !== undefined ? TIERS[t.tier].color : undefined;
         return (
           <div key={t.id} className={`toast ${t.kind} ${t.variant !== undefined ? `vm${t.variant & 3} ${t.variant >= 4 ? "shiny" : ""}` : ""}`} style={c ? { ["--c" as string]: c } : undefined} onClick={() => store.dismiss(t.id)}>
-            <b>{t.title}</b>
-            {t.body && <span>{t.body}</span>}
+            <span className="toast-i"><Ico i={t.icon ?? TOAST_ICON[t.kind]} size={26} /></span>
+            <span className="toast-t"><b>{t.title}</b>{t.body && <span>{t.body}</span>}</span>
           </div>
         );
       })}
     </div>
+  );
+}
+
+const TOAST_ICON: Record<string, string> = { info: "g:info", good: "g:sparkle:#5fd39a", ach: "g:trophy:#ffcf4a", warn: "g:alert:#ffb347", mastery: "g:medal:#ffcf4a", rank: "g:badge:#ffcf4a", variant: "g:sparkle:#fff3a0" };
+
+function Feed({ onClose }: { onClose: () => void }) {
+  useStoreRev();
+  useEffect(() => { store.readFeed(); }, []);
+  return (
+    <Modal onClose={onClose} title="Recent discoveries" className="feed-modal">
+      {!store.feed.length ? <p className="muted">Nothing yet. Scan a star system and your finds will show up here.</p> : (
+        <div className="feed">
+          {store.feed.map((t) => (
+            <div key={t.id} className={`feed-row ${t.kind}`}>
+              <span className="feed-i"><Ico i={t.icon ?? TOAST_ICON[t.kind]} size={30} /></span>
+              <span className="feed-t"><b>{t.title}</b>{t.body && <small>{t.body}</small>}</span>
+              <span className="feed-at muted small">{t.at ? new Date(t.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Modal>
   );
 }
 
@@ -235,7 +272,7 @@ function DailyModal({ onClose }: { onClose: () => void }) {
           return (
             <div key={i} className={`daily-day ${done ? "done" : ""} ${today ? "today" : ""}`}>
               <div className="dd-n">Day {i + 1}</div>
-              <div className="dd-i">{d.items ? ITEM_BY_ID[Object.keys(d.items)[0]].icon : "✦"}</div>
+              <div className="dd-i"><Ico i={d.items ? ITEM_BY_ID[Object.keys(d.items)[0]].icon : "g:dust:#ffd28a"} size={26} /></div>
               <div className="dd-l">{d.label}</div>
               {done && <div className="dd-check">✓</div>}
             </div>

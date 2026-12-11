@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Ico, Glyph } from "./icons";
 import { CODEX, STAR_BY_ID, TIERS } from "../gen/catalog";
 import { getGalaxies, getPlanets, getSystems, detectPlanets, rarityOf, detectTraits, SHAPE_NAMES, type SystemDef } from "../gen/universe";
 import { MapEngine, type Layer, type SystemMark, type SystemPlanetState } from "../three/engine";
@@ -214,7 +215,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       const r = autopilotStep();
       if (r) {
         if (layer.kind === "galaxy") engine.current?.setMarks(marksRef.current);
-        store.toast({ kind: "info", title: `🤖 Autopilot charted ${r.name}`, body: `${r.finds} planet${r.finds === 1 ? "" : "s"}${r.best >= 0 ? ` · best ${TIERS[r.best].name}` : ""} · +${fmt(r.dust)} ✦`, tier: r.best >= 0 ? r.best : undefined });
+        store.toast({ kind: "info", title: `Autopilot charted ${r.name}`, body: `${r.finds} planet${r.finds === 1 ? "" : "s"}${r.best >= 0 ? ` · best ${TIERS[r.best].name}` : ""} · +${fmt(r.dust)} ✦`, tier: r.best >= 0 ? r.best : undefined });
       }
     }, autopilotInterval(s.up.autopilot));
     return () => clearInterval(t);
@@ -305,7 +306,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
             <button key={x.index} className={`gl-item ${x.index === uniSel ? "on" : ""} ${s.unlocked.includes(x.index) ? "open" : ""}`} onClick={() => setUniSel(x.index)}>
               <span className="gl-tier">T{x.tier}</span>
               <span className="gl-name">{x.name}</span>
-              <span className="gl-pct">{s.unlocked.includes(x.index) ? pct(galaxyScanned(s, x.index), x.systemCount) : unlockCheck(s, x.index).ok ? "Ready" : "🔒"}</span>
+              <span className="gl-pct">{s.unlocked.includes(x.index) ? pct(galaxyScanned(s, x.index), x.systemCount) : unlockCheck(s, x.index).ok ? "Ready" : <Glyph name="lock" size={14} />}</span>
             </button>
           ))}
         </div>
@@ -340,7 +341,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
         </div>
         {sys ? <SystemCard sys={sys} onScan={(q) => startScan(sys, q)} onRescan={() => startScan(sys, true, true)} onProbes={() => launchProbes(sys)} onEnter={() => enterSystem(sys.g, sys.s)} onInspect={onInspect} /> : (
           <div className="hint-card">
-            <div className="hint-i">✦</div>
+            <div className="hint-i"><Glyph name="sparkle" size={22} /></div>
             <div>
               <b>Tap a star to select it.</b>
               <div className="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or two-finger drag to pan. Coloured rings mark systems you've charted, in their best rarity colour.</div>
@@ -422,7 +423,7 @@ function MapHud({ gi, apOn }: { gi: number | null; apOn: boolean }) {
   return (
     <div className="map-hud">
       <div className={`hud-event ${here ? "here" : ""}`} style={{ ["--c" as string]: evd.color }}>
-        <span className="he-i">{evd.icon}</span>
+        <span className="he-i"><Ico i={evd.icon} size={18} /></span>
         <span><b>{evd.name}</b> {here ? "here now" : `in ${gals[ev.g].name}`}<small>{evd.blurb} · {countdown(ev.end - now)} left</small></span>
       </div>
       <button className="hud-luck" onClick={() => setOpen((o) => !o)} title="Variant odds and boosts">
@@ -438,7 +439,7 @@ function MapHud({ gi, apOn }: { gi: number | null; apOn: boolean }) {
         <div className="hud-pop">
           <div className="label">Luck ×{L.all.toFixed(2)} (resonator, rank, index{s.boosts.b_lucky ? ", Lucky Star" : ""})</div>
           {Object.entries(s.boosts).length > 0 && (
-            <div className="hud-active">{Object.entries(s.boosts).map(([k, n]) => <span key={k} className="boost-chip" style={{ ["--c" as string]: ITEM_BY_ID[k].color }}>{ITEM_BY_ID[k].icon} {ITEM_BY_ID[k].name} <b>{n}</b></span>)}</div>
+            <div className="hud-active">{Object.entries(s.boosts).map(([k, n]) => <span key={k} className="boost-chip" style={{ ["--c" as string]: ITEM_BY_ID[k].color }}><Ico i={ITEM_BY_ID[k].icon} size={14} /> {ITEM_BY_ID[k].name} <b>{n}</b></span>)}</div>
           )}
           <div className="label">Use a boost</div>
           {owned.length === 0 ? <div className="muted small">No boosts. Get them from caches, the trader, daily rewards and rank-ups.</div> : (
@@ -447,12 +448,12 @@ function MapHud({ gi, apOn }: { gi: number | null; apOn: boolean }) {
           {s.up.autopilot > 0 && (
             <label className="ap-toggle">
               <input type="checkbox" checked={s.settings.autopilot} onChange={(e) => { s.settings.autopilot = e.target.checked; store.emit(); }} />
-              🤖 Autopilot (every {autopilotInterval(s.up.autopilot) / 1000}s)
+              <Glyph name="robot" size={16} /> Autopilot (every {autopilotInterval(s.up.autopilot) / 1000}s)
             </label>
           )}
         </div>
       )}
-      {apOn && <div className="hud-ap">🤖 Autopilot on</div>}
+      {apOn && <div className="hud-ap"><Glyph name="robot" size={14} /> Autopilot on</div>}
     </div>
   );
 }
@@ -478,11 +479,11 @@ function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInsp
         {rec && rec.best >= 0 && <TierBadge tier={rec.best} small />}
       </div>
       <p className="muted small">{star.blurb}</p>
-      {lead && <div className="lead-banner">🧭 Lead: {lead.label}</div>}
+      {lead && <div className="lead-banner"><Glyph name="compass" size={14} /> Lead: {lead.label}</div>}
       {rec ? (
         <>
           <div className="row between small muted"><span>Charted {ago(rec.t)}</span><span>{seen.length} planet{seen.length === 1 ? "" : "s"} catalogued</span></div>
-          {(rec.ph ?? []).length > 0 && <div className="chips">{rec.ph!.map((ph) => <span key={ph} className="trait-chip phen" title={PHEN_BY_ID[ph].blurb}><span className="ti">{PHEN_BY_ID[ph].icon}</span>{PHEN_BY_ID[ph].name}</span>)}</div>}
+          {(rec.ph ?? []).length > 0 && <div className="chips">{rec.ph!.map((ph) => <span key={ph} className="trait-chip phen" title={PHEN_BY_ID[ph].blurb}><span className="ti"><Ico i={PHEN_BY_ID[ph].icon} size={14} /></span>{PHEN_BY_ID[ph].name}</span>)}</div>}
           {seen.length > 0 && (
             <div className="mini-planets">
               {seen.map((p) => {
@@ -500,14 +501,14 @@ function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInsp
           <div className="actions">
             {!inSystem && onEnter && <button className="btn primary" onClick={onEnter}>View system</button>}
             {rescan && <button className="btn" onClick={onRescan} title="Your gear has improved since this scan">↻ Rescan with new gear</button>}
-            {s.up.probes > 0 && !inSystem && <button className="btn" onClick={onProbes}>🚀 Probe {s.up.probes} nearby</button>}
+            {s.up.probes > 0 && !inSystem && <button className="btn" onClick={onProbes}><Glyph name="rocket" size={16} /> Probe {s.up.probes} nearby</button>}
           </div>
         </>
       ) : (
         <>
           {pv && pv.count !== null && (
             <div className="preview">
-              <span>📡 {pv.count} signal{pv.count === 1 ? "" : "s"}</span>
+              <span><Glyph name="dish" size={14} /> {pv.count} signal{pv.count === 1 ? "" : "s"}</span>
               {pv.best !== null && pv.best >= 0 && <span>Best: <TierBadge tier={pv.best} small /></span>}
               {pv.hasNew && <span className="new-tag">NEW ENTRY</span>}
               {pv.wish && <span className="new-tag wish">★ WISHLIST</span>}
@@ -518,7 +519,7 @@ function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInsp
               {s.settings.scanMode === "quick" ? "Scan" : "Scan system"} <kbd>Space</kbd>
             </button>
             {s.settings.scanMode !== "quick" && <button className="btn" onClick={() => onScan(true)}>Quick scan</button>}
-            {s.up.probes > 0 && !inSystem && <button className="btn" onClick={onProbes}>🚀 Scan + {s.up.probes} probes</button>}
+            {s.up.probes > 0 && !inSystem && <button className="btn" onClick={onProbes}><Glyph name="rocket" size={16} /> Scan + {s.up.probes} probes</button>}
           </div>
         </>
       )}

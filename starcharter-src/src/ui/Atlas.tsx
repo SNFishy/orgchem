@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { ARCH_BY_ID, CODEX, CODEX_BY_ID, MATERIALS, PHEN_BY_ID, STAR_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES, type CodexChapter, type CodexEntry } from "../gen/catalog";
+import { ComboPanel, Tap } from "./Detail";
+import { decodePlanet } from "../game/collect";
+import { Ico, Glyph } from "./icons";
+import { ARCH_BY_ID, CODEX, CODEX_BY_ID, MATERIALS, PHEN_BY_ID, STAR_BY_ID, STRAINS, TIERS, VARIANTS, VARIANT_ENTRIES, type CodexChapter, type CodexEntry } from "../gen/catalog";
 import { hash32 } from "../gen/rng";
 import { getGalaxies, getPlanet, SHAPE_NAMES, type PlanetDef } from "../gen/universe";
 import { MASTERY, masteryLevel } from "../game/economy";
@@ -50,11 +53,11 @@ export function Atlas({ onInspect, onHunt }: { onInspect: (pid: string, v?: numb
 }
 
 const CHAPTERS: { id: CodexChapter; label: string; icon: string }[] = [
-  { id: "planets", label: "Planets", icon: "🪐" },
-  { id: "colossal", label: "Colossal", icon: "🗿" },
-  { id: "anomalies", label: "Anomalies", icon: "❂" },
-  { id: "stars", label: "Stars", icon: "⭐" },
-  { id: "phenomena", label: "Phenomena", icon: "🌠" },
+  { id: "planets", label: "Planets", icon: "g:ringed:#a8c8ff" },
+  { id: "colossal", label: "Colossal", icon: "g:monolith:#9a979e" },
+  { id: "anomalies", label: "Anomalies", icon: "g:eye:#ff8ad8" },
+  { id: "stars", label: "Stars", icon: "g:star:#ffd36b" },
+  { id: "phenomena", label: "Phenomena", icon: "g:comet:#b27cff" },
 ];
 
 function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
@@ -146,7 +149,7 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
         <button className={`btn sm ${wishOnly ? "fav" : ""}`} onClick={() => setWishOnly((x) => !x)}>★ Wishlist {s.wish.length}/6</button>
         <span className="muted small">{list.length} shown</span>
       </div>
-      {list.length === 0 && <Empty icon="🔭" title="Nothing matches those filters" />}
+      {list.length === 0 && <Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
       {groups.map((grp) => {
         const inGrp = list.filter((e) => sort !== "codex" || e.group === grp);
         const got = inGrp.filter((e) => s.found[e.id]).length;
@@ -196,7 +199,7 @@ export function PhenGlyph({ id, size = 84, sil }: { id: string; size?: number; s
   const ph = PHEN_BY_ID[id];
   return (
     <div className={`phen-glyph ${sil ? "sil" : ""}`} style={{ ["--s" as string]: `${size}px`, ["--c" as string]: TIERS[ph.tier].color }}>
-      <span>{sil ? "?" : ph.icon}</span>
+      <span>{sil ? "?" : <Ico i={ph.icon} size={26} />}</span>
     </div>
   );
 }
@@ -240,7 +243,7 @@ function CodexCard({ e, onClick }: { e: CodexEntry; onClick: () => void }) {
   );
 }
 
-function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onClose: () => void; onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
+export function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onClose: () => void; onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
   const s = useGame();
   const e = CODEX_BY_ID[id];
   const n = s.found[id] ?? 0;
@@ -297,7 +300,7 @@ function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onClose: (
           {ml < 3 && <div className="mastery-row"><span className="muted small">Next mastery at {MASTERY[ml]} finds</span><Progress value={n} max={MASTERY[ml]} /></div>}
           <div className="row gap wrap">
             {spec && e.chapter !== "stars" && e.chapter !== "phenomena" && <button className="btn primary" onClick={() => onInspect(spec.pid, (mask & (1 << view)) ? view : spec.v)}>Inspect in 3D</button>}
-            {e.chapter !== "stars" && (n > 0 || e.chapter === "planets" || e.chapter === "colossal" || e.chapter === "phenomena") && <button className="btn" onClick={() => onHunt(id)}>🧭 Hunt for one</button>}
+            {e.chapter !== "stars" && (n > 0 || e.chapter === "planets" || e.chapter === "colossal" || e.chapter === "phenomena") && <button className="btn" onClick={() => onHunt(id)}><Glyph name="compass" size={14} /> Hunt for one</button>}
             <button className={`btn ${s.wish.includes(id) ? "fav" : ""}`} onClick={() => toggleWish(id)}>{s.wish.includes(id) ? "★ On wishlist" : "☆ Add to wishlist"}</button>
           </div>
         </div>
@@ -319,6 +322,19 @@ function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onClose: (
             })}
           </div>
           <div className="muted small" style={{ marginBottom: 14 }}>Odds are per planet of this kind under your current luck. The Forge turns 5 Normal copies into a Silver, 5 Silver into a Gold and 4 Gold into a Rainbow; Shine Shards make any copy Shiny.</div>
+        </div>
+      )}
+      {e.variants && <ComboPanel title="Every combo of this planet" codes={s.col.combos[`p:${id}`] ?? []} perRow="planet" art={(v, m, st) => { const pl = spec ? getPlanet(s.seed, spec.pid) : samplePlanet(e); return pl ? <Portrait planet={{ ...pl, strain: st }} size={40} variant={v} mut={m} /> : null; }} />}
+      {e.variants && (
+        <div className="dt-sec">
+          <div className="label">Colour forms · {new Set((s.col.combos[`p:${id}`] ?? []).map((x) => decodePlanet(x).strain)).size}/20</div>
+          <div className="forms-row">
+            {STRAINS.map((st) => {
+              const pl = spec ? getPlanet(s.seed, spec.pid) : samplePlanet(e);
+              const has = (s.col.combos[`p:${id}`] ?? []).some((x) => decodePlanet(x).strain === st.id);
+              return <Tap key={st.id} r={`strain:${st.id}`} className={`form-cell ${has ? "has" : ""}`} title={st.name}>{pl ? <Portrait planet={{ ...pl, strain: st.id }} size={46} silhouette={!has && n === 0} /> : null}<small>{st.name}</small></Tap>;
+            })}
+          </div>
         </div>
       )}
       {where.size > 0 && (
@@ -371,7 +387,7 @@ function Worlds({ onInspect }: { onInspect: (pid: string, v?: number) => void })
   }, [s.specimens, s.worlds, s.pv]);
   let list = worlds.filter((w) => (!favOnly || w.fav) && (!q || w.name.toLowerCase().includes(q.toLowerCase())));
   list = [...list].sort((a, b) => (sort === "tier" ? b.tier - a.tier || b.grade - a.grade : sort === "grade" ? b.grade - a.grade : sort === "recent" ? b.at - a.at : a.name.localeCompare(b.name)));
-  if (!worlds.length) return <Empty icon="🪐" title="No worlds yet" body="Scan a star system on the Map to catalogue your first planets." />;
+  if (!worlds.length) return <Empty icon="g:ringed:#a8c8ff" title="No worlds yet" body="Scan a star system on the Map to catalogue your first planets." />;
   return (
     <>
       <div className="filters">
@@ -423,7 +439,7 @@ function Galaxies() {
                 {best >= 0 && <span>Best: <TierBadge tier={best} small /></span>}
               </div>
             </div>
-            {!open && <span className="lock">🔒</span>}
+            {!open && <span className="lock"><Glyph name="lock" size={16} /></span>}
           </div>
         );
       })}

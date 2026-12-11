@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Ico, Glyph } from "./icons";
 import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANTS, morphOf } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
 import { gearOf, maskTraits, setWorldMeta, sysKey, useGame } from "../game/store";
@@ -7,7 +8,8 @@ import { GradeMeter, Modal, TierBadge, TraitChip, VariantTag, dateTime, fmt1 } f
 import { toggleShowcase, toggleWish } from "../game/features";
 import { downloadCard } from "./card";
 import { pickQuality } from "../three/common";
-import { SIZES, mutationOf } from "../gen/collect";
+import { SIZES, mutationOf, moonTypeOf, creatureOf, mineralOf, ringStyleOf, MOON_TYPES, CREATURES, MINERALS, RING_STYLES, rarityName, rarityColor } from "../gen/collect";
+import { Tap } from "./Detail";
 import { specialTitle } from "../game/collect";
 
 export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: string; variant?: number; special?: number; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
@@ -45,8 +47,8 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
     <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <VariantTag v={v} /> <span>{meta.name || p.name}</span>{p.colossal && <span className="new-tag colossal">COLOSSAL</span>}</>}>
       <div className="insp-grid">
         <div className={`insp-view vm${v & 3} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: glow }}>
-          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} mut={mut} scale={sp && sp.v === v ? SIZES[sp.size].scale : 1} />
-          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{mutationOf(sp.mut)?.icon} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
+          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} mut={mut} scale={sp && sp.v === v ? SIZES[sp.size].scale : 1} life={firstFind || seenMask !== undefined ? creatureOf(pid, p.archetype) : null} />
+          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{sp.mut ? <Ico i={`mut:${sp.mut}`} size={18} /> : null} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
           <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
           {ownedMask > 1 && (
             <div className="insp-variants">
@@ -86,6 +88,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
             <div><span>Rings</span><b>{p.rings ? "Yes" : "No"}</b></div>
             <div><span>Star</span><b>{star.name}{sys.companion ? " + companion" : ""}</b></div>
           </div>
+          <SatellitePanel pid={pid} p={p} known={!!firstFind || seenMask !== undefined} />
           <div className="insp-traits">
             <div className="label">Traits</div>
             {traits.length ? <div className="chips">{traits.map((t) => <TraitChip key={t} id={t} />)}</div> : <div className="muted small">None detected.</div>}
@@ -124,5 +127,36 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
         </div>
       </div>
     </Modal>
+  );
+}
+
+function SatellitePanel({ pid, p, known }: { pid: string; p: ReturnType<typeof getPlanet> & object; known: boolean }) {
+  const s = useGame();
+  const moons = p.moons.map((_, i) => moonTypeOf(pid, i));
+  const cr = creatureOf(pid, p.archetype);
+  const mi = mineralOf(pid, p.archetype);
+  const ring = p.rings ? ringStyleOf(pid) : null;
+  const items: { ref: string; kind: string; name: string; rarity: number; have: boolean }[] = [];
+  moons.forEach((m, i) => items.push({ ref: `moon:${m}`, kind: `Moon ${i + 1}`, name: MOON_TYPES[m].name, rarity: MOON_TYPES[m].rarity, have: !!s.col.moons[m] }));
+  if (cr !== null) items.push({ ref: `cr:${cr}`, kind: "Life", name: CREATURES[cr].name, rarity: CREATURES[cr].rarity, have: !!s.col.creatures[cr] });
+  if (mi !== null) items.push({ ref: `min:${mi}`, kind: "Mineral", name: MINERALS[mi].name, rarity: MINERALS[mi].rarity, have: !!s.col.minerals[mi] });
+  if (ring !== null) items.push({ ref: `ring:${ring}`, kind: "Rings", name: RING_STYLES[ring].name, rarity: RING_STYLES[ring].rarity, have: !!s.col.rings[ring] });
+  if (!items.length) return <div className="sat-panel"><div className="label">Moons and life</div><div className="muted small">No moons, rings or life on this world.</div></div>;
+  return (
+    <div className="sat-panel">
+      <div className="label">Moons and life <span className="muted small">· tap for details</span></div>
+      <div className="sat-list">
+        {items.map((it, i) => (
+          <Tap key={i} r={it.ref} className={`sat-item ${it.have ? "have" : ""}`} title={it.name}>
+            <span className="sat-art">{known ? <Ico i={it.ref} size={40} /> : <Glyph name="question" size={22} />}</span>
+            <span className="sat-txt">
+              <span className="sat-kind">{it.kind}</span>
+              <b>{known ? it.name : "Unscanned"}</b>
+              {known && <span className="sat-r" style={{ color: rarityColor(it.rarity) }}>{rarityName(it.rarity)}{it.have ? " · logged" : ""}</span>}
+            </span>
+          </Tap>
+        ))}
+      </div>
+    </div>
   );
 }

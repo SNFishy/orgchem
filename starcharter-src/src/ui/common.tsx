@@ -1,4 +1,5 @@
 import { mutationOf } from "../gen/collect";
+import { Ico, Glyph } from "./icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TIERS, TRAIT_BY_ID, VARIANTS, type TraitId } from "../gen/catalog";
 import { ITEM_BY_ID } from "../game/defs";
@@ -36,7 +37,7 @@ export function TraitChip({ id }: { id: TraitId }) {
   const t = TRAIT_BY_ID[id];
   return (
     <span className={`trait-chip ${t.anomaly ? "anom" : ""}`} title={t.blurb}>
-      <span className="ti">{t.icon}</span>
+      <span className="ti"><Ico i={t.icon} size={14} /></span>
       {t.name}
     </span>
   );
@@ -73,7 +74,7 @@ export function Portrait({ planet, size = 96, silhouette, className = "", varian
     return () => {
       live = false;
     };
-  }, [visible, planet?.id, planet?.morph, size, variant, silhouette, mut]);
+  }, [visible, planet?.id, planet?.morph, planet?.strain, size, variant, silhouette, mut]);
   const v = silhouette ? 0 : variant;
   return (
     <div ref={ref} className={`portrait ${silhouette ? "sil" : ""} ${src ? "ready" : ""} vm${v & 3} ${v >= 4 ? "shiny" : ""} ${mut && !silhouette ? "mutated" : ""} ${className}`} style={{ ["--s" as string]: `${size}px`, ["--mc" as string]: mutationOf(mut)?.color, ["--sc" as string]: scale }}>
@@ -135,7 +136,7 @@ export function Seg<T extends string>({ value, options, onChange }: { value: T; 
 export function Empty({ icon, title, body }: { icon: string; title: string; body?: ReactNode }) {
   return (
     <div className="empty">
-      <div className="empty-i">{icon}</div>
+      <div className="empty-i"><Ico i={icon} size={44} /></div>
       <div className="empty-t">{title}</div>
       {body && <div className="empty-b">{body}</div>}
     </div>
@@ -161,7 +162,7 @@ export function ItemIcon({ id, n, onClick, active }: { id: string; n?: number; o
   const it = ITEM_BY_ID[id];
   const inner = (
     <>
-      <span className="ii-i">{it.icon}</span>
+      <span className="ii-i"><Ico i={it.icon} size={22} /></span>
       {n !== undefined && <b className="ii-n">{n}</b>}
       {active ? <em className="ii-a">{active}</em> : null}
     </>
