@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { TIERS, VARIANTS } from "../gen/catalog";
 import { MUTATIONS, SEEDS } from "../game/extras-data";
-import { FORMS_PER, seedMutChance } from "../game/extras";
+import { FORMS_PER, seedMutChance, seedsHeld } from "../game/extras";
 import { useGame } from "../game/store";
 import { dateStr, fmt } from "./common";
 import { SeedIcon } from "./xcommon";
@@ -25,8 +25,8 @@ export function SeedStats() {
     let grown = 0;
     for (const k in counts) grown += counts[+k];
     const vcount = VARIANTS.map((v) => { let n = 0; for (const k in counts) if (+k % 8 === v.id) n += counts[+k]; return n; });
-    return { sd, held: s.x.seeds[sd.id] ?? 0, found: !!s.x.seedFirst[sd.id], first: s.x.seedFirst[sd.id], vmask, vn: VARIANTS.filter((v) => vmask & (1 << v.id)).length, vcount, muts: muts.size, forms: forms.length, grown };
-  }), [s.x.harvests.length, s.x.planted, Object.keys(s.x.seeds).length, Object.keys(s.x.seedFirst).length]);
+    return { sd, held: seedsHeld(s, sd.id), found: !!s.x.seedFirst[sd.id], first: s.x.seedFirst[sd.id], vmask, vn: VARIANTS.filter((v) => vmask & (1 << v.id)).length, vcount, muts: muts.size, forms: forms.length, grown };
+  }), [s.x.harvests.length, s.x.planted, Object.keys(s.x.seeds).length, Object.keys(s.x.mseeds).length, Object.keys(s.x.seedFirst).length]);
   const list = rows
     .filter((r) => show === "all" || (show === "found" ? r.found : !r.found))
     .sort((a, b) => sort === "variants" ? b.vn - a.vn || b.forms - a.forms : sort === "forms" ? b.forms - a.forms : sort === "grown" ? b.grown - a.grown : sort === "held" ? b.held - a.held : a.sd.id - b.sd.id);

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { ITEMS, ITEM_BY_ID } from "../game/defs";
 import { CUTS, GRADES, MUTATIONS, SEEDS } from "../game/extras-data";
-import { FORMS_PER, gemValue, sellGem, sellGems } from "../game/extras";
+import { FORMS_PER, gemValue, seedsHeld, sellGem, sellGems } from "../game/extras";
 import { FUSE_NEED, crackGeode, derived, fuse, isLocked, isSpecLocked, meltMany, meltSpares, meltValue, setLock, setSpecLock, store, useBoost, useGame, type Loot } from "../game/store";
 import type { MutSpec } from "../game/types";
 import { useUI, useHist } from "../App";
@@ -360,16 +360,17 @@ function SeedsTab() {
   const ui = useUI();
   const [sort, setSort] = useState<"tier" | "count" | "name" | "grow">("tier");
   const [group, setGroup] = useState<"kind" | "none">("kind");
-  const owned = SEEDS.filter((x) => (s.x.seeds[x.id] ?? 0) > 0);
+  const owned = SEEDS.filter((x) => seedsHeld(s, x.id) > 0);
   const list = [...owned].sort((a, b) =>
-    sort === "tier" ? b.tier - a.tier || a.id - b.id : sort === "count" ? (s.x.seeds[b.id] ?? 0) - (s.x.seeds[a.id] ?? 0) : sort === "name" ? a.name.localeCompare(b.name) : a.grow - b.grow);
+    sort === "tier" ? b.tier - a.tier || a.id - b.id : sort === "count" ? seedsHeld(s, b.id) - seedsHeld(s, a.id) : sort === "name" ? a.name.localeCompare(b.name) : a.grow - b.grow);
   const free = s.x.chambers.filter((c) => !c).length;
   const KIND: Record<string, [number, string]> = { family: [0, "Mineral seeds"], trace: [1, "Colour seeds"], habit: [2, "Shape seeds"], fusion: [3, "Fusion seeds"], special: [4, "Special seeds"] };
   const card = (x: (typeof SEEDS)[number]) => (
     <div className="item-card">
       <span className="ic-big"><SeedIcon seed={x.id} size={34} /></span>
       <div className="grow" style={{ minWidth: 0 }}>
-        <div className="row between gap-s"><b className="ellipsis">{x.name}</b><span className="pill">×{s.x.seeds[x.id]}</span></div>
+        <div className="row between gap-s"><b className="ellipsis">{x.name}</b><span className="pill">×{seedsHeld(s, x.id)}</span></div>
+        {Object.keys(s.x.mseeds[x.id] ?? {}).length > 0 && <div className="row gap-s wrap" style={{ margin: "3px 0" }}>{Object.entries(s.x.mseeds[x.id]).map(([m, n]) => <span key={m} className="row gap-s small"><MutTag mut={+m} /><span className="muted">×{n}</span></span>)}</div>}
         <div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span> · {s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</div>
         <div className="small muted">{x.blurb}</div>
         <button className="btn sm" style={{ marginTop: 8 }} onClick={() => ui.nav("lab", "chamber")}>Plant in the Lab</button>
@@ -379,7 +380,7 @@ function SeedsTab() {
   if (!owned.length) return <Empty title="No seeds in your bag" body="Seeds come from boulders, expeditions, customers, geodes and the Market. Grow them in the Lab's growth chamber." />;
   return (
     <>
-      <div className="inv-sum"><span><b>{fmt(owned.reduce((a, x) => a + (s.x.seeds[x.id] ?? 0), 0))}</b> seeds of <b>{owned.length}</b> kinds</span><span>{free ? `${free} growth chamber${free === 1 ? "" : "s"} free` : "Every growth chamber is busy"}</span></div>
+      <div className="inv-sum"><span><b>{fmt(owned.reduce((a, x) => a + seedsHeld(s, x.id), 0))}</b> seeds of <b>{owned.length}</b> kinds</span><span>{free ? `${free} growth chamber${free === 1 ? "" : "s"} free` : "Every growth chamber is busy"}</span></div>
       <div className="inv-bar">
         <SortSelect value={sort} onChange={setSort} options={[["tier", "Rarest first"], ["count", "Most held"], ["grow", "Quickest to grow"], ["name", "Name"]]} />
         <SortSelect value={group} onChange={setGroup} options={[["kind", "Group: Kind"], ["none", "No groups"]]} />

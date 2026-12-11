@@ -70,6 +70,7 @@ export function TradingPost() {
   const s = useGame();
   const [mineral, setMineral] = useState<number | null>(null);
   const [sure, setSure] = useState(false);
+  const [seedSure, setSeedSure] = useState(false);
   // keep 1 of each by default, like Inventory's Melt spares: the forge already melts Normal copies above the keep
   // limit as they're grown, so counting from that limit left nothing to trade
   const [keep, setKeep] = useState(1);
@@ -90,14 +91,26 @@ export function TradingPost() {
         </div>
         <div className="card">
           <h3>Seeds for tokens</h3>
+          <label className="row gap-s small" style={{ margin: "0 0 10px" }}>
+            <input type="checkbox" checked={seedSure} onChange={(e) => setSeedSure(e.target.checked)} />
+            <span><b>Guarantee a mutated seed</b> <span className="muted">· costs {TRADE_MUT_PRICE}× tokens. Otherwise each seed has a {Math.round(TRADE_MUT_CHANCE * 100)}% chance to come mutated. A mutated seed always grows a crystal with its mutation.</span></span>
+          </label>
           <div className="seed-list compact">
-            {SEEDS.filter((x) => !x.only && x.tier <= 3).slice(0, 40).map((x) => (
-              <div key={x.id} className="seed-row">
-                <SeedIcon seed={x.id} size={22} />
-                <span className="grow small">{x.name}</span>
-                <button className="btn sm" disabled={s.x.tokens < SEED_TOKEN_COST(x.tier)} onClick={() => { if (buySeedWithTokens(x.id)) sfx.coin(); }}>{SEED_TOKEN_COST(x.tier)}</button>
-              </div>
-            ))}
+            {SEEDS.filter((x) => !x.only && x.tier <= 3).slice(0, 40).map((x) => {
+              const c = SEED_TOKEN_COST(x.tier) * (seedSure ? TRADE_MUT_PRICE : 1);
+              return (
+                <div key={x.id} className="seed-row">
+                  <SeedIcon seed={x.id} size={22} />
+                  <span className="grow small">{x.name}</span>
+                  <button className="btn sm" disabled={s.x.tokens < c} onClick={() => {
+                    const mut = buySeedWithTokens(x.id, seedSure);
+                    if (mut === null) return;
+                    sfx.coin();
+                    if (mut >= 0) store.toast({ kind: "variant", title: `Mutated seed: ${MUTATIONS[mut].name}`, body: `${x.name}. Plant it in the Lab to grow a ${MUTATIONS[mut].name} crystal.`, tier: MUTATIONS[mut].tier });
+                  }}>{c}</button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
