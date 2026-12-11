@@ -1,5 +1,6 @@
 // Saving: IndexedDB (localStorage fallback), checksums, migrations, rolling backups, export/import,
 // and a guard so two open tabs can't overwrite each other.
+import { ensureCollect } from "./collect";
 import { hash32 } from "../gen/rng";
 import { CODEX } from "../gen/catalog";
 import { getPlanet } from "../gen/universe";
@@ -122,6 +123,13 @@ export function migrate(raw: unknown): SaveData {
     v: SAVE_VERSION,
   } as SaveData;
   if (!Array.isArray(out.counters.vfinds) || out.counters.vfinds.length !== 8) out.counters.vfinds = [0, 0, 0, 0, 0, 0, 0, 0];
+  const wasV3 = !!d.col;
+  ensureCollect(out);
+  if (!wasV3) {
+    // welcome gift for the collection update
+    out.col.seeds = { 0: 3, 3: 2, 12: 1, 22: 1 };
+    out.items.fert = (out.items.fert ?? 0) + 2;
+  }
   if (!out.unlocked?.length) out.unlocked = [0];
   if (!out.unlocked.includes(out.galaxy)) out.galaxy = out.unlocked[0];
   return out;

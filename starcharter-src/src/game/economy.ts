@@ -155,6 +155,11 @@ export interface AchCtx {
   sets: number;
   expeditions: number;
   dailies: number;
+  minis: number;
+  muts: number;
+  colLevel: number;
+  hybrids: number;
+  harvests: number;
 }
 export interface Achievement {
   id: string;
@@ -187,6 +192,11 @@ ladder("rank", [5, 10, 25, 50, 75, 100], (n) => (n === 100 ? "The Endless Charte
 ladder("sets", [1, 5, 15, 40, 78], (n) => (n === 78 ? "Completionist" : `Set Collector ${n}`), (n) => `Complete ${n} collection set${n > 1 ? "s" : ""}`, "🧩");
 ladder("expeditions", [1, 10, 50], (n) => `Expedition Leader ${n}`, (n) => `Bring home ${n} expedition${n > 1 ? "s" : ""}`, "🧭");
 ladder("dailies", [3, 7, 30, 100], (n) => `Regular ${n}`, (n) => `Claim ${n} daily rewards`, "📅");
+ladder("harvests", [1, 10, 100, 500, 2000], (n) => (n === 1 ? "First Harvest" : `Harvester ${n}`), (n) => `Harvest ${n} mini planet${n > 1 ? "s" : ""}`, "🌱");
+ladder("minis", [25, 250, 1000, 5000, 20000, 50000], (n) => (n === 50000 ? "Fifty Thousand Worlds" : `Mini Collector ${n}`), (n) => `Collect ${n.toLocaleString()} different mini planets`, "🫧");
+ladder("muts", [1, 10, 25, 50], (n) => (n === 50 ? "Every Mutation" : `Mutations ${n}`), (n) => `Find ${n} different mutation${n > 1 ? "s" : ""}`, "🧬");
+ladder("colLevel", [50, 200, 500, 1000, 2000], (n) => `Collection Level ${n}`, (n) => `Reach collection level ${n}`, "🏛️");
+ladder("hybrids", [1, 10, 50, 153], (n) => (n === 153 ? "Every Hybrid" : `Hybrids ${n}`), (n) => `Discover ${n} hybrid${n > 1 ? "s" : ""}`, "⚗️");
 ladder("unlocked", [2, 4, 7, 10, 12], (n) => (n === 12 ? "Edge of Everything" : `Galaxy Hopper ${n}`), (n) => `Unlock ${n} galaxies`, "🌌");
 ladder("gold", [1, 10, 25], (n) => `Gold Standard ${n}`, (n) => `Reach gold mastery on ${n} Codex entr${n > 1 ? "ies" : "y"}`, "🥇");
 ladder("silver", [5, 20], (n) => `Silver Lining ${n}`, (n) => `Reach silver mastery on ${n} Codex entries`, "🥈");

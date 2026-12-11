@@ -1,5 +1,7 @@
 // Actions for the collection layer: boosts, caches, the forge, the vault, daily rewards, the trader,
 // expeditions, the autopilot, sets, the variant index, the wishlist and the profile.
+import { FRAMES, SEEDS, rollSeed } from "../gen/collect";
+import { ensureCollect, giveSeed } from "./collect";
 import { hash32, Rng } from "../gen/rng";
 import { CODEX, CODEX_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES, type CodexEntry } from "../gen/catalog";
 import { detectPlanets, detectTraits, getGalaxies, getPlanets, getSystems, type PlanetDef } from "../gen/universe";
@@ -101,6 +103,18 @@ export function openCrate(id: string): Loot[] | null {
       s.fragments[t] += k;
       out.push({ kind: "frag", label: `${k} ${TIERS[t].name} fragment${k > 1 ? "s" : ""}`, icon: "◆", tier: t, amount: k });
     } else out.push(dustLoot(s, r, lvl));
+  }
+  // every cache also holds a seed, sometimes fertiliser or a card frame
+  ensureCollect(s);
+  const sd = rollSeed(r, 1 + lvl, lvl);
+  const mutated = r.chance(0.03 * (lvl + 1));
+  giveSeed(s, sd, mutated, 1);
+  out.push({ kind: "item", label: `${mutated ? "Mutated " : ""}${SEEDS[sd].name}`, icon: SEEDS[sd].icon, tier: Math.min(5, SEEDS[sd].rarity), amount: 1 });
+  if (r.chance(0.35)) { give(s, "fert"); out.push({ kind: "item", label: "Fertiliser", icon: "🧪", tier: 1, item: "fert", amount: 1 }); }
+  if (r.chance(0.12 + lvl * 0.12)) {
+    const fr = FRAMES[Math.min(FRAMES.length - 1, 1 + r.int(0, 2 + lvl * 2))];
+    s.col.frames[fr.id] = (s.col.frames[fr.id] ?? 0) + 1;
+    out.push({ kind: "item", label: `${fr.name} card frame`, icon: "🃏", tier: fr.rarity, amount: 1 });
   }
   s.counters.crates++;
   addXp(s, XP.crate * (lvl + 1));

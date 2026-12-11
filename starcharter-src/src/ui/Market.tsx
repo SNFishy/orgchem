@@ -10,8 +10,82 @@ import { Modal, Portrait, Seg, VariantTag, countdown, fmt, useNow } from "./comm
 import { samplePlanet } from "./Atlas";
 import { getPlanet } from "../gen/universe";
 import { sfx } from "./sfx";
+import { COLLECTORS, SEEDS } from "../gen/collect";
+import { AUCTION_MS, collectorRequests, currentBlock, fulfil, lotsFor, npcBidAt, placeBid, settleAuctions } from "../game/collect";
 
-type Tab = "caches" | "boosts" | "trader" | "leads";
+function Collectors() {
+  const s = useGame();
+  const [msg, setMsg] = useState<string | null>(null);
+  const reqs = collectorRequests(s);
+  return (
+    <>
+      <p className="muted lead">Three collectors visit each day. Each wants something specific and pays in Stardust, seeds and sometimes card frames. New requests arrive at midnight.</p>
+      {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
+      <div className="collector-list">
+        {reqs.map((q, i) => {
+          const c = COLLECTORS[q.collector];
+          const done = s.col.collectors.done.includes(i);
+          const can = !done && !!q.need(s);
+          return (
+            <div key={i} className={`collector ${done ? "done" : ""}`}>
+              <span className="col-face">{c.icon}</span>
+              <div className="grow">
+                <b>{c.name}</b>
+                <div className="muted small">{c.blurb}</div>
+                <div className="col-want">Wants: <b>{q.text}</b></div>
+                <div className="muted small">Pays ✦ {fmt(q.reward.dust)} · a {["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"][q.reward.seedRarity]}+ seed{q.reward.frame ? ` · ${q.reward.frame} card frame` : ""}</div>
+              </div>
+              <button className="btn primary" disabled={!can} onClick={() => { const e = fulfil(i); if (e) setMsg(e); else sfx.coin(); }}>{done ? "Done" : can ? "Hand over" : "Not yet"}</button>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Auctions() {
+  const s = useGame();
+  const now = useNow(1000);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [bid, setBid] = useState<Record<number, string>>({});
+  useEffect(() => { settleAuctions(); }, [currentBlock(now)]);
+  const block = currentBlock(now);
+  const lots = lotsFor(s, block);
+  const end = (block + 1) * AUCTION_MS;
+  return (
+    <>
+      <p className="muted lead">A new auction opens every two hours with three lots. Rival bidders raise their offers as the clock runs down. Your Stardust is held while you bid and refunded if you lose. Ends in <b className="text">{countdown(end - now)}</b>.</p>
+      {msg && <div className="banner warn" onClick={() => setMsg(null)}>{msg}</div>}
+      <div className="lot-grid">
+        {lots.map((lot) => {
+          const npc = npcBidAt(lot, block, now);
+          const mine = s.col.auction.block === block ? s.col.auction.bids[lot.i] ?? 0 : 0;
+          const leading = mine >= npc && mine > 0;
+          const min = Math.max(Math.round(npc * 1.1), mine + 1);
+          return (
+            <div key={lot.i} className={`lot ${leading ? "leading" : mine ? "outbid" : ""}`}>
+              <div className="lot-icon">{lot.icon}</div>
+              <b>{lot.label}</b>
+              <div className="lot-bids">
+                <span>Top rival bid<b>✦ {fmt(npc)}</b></span>
+                <span>Your bid<b>{mine ? `✦ ${fmt(mine)}` : "–"}</b></span>
+              </div>
+              <div className={`lot-state ${leading ? "ok" : mine ? "bad" : ""}`}>{leading ? "You're winning, for now" : mine ? "Outbid" : "No bid yet"}</div>
+              <div className="row gap-s">
+                <input className="input sm num" type="number" placeholder={String(min)} value={bid[lot.i] ?? ""} onChange={(e) => setBid({ ...bid, [lot.i]: e.target.value })} />
+                <button className="btn primary sm" onClick={() => { const e = placeBid(lot.i, Number(bid[lot.i] || min)); if (e) setMsg(e); else { sfx.coin(); setBid({ ...bid, [lot.i]: "" }); } }}>Bid</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small">Won {s.col.auctionsWon} auction{s.col.auctionsWon === 1 ? "" : "s"} so far. Seeds on offer here include rare ones like the {SEEDS[44].name}.</p>
+    </>
+  );
+}
+
+type Tab = "caches" | "boosts" | "trader" | "collectors" | "auctions" | "leads";
 
 export function Market({ huntFor, onGoto, initial }: { huntFor: string | null; onGoto: (g: number, s: number) => void; initial?: string }) {
   const s = useGame();
@@ -27,11 +101,13 @@ export function Market({ huntFor, onGoto, initial }: { huntFor: string | null; o
           <div className="eyebrow">Spend Stardust and fragments</div>
           <h1>Market</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "caches", label: `Caches${crates ? ` · ${crates}` : ""}` }, { id: "boosts", label: "Boosts" }, { id: "trader", label: "Trader" }, { id: "leads", label: "Leads" }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "caches", label: `Caches${crates ? ` · ${crates}` : ""}` }, { id: "boosts", label: "Boosts" }, { id: "trader", label: "Trader" }, { id: "collectors", label: "Collectors" }, { id: "auctions", label: "Auctions" }, { id: "leads", label: "Leads" }]} />
       </div>
       {tab === "caches" && <Caches />}
       {tab === "boosts" && <Boosts />}
       {tab === "trader" && <Trader />}
+      {tab === "collectors" && <Collectors />}
+      {tab === "auctions" && <Auctions />}
       {tab === "leads" && <Exchange huntFor={huntFor} onGoto={onGoto} />}
     </div>
   );

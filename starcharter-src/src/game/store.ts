@@ -1,5 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { colStats, collectOnCommit, newCollect } from "./collect";
 import { useSyncExternalStore } from "react";
 import { hash32, newUniverseSeed } from "../gen/rng";
 import {
@@ -33,7 +34,7 @@ export function newSave(slot: number, name = "Survey Ship", seed = newUniverseSe
     stardust: 0, fragments: [0, 0, 0, 0, 0, 0],
     up: { scanner: 0, lens: 0, deep: 0, warp: 0, telescope: 0, probes: 0, cargo: 0, luck: 0, autopilot: 0 },
     unlocked: [0], galaxy: 0, scanned: {}, specimens: {}, found: {}, worlds: {}, leads: [],
-    vars: {}, inv: {}, pv: {}, items: { c_basic: 1, b_lucky: 1 }, boosts: {}, xp: 0, rankPaid: 1,
+    vars: {}, inv: {}, pv: {}, items: { c_basic: 1, b_lucky: 1, fert: 2 }, boosts: {}, xp: 0, rankPaid: 1,
     daily: { last: "", streak: 0, total: 0 }, trader: { day: "", bought: [] }, expeditions: [],
     sets: {}, index: {}, wish: [], showcase: [], title: "cadet", theme: "nebula",
     contracts: { day: "", items: [], week: "", bounty: null },
@@ -43,7 +44,7 @@ export function newSave(slot: number, name = "Survey Ship", seed = newUniverseSe
       perfect: 0, good: 0, miss: 0, streak: 0, bestStreak: 0, probes: 0, leadsUsed: 0, contracts: 0, scanId: 0, rescans: 0, warps: 0,
       forged: 0, infused: 0, recycled: 0, crates: 0, expeditions: 0, autoScans: 0, traderBuys: 0, boostsUsed: 0, vfinds: [0, 0, 0, 0, 0, 0, 0, 0],
     },
-    pending: null, tutorial: 0,
+    pending: null, tutorial: 0, col: newCollect(),
   };
 }
 
@@ -412,6 +413,7 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
   }
 
   const sysBest = new Map<string, number>();
+  const outcomes = new Map<string, number>();
   for (const f of pend.finds) {
     const p = getPlanet(s.seed, f.pid)!;
     const key = sysKey(p.g, p.s);
@@ -470,7 +472,9 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
     if (sess) sess.finds++;
     dust(d, outcome === 0 ? "new" : "find");
     s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, outcome, d, mask, Math.round(f.quality * 100), pend.id, v]);
+    outcomes.set(f.pid, outcome);
   }
+  collectOnCommit(s, pend, outcomes, (t) => store.toast(t), dust);
 
   // system records + survey dust
   let bestOverall = -1;
@@ -781,6 +785,7 @@ export function achContext(s: SaveData): AchCtx {
     sets: SETS.filter((x) => s.sets[x.id]).length,
     expeditions: s.counters.expeditions,
     dailies: s.daily.total,
+    ...(() => { const c = colStats(s); return { minis: c.minis, muts: c.muts, colLevel: c.level, hybrids: c.hybrids, harvests: s.col?.harvests ?? 0 }; })(),
     anomalies: CODEX.filter((c) => c.chapter === "anomalies" && s.found[c.id]).length,
     starsFound: CODEX.filter((c) => c.chapter === "stars" && s.found[c.id]).length,
     systems: Object.keys(s.scanned).length,

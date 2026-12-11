@@ -1,7 +1,7 @@
 import type { Tier, TraitId } from "../gen/catalog";
 import type { Contract, UpId } from "./economy";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface Spec {
   pid: string;
@@ -102,7 +102,72 @@ export interface Expedition {
   dur: number; // index into EXPEDITIONS
 }
 
+/** A unique collectible copy: mutated, sized, Void, first edition or mint. */
+export interface Special {
+  id: number;
+  kind: "planet" | "mini";
+  /** codex id for planets, "seed-idx" for minis */
+  ref: string;
+  pid?: string;
+  v: number;
+  mut: number;
+  size: number;
+  void?: 1;
+  fe?: 1;
+  mint?: 1;
+  grade?: number;
+  at: number;
+  /** placed on a museum pedestal */
+  shown?: 1;
+}
+
+export interface Plot {
+  seed: number;
+  mutated: boolean;
+  start: number;
+  end: number;
+  watered: boolean;
+}
+
+export interface CollectState {
+  mutsSeen: Record<number, number>;
+  specials: Special[];
+  nextSpecial: number;
+  seeds: Record<number, number>;
+  mseeds: Record<number, number>;
+  plots: (Plot | null)[];
+  /** seed id -> 32 words of bits for its 1000 minis */
+  minis: Record<number, number[]>;
+  miniInv: Record<string, number>;
+  harvests: number;
+  moons: Record<number, number>;
+  creatures: Record<number, number>;
+  minerals: Record<number, number>;
+  rings: Record<number, number>;
+  consts: Record<number, number>;
+  constNames: Record<number, string>;
+  mythClues: Record<number, number>;
+  mythLoc: Record<number, [number, number]>;
+  myths: Record<number, number>;
+  seasonal: Record<number, number>;
+  hybrids: Record<number, number>;
+  lore: number;
+  frames: Record<string, number>;
+  cardFrame: Record<string, string>;
+  badges: string[];
+  orrery: { star: string; items: string[] };
+  /** pedestal slot -> item ref ("copy:cid:v", "sp:id", "mini:seed-idx", "myth:id", "season:id", "hybrid:id") */
+  museum: (string | null)[];
+  museumLast: number;
+  museumEarned: number;
+  collectors: { day: string; done: number[] };
+  auction: { block: number; bids: Record<number, number> };
+  auctionsWon: number;
+  fusions: number;
+}
+
 export interface SaveData {
+  col: CollectState;
   v: number;
   seed: number;
   slot: number;

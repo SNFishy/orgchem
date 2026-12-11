@@ -152,7 +152,7 @@ describe("collection layer", () => {
     const s = store.save;
     s.items.c_basic = 1;
     const loot = openCrate("c_basic")!;
-    expect(loot.length).toBe(3);
+    expect(loot.length).toBeGreaterThanOrEqual(4); // 3 rewards + a seed (sometimes fertiliser or a frame)
     expect(s.items.c_basic).toBeUndefined();
     const d0 = s.stardust;
     addXp(s, 5000);
@@ -225,12 +225,47 @@ describe("saves", () => {
       log: { finds: [[1, p.id, oldId, 0, 50, 0, 10, 0, 50, 1]], scans: [], dust: [] },
     };
     const m = migrate(v1);
-    expect(m.v).toBe(2);
+    expect(m.v).toBe(3);
+    expect(m.col.seeds[0]).toBeGreaterThan(0);
     expect(m.found[p.codexId]).toBeGreaterThan(0);
     expect(m.found[oldId]).toBeUndefined();
     expect(m.specimens[p.codexId].v).toBe(0);
     expect(m.pv[p.id]).toBe(3);
     expect(m.vars[p.codexId] & 8).toBe(8);
     expect(m.log.finds[0][2]).toBe(p.codexId);
+  });
+});
+
+describe("seeds, minis, museum and mutations", () => {
+  it("50 mutations, 50 seeds with a secret tier, and 50,000 distinct minis", async () => {
+    const { MUTATIONS, SEEDS, MINI_TOTAL, miniTier, miniPlanet, miniBand, HYBRIDS } = await import("./gen/collect");
+    expect(MUTATIONS.length).toBe(50);
+    expect(SEEDS.length).toBe(50);
+    expect(SEEDS.filter((s) => s.rarity === 6).length).toBe(3);
+    expect(MINI_TOTAL).toBe(50000);
+    expect(miniTier(48, 5)).toBe(6);
+    const b = miniBand(0, 5);
+    expect(b[1]).toBe(1000);
+    expect(miniPlanet(3, 10).id).toBe("mini-3-10");
+    expect(HYBRIDS.length).toBe(153);
+  });
+  it("plant, grow, harvest and show in the museum", async () => {
+    const { store, newSave } = await import("./game/store");
+    const c = await import("./game/collect");
+    store.save = newSave(0, "T", 4242);
+    const s = store.save;
+    expect(c.plant(0, 0, false)).toBeNull();
+    expect(c.harvest(0)).toBeNull(); // not grown yet
+    s.col.plots[0]!.end = Date.now() - 1;
+    const h = c.harvest(0)!;
+    expect(h.isNew).toBe(true);
+    expect(c.hasMini(s.col, 0, h.idx)).toBe(true);
+    expect(c.miniCount(s.col)).toBe(1);
+    expect(c.placeInMuseum(0, `mini:0-${h.idx}`)).toBeNull();
+    expect(c.museumRate(s)).toBeGreaterThan(0);
+    expect(s.col.miniInv[`0-${h.idx}`]).toBe(0);
+    expect(c.placeInMuseum(20, `mini:0-${h.idx}`)).toMatch(/collection level/);
+    s.col.museumLast = Date.now() - 3600000;
+    expect(c.collectMuseum()).toBeGreaterThan(0);
   });
 });

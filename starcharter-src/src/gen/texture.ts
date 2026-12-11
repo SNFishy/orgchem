@@ -3,6 +3,7 @@
 import { Noise3 } from "./noise";
 import { Rng, hash32 } from "./rng";
 import { ARCH_BY_ID, morphOf, type Look, type ArchetypeId } from "./catalog";
+import { mutationOf } from "./collect";
 
 export interface TexRequest {
   seed: number;
@@ -12,6 +13,8 @@ export interface TexRequest {
   /** 0 normal, 1 silver, 2 gold, 3 rainbow; +4 shiny */
   variant?: number;
   aurora?: boolean;
+  /** mutation id (1..50), 0 none */
+  mut?: number;
   w: number;
   h: number;
 }
@@ -82,7 +85,8 @@ export function generateTextures(req: TexRequest): TexResult {
   const sparkBuf = metal && shiny ? new Float32Array(w * h) : null;
   const color = new Uint8ClampedArray(w * h * 4);
   const height = new Uint8ClampedArray(w * h * 4);
-  const needEm = !!(look.cracks || look.lights || look.glow || req.aurora || shiny);
+  const mutation = mutationOf(req.mut);
+  const needEm = !!(look.cracks || look.lights || look.glow || req.aurora || shiny || (mutation && [0, 4, 7].includes(mutation.pattern)));
   const emissive = needEm ? new Uint8ClampedArray(w * h * 4) : null;
   const clouds = look.clouds ? new Uint8ClampedArray(w * h * 4) : null;
   const freq = look.freq ?? 1.8;
@@ -339,7 +343,88 @@ export function generateTextures(req: TexRequest): TexResult {
       color[o] = c[0]; color[o + 1] = c[1]; color[o + 2] = c[2];
     }
   }
+  if (mutation) applyMutation(mutation.pattern, hex(mutation.color), hash32(req.seed, "mut", mutation.id), w, h, color, emissive);
   return { w, h, color, height, emissive, clouds };
+}
+
+/** Paints a mutation's pattern over the finished maps. */
+function applyMutation(pattern: number, mc: RGB, seed: number, w: number, h: number, color: Uint8ClampedArray, emissive: Uint8ClampedArray | null) {
+  const n = new Noise3(seed);
+  for (let j = 0; j < h; j++) {
+    const lat = (0.5 - (j + 0.5) / h) * Math.PI;
+    const cl = Math.cos(lat);
+    const y = Math.sin(lat);
+    for (let i = 0; i < w; i++) {
+      const lon = ((i + 0.5) / w) * Math.PI * 2;
+      const x = cl * Math.cos(lon);
+      const z = cl * Math.sin(lon);
+      const o = (j * w + i) * 4;
+      let c: RGB = [color[o], color[o + 1], color[o + 2]];
+      let glow = 0;
+      switch (pattern) {
+        case 0: { // glowing veins
+          const v = 1 - Math.abs(n.fbm(x * 3, y * 3, z * 3, 4));
+          const k = clamp01((v - 0.86) / 0.1);
+          c = mix(c, mc, k * 0.9);
+          glow = k;
+          break;
+        }
+        case 1: { // spots
+          const v = n.noise(x * 6, y * 6, z * 6);
+          const k = clamp01((v - 0.32) * 8);
+          c = mix(c, mc, k * 0.75);
+          break;
+        }
+        case 2: { // frost
+          const v = n.fbm(x * 4, y * 4, z * 4, 4) * 0.5 + 0.5 + Math.abs(y) * 0.35;
+          c = mix(c, mc, clamp01((v - 0.45) * 2.2) * 0.8);
+          break;
+        }
+        case 3: { // bands
+          const v = Math.sin(y * 16 + n.noise(x * 2, y * 2, z * 2) * 3);
+          c = mix(c, mc, clamp01((v - 0.35) * 3) * 0.6);
+          break;
+        }
+        case 4: { // aura: brighten toward the colour, glow on the rim is done by the atmosphere
+          c = mix(c, mc, 0.28);
+          glow = 0.18;
+          break;
+        }
+        case 5: { // facets
+          const cell = (Math.floor(lon * 3) * 7 + Math.floor((y + 1) * 5) * 13) % 5;
+          const edge = Math.min(Math.abs(((lon * 3) % 1) - 0.5), Math.abs((((y + 1) * 5) % 1) - 0.5));
+          c = mix(mix(c, mc, 0.35 + cell * 0.08), [255, 255, 255], edge > 0.46 ? 0.6 : 0);
+          break;
+        }
+        case 6: { // swirls
+          const tw = lon + y * 3 + n.fbm(x * 1.5, y * 1.5, z * 1.5, 3) * 2.5;
+          const v = Math.sin(tw * 3);
+          c = mix(c, mc, clamp01(v) * 0.55);
+          break;
+        }
+        case 7: { // speckle
+          const v = n.noise(x * 70, y * 70, z * 70);
+          const k = clamp01((v - 0.42) * 6);
+          c = mix(c, mc, k * 0.85);
+          glow = k * 0.7;
+          break;
+        }
+        case 8: { // inverted
+          c = mix([255 - c[0], 255 - c[1], 255 - c[2]], mc, 0.3);
+          break;
+        }
+        default: { // hue shift
+          c = mix([c[1], c[2], c[0]], mc, 0.3);
+        }
+      }
+      color[o] = c[0]; color[o + 1] = c[1]; color[o + 2] = c[2];
+      if (emissive && glow > 0) {
+        emissive[o] = Math.max(emissive[o], mc[0] * glow);
+        emissive[o + 1] = Math.max(emissive[o + 1], mc[1] * glow);
+        emissive[o + 2] = Math.max(emissive[o + 2], mc[2] * glow);
+      }
+    }
+  }
 }
 
 /** Render a lit sphere portrait (RGBA, size x size) from equirect maps. */

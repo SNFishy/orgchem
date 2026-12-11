@@ -10,10 +10,53 @@ import { Empty, Modal, Portrait, Progress, Seg, TierBadge, VariantTag, fmt } fro
 import { samplePlanet } from "./Atlas";
 import { sfx } from "./sfx";
 import type { SaveData } from "../game/types";
+import { SIZES, mutationOf } from "../gen/collect";
+import { specialName, specialTitle, specialValue } from "../game/collect";
+import { MiniArt } from "./Garden";
 
-type Tab = "vault" | "forge" | "index";
+function Specials({ onInspect }: { onInspect: (pid: string, v?: number, sp?: number) => void }) {
+  const s = useGame();
+  const [f, setF] = useState<"all" | "mut" | "size" | "fe" | "mint" | "mini">("all");
+  const list = s.col.specials.filter((x) => f === "all" || (f === "mut" && x.mut) || (f === "size" && (x.size || x.void)) || (f === "fe" && x.fe) || (f === "mint" && x.mint) || (f === "mini" && x.kind === "mini"))
+    .sort((a, b) => specialValue(b) - specialValue(a)).slice(0, 300);
+  return (
+    <>
+      <p className="muted lead">One-of-a-kind copies: mutations, Tiny, Huge and Titanic sizes, Void planets, first editions (the first copy of every entry) and mint grades of {95}+. Put the best ones in your Museum.</p>
+      <div className="filters">
+        <Seg value={f} onChange={setF} options={[{ id: "all", label: "All" }, { id: "mut", label: "Mutated" }, { id: "size", label: "Sizes & Void" }, { id: "fe", label: "First editions" }, { id: "mint", label: "Mint" }, { id: "mini", label: "Minis" }]} />
+      </div>
+      {!list.length ? <Empty icon="🧬" title="No specials here yet" body="About 1 in 30 finds is mutated. Keep scanning and harvesting." /> : (
+        <div className="vault-grid">
+          {list.map((sp) => {
+            const m = mutationOf(sp.mut);
+            const p = sp.kind === "planet" && sp.pid ? getPlanet(s.seed, sp.pid) : null;
+            const [sd, idx] = sp.kind === "mini" ? sp.ref.split("-").map(Number) : [0, 0];
+            return (
+              <button key={sp.id} className={`vault-card special ${sp.v ? `var vm${sp.v & 3}` : ""} ${sp.v >= 4 ? "shiny" : ""} ${sp.void ? "void" : ""}`} style={{ ["--mc" as string]: m?.color }} onClick={() => p && onInspect(p.id, sp.v, sp.id)}>
+                {sp.shown && <span className="vc-n">🖼️</span>}
+                {sp.kind === "mini" ? <MiniArt seed={sd} idx={idx} size={72} v={sp.v} mut={sp.mut} scale={SIZES[sp.size].scale} /> : <Portrait planet={p} size={72} variant={sp.v} mut={sp.mut} />}
+                <div className="vc-name">{specialName(sp)}</div>
+                <div className="vc-foot">
+                  {m && <span className="mut-tag" style={{ ["--mc" as string]: m.color }}>{m.icon} {m.name}</span>}
+                  {sp.size > 0 && <span className="size-tag">{SIZES[sp.size].name}</span>}
+                  {sp.void && <span className="size-tag void">Void</span>}
+                  {sp.fe && <span className="size-tag">1st ed.</span>}
+                  {sp.mint && <span className="size-tag">Mint</span>}
+                  {sp.v > 0 && <VariantTag v={sp.v} small />}
+                </div>
+                <div className="muted small">{specialTitle(sp) ? "" : ""}Value {fmt(specialValue(sp))}</div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
 
-export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: number) => void; initial?: string }) {
+type Tab = "vault" | "specials" | "forge" | "index";
+
+export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: number, sp?: number) => void; initial?: string }) {
   const s = useGame();
   const [tab, setTab] = useState<Tab>((initial as Tab) ?? "vault");
   const ready = useMemo(() => forgeReady(s).length, [s.updated]);
@@ -24,9 +67,10 @@ export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: num
           <div className="eyebrow">Copies, forging and variants</div>
           <h1>Vault</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "vault", label: "Vault" }, { id: "forge", label: `Forge${ready ? ` · ${ready}` : ""}` }, { id: "index", label: "Variant Index" }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "vault", label: "Vault" }, { id: "specials", label: `Specials · ${s.col.specials.length}` }, { id: "forge", label: `Forge${ready ? ` · ${ready}` : ""}` }, { id: "index", label: "Variant Index" }]} />
       </div>
       {tab === "vault" && <VaultList onInspect={onInspect} />}
+      {tab === "specials" && <Specials onInspect={onInspect} />}
       {tab === "forge" && <Forge />}
       {tab === "index" && <Index />}
     </div>

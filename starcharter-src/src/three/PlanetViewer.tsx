@@ -7,7 +7,7 @@ import { buildPlanet } from "./planetMesh";
 import { disposeObject, glowSprite, starfield } from "./common";
 import { TIERS } from "../gen/catalog";
 
-export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0 }: { planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number }) {
+export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0, mut = 0, scale = 1 }: { planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number; mut?: number; scale?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -25,7 +25,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     controls.enablePan = false;
     controls.autoRotate = !reduced;
     controls.autoRotateSpeed = 0.35;
-    const R = planet.colossal ? 2.3 : 2;
+    const R = (planet.colossal ? 2.3 : 2) * Math.min(1.15, Math.max(0.7, scale));
     const hasRings = !!planet.rings;
     const span = R * Math.max(hasRings ? planet.rings!.outer : 1, planet.moons.length ? Math.min(4.5, planet.moons[planet.moons.length - 1].dist * 0.8) : 1);
     controls.minDistance = R * 1.6;
@@ -41,7 +41,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     scene.add(back);
     let obj = buildPlanet(planet, null, R, { moons: false, detail: 48 });
     scene.add(obj.group);
-    planetTextures(planet, quality === "high" ? 1024 : 512, showAurora, variant).then((tex) => {
+    planetTextures(planet, quality === "high" ? 1024 : 512, showAurora, variant, mut).then((tex) => {
       if (disposed) return;
       scene.remove(obj.group);
       disposeObject(obj.group);
@@ -75,7 +75,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [planet.id, variant, tier, quality, showAurora, reduced]);
+  }, [planet.id, variant, mut, scale, tier, quality, showAurora, reduced]);
   return (
     <div className="planet-viewer" ref={host}>
       {loading && <div className="pv-loading"><span className="spinner" /> Rendering surface…</div>}

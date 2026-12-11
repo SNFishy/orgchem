@@ -7,12 +7,16 @@ import { GradeMeter, Modal, TierBadge, TraitChip, VariantTag, dateTime, fmt1 } f
 import { toggleShowcase, toggleWish } from "../game/features";
 import { downloadCard } from "./card";
 import { pickQuality } from "../three/common";
+import { SIZES, mutationOf } from "../gen/collect";
+import { specialTitle } from "../game/collect";
 
-export function Inspector({ pid, variant, onClose, onGoto }: { pid: string; variant?: number; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
+export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: string; variant?: number; special?: number; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
   const s = useGame();
   const p = getPlanet(s.seed, pid)!;
   const ownedMask = s.vars[p.codexId] ?? 0;
-  const [v, setV] = useState<number>(variant ?? s.pv[pid] ?? 0);
+  const sp = special ? s.col.specials.find((x) => x.id === special) : s.col.specials.find((x) => x.pid === pid && x.mut);
+  const [v, setV] = useState<number>(variant ?? sp?.v ?? s.pv[pid] ?? 0);
+  const mut = sp && sp.v === v ? sp.mut : 0;
   const sys = getSystem(s.seed, p.g, p.s)!;
   const gal = getGalaxies(s.seed)[p.g];
   const rec = s.scanned[sysKey(p.g, p.s)];
@@ -41,7 +45,8 @@ export function Inspector({ pid, variant, onClose, onGoto }: { pid: string; vari
     <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <VariantTag v={v} /> <span>{meta.name || p.name}</span>{p.colossal && <span className="new-tag colossal">COLOSSAL</span>}</>}>
       <div className="insp-grid">
         <div className={`insp-view vm${v & 3} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: glow }}>
-          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} />
+          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} mut={mut} scale={sp && sp.v === v ? SIZES[sp.size].scale : 1} />
+          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{mutationOf(sp.mut)?.icon} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
           <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
           {ownedMask > 1 && (
             <div className="insp-variants">

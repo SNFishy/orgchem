@@ -12,17 +12,24 @@ import { Vault } from "./ui/Vault";
 import { Profile } from "./ui/Profile";
 import { Stats } from "./ui/Stats";
 import { Inspector } from "./ui/Inspector";
+import { Collections } from "./ui/Collections";
+import { Garden } from "./ui/Garden";
+import { Museum } from "./ui/Museum";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
 import { ACHIEVEMENTS } from "./game/economy";
 import { sfx, wireToastSounds } from "./ui/sfx";
 import * as actions from "./game/store";
 import * as features from "./game/features";
+import * as collect from "./game/collect";
 import * as universe from "./gen/universe";
 
-type Tab = "map" | "atlas" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
+type Tab = "map" | "atlas" | "album" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
   { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
+  { id: "album", label: "Collections", icon: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Zm-7-7v3h3V6H6Zm9 0v3h3V6h-3ZM6 15v3h3v-3H6Zm9 0v3h3v-3h-3Z" },
+  { id: "garden", label: "Garden", icon: "M12 22v-8.2C9.6 13.4 7 11.6 7 8V6c3.3 0 5 1.6 5 4.5C12 6.6 14.3 4 18 4v2.5c0 3.6-2.5 5.6-5 6.1V22h-1Zm-8 0h16v-2H4v2Z" },
+  { id: "museum", label: "Museum", icon: "M12 2 2 7v2h20V7L12 2Zm-7 9v7h2v-7H5Zm4 0v7h2v-7H9Zm4 0v7h2v-7h-2Zm4 0v7h2v-7h-2ZM3 20v2h18v-2H3Z" },
   { id: "vault", label: "Vault", icon: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" },
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
@@ -32,7 +39,7 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
 
-(window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe };
+(window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe, collect };
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -61,7 +68,7 @@ function Game() {
   useStoreRev();
   const [tab, setTab] = useState<Tab>("map");
   const [sub, setSub] = useState<string | undefined>();
-  const [inspect, setInspect] = useState<{ pid: string; v?: number } | null>(null);
+  const [inspect, setInspect] = useState<{ pid: string; v?: number; sp?: number } | null>(null);
   const [goto, setGoto] = useState<{ g: number; s: number; n: number } | null>(null);
   const [huntFor, setHuntFor] = useState<string | null>(null);
   const [dailyOpen, setDailyOpen] = useState(false);
@@ -81,7 +88,7 @@ function Game() {
     setTab("map");
     setGoto({ g, s: si, n: Date.now() });
   };
-  const onInspect = (pid: string, v?: number) => setInspect({ pid, v });
+  const onInspect = (pid: string, v?: number, sp?: number) => setInspect({ pid, v, sp });
 
   // results waiting (e.g. an expedition came home): show them on the map
   useEffect(() => {
@@ -122,11 +129,12 @@ function Game() {
       <nav className="nav">
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
-          const badge = n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const phoneHide = n.id === "shipyard" || n.id === "goals";
+          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
           return (
-            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
+            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
-              <span>{n.label}</span>
+              <span data-short={n.id === "album" ? "Collect" : n.label}>{n.label}</span>
               {badge > 0 && <em className="badge">{badge}</em>}
             </button>
           );
@@ -137,6 +145,9 @@ function Game() {
           <MapScreen active={tab === "map" && !inspect} onInspect={onInspect} goto={goto} />
         </div>
         {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
+        {tab === "album" && <Collections onGoto={gotoSystem} onInspect={onInspect} />}
+        {tab === "garden" && <Garden initial={sub} />}
+        {tab === "museum" && <Museum />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
@@ -145,7 +156,7 @@ function Game() {
         {tab === "profile" && <Profile onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
       </main>
-      {inspect && <Inspector pid={inspect.pid} variant={inspect.v} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
+      {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
       {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}

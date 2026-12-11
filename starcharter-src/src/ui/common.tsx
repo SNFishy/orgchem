@@ -1,3 +1,4 @@
+import { mutationOf } from "../gen/collect";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TIERS, TRAIT_BY_ID, VARIANTS, type TraitId } from "../gen/catalog";
 import { ITEM_BY_ID } from "../game/defs";
@@ -54,7 +55,7 @@ export function GradeMeter({ grade, prev }: { grade: number; prev?: number | nul
 }
 
 /** Lazily rendered planet portrait, in any variant. */
-export function Portrait({ planet, size = 96, silhouette, className = "", variant = 0 }: { planet: PlanetDef | null; size?: number; silhouette?: boolean; className?: string; variant?: number }) {
+export function Portrait({ planet, size = 96, silhouette, className = "", variant = 0, mut = 0, scale = 1 }: { planet: PlanetDef | null; size?: number; silhouette?: boolean; className?: string; variant?: number; mut?: number; scale?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
@@ -68,14 +69,14 @@ export function Portrait({ planet, size = 96, silhouette, className = "", varian
   useEffect(() => {
     if (!visible || !planet) return;
     let live = true;
-    planetPortrait(planet, size, silhouette ? 0 : variant).then((u) => live && setSrc(u));
+    planetPortrait(planet, size, silhouette ? 0 : variant, silhouette ? 0 : mut).then((u) => live && setSrc(u));
     return () => {
       live = false;
     };
-  }, [visible, planet?.id, planet?.morph, size, variant, silhouette]);
+  }, [visible, planet?.id, planet?.morph, size, variant, silhouette, mut]);
   const v = silhouette ? 0 : variant;
   return (
-    <div ref={ref} className={`portrait ${silhouette ? "sil" : ""} ${src ? "ready" : ""} vm${v & 3} ${v >= 4 ? "shiny" : ""} ${className}`} style={{ ["--s" as string]: `${size}px` }}>
+    <div ref={ref} className={`portrait ${silhouette ? "sil" : ""} ${src ? "ready" : ""} vm${v & 3} ${v >= 4 ? "shiny" : ""} ${mut && !silhouette ? "mutated" : ""} ${className}`} style={{ ["--s" as string]: `${size}px`, ["--mc" as string]: mutationOf(mut)?.color, ["--sc" as string]: scale }}>
       {src && <img src={src} alt="" draggable={false} />}
       {v >= 4 && <span className="sparkles" aria-hidden="true"><i /><i /><i /><i /></span>}
     </div>

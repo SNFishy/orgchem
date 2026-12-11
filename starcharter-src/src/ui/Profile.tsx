@@ -9,8 +9,9 @@ import { codexCount, maskTraits, sysKey, useGame } from "../game/store";
 import { Portrait, RankRing, TierBadge, VariantTag, dur, fmt, pct } from "./common";
 import { samplePlanet } from "./Atlas";
 import { downloadCard } from "./card";
+import { BADGES, colStats } from "../game/collect";
 
-export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings") => void }) {
+export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings" | "shipyard" | "goals") => void }) {
   const s = useGame();
   const r = rankOf(s.xp);
   const [name, setName] = useState(s.name);
@@ -33,6 +34,8 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
     <div className="page">
       {onNav && (
         <div className="profile-links">
+          <button className="btn sm" onClick={() => onNav("goals")}>Goals</button>
+          <button className="btn sm" onClick={() => onNav("shipyard")}>Ship</button>
           <button className="btn sm" onClick={() => onNav("stats")}>Statistics</button>
           <button className="btn sm" onClick={() => onNav("settings")}>Settings</button>
         </div>
@@ -50,7 +53,14 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
         </div>
       </div>
 
+      {s.col.badges.length > 0 && (
+        <div className="badge-row">
+          {s.col.badges.map((id) => { const b = BADGES.find((x) => x.id === id); return b ? <span key={id} className="badge-pin" title={b.desc}><i>{b.icon}</i>{b.name}</span> : null; })}
+        </div>
+      )}
       <div className="highlights">
+        <div className="hl"><b>{fmt(colStats(s).level)}</b><span>collection level</span></div>
+        <div className="hl"><b>{fmt(colStats(s).minis)}</b><span>mini planets grown</span></div>
         <div className="hl"><b>{codexCount(s)}</b><span>of {CODEX.length} Codex entries ({pct(codexCount(s), CODEX.length, 1)})</span></div>
         <div className="hl"><b>{Object.keys(s.scanned).length.toLocaleString()}</b><span>systems charted</span></div>
         <div className="hl"><b>{VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & 0xfe).length}</b><span>entries in a variant</span></div>

@@ -6,7 +6,7 @@ import { CODEX, MATERIALS, SHINY_ODDS, VARIANT_ENTRIES, type CodexEntry } from "
 import type { SaveData } from "./types";
 
 // ---------- items ----------
-export type ItemKind = "boost" | "crate" | "shard";
+export type ItemKind = "boost" | "crate" | "shard" | "garden";
 export interface ItemDef {
   id: string;
   name: string;
@@ -28,6 +28,7 @@ export const ITEMS: ItemDef[] = [
   { id: "c_basic", name: "Signal Cache", kind: "crate", icon: "📦", color: "#5fd39a", blurb: "Three rewards: boosts, fragments, Stardust or a planet copy." },
   { id: "c_deep", name: "Deep Cache", kind: "crate", icon: "🎁", color: "#4ea8ff", blurb: "Four better rewards, with a good chance of a Silver or Gold copy." },
   { id: "c_void", name: "Void Cache", kind: "crate", icon: "🔮", color: "#b27cff", blurb: "Five rewards from the best table, including Rainbow and Shiny copies." },
+  { id: "fert", name: "Fertiliser", kind: "garden", icon: "🧪", color: "#a8ff3a", blurb: "Halves the time left on one growing seed." },
   { id: "shard", name: "Shine Shard", kind: "shard", icon: "💠", color: "#9ff3ff", blurb: "Used in the Shiny Infuser to make any copy Shiny." },
 ];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<string, ItemDef>;
