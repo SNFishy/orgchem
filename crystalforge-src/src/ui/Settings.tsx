@@ -5,6 +5,9 @@ import {
 } from "../game/persist";
 import { store, updateSettings, useGame } from "../game/store";
 import { Modal, Seg, ago, dateTime, dur, fmt } from "./common";
+import { syncMusic } from "./music";
+import { COSMETICS } from "../game/extras-data";
+import { cosmeticUnlocked, setLook } from "../game/extras";
 
 export function Settings() {
   const s = useGame();
@@ -49,11 +52,17 @@ export function Settings() {
           <Toggle label="Auto-Kiln" desc="Once built in the Workshop, it repeats your last recipe on its own." value={s.settings.autoKiln} onChange={(v) => updateSettings({ autoKiln: v })} />
           <Toggle label="Sound" desc="Synthesised sounds for tapping, tempering and reveals." value={s.settings.sound} onChange={(v) => updateSettings({ sound: v })} />
           {s.settings.sound && <Row label="Volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.volume} onChange={(e) => updateSettings({ volume: +e.target.value })} /></Row>}
+          <Toggle label="Music" desc="Calm ambient music, generated as you play." value={s.settings.music} onChange={(v) => { updateSettings({ music: v }); syncMusic(); }} />
+          {s.settings.music && <Row label="Music volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.musicVolume} onChange={(e) => { updateSettings({ musicVolume: +e.target.value }); syncMusic(); }} /></Row>}
+          <Row label="Spare copies" desc="What happens to normal copies past your keep limit: melt them into shards, or donate them to the museum for pedestals.">
+            <Seg value={s.settings.extras} onChange={(v) => updateSettings({ extras: v })} options={[{ id: "melt", label: "Melt" }, { id: "donate", label: "Donate" }]} />
+          </Row>
           <Toggle label="Reduced motion" desc="Fewer animations." value={s.settings.reducedMotion} onChange={(v) => updateSettings({ reducedMotion: v })} />
           <Row label="3D quality" desc="High uses real glass refraction. Auto picks Low on small phones.">
             <Seg value={s.settings.quality} onChange={(v) => updateSettings({ quality: v })} options={[{ id: "auto", label: "Auto" }, { id: "high", label: "High" }, { id: "low", label: "Low" }]} />
           </Row>
         </section>
+        <Appearance />
         <section className="card">
           <h3>Save slots</h3>
           <p className="muted small" style={{ marginTop: -4 }}>Your game saves automatically after every action{store.savedAt ? ` (last saved ${ago(store.savedAt)})` : ""}. Each slot is a separate forge.</p>
@@ -146,5 +155,31 @@ function Toggle({ label, desc, value, onChange }: { label: string; desc?: string
       <div><div style={{ fontWeight: 600 }}>{label}</div>{desc && <div className="muted small">{desc}</div>}</div>
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
     </label>
+  );
+}
+
+function Appearance() {
+  const s = useGame();
+  const need = (c: (typeof COSMETICS)[number]) => {
+    const n = c.need;
+    return n.ach ? `${n.ach} achievements` : n.codex ? `${fmt(n.codex)} Codex entries` : n.prestige ? `Reforge ${n.prestige}×` : n.museum ? `Donate ${fmt(n.museum)} copies` : n.challenge ? `${n.challenge} challenge medal${n.challenge > 1 ? "s" : ""}` : "";
+  };
+  const group = (kind: "accent" | "pedestal" | "frame", label: string, desc: string) => (
+    <Row label={label} desc={desc}>
+      <div className="swatches">
+        {COSMETICS.filter((c) => c.kind === kind).map((c) => {
+          const ok = cosmeticUnlocked(s, c);
+          return <button key={c.id} className={`sw ${s.x.look[kind] === c.id ? "on" : ""}`} disabled={!ok} title={ok ? c.name : `${c.name}: ${need(c)}`} onClick={() => setLook(kind, c.id)} style={{ ["--c" as string]: c.color }} />;
+        })}
+      </div>
+    </Row>
+  );
+  return (
+    <section className="card">
+      <h3>Appearance</h3>
+      {group("accent", "Accent colour", "Buttons and highlights. Unlock more with achievements, the Codex, the museum, challenges and Reforging.")}
+      {group("pedestal", "Gallery pedestals", "The stone your gallery pedestals are made of.")}
+      {group("frame", "Profile frame", "The ring around your rank.")}
+    </section>
   );
 }

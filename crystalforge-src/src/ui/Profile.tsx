@@ -4,6 +4,9 @@ import { TITLES, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
 import { derived, rename, setTitle, titleCtx, toggleShowcase, useGame } from "../game/store";
 import { useUI } from "../App";
+import { PetCard } from "./Pet";
+import { lookColor } from "../game/extras";
+import { PRESTIGE_BADGES } from "../game/extras-data";
 import { RankRing, Thumb, TierBadge, VariantTag, dateStr, dur, fmt, pct } from "./common";
 
 export function Profile() {
@@ -19,11 +22,12 @@ export function Profile() {
     <div className="page">
       <div className="card">
         <div className="profile-hero">
-          <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} size={72} />
+          <span className="frame" style={{ ["--c" as string]: lookColor(s, "frame") }}><RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} size={72} /></span>
           <div className="grow">
             <input className="input" style={{ fontSize: 20, fontWeight: 650, maxWidth: 360, background: "transparent", border: "1px solid transparent", padding: "2px 6px", marginLeft: -6 }} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => rename(name)} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} aria-label="Forge name" />
             <div className="muted">{title} · Rank {r.rank} · {fmt(r.into)} / {fmt(r.need)} XP to next rank</div>
             <div className="small faint">Forging since {dateStr(s.created)} · {dur(s.playMs)} played</div>
+            {s.x.reforges > 0 && <div className="small" style={{ marginTop: 4 }}><span className="badge-dot" style={{ background: PRESTIGE_BADGES[Math.min(PRESTIGE_BADGES.length - 1, s.x.reforges - 1)] }} /> Reforged {s.x.reforges}× · {s.x.embers} Embers</div>}
           </div>
           <div className="kv" style={{ minWidth: 220 }}>
             <span>Codex</span><span>{fmt(d.codex)} ({pct(d.codex, CODEX_SIZE, 2)})</span>
@@ -33,6 +37,7 @@ export function Profile() {
           </div>
         </div>
       </div>
+      <PetCard />
       <div className="card">
         <div className="card-head"><h3>Showcase</h3><span className="small muted">Your six favourite pieces. Add them from any crystal's page.</span></div>
         <div className="showcase">

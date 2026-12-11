@@ -4,6 +4,7 @@ import {
   CODEX_SIZE, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, mineralsOf,
 } from "../gen/catalog";
 import { Rng, hash32 } from "../gen/rng";
+import { SEEDS } from "./extras-data";
 
 // ---------- upgrades ----------
 export type UpId = "crucible" | "bellows" | "attune" | "resonator" | "hammer" | "cart" | "polish" | "kiln" | "assay";
@@ -75,8 +76,9 @@ export const ITEMS: Item[] = [
   { id: "b_heat", name: "Dragon Coal", icon: "🜂", kind: "boost", color: "#ff8a4a", forges: 25, blurb: "Burns hotter: much better rare-shape and colour odds for 25 forges." },
   { id: "b_twin", name: "Twin Flame", icon: "⧖", kind: "boost", color: "#b88aff", forges: 20, blurb: "Every forge grows one extra crystal for 20 forges." },
   { id: "b_drill", name: "Overdrive Oil", icon: "⛽", kind: "boost", color: "#ffc451", forges: 0, blurb: "All drills run at triple speed for 30 minutes." },
-  { id: "t_mould", name: "Seed Crystal", icon: "⬡", kind: "tool", color: "#a7d8ff", blurb: "Pick a shape. Your next forge grows only that shape." },
+  { id: "t_mould", name: "Shape Mould", icon: "⬡", kind: "tool", color: "#a7d8ff", blurb: "Pick a shape. Your next forge grows only that shape." },
   { id: "t_lens", name: "Colour Lens", icon: "◍", kind: "tool", color: "#ff9ad0", blurb: "Pick a colour from the trace you use. Your next forge grows only that colour." },
+  { id: "t_radar", name: "Crystal Radar", icon: "◎", kind: "tool", color: "#7affc8", blurb: "Scans your Codex and shows the missing crystals you're most likely to grow, with the recipe and heat." },
   { id: "t_star", name: "Starshine", icon: "✦", kind: "tool", color: "#fff2b0", blurb: "Makes one copy of any crystal Shiny." },
 ];
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<string, Item>;
@@ -143,7 +145,7 @@ export const DAILY: { label: string; shards?: number; items?: Record<string, num
   { label: "Rough Geode", items: { g_rough: 1 } },
   { label: "Lucky Charm", items: { b_lucky: 1 } },
   { label: "400 shards", shards: 400 },
-  { label: "Seed Crystal + Lens", items: { t_mould: 1, t_lens: 1 } },
+  { label: "Shape Mould + Lens", items: { t_mould: 1, t_lens: 1 } },
   { label: "Fine Geode", items: { g_fine: 1 } },
   { label: "Royal Geode", items: { g_royal: 1, t_star: 1 } },
 ];
@@ -308,7 +310,7 @@ export interface Offer {
   icon: string;
   color: string;
   price: number;
-  give: { items?: Record<string, number>; traces?: Record<number, number>; ores?: Record<number, number>; crystal?: number };
+  give: { items?: Record<string, number>; traces?: Record<number, number>; ores?: Record<number, number>; crystal?: number; seed?: number };
   blurb: string;
 }
 export function marketOffers(day: string, layers: number, seed: number): Offer[] {
@@ -324,8 +326,14 @@ export function marketOffers(day: string, layers: number, seed: number): Offer[]
   const o = r.pick(ores);
   const on = 150;
   out.push({ label: `${on} ${o.name}`, icon: "◆", color: o.color, price: Math.round(on * (1.5 + o.layer * 3)), give: { ores: { [o.id]: on } }, blurb: o.blurb });
-  out.push({ label: "Seed Crystal", icon: ITEM_BY_ID.t_mould.icon, color: ITEM_BY_ID.t_mould.color, price: 900, give: { items: { t_mould: 1 } }, blurb: ITEM_BY_ID.t_mould.blurb });
+  out.push({ label: "Shape Mould", icon: ITEM_BY_ID.t_mould.icon, color: ITEM_BY_ID.t_mould.color, price: 900, give: { items: { t_mould: 1 } }, blurb: ITEM_BY_ID.t_mould.blurb });
   out.push({ label: "Colour Lens", icon: ITEM_BY_ID.t_lens.icon, color: ITEM_BY_ID.t_lens.color, price: 900, give: { items: { t_lens: 1 } }, blurb: ITEM_BY_ID.t_lens.blurb });
+  out.push({ label: "Crystal Radar", icon: ITEM_BY_ID.t_radar.icon, color: ITEM_BY_ID.t_radar.color, price: 1500, give: { items: { t_radar: 1 } }, blurb: ITEM_BY_ID.t_radar.blurb });
+  const seeds = SEEDS.filter((x) => !x.only && x.tier <= Math.min(3, layers));
+  for (let i = 0; i < 2; i++) {
+    const sd = r.pick(seeds);
+    out.push({ label: sd.name, icon: "❀", color: sd.color, price: 500 * (sd.tier + 1) * (sd.tier + 1), give: { seed: sd.id }, blurb: sd.blurb });
+  }
   const boost = r.pick(["b_lucky", "b_heat", "b_twin", "b_drill"]);
   out.push({ label: ITEM_BY_ID[boost].name, icon: ITEM_BY_ID[boost].icon, color: ITEM_BY_ID[boost].color, price: 1200, give: { items: { [boost]: 1 } }, blurb: ITEM_BY_ID[boost].blurb });
   return out;
@@ -335,13 +343,15 @@ export function marketOffers(day: string, layers: number, seed: number): Offer[]
 export interface Luck {
   variant: number; // multiplier on silver/gold/rainbow odds
   shiny: number;
+  gold?: number; // extra multiplier on Gold only (weekly event)
 }
 export function rollVariant(r: Rng, L: Luck): number {
   let m = 0;
   const x = r.next();
-  if (x < (L.variant / VARIANTS[3].odds)) m = 3;
-  else if (x < L.variant / VARIANTS[3].odds + L.variant / VARIANTS[2].odds) m = 2;
-  else if (x < L.variant / VARIANTS[3].odds + L.variant / VARIANTS[2].odds + L.variant / VARIANTS[1].odds) m = 1;
+  const pr = L.variant / VARIANTS[3].odds, pg = (L.variant * (L.gold ?? 1)) / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
+  if (x < pr) m = 3;
+  else if (x < pr + pg) m = 2;
+  else if (x < pr + pg + ps) m = 1;
   const shiny = r.next() < L.shiny / 300;
   return m + (shiny ? 4 : 0);
 }

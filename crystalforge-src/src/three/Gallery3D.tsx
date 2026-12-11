@@ -10,15 +10,20 @@ export interface GallerySlot {
   id: number;
   v: number;
   salt: number;
+  mut?: number;
+  cut?: number;
+  /** pedestal colour (museum tiers) */
+  ped?: string;
 }
 
-export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = "#8a7cff" }: {
+export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = "#8a7cff", pedColor = "#3a4150" }: {
   slots: (GallerySlot | null)[];
   quality: Quality;
   focus: number | null;
   onPick: (i: number) => void;
   onHover: (i: number | null, x: number, y: number) => void;
   hallColor?: string;
+  pedColor?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ setSlots: (s: (GallerySlot | null)[]) => void; focus: (i: number | null) => void } | null>(null);
@@ -61,7 +66,7 @@ export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = 
 
     // pedestals
     const pedGeo = new THREE.CylinderGeometry(0.55, 0.65, 1.1, 8);
-    const pedMat = new THREE.MeshStandardMaterial({ color: "#3a4150", roughness: 0.45, metalness: 0.15 });
+    const pedMats: THREE.MeshStandardMaterial[] = [];
     const capGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.06, 8);
     const capMat = new THREE.MeshStandardMaterial({ color: "#2a2f3c", roughness: 0.3, metalness: 0.4 });
     const pedestals: THREE.Group[] = [];
@@ -70,7 +75,9 @@ export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = 
       const a = (i / N) * Math.PI * 2;
       const g = new THREE.Group();
       g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
-      const p = new THREE.Mesh(pedGeo, pedMat);
+      const pm = new THREE.MeshStandardMaterial({ color: pedColor, roughness: 0.45, metalness: 0.15 });
+      pedMats.push(pm);
+      const p = new THREE.Mesh(pedGeo, pm);
       p.position.y = 0.55;
       const c = new THREE.Mesh(capGeo, capMat);
       c.position.y = 1.13;
@@ -91,7 +98,7 @@ export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = 
     const setSlots = (sl: (GallerySlot | null)[]) => {
       for (let i = 0; i < N; i++) {
         const s = sl[i] ?? null;
-        const k = s ? `${s.id}:${s.v}:${s.salt}` : "";
+        const k = s ? `${s.id}:${s.v}:${s.salt}:${s.mut ?? -1}:${s.cut ?? -1}:${s.ped ?? ""}` : "";
         if (k === keys[i]) continue;
         keys[i] = k;
         const old = specs[i];
@@ -101,11 +108,16 @@ export function Gallery3D({ slots, quality, focus, onPick, onHover, hallColor = 
           specs[i] = null;
         }
         const spot = pedestals[i].userData.spot as THREE.SpotLight;
+        const ped = s?.ped ?? pedColor;
+        pedMats[i].color.set(ped);
+        const shiny = !!s?.ped && /^#(ff|df|bf|ea)/i.test(ped);
+        pedMats[i].metalness = shiny ? 0.85 : 0.15;
+        pedMats[i].roughness = shiny ? 0.25 : 0.45;
         if (!s) {
           spot.intensity = 0;
           continue;
         }
-        const sp = makeSpecimen({ id: s.id, variant: s.v, salt: s.salt, quality });
+        const sp = makeSpecimen({ id: s.id, variant: s.v, salt: s.salt, quality, mut: s.mut, cut: s.cut });
         sp.group.scale.setScalar(0.62);
         sp.group.position.y = 1.95;
         sp.group.traverse((o) => (o.userData.slot = i));

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { envForRenderer, lightRig, makeSpecimen, type Quality } from "./specimen";
 
-export function Viewer({ id, variant, salt, clarity, quality, autoRotate = true, className = "" }: { id: number; variant: number; salt: number; clarity?: number; quality: Quality; autoRotate?: boolean; className?: string }) {
+export function Viewer({ id, variant, salt, clarity, quality, autoRotate = true, className = "", mut = -1, cut = -1 }: { id: number; variant: number; salt: number; clarity?: number; quality: Quality; autoRotate?: boolean; className?: string; mut?: number; cut?: number }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
@@ -38,7 +38,7 @@ export function Viewer({ id, variant, salt, clarity, quality, autoRotate = true,
     controls.maxDistance = 9;
     controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 1.6;
-    const sp = makeSpecimen({ id, variant, salt, quality, clarity });
+    const sp = makeSpecimen({ id, variant, salt, quality, clarity, mut, cut });
     scene.add(sp.group);
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -68,6 +68,6 @@ export function Viewer({ id, variant, salt, clarity, quality, autoRotate = true,
       renderer.forceContextLoss();
       renderer.domElement.remove();
     };
-  }, [id, variant, salt, quality, clarity, autoRotate]);
+  }, [id, variant, salt, quality, clarity, autoRotate, mut, cut]);
   return <div ref={host} className={`viewer ${className}`} />;
 }

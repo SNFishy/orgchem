@@ -46,10 +46,10 @@ export function TierBadge({ tier }: { tier: number }) {
 }
 
 /** Lazily rendered 3D crystal thumbnail. */
-export function Thumb({ id, variant = 0, salt = 1, size = 112, dim, className = "" }: { id: number; variant?: number; salt?: number; size?: number; dim?: boolean; className?: string }) {
+export function Thumb({ id, variant = 0, salt = 1, size = 112, dim, className = "", mut = -1, cut = -1 }: { id: number; variant?: number; salt?: number; size?: number; dim?: boolean; className?: string; mut?: number; cut?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const px = Math.round(size * Math.min(2, window.devicePixelRatio || 1));
-  const [src, setSrc] = useState<string | undefined>(() => thumbCached(id, variant, salt, px));
+  const [src, setSrc] = useState<string | undefined>(() => thumbCached(id, variant, salt, px, mut, cut));
   const [visible, setVisible] = useState(!!src);
   useEffect(() => {
     if (visible) return;
@@ -61,19 +61,19 @@ export function Thumb({ id, variant = 0, salt = 1, size = 112, dim, className = 
   }, [visible]);
   useEffect(() => {
     if (!visible) return;
-    const hit = thumbCached(id, variant, salt, px);
+    const hit = thumbCached(id, variant, salt, px, mut, cut);
     if (hit) {
       setSrc(hit);
       return;
     }
     setSrc(undefined);
     let live = true;
-    thumb(id, variant, salt, px, pickQuality(store.save.settings.quality)).then((u) => live && setSrc(u));
+    thumb(id, variant, salt, px, pickQuality(store.save.settings.quality), mut, cut).then((u) => live && setSrc(u));
     return () => {
       live = false;
-      cancelThumb(id, variant, salt, px);
+      cancelThumb(id, variant, salt, px, mut, cut);
     };
-  }, [visible, id, variant, salt, px]);
+  }, [visible, id, variant, salt, px, mut, cut]);
   return (
     <div ref={ref} className={`thumb ${src ? "ready" : ""} ${dim ? "dim" : ""} ${className}`} style={{ width: size, height: size }}>
       {src ? <img src={src} alt="" draggable={false} /> : <span className="thumb-ph" style={{ ["--c" as string]: crystal(id).tint.hex }} />}

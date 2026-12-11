@@ -4,9 +4,11 @@ import {
 } from "../gen/catalog";
 import { derived, toggleWish, useGame } from "../game/store";
 import { useUI } from "../App";
+import { MutationBook, Notebook, NotebookIndex, Radar } from "./CodexExtras";
+import { MUTATIONS } from "../game/extras-data";
 import { Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
-type Tab = "minerals" | "all" | "recipes" | "wish";
+type Tab = "minerals" | "all" | "recipes" | "wish" | "mutations" | "notebook" | "radar";
 
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
@@ -24,13 +26,17 @@ export function Codex({ initial }: { initial?: string }) {
       </div>
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { setTab(t); setMineral(null); }} options={[
-          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "recipes", label: "Recipe book" }, { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
+          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` },
+          { id: "notebook", label: "Notebook" }, { id: "radar", label: "Radar" }, { id: "recipes", label: "Recipe book" }, { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
       {tab === "minerals" && (mineral === null ? <Minerals onOpen={setMineral} /> : <MineralPage id={mineral} onBack={() => setMineral(null)} onOpen={setMineral} />)}
       {tab === "all" && <AllCrystals />}
       {tab === "recipes" && <Recipes onOpen={(m) => { setTab("minerals"); setMineral(m); }} />}
       {tab === "wish" && <Wishlist />}
+      {tab === "mutations" && <MutationBook />}
+      {tab === "notebook" && <NotebookIndex onOpen={(m) => { setTab("minerals"); setMineral(m); }} />}
+      {tab === "radar" && <Radar />}
     </div>
   );
 }
@@ -129,6 +135,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           </div>
         </div>
       </div>
+      {found && <Notebook id={id} />}
       <div className="card">
         <div className="card-head">
           <h3>All 800 crystals</h3>

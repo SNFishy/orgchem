@@ -12,6 +12,9 @@ import { Modal, Seg, Thumb, TierBadge, VariantTag, carats, fmt, odds, useNow, co
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
+import { MutTag } from "./xcommon";
+import { DayStrip } from "./DayStrip";
+import { useQuint } from "../game/extras";
 
 type Pick = "a" | "b" | "trace" | null;
 
@@ -110,6 +113,7 @@ export function Forge() {
         </div>
         <Seg value={s.settings.temper} onChange={(v) => { s.settings.temper = v; store.emit(); }} options={[{ id: "minigame", label: "Temper by hand" }, { id: "quick", label: "Quick forge" }]} />
       </div>
+      <DayStrip onSet={(x) => setR((y) => ({ ...y, ...x }))} />
       <div className="forge-layout">
         <div>
           <div className="card">
@@ -230,7 +234,7 @@ function FocusButton({ kind, active, onOpen }: { kind: "habit" | "tint"; active:
 function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: number; onClose: () => void }) {
   const opts = kind === "habit" ? HABITS.map((h) => ({ id: h.id, name: h.name, sub: h.blurb, color: "#a7b0bf" })) : TINTS.filter((t) => t.trace === trace).map((t) => ({ id: t.id, name: t.name, sub: TRACES[t.trace].name, color: t.hex }));
   return (
-    <Modal onClose={onClose} title={kind === "habit" ? "Seed Crystal: choose a shape" : "Colour Lens: choose a colour"}>
+    <Modal onClose={onClose} title={kind === "habit" ? "Shape Mould: choose a shape" : "Colour Lens: choose a colour"}>
       <p className="muted small" style={{ marginTop: 0 }}>Your next forge will only grow this {kind === "habit" ? "shape" : "colour"}. You can take it off again for a refund until you forge.</p>
       <div className="picker">
         {opts.map((o) => (
@@ -268,12 +272,14 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
           ))}
         </div>
       </div>
-      {(boosts.length > 0 || boostItems.length > 0 || ksec > 0) && (
+      {(boosts.length > 0 || boostItems.length > 0 || ksec > 0 || s.x.quint > 0 || s.x.quintForges > 0) && (
         <div className="card tight" style={{ marginBottom: 0 }}>
           <div className="label">Boosts</div>
           <div className="col gap-s">
             {boosts.map(([k, n]) => <div key={k} className="res-row"><span className="grow">{ITEM_BY_ID[k].icon} {ITEM_BY_ID[k].name}</span><span className="muted small">{n} forges left</span></div>)}
             {boostItems.map((k) => <button key={k} className="btn sm" onClick={() => useBoost(k)} title={ITEM_BY_ID[k].blurb}>Use {ITEM_BY_ID[k].name} (×{s.items[k]})</button>)}
+            {s.x.quintForges > 0 && <div className="res-row"><span className="grow">✷ Quintessence</span><span className="muted small">{s.x.quintForges} forges left</span></div>}
+            {s.x.quint > 0 && <button className="btn sm" onClick={() => useQuint()} title="Ten forges with ten times the mutation odds">Use Quintessence (×{s.x.quint})</button>}
             {ksec > 0 && (
               <div className="res-row">
                 <span className="grow">♺ Auto-Kiln</span>
@@ -391,13 +397,14 @@ function Temper({ heat, zoneK, onDone, reduced }: { heat: number; zoneK: number;
 }
 
 function outcomeLabel(o: number) {
-  return o === 0 ? "New" : o === 1 ? "New variant" : o === 3 ? "Melted" : "";
+  return o === 0 ? "New" : o === 1 ? "New variant" : o === 3 ? "Melted" : o === 4 ? "Donated" : "";
 }
 
 function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose: () => void; onAgain: () => void; canAgain: boolean }) {
   const s = useGame();
   const ui = useUI();
-  const sorted = [...res.finds].sort((a, b) => (a.outcome === 0 ? 0 : 1) - (b.outcome === 0 ? 0 : 1) || b.variant - a.variant || crystal(b.id).points - crystal(a.id).points);
+  const sorted = [...res.finds].sort((a, b) => (b.mut >= 0 ? 1 : 0) - (a.mut >= 0 ? 1 : 0) || (a.outcome === 0 ? 0 : 1) - (b.outcome === 0 ? 0 : 1) || b.variant - a.variant || crystal(b.id).points - crystal(a.id).points);
+  const muts = res.finds.filter((f) => f.mut >= 0).length;
   const top = sorted[0];
   const newN = res.finds.filter((f) => f.outcome === 0).length;
   const melted = res.finds.filter((f) => f.outcome === 3).length;
@@ -407,13 +414,14 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
   return (
     <Modal onClose={onClose} wide={res.finds.length > 1} title={res.finds.length > 1 ? `${res.finds.length} crystals` : "Your crystal"}>
       <div className="reveal-hero">
-        <Viewer id={top.id} variant={top.variant} salt={top.salt} clarity={top.clarity} quality={quality} />
+        <Viewer id={top.id} variant={top.variant} salt={top.salt} clarity={top.clarity} quality={quality} mut={top.mut} />
         <div>
           <div className="row gap-s wrap">
             <TierBadge tier={td.tier} />
             <VariantTag v={top.variant} />
             {top.outcome === 0 && <span className="new-tag">New to Codex</span>}
             {top.fusion && <span className="new-tag" style={{ color: "#c9a8ff" }}>Wild fusion</span>}
+            <MutTag mut={top.mut} />
           </div>
           <div className="ins-name" style={{ marginTop: 6 }}>{td.name}</div>
           <div className="muted small">{td.no} · {carats(top.carats)} · clarity {top.clarity}</div>
@@ -423,6 +431,7 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
             <span>New to Codex</span><span>{newN}</span>
             {melted > 0 && <><span>Spares melted</span><span>{melted}</span></>}
             {fusions > 0 && <><span>Wild fusions</span><span>{fusions}</span></>}
+            {muts > 0 && <><span>Mutations</span><span>{muts}</span></>}
             <span>Shards</span><span className="gold">+{fmt(res.shards)}</span>
             <span>XP</span><span>+{fmt(res.xp)}</span>
           </div>
@@ -435,7 +444,8 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
             return (
               <button key={i} className="ccard rcard" style={{ animationDelay: `${Math.min(i, 30) * 25}ms` }} onClick={() => ui.inspect(f.id, f.variant)}>
                 {f.variant > 0 && <span className="cc-corner"><VariantTag v={f.variant} /></span>}
-                <Thumb id={f.id} variant={f.variant} salt={f.salt} size={110} />
+                {f.mut >= 0 && <span className="cc-corner left"><MutTag mut={f.mut} /></span>}
+                <Thumb id={f.id} variant={f.variant} salt={f.salt} size={110} mut={f.mut} />
                 <span className="cc-name">{d.name}</span>
                 <span className="cc-meta"><TierBadge tier={d.tier} />{outcomeLabel(f.outcome) && <span className={f.outcome === 3 ? "tiny faint" : "new-tag"}>{outcomeLabel(f.outcome)}</span>}</span>
               </button>

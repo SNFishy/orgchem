@@ -2,8 +2,8 @@ import type { UpId } from "./defs";
 
 export const SAVE_VERSION = 1;
 
-/** One forged crystal: [time, crystalId, variant, clarity, carats×100, salt, outcome(0 new entry, 1 new variant, 2 copy, 3 melted), heat, batchId] */
-export type FindEv = [number, number, number, number, number, number, number, number, number];
+/** One forged crystal: [time, crystalId, variant, clarity, carats×100, salt, outcome(0 new entry, 1 new variant, 2 copy, 3 melted, 4 donated, 5 mutated), heat, batchId, mutation?] */
+export type FindEv = [number, number, number, number, number, number, number, number, number, number?];
 
 export interface Session {
   start: number;
@@ -32,6 +32,7 @@ export interface Find {
   shards: number;
   fusion: boolean;
   best: boolean; // became the specimen for its entry
+  mut: number; // mutation id, -1 for none
 }
 
 export interface ForgeResult {
@@ -68,6 +69,10 @@ export interface Settings {
   keepCopies: number;
   autoKiln: boolean;
   compact: boolean;
+  /** what happens to copies past keepCopies */
+  extras: "melt" | "donate";
+  music: boolean;
+  musicVolume: number;
 }
 
 export interface Agg {
@@ -98,7 +103,7 @@ export interface Agg {
   clarity: number[]; // 10 buckets of 10
   carats: number[]; // 8 buckets, see CARAT_BUCKETS
   batch: Record<number, number>; // batch size -> forges
-  outcome: number[]; // 4: new entry, new variant, copy kept, melted
+  outcome: number[]; // 6: new entry, new variant, copy kept, melted, donated, mutated
   /** ore by source: taps, drills while playing, drills while away */
   oreSrc: number[]; // 3
   /** first time each milestone was reached (codex:100, minerals:10, tier:5, var:3 …) */
@@ -107,6 +112,86 @@ export interface Agg {
   snap: Record<string, number[]>;
   /** purchases: time, what, level reached, cost */
   buys: [number, string, number, number][];
+}
+
+/** A mutated specimen, kept apart from ordinary copies: time, crystal id, variant, mutation, clarity, carats×100, salt */
+export type MutSpec = [number, number, number, number, number, number, number];
+/** A cut gem: time, crystal id, variant, cut, grade (0..4), carats×100, mutation (-1 none), salt */
+export type Gem = [number, number, number, number, number, number, number, number];
+export interface Order {
+  id: number;
+  who: string;
+  kind: string;
+  param: number;
+  label: string;
+  reward: number;
+  rep: number;
+  item?: string;
+  seed?: number;
+  at: number;
+}
+export interface Extras {
+  /** crystal id -> first time it entered the Codex (for the timelapse) */
+  first: Record<number, number>;
+  // mutations
+  mut: Record<number, number>;
+  mutFirst: Record<number, number>;
+  mutSpecs: MutSpec[];
+  // seeds and the growth chamber
+  seeds: Record<number, number>;
+  seedFirst: Record<number, number>;
+  chambers: ({ seed: number; at: number } | null)[];
+  harvests: [number, number, number, number, number, number, number][]; // time, seed, crystal, variant, mutation, carats, clarity
+  planted: number;
+  cracked: number;
+  // gems
+  gems: Gem[];
+  cutTotal: number;
+  gemsSold: number;
+  // museum
+  museum: Record<number, number>; // crystal id -> donation weight
+  donations: number;
+  // expeditions
+  crews: number;
+  exps: ({ layer: number; kind: number; at: number } | null)[];
+  expDone: number;
+  expLog: [number, number, number, string][]; // time, layer, kind, summary
+  // boulder
+  boulder: { day: string; layer: number; hp: number; max: number; beaten: number; dmg: number };
+  // crystal of the day
+  cotd: { day: string; id: number; found: boolean };
+  cotdFound: number;
+  // customers
+  orders: Order[];
+  orderAt: number;
+  orderSeq: number;
+  rep: number;
+  served: number;
+  // trading post
+  tokens: number;
+  tokensIn: number;
+  tokensOut: number;
+  traded: number;
+  // alchemy
+  quint: number;
+  quintForges: number;
+  alchemy: number;
+  // prestige
+  embers: number;
+  reforges: number;
+  reforgeCodex: number;
+  reforgeLog: [number, number, number][]; // time, embers gained, codex then
+  // pet
+  pet: { id: number; v: number; mut: number; salt: number; name: string; lvl: number; xp: number; since: number } | null;
+  petFed: number;
+  // cosmetics
+  look: { accent: string; pedestal: string; frame: string };
+  // challenge
+  chal: { week: string; forges: number; got: number[]; focus: number; done: boolean; at: number } | null;
+  chalBest: Record<string, number>;
+  medals: number[]; // bronze, silver, gold counts
+  // radar
+  radarUses: number;
 }
 
 export interface SaveData {
@@ -181,4 +266,5 @@ export interface SaveData {
     offlineMs: number;
   };
   tutorial: number;
+  x: Extras;
 }

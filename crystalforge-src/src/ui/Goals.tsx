@@ -5,8 +5,9 @@ import { achContext, claimCommission, claimSet, dailyState, derived, itemsLabel,
 import type { Commission } from "../game/types";
 import { Progress, Seg, countdown, fmt, useNow } from "./common";
 import { sfx } from "./sfx";
+import { ChallengeView } from "./Challenge";
 
-type Tab = "commissions" | "sets" | "achievements";
+type Tab = "commissions" | "sets" | "achievements" | "challenge";
 
 export function Goals({ initial, onDaily }: { initial?: string; onDaily: () => void }) {
   const s = useGame();
@@ -28,11 +29,13 @@ export function Goals({ initial, onDaily }: { initial?: string; onDaily: () => v
           { id: "commissions", label: "Commissions" },
           { id: "sets", label: `Sets ${d.setsDone}/${SETS.length}${d.setsClaimable ? ` · ${d.setsClaimable} ready` : ""}` },
           { id: "achievements", label: `Achievements ${achGot}/${ACHIEVEMENTS.length}` },
+          { id: "challenge", label: "Weekly challenge" },
         ]} />
       </div>
       {tab === "commissions" && <Commissions />}
       {tab === "sets" && <Sets />}
       {tab === "achievements" && <Achievements />}
+      {tab === "challenge" && <ChallengeView />}
     </div>
   );
 }

@@ -9,6 +9,8 @@ interface Job {
   salt: number;
   size: number;
   quality: Quality;
+  mut: number;
+  cut: number;
   resolve: (url: string) => void;
 }
 
@@ -60,7 +62,7 @@ function renderJob(j: Job) {
   const r = setup();
   const px = j.size;
   if (r.domElement.width !== px) r.setSize(px, px, false);
-  const sp = makeSpecimen({ id: j.id, variant: j.variant, salt: j.salt, quality: j.quality });
+  const sp = makeSpecimen({ id: j.id, variant: j.variant, salt: j.salt, quality: j.quality, mut: j.mut, cut: j.cut });
   sp.group.rotation.y = 0.6 + (j.salt % 7) * 0.1;
   sp.group.rotation.x = 0.12;
   sp.tick(0.6);
@@ -75,18 +77,19 @@ function renderJob(j: Job) {
   j.resolve(url);
 }
 
-export function thumbCached(id: number, variant: number, salt: number, size: number): string | undefined {
-  return cache.get(`${id}:${variant}:${salt}:${size}`);
+const keyOf = (id: number, variant: number, salt: number, size: number, mut: number, cut: number) => `${id}:${variant}:${salt}:${size}:${mut}:${cut}`;
+export function thumbCached(id: number, variant: number, salt: number, size: number, mut = -1, cut = -1): string | undefined {
+  return cache.get(keyOf(id, variant, salt, size, mut, cut));
 }
 
-export function thumb(id: number, variant: number, salt: number, size: number, quality: Quality): Promise<string> {
-  const key = `${id}:${variant}:${salt}:${size}`;
+export function thumb(id: number, variant: number, salt: number, size: number, quality: Quality, mut = -1, cut = -1): Promise<string> {
+  const key = keyOf(id, variant, salt, size, mut, cut);
   const hit = cache.get(key);
   if (hit) return Promise.resolve(hit);
   const p = pending.get(key);
   if (p) return p;
   const pr = new Promise<string>((resolve) => {
-    queue.push({ key, id, variant, salt, size, quality, resolve });
+    queue.push({ key, id, variant, salt, size, quality, mut, cut, resolve });
     pump();
   });
   pending.set(key, pr);
@@ -94,8 +97,8 @@ export function thumb(id: number, variant: number, salt: number, size: number, q
 }
 
 /** Drop queued jobs nobody is waiting for any more (e.g. after a fast scroll). */
-export function cancelThumb(id: number, variant: number, salt: number, size: number) {
-  const key = `${id}:${variant}:${salt}:${size}`;
+export function cancelThumb(id: number, variant: number, salt: number, size: number, mut = -1, cut = -1) {
+  const key = keyOf(id, variant, salt, size, mut, cut);
   const i = queue.findIndex((j) => j.key === key);
   if (i >= 0) {
     queue.splice(i, 1);

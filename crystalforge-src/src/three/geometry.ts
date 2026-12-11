@@ -430,3 +430,33 @@ export function rainbowColors(geo: THREE.BufferGeometry, seed: number) {
   }
   geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
 }
+
+/** A cut gemstone. Profiles are [radius, height] pairs from the culet (bottom point) to the table. */
+const GEM_PROFILES: Record<string, [number, number][]> = {
+  brilliant: [[0, -0.86], [0.5, -0.3], [1, 0], [1, 0.04], [0.78, 0.3], [0.55, 0.38], [0, 0.38]],
+  step: [[0, -0.6], [0.45, -0.42], [0.85, -0.12], [1, 0], [1, 0.08], [0.85, 0.26], [0.68, 0.34], [0, 0.34]],
+  cushion: [[0, -0.7], [0.6, -0.28], [1, 0], [1, 0.06], [0.82, 0.28], [0.6, 0.36], [0, 0.36]],
+  cabochon: [[0, -0.12], [1, -0.12], [0.98, 0.12], [0.88, 0.34], [0.68, 0.52], [0.4, 0.62], [0, 0.66]],
+};
+export function buildGem(cut: { key: string; segs: number; sx: number }): CrystalGeo {
+  const prof = cut.key === "emerald" || cut.key === "princess" ? GEM_PROFILES.step : cut.key === "cushion" ? GEM_PROFILES.cushion : cut.key === "cabochon" ? GEM_PROFILES.cabochon : GEM_PROFILES.brilliant;
+  const pts = prof.map(([r, h]) => new THREE.Vector2(Math.max(0.0001, r), h));
+  let g: THREE.BufferGeometry = new THREE.LatheGeometry(pts, cut.segs, cut.segs === 4 ? Math.PI / 4 : 0);
+  g = g.toNonIndexed();
+  const p = g.getAttribute("position");
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    let x = v.x * cut.sx;
+    if (cut.key === "pear" && v.x > 0) x *= 1 + v.x * 0.6; // one end draws out to a point
+    if (cut.key === "marquise") v.z *= 1 - Math.abs(v.x) * 0.35;
+    p.setXYZ(i, x, v.y, v.z);
+  }
+  g.rotateX(-0.35);
+  g.computeVertexNormals();
+  const sparkles: THREE.Vector3[] = [];
+  for (let i = 0; i < p.count; i += Math.max(3, Math.floor(p.count / 24))) sparkles.push(new THREE.Vector3().fromBufferAttribute(p, i));
+  const out: CrystalGeo = { crystal: g, sparkles };
+  normalize(out);
+  return out;
+}

@@ -1,0 +1,114 @@
+// Customers who place orders, and the trading post that swaps spare copies for missing crystals.
+import { useMemo, useState } from "react";
+import { MINERALS, TIERS, VARIANTS, crystal } from "../gen/catalog";
+import { REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
+import {
+  buySeedWithTokens, buyWithTokens, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
+} from "../game/extras";
+import { ITEM_BY_ID } from "../game/defs";
+import { store, useGame } from "../game/store";
+import type { Order } from "../game/types";
+import { Empty, Modal, Thumb, TierBadge, countdown, fmt, useNow } from "./common";
+import { Bar, SeedIcon } from "./xcommon";
+import { sfx } from "./sfx";
+
+export function Customers() {
+  const s = useGame();
+  useNow(1000);
+  const [serve, setServe] = useState<Order | null>(null);
+  const lvl = repLevel(s.x.rep);
+  const next = REP_LEVELS[lvl + 1];
+  return (
+    <>
+      <div className="card tight row gap wrap" style={{ marginBottom: 16 }}>
+        <div className="grow">
+          <b>Reputation level {lvl}</b> <span className="muted small">· {fmt(s.x.rep)} rep · {fmt(s.x.served)} customers served</span>
+          {next !== undefined && <Bar value={s.x.rep - REP_LEVELS[lvl]} max={next - REP_LEVELS[lvl]} />}
+        </div>
+        <span className="small muted">{s.x.orders.length < 3 ? `Next customer in ${countdown(nextOrderIn(s))}` : "Your counter is full."}</span>
+      </div>
+      {s.x.orders.length ? (
+        <div className="orders">
+          {s.x.orders.map((o) => {
+            const can = candidates(s, o, 1).length > 0;
+            return (
+              <div key={o.id} className="card order">
+                <div className="label">{o.who}</div>
+                <div className="order-ask">"Do you have {o.label}?"</div>
+                <div className="small muted">Pays ◆ {fmt(o.reward)} · +{o.rep} rep{o.seed !== undefined ? ` · ${SEEDS[o.seed].name}` : ""}{o.item ? ` · ${ITEM_BY_ID[o.item].name}` : ""}</div>
+                <div className="row gap-s" style={{ marginTop: 10 }}>
+                  <button className="btn primary grow" disabled={!can} onClick={() => setServe(o)}>{can ? "Choose a crystal" : "You don't have one yet"}</button>
+                  <button className="btn ghost" onClick={() => dismissOrder(o.id)} title="Send them away">✕</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : <Empty title="No customers right now" body="A new one arrives every 20 minutes, even while you're away." />}
+      {serve && (
+        <Modal onClose={() => setServe(null)} title={`For ${serve.who}`} wide>
+          <p className="muted small" style={{ marginTop: 0 }}>Your crystals that fit, with the most copies first. Handing one over uses a copy.</p>
+          <div className="pick-grid">
+            {candidates(s, serve, 60).map(([id, v, n]) => (
+              <button key={`${id}:${v}`} className="pick" onClick={() => { if (fulfil(serve.id, id, v)) { sfx.coin(); setServe(null); } }}>
+                <Thumb id={id} variant={v} salt={s.best[id]?.[2] ?? 1} size={72} />
+                <span className="small">{crystal(id).name}</span>
+                <span className="small muted">{VARIANTS[v].name} ×{n}</span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+export function TradingPost() {
+  const s = useGame();
+  const [mineral, setMineral] = useState<number | null>(null);
+  const spare = useMemo(() => spareTokens(s, s.settings.keepCopies), [store.rev]);
+  const known = MINERALS.filter((m) => s.minerals[m.id]);
+  return (
+    <>
+      <div className="grid2">
+        <div className="card">
+          <h3>Trade in spares</h3>
+          <div className="stat-v">{fmt(s.x.tokens)} <span className="small muted">tokens</span></div>
+          <p className="small muted">Normal copies above your keep limit ({s.settings.keepCopies}) are worth {TOKEN_IN.map((n, i) => `${n} for ${TIERS[i].name}`).join(", ")}.</p>
+          <button className="btn primary block" disabled={!spare.copies} onClick={() => { const n = tradeInSpares(s.settings.keepCopies); if (n) { sfx.coin(); store.toast({ kind: "good", title: `+${fmt(n)} tokens` }); } }}>Trade {fmt(spare.copies)} spares for {fmt(spare.tokens)} tokens</button>
+        </div>
+        <div className="card">
+          <h3>Seeds for tokens</h3>
+          <div className="seed-list compact">
+            {SEEDS.filter((x) => !x.only && x.tier <= 3).slice(0, 40).map((x) => (
+              <div key={x.id} className="seed-row">
+                <SeedIcon seed={x.id} size={22} />
+                <span className="grow small">{x.name}</span>
+                <button className="btn sm" disabled={s.x.tokens < SEED_TOKEN_COST(x.tier)} onClick={() => { if (buySeedWithTokens(x.id)) sfx.coin(); }}>{SEED_TOKEN_COST(x.tier)}</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="card" style={{ marginTop: 16 }}>
+        <div className="card-head"><h3>Buy a missing crystal</h3>
+          <select className="input auto" value={mineral ?? ""} onChange={(e) => setMineral(e.target.value === "" ? null : +e.target.value)}>
+            <option value="">Choose a mineral you know</option>
+            {known.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </div>
+        {mineral === null ? <p className="small muted">Pick a mineral to see every crystal of it you're still missing, and what each costs. Prices: {TIERS.map((t, i) => `${t.name} ${TOKEN_OUT[i]}`).join(", ")}.</p> : (
+          <div className="pick-grid">
+            {Array.from({ length: 800 }, (_, k) => mineral * 800 + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
+              <button key={id} className="pick" disabled={s.x.tokens < tokenPrice(id)} onClick={() => { if (buyWithTokens(id)) sfx.coin(); }}>
+                <Thumb id={id} size={64} dim />
+                <span className="small">{crystal(id).habit.name}, {crystal(id).tint.name}</span>
+                <span className="small muted row gap-s"><TierBadge tier={crystal(id).tier} /> {tokenPrice(id)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

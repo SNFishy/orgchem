@@ -3,6 +3,7 @@
 import { hash32 } from "../gen/rng";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, newAgg, store, startSession, tickPlay, ensureCommissions, checkAchievements, catchUp, HALL_SIZE } from "./store";
+import { migrateExtras } from "./extras";
 
 const DB_NAME = "crystalforge";
 const STORE = "kv";
@@ -113,6 +114,7 @@ export function migrate(raw: unknown): SaveData {
     settings: { ...base.settings, ...(d.settings ?? {}) },
     counters: { ...base.counters, ...(d.counters ?? {}) },
     agg: { ...newAgg(), ...(d.agg ?? {}) },
+    x: migrateExtras(d.x),
     daily: { ...base.daily, ...(d.daily ?? {}) },
     market: { ...base.market, ...(d.market ?? {}) },
     commissions: { ...base.commissions, ...(d.commissions ?? {}) },
@@ -127,6 +129,7 @@ export function migrate(raw: unknown): SaveData {
     drills: fit(d.drills, base.drills.length),
     v: SAVE_VERSION,
   } as SaveData;
+  out.agg.outcome = fit(out.agg.outcome, newAgg().outcome.length);
   const g = out.gallery ?? [];
   while (g.length < out.halls * HALL_SIZE) g.push(null);
   out.gallery = g;

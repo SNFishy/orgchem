@@ -12,6 +12,8 @@ import {
   type Luck, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
+import { COTD_PULL, afterForge, bonuses, donateRaw, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
+import { eventOf } from "./extras-data";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -25,7 +27,7 @@ export const CARAT_LABELS = ["<0.5", "0.5–1", "1–1.5", "1.5–2", "2–3", "
 const caratBucket = (c: number) => { let i = 0; while (i < CARAT_EDGES.length && c >= CARAT_EDGES[i]) i++; return i; };
 /** Probability of each variant for one forged crystal at these odds. */
 export function variantProbs(L: Luck): number[] {
-  const pr = L.variant / VARIANTS[3].odds, pg = L.variant / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
+  const pr = L.variant / VARIANTS[3].odds, pg = (L.variant * (L.gold ?? 1)) / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
   const mat = [1 - pr - pg - ps, ps, pg, pr];
   const sh = Math.min(1, L.shiny / 300);
   return [...mat.map((m) => m * (1 - sh)), ...mat.map((m) => m * sh)];
@@ -62,7 +64,7 @@ export function newAgg(): Agg {
     tier: zeros(6), variant: zeros(8), heat: zeros(4), trace: zeros(8), habit: zeros(20), tint: zeros(40), family: zeros(11),
     hourWeek: zeros(168), days: {}, temper: [0, 0, 0], shardsIn: {}, shardsOut: {}, fusions: 0, bestCarats: 0, bestClarity: 0,
     forgeVar: zeros(8), expVar: zeros(8), expTier: zeros(6), since: zeros(4), dry: zeros(4), clarity: zeros(10), carats: zeros(8),
-    batch: {}, outcome: zeros(4), oreSrc: zeros(3), ms: {}, snap: {}, buys: [],
+    batch: {}, outcome: zeros(6), oreSrc: zeros(3), ms: {}, snap: {}, buys: [],
   };
 }
 
@@ -84,12 +86,13 @@ export function newSave(slot: number, name = "My Forge"): SaveData {
     sets: {}, ach: {}, wish: [], favs: [], showcase: [], gallery: new Array(HALL_SIZE).fill(null), halls: 1,
     last: { a: 0, b: 0, trace: 0, heat: 1, batch: 1 }, focus: { habit: -1, tint: -1 }, kiln: { acc: 0, made: 0 },
     log: [], forgeLog: [], agg: newAgg(), sessions: [],
-    settings: { sound: true, volume: 0.6, reducedMotion: false, quality: "auto", temper: "minigame", keepCopies: 5, autoKiln: true, compact: false },
+    settings: { sound: true, volume: 0.6, reducedMotion: false, quality: "auto", temper: "minigame", keepCopies: 5, autoKiln: true, compact: false, extras: "melt", music: false, musicVolume: 0.35 },
     counters: {
       forges: 0, crystals: 0, melted: 0, fused: 0, geodes: 0, marketBuys: 0, commissions: 0, perfectStreak: 0, bestPerfectStreak: 0,
       autoForges: 0, shiny: 0, shardsEarned: 0, shardsSpent: 0, taps: 0, offlineMs: 0,
     },
     tutorial: 0,
+    x: newExtras(),
   };
 }
 
@@ -233,8 +236,8 @@ export const weekKey = (t = Date.now()) => {
   d.setDate(d.getDate() - day);
   return dayKey(d.getTime());
 };
-const give = (s: SaveData, id: string, n = 1) => (s.items[id] = (s.items[id] ?? 0) + n);
-const take = (s: SaveData, id: string, n = 1) => {
+export const give = (s: SaveData, id: string, n = 1) => (s.items[id] = (s.items[id] ?? 0) + n);
+export const take = (s: SaveData, id: string, n = 1) => {
   if ((s.items[id] ?? 0) < n) return false;
   s.items[id] -= n;
   if (!s.items[id]) delete s.items[id];
@@ -248,6 +251,7 @@ function dayAgg(s: SaveData) {
 }
 export function addShards(s: SaveData, n: number, src: string) {
   if (!n) return;
+  if (n > 0) n *= bonuses(s).shards;
   n = Math.round(n);
   s.shards += n;
   if (n > 0) {
@@ -304,7 +308,7 @@ export interface OddsCtx {
   attune: number;
   heatBoost: boolean;
 }
-export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune, heatBoost: !!s.boosts.b_heat });
+export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune + bonuses(s).attune, heatBoost: !!s.boosts.b_heat });
 const rareK = (c: OddsCtx) => HEAT_K[c.heat] * (1 + c.attune * 0.12) * (c.heatBoost ? 1.6 : 1);
 export function habitWeights(m: Mineral, c: OddsCtx): number[] {
   const k = rareK(c);
@@ -330,7 +334,12 @@ export function crystalOdds(s: SaveData, r: Recipe, id: number): number {
   return ph * pt;
 }
 export function luckOf(s: SaveData): Luck {
-  return { variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1), shiny: 1 + s.up.resonator * 0.05 };
+  const ev = eventOf().key;
+  return {
+    variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1) * bonuses(s).variant * (ev === "variant" ? 1.5 : 1),
+    shiny: 1 + s.up.resonator * 0.05,
+    gold: ev === "gold" ? 2 : 1,
+  };
 }
 export const wildFusionChance = (s: SaveData, r: Recipe, temper: number) =>
   r.heat === 3 && r.a !== r.b && r.a !== STARSTONE && r.b !== STARSTONE ? 0.003 + 0.006 * temper + s.up.attune * 0.0004 : 0;
@@ -363,8 +372,8 @@ export function maxBatch(s: SaveData, r: Omit<Recipe, "batch">): number {
 
 // ---------- forging ----------
 let forgeSeq = 0;
-export const meltValue = (s: SaveData, id: number, v: number) => Math.max(1, Math.round(TIERS[crystal(id).tier].shards * 0.5 * (1 + s.up.polish * 0.15) * VARIANT_VALUE[v]));
-const newValue = (id: number, v: number) => Math.round(TIERS[crystal(id).tier].shards * 2 * VARIANT_VALUE[v]);
+export const meltValue = (s: SaveData, id: number, v: number) => Math.max(1, Math.round(TIERS[crystal(id).tier].shards * 0.5 * (1 + s.up.polish * 0.15) * VARIANT_VALUE[v] * bonuses(s).melt));
+export const newValue = (id: number, v: number) => Math.round(TIERS[crystal(id).tier].shards * 2 * VARIANT_VALUE[v] * (eventOf().key === "newshards" ? 2 : 1) * bonuses(store.save).newShard);
 
 export function addCopy(s: SaveData, id: number, v: number, n = 1) {
   colRev++;
@@ -413,6 +422,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   const pk = pairKey(r.a, r.b);
   s.recipes[pk] = (s.recipes[pk] ?? 0) + 1;
   const wild = wildFusionChance(s, r, temper);
+  const cotd = ensureCotd(s);
   const vp = variantProbs(L);
   const tp = tierProbs(s, baseMineral, r.trace, ctx);
   for (let v = 0; v < 8; v++) s.agg.expVar[v] += vp[v] * n;
@@ -431,13 +441,23 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     const habit = s.focus.habit >= 0 ? s.focus.habit : rng.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
     const tw = tintWeights(r.trace, ctx);
     const tint = s.focus.tint >= 0 && Math.floor(s.focus.tint / 5) === r.trace ? s.focus.tint : r.trace * 5 + rng.weighted([0, 1, 2, 3, 4], (k: number) => tw[k]);
-    const id = crystalId(mid, habit, tint);
+    let id = crystalId(mid, habit, tint);
+    // today's featured crystal pulls matching forges towards it
+    if (cotd.id >= 0 && !fusion && crystal(cotd.id).mineral.id === mid && crystal(cotd.id).tint.trace === r.trace && rng.chance(COTD_PULL)) id = cotd.id;
     const variant = rollVariant(rng, L);
     const clarity = Math.max(5, Math.min(100, Math.round(35 + temper * 45 + rng.range(-8, 20))));
     const carats = Math.round(Math.max(0.2, (0.6 + r.heat * 0.5) * Math.exp(rng.normal() * 0.45) * (1 + temper * 0.4)) * 100);
     const salt = rng.int(1, 9999);
-    const f = commitCrystal(s, id, variant, clarity, carats, salt, r.heat, batchId, now);
+    const mut = rollMutation(s, rng, "forge");
+    const f = commitCrystal(s, id, variant, clarity, carats, salt, r.heat, batchId, now, mut);
     f.fusion = fusion;
+    if (id === cotd.id && !cotd.found) {
+      cotd.found = true;
+      s.x.cotdFound++;
+      const bonus = 150 * (1 + crystal(id).tier) * (1 + crystal(id).tier);
+      f.shards += bonus;
+      store.toast({ kind: "variant", title: "Crystal of the Day!", body: `${crystal(id).name} · +◆ ${bonus}`, tier: crystal(id).tier });
+    }
     if (!s.minerals[mid]) {
       s.minerals[mid] = now;
       newMineral = mid;
@@ -493,6 +513,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   }
   s.forgeLog.push([now, r.a, r.b, r.trace, r.heat, r.batch, Math.round(temper * 100), auto ? 1 : 0]);
   if (s.forgeLog.length > 2000) s.forgeLog.splice(0, s.forgeLog.length - 2000);
+  afterForge(s, rng, n);
   // boosts
   for (const b of ["b_lucky", "b_heat", "b_twin"]) if (s.boosts[b]) { s.boosts[b]--; if (!s.boosts[b]) delete s.boosts[b]; }
   if (!auto) s.focus = { habit: -1, tint: -1 };
@@ -503,7 +524,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
 }
 
 /** Record one crystal: Codex, copies, best specimen, auto-melt, log. */
-function commitCrystal(s: SaveData, id: number, v: number, clarity: number, carats: number, salt: number, heat: number, batchId: number, now: number): Find {
+export function commitCrystal(s: SaveData, id: number, v: number, clarity: number, carats: number, salt: number, heat: number, batchId: number, now: number, mut = -1): Find {
   colRev++;
   const mask = s.own[id] ?? 0;
   const isNew = !mask;
@@ -512,14 +533,25 @@ function commitCrystal(s: SaveData, id: number, v: number, clarity: number, cara
   s.cnt[id] = (s.cnt[id] ?? 0) + 1;
   let outcome = isNew ? 0 : newVar ? 1 : 2;
   let shards = 0;
-  if (isNew) shards += newValue(id, v);
-  else if (newVar) shards += Math.round(newValue(id, v) / 2);
+  if (isNew) {
+    shards += newValue(id, v);
+    s.x.first[id] = now;
+  } else if (newVar) shards += Math.round(newValue(id, v) / 2);
   const held = s.inv[id]?.[v] ?? 0;
-  if (v === 0 && held >= s.settings.keepCopies) {
-    outcome = outcome === 2 ? 3 : outcome;
-    shards += meltValue(s, id, 0);
-    s.counters.melted++;
-    progress(s, "melt", 1);
+  if (mut >= 0) {
+    // mutated crystals are kept as specimens of their own
+    keepMutation(s, mut, id, v, clarity, carats, salt);
+    outcome = outcome === 2 ? 5 : outcome;
+  } else if (v === 0 && held >= s.settings.keepCopies) {
+    if (s.settings.extras === "donate") {
+      outcome = outcome === 2 ? 4 : outcome;
+      donateRaw(s, id, 0, 1);
+    } else {
+      outcome = outcome === 2 ? 3 : outcome;
+      shards += meltValue(s, id, 0);
+      s.counters.melted++;
+      progress(s, "melt", 1);
+    }
   } else addCopy(s, id, v, 1);
   const b = s.best[id];
   const score = (c: number, k: number, vv: number) => vv * 1000 + c + k / 100;
@@ -530,9 +562,9 @@ function commitCrystal(s: SaveData, id: number, v: number, clarity: number, cara
   s.agg.clarity[Math.min(9, Math.floor((clarity - 1) / 10))]++;
   s.agg.carats[caratBucket(carats)]++;
   s.agg.outcome[outcome]++;
-  s.log.push([now, id, v, clarity, carats, salt, outcome, heat, batchId]);
+  s.log.push(mut >= 0 ? [now, id, v, clarity, carats, salt, outcome, heat, batchId, mut] : [now, id, v, clarity, carats, salt, outcome, heat, batchId]);
   if (s.log.length > 4000) s.log.splice(0, s.log.length - 4000);
-  return { id, variant: v, clarity, carats, salt, outcome, shards, fusion: false, best };
+  return { id, variant: v, clarity, carats, salt, outcome, shards, fusion: false, best, mut };
 }
 
 export function recordTemper(results: ("p" | "g" | "m")[]) {
@@ -768,7 +800,7 @@ export function tickMine(s: SaveData, now: number, capOffline = true, away = fal
     for (const o of layerOres(L)) {
       // overdrive triples output while active
       const boosted = Math.max(0, Math.min(now, od) - (now - dt));
-      const amt = (rate * (dt + boosted * 2)) / 60_000;
+      const amt = ((rate * (dt + boosted * 2)) / 60_000) * oreMul(s, L);
       const before = s.ores[o.id];
       if (before >= cap) continue;
       const add = Math.min(cap - before, amt);
@@ -794,7 +826,7 @@ export function tapRock(layer: number): TapResult | null {
   const r = new Rng(hash32(s.seed, "tap", s.counters.taps, Date.now()));
   const ores = layerOres(layer);
   const o = r.pick(ores);
-  const amount = tapPower(s.up.hammer);
+  const amount = Math.round(tapPower(s.up.hammer) * oreMul(s, layer));
   const cap = oreCap(s.up.cart);
   const add = Math.max(0, Math.min(amount, cap - s.ores[o.id]));
   s.ores[o.id] += add;
@@ -1055,6 +1087,7 @@ export function buyOffer(i: number): string | null {
   grantItems(s, o.give.items);
   for (const [t, n] of Object.entries(o.give.traces ?? {})) s.traces[+t] += n;
   for (const [t, n] of Object.entries(o.give.ores ?? {})) s.ores[+t] += n;
+  if (o.give.seed !== undefined) grantSeed(s, o.give.seed);
   s.market.bought.push(i);
   s.counters.marketBuys++;
   store.emit();
@@ -1171,7 +1204,7 @@ export function checkAchievements(s: SaveData = store.save) {
   }
 }
 let achTimer: ReturnType<typeof setTimeout> | null = null;
-function afterChange(s: SaveData) {
+export function afterChange(s: SaveData) {
   if (achTimer) return;
   achTimer = setTimeout(() => {
     achTimer = null;

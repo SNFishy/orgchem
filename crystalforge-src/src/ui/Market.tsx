@@ -1,11 +1,33 @@
 import { useState } from "react";
 import { ITEM_BY_ID, GEODE_PRICE, GEODE_RANK, marketOffers, fmtK, rankOf } from "../game/defs";
 import { buyGeode, buyOffer, crackGeode, dayKey, store, useGame, type Loot } from "../game/store";
-import { countdown, fmt, useNow } from "./common";
+import { Seg, countdown, fmt, useNow } from "./common";
+import { Customers, TradingPost } from "./Trade";
 import { LootModal } from "./Vault";
 import { sfx } from "./sfx";
 
-export function Market() {
+export function Market({ initial }: { initial?: string }) {
+  const s = useGame();
+  const [tab, setTab] = useState<"shop" | "customers" | "trading">((initial as "shop") ?? "shop");
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Market</h1>
+          <p>Buy geodes and supplies, serve customers, and trade spare copies for crystals you're missing.</p>
+        </div>
+      </div>
+      <div className="tabs-scroll">
+        <Seg value={tab} onChange={setTab} options={[{ id: "shop", label: "Shop" }, { id: "customers", label: `Customers${s.x.orders.length ? ` (${s.x.orders.length})` : ""}` }, { id: "trading", label: "Trading post" }]} />
+      </div>
+      {tab === "shop" && <Shop />}
+      {tab === "customers" && <Customers />}
+      {tab === "trading" && <TradingPost />}
+    </div>
+  );
+}
+
+function Shop() {
   const s = useGame();
   const now = useNow(1000);
   const today = dayKey();
@@ -22,13 +44,7 @@ export function Market() {
     if (l) { sfx.crack(id === "g_royal" ? 4 : id === "g_fine" ? 2 : 1); setLoot({ id, items: l }); }
   };
   return (
-    <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Market</h1>
-          <p>Geodes are always in stock. The trader's other wares change every day.</p>
-        </div>
-      </div>
+    <>
       <h3>Geodes</h3>
       <div className="geodes" style={{ marginBottom: 26 }}>
         {(["g_rough", "g_fine", "g_royal"] as const).map((g) => {
@@ -68,6 +84,6 @@ export function Market() {
         })}
       </div>
       {loot && <LootModal geode={loot.id} items={loot.items} onClose={() => setLoot(null)} onAgain={() => { const l = crackGeode(loot.id); if (l) { sfx.crack(1); setLoot({ id: loot.id, items: l }); } }} />}
-    </div>
+    </>
   );
 }

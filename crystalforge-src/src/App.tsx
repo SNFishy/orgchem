@@ -20,12 +20,20 @@ import { Stats } from "./ui/Stats";
 import { Settings } from "./ui/Settings";
 import { Inspector } from "./ui/Inspector";
 import * as actions from "./game/store";
+import * as extras from "./game/extras";
+import { Lab } from "./ui/Lab";
+import { Museum } from "./ui/Museum";
+import { PetFloater } from "./ui/Pet";
+import { syncMusic } from "./ui/music";
+import { extrasTick, lookColor } from "./game/extras";
 
-export type Tab = "forge" | "mine" | "codex" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
+export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
   forge: "M12 2c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.6 1.4-3.5C9.6 8 10 9 11 9.5 10.6 6.7 11 4 12 2ZM5 14h14l-1.5 8h-11L5 14Z",
   mine: "M14.7 3.3 20.7 9.3l-1.4 1.4-1.6-1.6-9.9 9.9-2.8-2.8 9.9-9.9-1.6-1.6 1.4-1.4ZM4 19l1.5-1.5 1 1L5 20H4v-1Z",
   codex: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm5 1.5 3 3-3 4.5-3-4.5 3-3Z",
+  lab: "M9 2h6v2h-1v5.2l5.6 9.4A2 2 0 0 1 17.9 22H6.1a2 2 0 0 1-1.7-3.4L10 9.2V4H9V2Zm3 9.3-2.6 4.7h5.2L12 11.3Z",
+  museum: "M12 2 2 7v2h20V7L12 2Zm0 2.3L17.6 7H6.4L12 4.3ZM4 10h3v8H4v-8Zm6.5 0h3v8h-3v-8ZM17 10h3v8h-3v-8ZM2 19h20v3H2v-3Z",
   vault: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z",
   gallery: "M12 2 3 7v2h18V7l-9-5ZM5 11h2v7H5v-7Zm4 0h2v7H9v-7Zm4 0h2v7h-2v-7Zm4 0h2v7h-2v-7ZM3 20h18v2H3v-2Z",
   market: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z",
@@ -35,12 +43,12 @@ const ICONS: Record<Tab, string> = {
   stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
 };
-const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
-const DESK: Tab[] = ["forge", "mine", "codex", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Museum", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
+const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
 const PHONE: Tab[] = ["forge", "mine", "codex", "goals"];
-const MORE: Tab[] = ["vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
+const MORE: Tab[] = ["lab", "museum", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
 
-(window as unknown as { __cf?: unknown }).__cf = { store, actions };
+(window as unknown as { __cf?: unknown }).__cf = { store, actions, extras };
 
 export interface UI {
   nav: (t: Tab, sub?: string) => void;
@@ -94,6 +102,9 @@ function Game() {
   const dots: Partial<Record<Tab, boolean>> = {
     goals: comReady > 0 || d.setsClaimable > 0 || daily.claimable,
     vault: Object.keys(s.items).some((k) => k.startsWith("g_")),
+    lab: s.x.chambers.some((c, i) => c && (extras.chamberState(s, i)?.ready ?? false)),
+    market: s.x.orders.some((o) => extras.candidates(s, o, 1).length > 0),
+    mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
   };
 
   const nav = (t: Tab, sb?: string) => {
@@ -114,6 +125,7 @@ function Game() {
       const now = Date.now();
       tickMine(store.save, now, false);
       kilnTick(now - last);
+      extrasTick(store.save, now - last);
       last = now;
       if (++n % 2 === 0 || drillActive(store.save, now)) store.emit(false);
       store.dirty = true;
@@ -142,7 +154,7 @@ function Game() {
 
   return (
     <UICtx.Provider value={ui}>
-      <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`}>
+      <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: lookColor(s, "accent") }} onPointerDown={() => s.settings.music && syncMusic()}>
         <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
         {store.readOnly && (
           <div className="banner sticky">
@@ -177,7 +189,9 @@ function Game() {
           {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
           {tab === "vault" && <Vault />}
           {tab === "gallery" && <Gallery />}
-          {tab === "market" && <Market />}
+          {tab === "market" && <Market key={sub ?? ""} initial={sub} />}
+          {tab === "lab" && <Lab key={sub ?? ""} initial={sub} />}
+          {tab === "museum" && <Museum />}
           {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
           {tab === "workshop" && <Workshop />}
           {tab === "profile" && <Profile />}
@@ -214,13 +228,14 @@ function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => vo
   const daily = dailyState(s);
   return (
     <header className="topbar">
-      <button className="brand" onClick={() => onNav("profile")} title="Your profile">
+      <button className="brand" onClick={() => onNav("profile")} title="Your profile" style={{ ["--frame" as string]: lookColor(s, "frame") }}>
         <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
         <div style={{ minWidth: 0 }}>
           <div className="brand-t">{s.name}</div>
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
+      <PetFloater />
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
         <button className="ts" title="Crystals collected" onClick={() => onNav("codex")}><i>Codex</i><b>{fmt(codexCount(s))}<small> / {fmt(CODEX_SIZE)}</small></b></button>

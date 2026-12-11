@@ -6,6 +6,7 @@ import { buyDrill, drillActive, openLayer, store, tapRock, useBoost, useGame } f
 import { rankOf } from "../game/defs";
 import { countdown, fmt, useNow } from "./common";
 import { sfx } from "./sfx";
+import { MineExtras } from "./MineExtras";
 
 interface Float {
   id: number;
@@ -33,6 +34,7 @@ export function Mine() {
           {od ? <span className="pill">⛽ Overdrive · {countdown((s.boosts.b_drill ?? 0) - now)}</span> : (s.items.b_drill ?? 0) > 0 && <button className="btn sm" onClick={() => useBoost("b_drill")}>Use Overdrive Oil ×{s.items.b_drill}</button>}
         </div>
       </div>
+      <MineExtras />
       <div className="mine-layout">
         <div>
           <RockFace layer={layer} />

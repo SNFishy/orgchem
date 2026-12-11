@@ -1,4 +1,4 @@
-// The Stats screen: everything the forge has recorded, in nine tabs.
+// The Stats screen: everything the forge has recorded, in thirteen tabs.
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -10,13 +10,16 @@ import {
 } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
+import { AdventureStats, LabStats, MuseumStats, MutationStats, SOURCE_NAMES, Timelapse, sourceOf } from "./StatsExtras";
+import { MutTag } from "./xcommon";
+import { MUTATIONS } from "../game/extras-data";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "log";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
 type Range = 7 | 30 | 90 | 0;
-const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted"];
-const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060"];
+const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated", "Kept as mutation"];
+const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
 const DAY = 86400_000;
 
 export function Stats() {
@@ -33,7 +36,9 @@ export function Stats() {
         <Seg value={tab} onChange={setTab} options={[
           { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
           { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
-          { id: "mining", label: "Mining" }, { id: "time", label: "Time" }, { id: "log", label: "Find log" },
+          { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
+          { id: "mutations", label: "Mutations" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Museum" }, { id: "adventures", label: "Adventures" },
+          { id: "log", label: "Find log" },
         ]} />
       </div>
       {tab === "overview" && <Overview />}
@@ -44,6 +49,10 @@ export function Stats() {
       {tab === "economy" && <Economy />}
       {tab === "mining" && <Mining />}
       {tab === "time" && <Time />}
+      {tab === "mutations" && <MutationStats />}
+      {tab === "lab" && <LabStats />}
+      {tab === "museum" && <MuseumStats />}
+      {tab === "adventures" && <AdventureStats />}
       {tab === "log" && <FindLog />}
     </div>
   );
@@ -157,6 +166,8 @@ function Overview() {
         <Stat label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
         <Stat label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
         <Stat label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
+        <Stat label="Mutations" value={`${Object.keys(s.x.mutFirst).length} / ${MUTATIONS.length}`} sub={`${fmt(Object.values(s.x.mut).reduce((a, b) => a + b, 0))} mutated crystals`} />
+        <Stat label="Museum" value={fmt(Object.keys(s.x.museum).length)} sub={`exhibits · ${fmt(s.x.donations)} donations`} />
       </div>
       <div className="grid2">
         <Card title="Codex growth" right={nextCodex ? <span className="small muted">Next: {fmt(nextCodex)}</span> : undefined}>
@@ -173,9 +184,10 @@ function Overview() {
           <StackBar parts={TIERS.map((t) => ({ label: t.name, value: d.tiers[t.id], color: t.color }))} />
         </Card>
         <Card title="What happened to each crystal">
-          <StackBar parts={OUTCOME.map((label, i) => ({ label, value: s.agg.outcome[i], color: OUTCOME_COLORS[i] }))} />
+          <StackBar parts={OUTCOME.map((label, i) => ({ label, value: s.agg.outcome[i] ?? 0, color: OUTCOME_COLORS[i] }))} />
         </Card>
       </div>
+      <Timelapse />
       {rarest && (
         <Card title="Rarest find in your recent log">
           <div className="row gap-l wrap" style={{ cursor: "pointer" }} onClick={() => ui.inspect(rarest[1], rarest[2])}>
@@ -657,7 +669,7 @@ function Time() {
 function FindLog() {
   const s = useGame();
   const ui = useUI();
-  const [only, setOnly] = useState<"all" | "new" | "variants" | "geodes">("all");
+  const [only, setOnly] = useState<"all" | "new" | "variants" | "mutated" | "other">("all");
   const [tier, setTier] = useState(-1);
   const [q, setQ] = useState("");
   const [limit, setLimit] = useState(200);
@@ -666,7 +678,8 @@ function FindLog() {
     return [...s.log].reverse().filter((f) => {
       if (only === "new" && f[6] !== 0) return false;
       if (only === "variants" && !f[2]) return false;
-      if (only === "geodes" && f[8] !== -1) return false;
+      if (only === "mutated" && !(f[9] != null && f[9] >= 0)) return false;
+      if (only === "other" && !(f[8] < 0)) return false;
       const c = crystal(f[1]);
       if (tier >= 0 && c.tier !== tier) return false;
       if (ql && !c.name.toLowerCase().includes(ql) && !c.no.toLowerCase().includes(ql)) return false;
@@ -675,10 +688,10 @@ function FindLog() {
   }, [s.log.length, store.rev, only, tier, q]);
   const rows = all.slice(0, limit);
   const exportLog = () => {
-    const out: unknown[][] = [["time", "no", "crystal", "rarity", "variant", "carats", "clarity", "source", "result"]];
+    const out: unknown[][] = [["time", "no", "crystal", "rarity", "variant", "mutation", "carats", "clarity", "source", "result"]];
     for (const f of [...s.log].reverse()) {
       const c = crystal(f[1]);
-      out.push([new Date(f[0]).toISOString(), c.no, c.name, TIERS[c.tier].name, VARIANTS[f[2]].name, (f[4] / 100).toFixed(2), f[3], f[8] === -1 ? "Geode" : `${HEATS[f[7]]?.name ?? ""} forge`, OUTCOME[f[6]]]);
+      out.push([new Date(f[0]).toISOString(), c.no, c.name, TIERS[c.tier].name, VARIANTS[f[2]].name, f[9] != null && f[9] >= 0 ? MUTATIONS[f[9]].name : "", (f[4] / 100).toFixed(2), f[3], sourceOf(f[8], HEATS[f[7]]?.name ?? ""), OUTCOME[f[6]]]);
     }
     download("crystal-forge-finds.csv", csv(out));
   };
@@ -690,15 +703,15 @@ function FindLog() {
       </div>
       <div className="row gap-s wrap" style={{ marginBottom: 12 }}>
         <input className="input" placeholder="Search name or CF number" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: "1 1 200px" }} />
-        <select className="input" value={tier} onChange={(e) => setTier(+e.target.value)} style={{ flex: "0 0 auto" }}>
+        <select className="input" value={tier} onChange={(e) => setTier(+e.target.value)} style={{ flex: "0 0 auto", width: "auto" }}>
           <option value={-1}>Any rarity</option>
           {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
-        <Seg value={only} onChange={setOnly} options={[{ id: "all", label: "All" }, { id: "new", label: "New" }, { id: "variants", label: "Variants" }, { id: "geodes", label: "Geodes" }]} />
+        <Seg value={only} onChange={setOnly} options={[{ id: "all", label: "All" }, { id: "new", label: "New" }, { id: "variants", label: "Variants" }, { id: "mutated", label: "Mutated" }, { id: "other", label: "Not forged" }]} />
       </div>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>When</th><th>Crystal</th><th>Rarity</th><th>Variant</th><th className="r">Size</th><th className="r">Clarity</th><th>Source</th><th>Result</th></tr></thead>
+          <thead><tr><th>When</th><th>Crystal</th><th>Rarity</th><th>Variant</th><th>Mutation</th><th className="r">Size</th><th className="r">Clarity</th><th>Source</th><th>Result</th></tr></thead>
           <tbody>
             {rows.map((f, i) => {
               const c = crystal(f[1]);
@@ -708,9 +721,10 @@ function FindLog() {
                   <td><span className="row gap-s"><i className="swatch" style={{ background: c.tint.hex, width: 9, height: 9 }} />{c.name}</span></td>
                   <td><TierBadge tier={c.tier} /></td>
                   <td>{f[2] ? <VariantTag v={f[2]} /> : <span className="faint">—</span>}</td>
+                  <td>{f[9] != null && f[9] >= 0 ? <MutTag mut={f[9]} /> : <span className="faint">—</span>}</td>
                   <td className="r">{carats(f[4])}</td>
                   <td className="r">{f[3]}</td>
-                  <td className="muted">{f[8] === -1 ? "Geode" : HEATS[f[7]]?.name ?? "—"}</td>
+                  <td className="muted">{SOURCE_NAMES[f[8]] ?? HEATS[f[7]]?.name ?? "—"}</td>
                   <td className={f[6] === 0 ? "" : "muted"}>{OUTCOME[f[6]]}</td>
                 </tr>
               );

@@ -6,6 +6,7 @@ import { Gallery3D, type GallerySlot } from "../three/Gallery3D";
 import { pickQuality } from "../three/specimen";
 import { Modal, Seg, Thumb, TierBadge, VariantTag, fmt } from "./common";
 import { fmtK } from "../game/defs";
+import { lookColor } from "../game/extras";
 
 const HALL_COLORS = ["#a99bff", "#6fd3c8", "#ffc451", "#ff8aa8", "#7cc6ff", "#b8e07a", "#ff9a5a", "#e8e8f0"];
 const HALL_NAMES = ["Amethyst Hall", "Aquamarine Hall", "Citrine Hall", "Rose Hall", "Sapphire Hall", "Peridot Hall", "Sunstone Hall", "Diamond Hall"];
@@ -51,6 +52,7 @@ export function Gallery() {
           quality={pickQuality(s.settings.quality)}
           focus={sel}
           hallColor={HALL_COLORS[hall]}
+          pedColor={lookColor(s, "pedestal")}
           onPick={(i) => setSel(i === sel ? null : i)}
           onHover={(i, x, y) => setHover(i === null ? null : { i, x, y })}
         />
