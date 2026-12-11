@@ -1,5 +1,6 @@
 // The Museum: an Index of every hall and mineral, and a Hall Map of each family's floor.
 // Mastery climbs from Bronze to Prismatic in ten tiers, purely from what you've found.
+import { PageHead } from "./PageHead";
 import { useMemo, useRef, useState } from "react";
 import { CODEX_SIZE, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, crystal, crystalId } from "../gen/catalog";
 import { WINGS } from "../game/extras-data";
@@ -26,13 +27,9 @@ export function Museum({ initial }: { initial?: string }) {
   const [help, setHelp] = useState(false);
   return (
     <div className="page museum">
-      <div className="page-head">
-        <div>
-          <h1>Collection</h1>
-          <p>Everything you've found, in one place. Halls, minerals and shapes climb ten tiers from Bronze to Prismatic just by finding more.</p>
-        </div>
+      <PageHead icon="museum" color="#c9a8ff" title="Collection" sub={<>Everything you've found, in one place. Halls, minerals and shapes climb ten tiers from Bronze to Prismatic just by finding more.</>}>
         <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> What do the words mean?</button>
-      </div>
+      </PageHead>
       <div className="tabs-scroll" style={{ marginBottom: 12 }}>
         <Seg value={view} onChange={setView} options={[{ id: "journal", label: "Journal" }, { id: "index", label: "Index" }, { id: "map", label: "Hall map" }, { id: "totals", label: "Totals" }]} />
       </div>

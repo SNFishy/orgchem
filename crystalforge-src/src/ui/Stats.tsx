@@ -1,4 +1,5 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
+import { PageHead } from "./PageHead";
 import { PotionStats } from "./Potions";
 import { EverythingStats, PersonalBests, PossibleStats } from "./StatsAll";
 import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
@@ -34,12 +35,7 @@ export function Stats() {
   const [tab, setTab] = useHist<Tab>("stats.tab", "everything");
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Stats</h1>
-          <p>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</p>
-        </div>
-      </div>
+      <PageHead icon="chart" color="#8fb8ff" title="Stats" sub={<>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</>} />
       <GoCtx.Provider value={setTab}>
       <div className="stats-shell">
         <nav className="stats-nav" aria-label="Stats sections">

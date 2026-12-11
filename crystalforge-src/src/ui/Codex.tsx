@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PageHead } from "./PageHead";
 import {
   BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
@@ -27,13 +28,9 @@ export function Codex({ initial }: { initial?: string }) {
   const setMineral = (m: number | null) => (m === null ? ui.back() : ui.nav("codex", `m:${m}`));
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Codex</h1>
-          <p>Every crystal {WORLD_META.name} can grow: {fmt(CODEX_SIZE)} of them.</p>
-        </div>
+      <PageHead icon="codex" color="#8fb8ff" title="Codex" sub={<>Every crystal {WORLD_META.name} can grow: {fmt(CODEX_SIZE)} of them.</>}>
         <button className="btn sm" onClick={() => setHelp(true)}><Icon name="info" size={13} /> Glossary</button>
-      </div>
+      </PageHead>
       {mineral === null && <CodexHero />}
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[

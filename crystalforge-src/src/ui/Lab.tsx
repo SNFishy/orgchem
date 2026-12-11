@@ -1,4 +1,5 @@
 // The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
+import { PageHead } from "./PageHead";
 import { useMemo, useState } from "react";
 import { LAYERS, TIERS, TRACES, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
@@ -24,12 +25,7 @@ export function Lab({ initial }: { initial?: string }) {
   const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Lab</h1>
-          <p>Grow crystals from seeds, brew potions, cut gems, and dissolve spares into rare essences.</p>
-        </div>
-      </div>
+      <PageHead icon="alchemy" color="#6fe0c8" title="Lab" sub={<>Grow crystals from seeds, brew potions, cut gems, and dissolve spares into rare essences.</>} />
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[
           { id: "chamber", label: "Growth chamber" }, { id: "seeds", label: `Seeds${seedN ? ` (${seedN})` : ""}` },
