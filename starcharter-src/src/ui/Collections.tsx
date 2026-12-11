@@ -45,7 +45,7 @@ function FoundToggle({ only, set, n, total }: { only: boolean; set: (b: boolean)
 type Sec = "home" | "types" | "mutations" | "moons" | "creatures" | "minerals" | "rings" | "constellations" | "myths" | "seasonal" | "fusion" | "lore" | "passport" | "badges" | "binder" | "system";
 
 export function SimpleCat({ kind, items, have, unit }: { kind: string; items: SimpleItem[]; have: Record<number, number>; unit: string }) {
-  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0, blurb: it.blurb, color: it.color, group: it.where ? `${it.where[0].toUpperCase()}${it.where.slice(1)} worlds` : `${items[it.base]?.name ?? 'Other'} family` })), [items, have, kind]);
+  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, base: it.baseName, form: it.formWord, rarity: it.rarity, have: have[it.id] ?? 0, blurb: it.blurb, color: it.color, group: it.where ? `${it.where[0].toUpperCase()}${it.where.slice(1)} worlds` : `${items[it.base]?.name ?? 'Other'} family` })), [items, have, kind]);
   return <CatalogGrid items={list} unit={unit} />;
 }
 

@@ -1,4 +1,5 @@
 // The multiverse: moving between universes, what each one holds, and what you earn across all four.
+import { techCool } from "./tech";
 // Each universe has its own map, Codex, museum, garden, mutations, seeds and minis. Stardust, rank,
 // the Bag, potions, ingredients, companions and settings are shared.
 import { REALMS, REALM, REALM_COUNT } from "../gen/realms";
@@ -114,7 +115,7 @@ export function addHeat(s: SaveData, systems: number) {
 /** Heat bleeds away at 1 point every 2 seconds of play. */
 export function coolHeat(s: SaveData, dt: number) {
   if (REALM !== 2 || !s.heat) return;
-  s.heat = Math.max(0, s.heat - dt / 2000);
+  s.heat = Math.max(0, s.heat - (dt / 2000) * techCool(s));
 }
 export function vent(): string | null {
   if (!guard()) return "Read-only";

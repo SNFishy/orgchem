@@ -1,4 +1,5 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
+import { techDust, techMultiScan, techXp } from "./tech";
 // when `store.rev` changes (see useGame).
 import { crewBonus, opsHooks } from "./opscore";
 import { addHeat, coolHeat, overheated } from "./multiverse";
@@ -280,6 +281,9 @@ export function runScan(inp: ScanInput): PendingScan | null {
   addHeat(s, 1 + (inp.probes?.length ?? 0));
   const gear = gearOf(s);
   const systems = [inp.target, ...(inp.probes ?? [])];
+  // Twin-beam scanner: manual scans chart the nearest uncharted systems too
+  if ((inp.mode === 0 || inp.mode === 1) && techMultiScan(s) > 0)
+    for (const x of nearestUnscanned(s, inp.target, techMultiScan(s) + systems.length)) if (systems.length < 1 + (inp.probes?.length ?? 0) + techMultiScan(s) && !systems.some((y) => y.g === x.g && y.s === x.s)) systems.push(x);
   const finds: PendingFind[] = [];
   for (const sys of systems) {
     const rec = s.scanned[sysKey(sys.g, sys.s)];
@@ -368,7 +372,7 @@ export function setDecision(idx: number, keep: boolean) {
 export function addXp(s: SaveData, n: number, mult = 1) {
   if (n <= 0) return;
   const before = rankOf(s.xp).rank;
-  s.xp += Math.round(n * mult);
+  s.xp += Math.round(n * mult * techXp(s));
   const after = rankOf(s.xp).rank;
   if (after > before) payRanks(s);
 }
@@ -418,7 +422,7 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
   let xp = 0;
   const dust = (n: number, src: string) => {
     if (!n) return;
-    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust * (1 + qm) : 1));
+    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust * (1 + qm) * techDust(s) : 1));
     addDust(s, amt, src);
     dustTotal += amt;
   };

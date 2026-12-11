@@ -168,7 +168,7 @@ function computeStats(s: SaveData) {
       bySource.set(d[2], (bySource.get(d[2]) ?? 0) + d[1]);
       biggest = Math.max(biggest, d[1]);
     } else if (d[1] < 0) {
-      const key = d[2].startsWith("up:") ? UP_BY_ID[d[2].slice(3) as keyof typeof UP_BY_ID]?.name ?? d[2] : d[2].startsWith("hunt:") ? "Codex hunts" : d[2];
+      const key = d[2].startsWith("up:") ? UP_BY_ID[d[2].slice(3) as keyof typeof UP_BY_ID]?.name ?? d[2] : d[2].startsWith("tech:") ? "Tech tree" : d[2].startsWith("hunt:") ? "Codex hunts" : d[2];
       bySpend.set(key, (bySpend.get(key) ?? 0) - d[1]);
     }
   }

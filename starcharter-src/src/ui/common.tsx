@@ -1,4 +1,4 @@
-import { mutationOf } from "../gen/collect";
+import { mutationOf, rarityColor, rarityName } from "../gen/collect";
 import { Ico, Glyph } from "./icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TIERS, TRAIT_BY_ID, VARIANTS, type TraitId } from "../gen/catalog";
@@ -199,6 +199,109 @@ export function RankRing({ rank, frac, size = 40 }: { rank: number; frac: number
         <circle cx={size / 2} cy={size / 2} r={r} className="rr-fg" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} />
       </svg>
       <b>{rank}</b>
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------- game-style paging
+/**
+ * A grid that fits its box and pages instead of scrolling: it measures the space it has,
+ * shows as many cells as fit, and flips pages with arrows, the mouse wheel, arrow keys or a swipe.
+ */
+export function PagedGrid<T>({ items, render, min = 150, rowH = 210, gap = 12, className = "", resetKey, empty }: {
+  items: T[]; render: (x: T, i: number) => ReactNode; min?: number; rowH?: number; gap?: number; className?: string; resetKey?: string | number; empty?: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [dim, setDim] = useState({ w: 0, h: 0 });
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setDim({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => setPage(0), [resetKey, items.length]);
+  const cols = Math.max(1, Math.floor((dim.w + gap) / (min + gap)));
+  const rows = Math.max(1, Math.floor((dim.h + gap) / (rowH + gap)));
+  const per = cols * rows;
+  const pages = Math.max(1, Math.ceil(items.length / per));
+  const pg = Math.min(page, pages - 1);
+  const go = (d: number) => setPage((p) => Math.max(0, Math.min(pages - 1, Math.min(p, pages - 1) + d)));
+  const last = useRef(0);
+  const touch = useRef<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      if (pages <= 1) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - last.current < 280 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8) return;
+      last.current = now;
+      go((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || document.querySelector(".modal-back")) return;
+      if (!box.current?.offsetParent) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") { go(1); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { go(-1); e.preventDefault(); }
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  });
+  const slice = dim.w ? items.slice(pg * per, pg * per + per) : [];
+  return (
+    <div className={`pgrid ${className}`}>
+      <div className="pgrid-box" ref={box}
+        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
+        {!items.length && empty}
+        <div key={pg} className="pgrid-cells" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${rowH}px`, gap }}>
+          {slice.map((x, i) => render(x, pg * per + i))}
+        </div>
+      </div>
+      {pages > 1 && (
+        <div className="pgrid-nav">
+          <button className="pg-arrow" onClick={() => go(-1)} disabled={pg === 0} aria-label="Previous page">‹</button>
+          <div className="pg-dots">
+            {pages <= 14
+              ? Array.from({ length: pages }, (_, i) => <button key={i} className={i === pg ? "on" : ""} onClick={() => setPage(i)} aria-label={`Page ${i + 1}`} />)
+              : <span className="pg-n">Page <b>{pg + 1}</b> of {pages}</span>}
+          </div>
+          <button className="pg-arrow" onClick={() => go(1)} disabled={pg >= pages - 1} aria-label="Next page">›</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- tags
+/** A small coloured chip: rarity, form, colour, variant, mutation, size. */
+export function Chip({ c, children, kind = "", title }: { c?: string; children: ReactNode; kind?: string; title?: string }) {
+  return <span className={`chip ${kind}`} style={c ? { ["--c" as string]: c } : undefined} title={title}>{children}</span>;
+}
+/** The tags for anything collectable, shown beside its plain name instead of folded into it. */
+export function Tags({ rarity, tier, form, colour, colourC, variant, mut, size, isVoid, extra, className = "" }: {
+  rarity?: number; tier?: number; form?: string; colour?: string; colourC?: string; variant?: number; mut?: number; size?: string; isVoid?: boolean; extra?: ReactNode; className?: string;
+}) {
+  const m = mutationOf(mut);
+  return (
+    <span className={`tags ${className}`}>
+      {tier !== undefined && <Chip kind="rar" c={TIERS[tier].color}>{TIERS[tier].name}</Chip>}
+      {rarity !== undefined && <Chip kind="rar" c={rarityColor(rarity)}>{rarityName(rarity)}</Chip>}
+      {variant ? <Chip kind={`var vm${variant & 3} ${variant >= 4 ? "shiny" : ""}`}>{variant >= 4 ? "✦ " : ""}{VARIANTS[variant].name}</Chip> : null}
+      {m && <Chip kind="mut" c={m.color}><Ico i={`mut:${m.id}`} size={12} /> {m.name}</Chip>}
+      {form && <Chip kind="form">{form}</Chip>}
+      {colour && <Chip kind="colour" c={colourC}>{colourC && <i className="chip-dot" />}{colour}</Chip>}
+      {size && <Chip kind="size">{size}</Chip>}
+      {isVoid && <Chip kind="void" c="#8a5aff">Void</Chip>}
+      {extra}
     </span>
   );
 }

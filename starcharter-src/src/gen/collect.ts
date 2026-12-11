@@ -37,17 +37,17 @@ const MOD_COLOR: ColorFn[] = [
 ];
 /** rarity added by each form */
 const MOD_BUMP = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4];
-export interface Formed { id: number; base: number; mod: number; name: string; rarity: number; color: string; blurb: string }
+export interface Formed { id: number; base: number; mod: number; name: string; rarity: number; color: string; blurb: string; baseName: string; formWord?: string }
 function expand<T extends { name: string; rarity: number; color: string; blurb: string }>(
   base: T[], mods: string[], name: (word: string, b: T) => string = (w, b) => `${w} ${b.name}`, maxR = 5,
 ): (T & Formed)[] {
   const out: (T & Formed)[] = [];
   for (let k = 0; k < FORMS; k++)
     base.forEach((b, i) => {
-      if (k === 0) { out.push({ ...b, id: i, base: i, mod: 0 }); return; }
+      if (k === 0) { out.push({ ...b, id: i, base: i, mod: 0, baseName: b.name }); return; }
       const [word, line] = mods[k - 1].split("|");
       const rarity = b.rarity >= 6 ? 6 : Math.min(maxR, b.rarity + MOD_BUMP[k]);
-      out.push({ ...b, id: k * base.length + i, base: i, mod: k, name: name(word, b), rarity, color: MOD_COLOR[k](b.color), blurb: `${b.blurb} ${line ?? ""}`.trim() });
+      out.push({ ...b, id: k * base.length + i, base: i, mod: k, name: name(word, b), baseName: b.name, formWord: word, rarity, color: MOD_COLOR[k](b.color), blurb: `${b.blurb} ${line ?? ""}`.trim() });
     });
   return out;
 }
@@ -64,7 +64,7 @@ const RW = [10, 5, 2, 0.7, 0.2, 0.05, 0.01];
 
 // ---------------------------------------------------------------- mutations
 /** pattern: how the texture is changed. 0 veins, 1 spots, 2 frost, 3 bands, 4 aura, 5 facets, 6 swirl, 7 speckle, 8 invert, 9 hue */
-export interface Mutation { id: number; key: string; name: string; rarity: number; color: string; pattern: number; blurb: string; mult: number; base: number; mod: number }
+export interface Mutation { id: number; key: string; name: string; rarity: number; color: string; pattern: number; blurb: string; mult: number; base: number; mod: number; baseName: string; formWord?: string }
 const MUT_RAW: [string, number, string, number, string][] = [
   // name, rarity, color, pattern, blurb
   ["Molten", 0, "#ff7a2f", 0, "Rivers of magma glow through cracks in the crust."],
@@ -153,7 +153,7 @@ export const VOID_ODDS = 20000;
 export const MINT_GRADE = 95;
 
 // ---------------------------------------------------------------- seeds & mini planets
-export interface Seed { id: number; name: string; rarity: number; color: string; arch: ArchetypeId[]; grow: number; blurb: string; base: number; mod: number }
+export interface Seed { id: number; name: string; rarity: number; color: string; arch: ArchetypeId[]; grow: number; blurb: string; base: number; mod: number; baseName: string; formWord?: string }
 const SEED_RAW: [string, number, string, ArchetypeId[], string][] = [
   ["Pebble Seed", 0, "#9a979e", ["barren", "desert"], "Grows little grey rocks. Everyone starts here."],
   ["Dune Seed", 0, "#e8c88a", ["desert"], "A dry husk that sprouts sandy worlds."],
@@ -297,7 +297,7 @@ export function miniPlanet(seedId: number, idx: number): PlanetDef {
 }
 
 // ---------------------------------------------------------------- moons, creatures, minerals, rings
-export interface SimpleItem { id: number; name: string; rarity: number; color: string; blurb: string; where?: string; base: number; mod: number }
+export interface SimpleItem { id: number; name: string; rarity: number; color: string; blurb: string; where?: string; base: number; mod: number; baseName: string; formWord?: string }
 const mkBase = (rows: [string, number, string, string, string?][]) => rows.map(([name, rarity, color, blurb, where]) => ({ name, rarity, color, blurb, where }));
 const mk = (rows: [string, number, string, string, string?][], mods: string[], nm?: (w: string, b: { name: string }) => string): SimpleItem[] => expand(mkBase(rows), mods, nm);
 const MOON_MODS = ["Pale|Bleached by starlight.", "Dark|Almost black.", "Old|Worn smooth by time.", "Young|Its craters are still sharp.", "Bright|It outshines its planet at night.", "Lobed|Shaped like a peanut.",

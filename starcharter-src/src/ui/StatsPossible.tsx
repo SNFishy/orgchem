@@ -148,14 +148,14 @@ export function Possible({ s }: { s: SaveData }) {
     {
       key: "muts", name: "Mutations", icon: "g:dna", group: "Forms", color: "#ffb05e", total: MUTATIONS.length, found: Object.keys(c.mutsSeen).length,
       how: `${MUTATIONS.length} strange forms, from common Molten to mythic ones.`, odds: [`1 in ${MUTATION_ODDS}`, "planets you catalogue, before luck"],
-      detail: () => <><Card title="Found by rarity"><HBars max={1} rows={rarityBars(MUTATIONS, (id) => !!c.mutsSeen[id]).map((r, i) => ({ ...r, onClick: () => openRef(`mutrar:${i}`) }))} /></Card><div className="card"><h3>Every mutation</h3><CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: c.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color }))} /></div></>,
+      detail: () => <><Card title="Found by rarity"><HBars max={1} rows={rarityBars(MUTATIONS, (id) => !!c.mutsSeen[id]).map((r, i) => ({ ...r, onClick: () => openRef(`mutrar:${i}`) }))} /></Card><div className="card"><h3>Every mutation</h3><CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: c.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color }))} /></div></>,
     },
     {
       key: "combos", name: "Planet combos", icon: "g:infinity", group: "Forms", color: "#ff7ae0", total: CODEX.length * PLANET_COMBOS_PER, found: ct.planets,
       how: `${fmt(CODEX.length)} entries × ${STRAINS.length} colours × 8 variants × ${fmt(MUTATIONS.length + 1)} mutation options (including none). Practically endless.`,
     },
     { key: "seeds", name: "Seeds", icon: "g:seed", group: "Garden", color: "#7dffb5", total: SEEDS.length, found: seedsFound, how: "Every seed you can plant in the Garden.",
-      detail: () => <><Card title="Found by rarity"><HBars max={1} rows={rarityBars(SEEDS, (id) => !!c.combos[`s:${id}`])} /></Card><div className="card"><h3>Every seed</h3><CatalogGrid unit="seeds" items={SEEDS.map((x) => ({ ref: `seed:${x.id}`, name: x.name, rarity: x.rarity, have: c.combos[`s:${x.id}`]?.length ?? 0, blurb: x.blurb, color: x.color }))} /></div></> },
+      detail: () => <><Card title="Found by rarity"><HBars max={1} rows={rarityBars(SEEDS, (id) => !!c.combos[`s:${id}`])} /></Card><div className="card"><h3>Every seed</h3><CatalogGrid unit="seeds" items={SEEDS.map((x) => ({ ref: `seed:${x.id}`, name: x.name, base: x.baseName, form: x.formWord, rarity: x.rarity, have: c.combos[`s:${x.id}`]?.length ?? 0, blurb: x.blurb, color: x.color }))} /></div></> },
     { key: "seedforms", name: "Seed forms", icon: "g:sprout", group: "Garden", color: "#7dffb5", total: SEEDS.length * VM_PER, found: ct.seeds, how: `${fmt(SEEDS.length)} seeds × 8 variants × ${fmt(MUTATIONS.length + 1)} mutation options.` },
     { key: "minis", name: "Mini planets", icon: "g:orb", group: "Garden", color: "#9fffcf", total: MINI_TOTAL, found: cs.minis, how: `${fmt(SEEDS.length)} seeds × ${fmt(MINIS_PER_SEED)} different minis each.` },
     { key: "miniforms", name: "Mini forms", icon: "g:flower", group: "Garden", color: "#9fffcf", total: MINI_TOTAL * VM_PER, found: ct.minis, how: `${fmt(MINI_TOTAL)} minis × 8 variants × ${fmt(MUTATIONS.length + 1)} mutation options.` },

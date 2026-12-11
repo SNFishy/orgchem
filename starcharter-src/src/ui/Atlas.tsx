@@ -14,7 +14,8 @@ import { hash32 } from "../gen/rng";
 import { getGalaxies, getPlanet, SHAPE_NAMES, type PlanetDef } from "../gen/universe";
 import { MASTERY, masteryLevel } from "../game/economy";
 import { galaxyScanned, codexCount, useGame, worldName } from "../game/store";
-import { Empty, GradeMeter, Modal, Portrait, Progress, Seg, TierBadge, VariantPips, VariantTag, dateStr, fmt, pct } from "./common";
+import { Empty, GradeMeter, Modal, PagedGrid, Portrait, Progress, Seg, Tags, TierBadge, VariantPips, VariantTag, dateStr, fmt, pct } from "./common";
+import { HALL_TIERS } from "../game/museum";
 import { toggleWish, universeCensus, type Census } from "../game/features";
 import { luckOf, variantChances } from "../game/defs";
 
@@ -61,7 +62,7 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
   const T = COLLECTION_TOTALS;
   const n = (a: number, b: number) => <small className="muted"> {fmt(a)}/{fmt(b)}</small>;
   return (
-    <div className="page">
+    <div className={`page ${tab === "planets" || tab === "mutations" || (tab === "life" && life !== "constellations") || (tab === "seeds" && seeds === "seeds") ? "fit" : ""}`}>
       <div className="page-head">
         <div>
           <div className="eyebrow">Everything there is to collect, each in one place</div>
@@ -92,7 +93,7 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
           {form === "forms" ? <PlanetForms /> : <VariantIndex />}
         </>
       )}
-      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />}
+      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />}
       {tab === "life" && (
         <>
           <div className="sub-seg"><Seg value={life} onChange={setLife} options={[
@@ -145,7 +146,6 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
   const [q, setQ] = useState("");
   const [wishOnly, setWishOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const total = CODEX.length;
   const have = codexCount(s);
   const list = useMemo(() => {
@@ -173,9 +173,15 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
     if (sort === "recent") l = [...l].sort((a, b) => (sp(b)?.at ?? 0) - (sp(a)?.at ?? 0));
     return l;
   }, [chapter, own, tierF, sort, q, vf, wishOnly, s.found, s.specimens, s.vars, s.wish]);
-  const filtered = own !== "all" || tierF !== null || vf !== "any" || q.trim().length >= 2 || wishOnly;
   const groups = sort === "codex" ? Array.from(new Set(list.map((e) => e.group))) : ["All"];
-  const isOpen = (g: string) => expanded[g] ?? (filtered || groups.length <= 2 || g === groups[0]);
+  const [group, setGroup] = useState<string | null>(null);
+  const [subK, setSubK] = useState<string | null>(null);
+  const [flipAll, setFlipAll] = useState(false);
+  const curGroup = groups.includes(group ?? "") ? group! : groups[0];
+  const inGroup = sort === "codex" ? list.filter((e) => e.group === curGroup) : list;
+  const subs = sort === "codex" && inGroup[0]?.chapter === "planets" ? Array.from(new Set(inGroup.map((e) => e.subtype!))) : null;
+  const curSub = subs && subK && subs.includes(subK) ? subK : null;
+  const shown = curSub ? inGroup.filter((e) => e.subtype === curSub) : inGroup;
   const vcount = (mat: number) => VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & ((1 << mat) | (1 << (mat + 4)))).length;
   return (
     <>
@@ -222,41 +228,40 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
           <option value="recent">Recently updated</option>
         </select>
         <button className={`btn sm ${wishOnly ? "fav" : ""}`} onClick={() => setWishOnly((x) => !x)}>★ Wishlist {s.wish.length}/6</button>
+        <button className={`btn sm flip-btn ${flipAll ? "on" : ""}`} onClick={() => setFlipAll((x) => !x)} title="Flip every card to show its progress to each tier"><Glyph name="layers" size={13} /> {flipAll ? "Show planets" : "Tier progress"}</button>
         <span className="muted small">{list.length} shown</span>
       </div>
-      {list.length === 0 && <Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
-      {groups.map((grp) => {
-        const inGrp = list.filter((e) => sort !== "codex" || e.group === grp);
-        const got = inGrp.filter((e) => s.found[e.id]).length;
-        const op = isOpen(grp);
-        const bySub = sort === "codex" && inGrp[0]?.chapter === "planets" ? Array.from(new Set(inGrp.map((e) => e.subtype!))) : null;
-        return (
-          <section key={grp} className={`codex-group ${op ? "open" : ""}`}>
-            {sort === "codex" && (
-              <button className="group-h" onClick={() => setExpanded((x) => ({ ...x, [grp]: !op }))}>
-                <span className="gh-arrow">{op ? "▾" : "▸"}</span>
-                <span className="gh-name">{grp}</span>
-                <span className="gh-prog"><Progress value={got} max={inGrp.length} /></span>
-                <span className="muted small">{got}/{inGrp.length}</span>
-              </button>
-            )}
-            {op && (bySub ? (
-              bySub.map((sk) => {
-                const row = inGrp.filter((e) => e.subtype === sk);
+      <div className="codex-play">
+        {groups.length > 1 && (
+          <div className="cp-groups">
+            {groups.map((grp) => {
+              const inGrp = list.filter((e) => e.group === grp);
+              const got = inGrp.filter((e) => s.found[e.id]).length;
+              return (
+                <button key={grp} className={`cp-g ${curGroup === grp ? "on" : ""}`} onClick={() => { setGroup(grp); setSubK(null); }}>
+                  <span className="row between"><b className="ellipsis">{grp}</b><small className="muted">{got}/{inGrp.length}</small></span>
+                  <Progress value={got} max={inGrp.length} />
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <div className="cp-main">
+          {subs && subs.length > 1 && (
+            <div className="cp-subs chips-scroll">
+              <button className={`fchip ${curSub === null ? "on" : ""}`} onClick={() => setSubK(null)}>All {shown.length}</button>
+              {subs.map((sk) => {
+                const row = inGroup.filter((e) => e.subtype === sk);
                 const rg = row.filter((e) => s.found[e.id]).length;
-                return (
-                  <div key={sk} className="sub-row">
-                    <div className="sub-h"><b>{row[0].subName}</b><span className="muted small">{rg}/{row.length} forms{rg === 13 ? " · complete ✓" : ""}</span></div>
-                    <div className="codex-grid">{row.map((e) => <CodexCard key={e.id} e={e} onClick={() => setOpen(e.id)} />)}</div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="codex-grid">{inGrp.map((e) => <CodexCard key={e.id} e={e} onClick={() => setOpen(e.id)} />)}</div>
-            ))}
-          </section>
-        );
-      })}
+                return <button key={sk} className={`fchip ${curSub === sk ? "on" : ""} ${rg === row.length ? "done" : ""}`} onClick={() => setSubK(sk)}>{row[0].subName} <small>{rg}/{row.length}</small></button>;
+              })}
+            </div>
+          )}
+          <PagedGrid items={shown} min={148} rowH={214} resetKey={`${curGroup}|${curSub}|${chapter}|${sort}`}
+            empty={<Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
+            render={(e) => <CodexCard key={e.id} e={e} flipped={flipAll} onClick={() => setOpen(e.id)} />} />
+        </div>
+      </div>
       {open && <EntryModal id={open} onClose={() => setOpen(null)} onInspect={onInspect} onHunt={onHunt} />}
     </>
   );
@@ -289,7 +294,10 @@ function EntryArt({ e, size, n, v = 0 }: { e: CodexEntry; size: number; n: numbe
   return <Portrait planet={planet} size={size} silhouette={!n} variant={v} />;
 }
 
-function CodexCard({ e, onClick }: { e: CodexEntry; onClick: () => void }) {
+/** Tiers each codex entry climbs by how many you've found, Bronze to Prismatic. */
+export const ENTRY_STEPS = [1, 2, 3, 5, 8, 12, 15, 25, 40, 60];
+
+function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void; flipped?: boolean }) {
   const s = useGame();
   const n = s.found[e.id] ?? 0;
   const spec = s.specimens[e.id];
@@ -299,22 +307,47 @@ function CodexCard({ e, onClick }: { e: CodexEntry; onClick: () => void }) {
   const bv = bestVariant(mask);
   const fresh = spec && Date.now() - spec.at < 1000 * 60 * 10;
   const wished = s.wish.includes(e.id);
+  const [own, setOwn] = useState(false);
+  const flip = own !== !!flipped;
+  const reached = ENTRY_STEPS.filter((x) => n >= x).length;
+  const known = n || e.chapter === "planets" || e.chapter === "colossal";
   return (
-    <button className={`codex-card ${n ? "owned" : "missing"} m${ml} ${bv ? `var vm${bv & 3}` : ""} ${bv >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: TIERS[tier].color }} onClick={onClick}>
-      {fresh && <span className="new-dot" />}
-      {wished && <span className="wish-star" title="On your wishlist">★</span>}
-      <div className="cc-art">
-        <EntryArt e={e} size={84} n={n} v={bv} />
-        {e.chapter === "anomalies" && !n && <span className="cc-q">?</span>}
+    <div className={`codex-card flipper ${flip ? "flipped" : ""} ${n ? "owned" : "missing"} m${ml} ${bv ? `var vm${bv & 3}` : ""} ${bv >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: TIERS[tier].color }}>
+      <div className="flip-in">
+        <button className="cc-face front" onClick={onClick}>
+          {fresh && <span className="new-dot" />}
+          {wished && <span className="wish-star" title="On your wishlist">★</span>}
+          <div className="cc-art">
+            <EntryArt e={e} size={84} n={n} v={bv} />
+            {e.chapter === "anomalies" && !n && <span className="cc-q">?</span>}
+          </div>
+          <div className="cc-name">{known ? e.baseName ?? e.name : "???"}</div>
+          <Tags tier={tier} colour={known ? e.morphName : undefined} variant={bv || undefined} />
+          <div className="cc-foot">
+            {n > 0 ? <span className="cc-count">×{n}</span> : <span className="cc-count">not found</span>}
+            {reached > 0 && <span className="cc-tierword" style={{ color: HALL_TIERS[reached - 1].color }}>{HALL_TIERS[reached - 1].name}</span>}
+          </div>
+          {e.variants && n > 0 && <VariantPips mask={mask} size={6} />}
+        </button>
+        <button className="cc-face back" onClick={onClick}>
+          <div className="ccb-h"><b>{known ? e.baseName ?? e.name : "???"}</b><small>{n} found</small></div>
+          <div className="ccb-ladder">
+            {HALL_TIERS.map((t, i) => {
+              const from = i ? ENTRY_STEPS[i - 1] : 0, to = ENTRY_STEPS[i];
+              const f = n >= to ? 1 : n <= from ? 0 : (n - from) / (to - from);
+              return (
+                <div key={t.name} className={`ccb-row ${n >= to ? "done" : ""}`} style={{ ["--c" as string]: t.color }}>
+                  <span className="ccb-n">{t.name}</span>
+                  <span className="ccb-bar"><i style={{ width: `${f * 100}%` }} /></span>
+                  <span className="ccb-to">{to}</span>
+                </div>
+              );
+            })}
+          </div>
+        </button>
       </div>
-      <div className="cc-name">{n || e.chapter === "planets" || e.chapter === "colossal" ? e.name : "???"}</div>
-      <div className="cc-foot">
-        <span className={`cc-tier t${tier}`}>{TIERS[tier].name}</span>
-        {n > 0 && <span className="cc-count">×{n}</span>}
-      </div>
-      {e.variants && n > 0 && <VariantPips mask={mask} size={6} />}
-      {n > 0 && ml < 3 && <div className="cc-mastery"><span style={{ width: `${(n / MASTERY[ml]) * 100}%` }} /></div>}
-    </button>
+      <span role="button" tabIndex={0} className="cc-flip" title="Flip: tier progress" onClick={(ev) => { ev.stopPropagation(); setOwn((x) => !x); }}>⟲</span>
+    </div>
   );
 }
 

@@ -1,4 +1,5 @@
 // The collection layer: specials (mutations, sizes, Void, first editions, mint), seeds and the
+import { techGrow, techMut } from "./tech";
 // garden, moons, creatures, minerals, rings, constellations, myths, seasonal worlds, fusion,
 // lore, card frames, the museum, collectors and auctions.
 import { crewBonus } from "./opscore";
@@ -181,7 +182,7 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
     if (!p) continue;
     const r = new Rng(hash32(f.pid, "collect", pend.id));
     // specials
-    const mut = rollMutation(r, L * pot(s, "mutation"), false, L * pot(s, "mutation") * pot(s, "raremut"));
+    const mut = rollMutation(r, L * pot(s, "mutation") * techMut(s), false, L * pot(s, "mutation") * techMut(s) * pot(s, "raremut"));
     let size = 0;
     const LS = L * pot(s, "size");
     const sz = r.next();
@@ -373,7 +374,7 @@ export function plant(plot: number, key: string): string | null {
   c.sbag[key]--;
   if (!c.sbag[key]) delete c.sbag[key];
   const now = Date.now();
-  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / (pot(s, "growth") * (1 + crewBonus(s, "botanist")))), watered: false };
+  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / (pot(s, "growth") * (1 + crewBonus(s, "botanist")) * techGrow(s))), watered: false };
   c.plots[plot] = p;
   store.emit();
   return null;
@@ -419,7 +420,7 @@ export function harvest(plot: number): Harvest | null {
   if (r.next() < (LM * pot(s, "shiny")) / 125) v |= 4;
   // a Silver, Gold or Rainbow seed passes its material on; a Shiny seed passes its shine
   if (p.v) v = Math.max(v & 3, p.v & 3) | ((v | p.v) & 4);
-  const MM = LM * pot(s, "mutation"), MT = MM * pot(s, "raremut");
+  const MM = LM * pot(s, "mutation") * techMut(s), MT = MM * pot(s, "raremut");
   const mut = p.mut ? p.mut : p.mutated ? rollMutation(r, MM * 1.5, true, MT * 1.5) : rollMutation(r, MM * 2.5, false, MT * 2.5);
   let size = 0;
   const LZ = L * pot(s, "size");

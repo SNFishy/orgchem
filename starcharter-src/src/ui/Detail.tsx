@@ -17,14 +17,24 @@ import {
 import { useGame } from "../game/store";
 import { getPlanet } from "../gen/universe";
 import { Glyph, Ico, StrainSwatch } from "./icons";
-import { Modal, Portrait, Progress, VariantTag, fmt, pct } from "./common";
+import { Chip, Modal, Portrait, Progress, Tags, VariantTag, fmt, pct } from "./common";
 
 // ---------------------------------------------------------------- open a sheet from anywhere
 let stack: string[] = [];
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 export function openDetail(ref: string) { stack = [...stack, ref]; emit(); }
-export function closeDetail() { stack = stack.slice(0, -1); emit(); }
+/** Every overlay host registers a "close everything" here, so X always takes you all the way out. */
+export const overlayClosers = new Set<() => void>();
+export function closeAllOverlays() { overlayClosers.forEach((f) => f()); }
+function clearDetails() { if (stack.length) { stack = []; emit(); } }
+overlayClosers.add(clearDetails);
+/** X: close every open sheet and popup. */
+export function closeDetail() { closeAllOverlays(); }
+/** Back: step one sheet back. */
+export function detailBack() { stack = stack.slice(0, -1); emit(); }
+export const anyOverlay = () => stack.length > 0 || extraOpen.some((f) => f());
+export const extraOpen: (() => boolean)[] = [];
 const useStack = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => stack);
 
 /** Wraps anything so a tap opens its detail sheet. */
@@ -40,24 +50,30 @@ export function DetailHost({ renderCodex }: { renderCodex: (cid: string, onClose
   const a = rest.join(":");
   if (k === "codex") return <>{renderCodex(a, closeDetail)}</>;
   return (
-    <Modal onClose={closeDetail} wide className="detail-modal" title={<span className="row gap-s">{st.length > 1 && <button className="btn sm ghost" onClick={closeDetail}>Back</button>}<DetailTitle k={k} a={a} /></span>}>
+    <Modal onClose={closeDetail} wide className="detail-modal" title={<span className="row gap-s">{st.length > 1 && <button className="btn sm ghost back-btn" onClick={detailBack}>‹ Back</button>}<DetailTitle k={k} a={a} /></span>}>
       <DetailBody k={k} a={a} />
     </Modal>
   );
 }
 
+/** A plain name with its form (Twin, Wild …) and rarity as tags beside it. */
+function Named({ x }: { x?: { baseName: string; formWord?: string; rarity: number; name: string } }) {
+  if (!x) return null;
+  return <span className="named"><span>{x.baseName}</span><Tags form={x.formWord} rarity={x.rarity} /></span>;
+}
+
 function DetailTitle({ k, a }: { k: string; a: string }) {
   const n = +a;
   switch (k) {
-    case "mut": return <>{mutationOf(n)?.name} mutation</>;
-    case "seed": return <>{SEEDS[n]?.name}</>;
+    case "mut": { const m = mutationOf(n); return m ? <span className="named"><span>{m.baseName}</span><Tags form={m.formWord} rarity={m.rarity} extra={<Chip kind="kind">Mutation</Chip>} /></span> : null; }
+    case "seed": return <Named x={SEEDS[n]} />;
     case "mini": { const [sd, idx] = a.split("-").map(Number); return <>{gameStore.save.worlds[`mini-${a}`]?.name || miniName(sd, idx)}</>; }
-    case "moon": return <>{MOON_TYPES[n]?.name}</>;
-    case "cr": return <>{CREATURES[n]?.name}</>;
-    case "min": return <>{MINERALS[n]?.name}</>;
-    case "ring": return <>{RING_STYLES[n]?.name}</>;
+    case "moon": return <Named x={MOON_TYPES[n]} />;
+    case "cr": return <Named x={CREATURES[n]} />;
+    case "min": return <Named x={MINERALS[n]} />;
+    case "ring": return <Named x={RING_STYLES[n]} />;
     case "col": return <>{COLLECTORS[n]?.name}</>;
-    case "strain": return <>{STRAINS[n]?.name} form</>;
+    case "strain": return <span className="named"><span>{STRAINS[n]?.name}</span><Tags extra={<Chip kind="kind">Colour form</Chip>} /></span>;
     case "arch": return <>{ARCH_BY_ID[a as ArchetypeId]?.name}</>;
     case "badge": return <>{BADGES.find((b) => b.id === a)?.name}</>;
     case "myth": return <>{MYTHS[n]?.name}</>;
@@ -116,7 +132,6 @@ function DetailBody({ k, a }: { k: string; a: string }) {
       return (
         <>
           <Head art={<Ico i={`mut:${n}`} size={150} />}>
-            <RarityPill r={m.rarity} />
             <p>{m.blurb}</p>
             <KV rows={[["Value", `×${m.mult}`], ["Seen", `${seen}×`], ["Odds per find", `1 in ${fmt(odds)}`], ["On planets", onPlanets], ["On seeds", onSeeds], ["On minis", onMinis]]} />
           </Head>
@@ -132,7 +147,6 @@ function DetailBody({ k, a }: { k: string; a: string }) {
       return (
         <>
           <Head art={<Ico i={`seed:${n}`} size={150} />}>
-            <RarityPill r={sd.rarity} />
             <p>{sd.blurb}</p>
             <KV rows={[["Held", held.reduce((x, [, y]) => x + y, 0)], ["Grow time", sd.grow >= 60 ? `${sd.grow / 60}h` : `${sd.grow}m`], ["Minis grown", `${grown}/${MINIS_PER_SEED}`]]} />
             <div className="row gap-s wrap">{sd.arch.map((x) => <Tap key={x} r={`arch:${x}`} className="chip-btn"><Ico i={`arch:${x}`} size={20} /> {ARCH_BY_ID[x].name}</Tap>)}</div>
@@ -171,7 +185,6 @@ function DetailBody({ k, a }: { k: string; a: string }) {
       return (
         <>
           <Head art={<Ico i={`${k}:${n}`} size={150} />}>
-            <RarityPill r={it.rarity} />
             <p>{it.blurb}</p>
             <KV rows={[["Found", `${have[n] ?? 0}×`], ["Kind", ["Moon", "Creature", "Mineral", "Ring style"][["moon", "cr", "min", "ring"].indexOf(k)]], ["Form", `${it.mod + 1} of 20`]]} />
             <p className="muted small">{where}.</p>

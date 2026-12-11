@@ -22,6 +22,9 @@ import { sfx } from "./sfx";
 let lastLayer: Layer | null = null;
 let lastSelected: number | null = null;
 
+/** Lets the top bar's Back button step out of a system or galaxy. */
+export const mapNav: { back: () => boolean } = { back: () => false };
+
 export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string, v?: number) => void; goto: { g: number; s: number; n: number } | null; active: boolean }) {
   const s = useGame();
   const rev = useStoreRev();
@@ -247,9 +250,18 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     return () => removeEventListener("keydown", k);
   });
 
+  // the game-wide Back steps out one map layer before leaving the map
+  mapNav.back = () => {
+    if (scanning || s.pending) return false;
+    if (layer.kind === "system") { toGalaxy(); return true; }
+    if (layer.kind === "galaxy") { toUniverse(); return true; }
+    return false;
+  };
+
   // ---------- panels ----------
   const crumbs = (
     <div className="crumbs">
+      {layer.kind !== "universe" && <button className="crumb-back" onClick={layer.kind === "system" ? toGalaxy : toUniverse} title="Back (Esc)">‹ Back</button>}
       <button className={layer.kind === "universe" ? "on" : ""} onClick={toUniverse}>Universe</button>
       {layer.kind !== "universe" && (
         <>

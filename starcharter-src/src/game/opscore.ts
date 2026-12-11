@@ -1,4 +1,5 @@
 // Frontier operations: outposts, terraforming, wormhole runs, sky events, rival crews, crew members,
+import { techOutpost } from "./tech";
 // planet card packs and ship looks. Pure data and maths only: nothing here touches the store,
 // so defs, collect and the store can all import it without cycles. The actions live in ops.ts.
 import { hash32 } from "../gen/rng";
@@ -135,6 +136,8 @@ export function upgradeOutpostCost(o: Outpost): { dust: number; mats: Partial<Re
 }
 export const outpostDustRate = (o: Outpost, eng: number) => 20 * (1 + o.tier) * OUTPOST_LEVELS[o.lvl].rate * (1 + eng);
 export const outpostMatRate = (o: Outpost, eng: number) => 0.5 * OUTPOST_LEVELS[o.lvl].rate * (MAT_RATE[ARCH_MAT[o.arch]] ?? 1) * (1 + eng);
+/** Engineer crew plus the Colony logistics tech, as one outpost multiplier. */
+export const engOf = (s: SaveData) => (1 + crewBonus(s, "engineer")) * techOutpost(s) - 1;
 export function outpostPending(o: Outpost, eng: number, now: number) {
   const h = Math.max(0, Math.min(OUTPOST_CAP_H, (now - o.last) / H));
   return { hours: h, dust: Math.floor(h * outpostDustRate(o, eng)), mat: Math.floor(h * outpostMatRate(o, eng)), full: h >= OUTPOST_CAP_H };

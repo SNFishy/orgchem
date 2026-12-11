@@ -7,7 +7,7 @@ import { getPlanet } from "../gen/universe";
 import { FORGE_NEED, INDEX_MILESTONE_LUCK, INDEX_STEPS, indexCount, indexLuck, indexReward, recycleValue } from "../game/defs";
 import { canForge, canInfuse, claimIndex, entryTier, forge, infuse, recycle, recycleExtras } from "../game/features";
 import { useGame } from "../game/store";
-import { Empty, Modal, Portrait, Progress, Seg, TierBadge, VariantTag, fmt } from "./common";
+import { Chip, Empty, Modal, PagedGrid, Portrait, Progress, Seg, Tags, TierBadge, VariantTag, fmt } from "./common";
 import { samplePlanet } from "./Atlas";
 import { sfx } from "./sfx";
 import type { SaveData } from "../game/types";
@@ -19,38 +19,31 @@ function Specials({ onInspect }: { onInspect: (pid: string, v?: number, sp?: num
   const s = useGame();
   const [f, setF] = useState<"all" | "mut" | "size" | "fe" | "mint" | "mini">("all");
   const list = s.col.specials.filter((x) => f === "all" || (f === "mut" && x.mut) || (f === "size" && (x.size || x.void)) || (f === "fe" && x.fe) || (f === "mint" && x.mint) || (f === "mini" && x.kind === "mini"))
-    .sort((a, b) => specialValue(b) - specialValue(a)).slice(0, 300);
+    .sort((a, b) => specialValue(b) - specialValue(a));
   return (
     <>
-      <p className="muted lead">One-of-a-kind copies: mutations, Tiny, Huge and Titanic sizes, Void planets, first editions (the first copy of every entry) and mint grades of {95}+. Put the best ones in your Museum.</p>
+      <p className="muted small one-line">One-of-a-kind copies: mutations, Tiny, Huge and Titanic sizes, Void planets, first editions (the first copy of every entry) and mint grades of {95}+. Put the best ones in your Museum.</p>
       <div className="filters">
         <Seg value={f} onChange={setF} options={[{ id: "all", label: "All" }, { id: "mut", label: "Mutated" }, { id: "size", label: "Sizes & Void" }, { id: "fe", label: "First editions" }, { id: "mint", label: "Mint" }, { id: "mini", label: "Minis" }]} />
       </div>
-      {!list.length ? <Empty icon="g:dna:#7dffb5" title="No specials here yet" body="About 1 in 30 finds is mutated. Keep scanning and harvesting." /> : (
-        <div className="vault-grid">
-          {list.map((sp) => {
-            const m = mutationOf(sp.mut);
-            const p = sp.kind === "planet" && sp.pid ? getPlanet(s.seed, sp.pid) : null;
-            const [sd, idx] = sp.kind === "mini" ? sp.ref.split("-").map(Number) : [0, 0];
-            return (
-              <button key={sp.id} className={`vault-card special ${sp.v ? `var vm${sp.v & 3}` : ""} ${sp.v >= 4 ? "shiny" : ""} ${sp.void ? "void" : ""}`} style={{ ["--mc" as string]: m?.color }} onClick={() => p && onInspect(p.id, sp.v, sp.id)}>
-                {sp.shown && <span className="vc-n"><Glyph name="museum" size={12} /></span>}
-                {sp.kind === "mini" ? <MiniArt seed={sd} idx={idx} size={72} v={sp.v} mut={sp.mut} scale={SIZES[sp.size].scale} /> : <Portrait planet={p} size={72} variant={sp.v} mut={sp.mut} />}
-                <div className="vc-name">{specialName(sp)}</div>
-                <div className="vc-foot">
-                  {m && <span className="mut-tag" style={{ ["--mc" as string]: m.color }}><Ico i={`mut:${m.id}`} size={14} /> {m.name}</span>}
-                  {sp.size > 0 && <span className="size-tag">{SIZES[sp.size].name}</span>}
-                  {sp.void && <span className="size-tag void">Void</span>}
-                  {sp.fe && <span className="size-tag">1st ed.</span>}
-                  {sp.mint && <span className="size-tag">Mint</span>}
-                  {sp.v > 0 && <VariantTag v={sp.v} small />}
-                </div>
-                <div className="muted small">{specialTitle(sp) ? "" : ""}Value {fmt(specialValue(sp))}</div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <PagedGrid items={list} min={160} rowH={210} resetKey={f}
+        empty={<Empty icon="g:dna:#7dffb5" title="No specials here yet" body="About 1 in 30 finds is mutated. Keep scanning and harvesting." />}
+        render={(sp) => {
+          const m = mutationOf(sp.mut);
+          const p = sp.kind === "planet" && sp.pid ? getPlanet(s.seed, sp.pid) : null;
+          const [sd, idx] = sp.kind === "mini" ? sp.ref.split("-").map(Number) : [0, 0];
+          const e = sp.kind === "planet" ? CODEX_BY_ID[sp.ref] : undefined;
+          return (
+            <button key={sp.id} className={`vault-card special ${sp.v ? `var vm${sp.v & 3}` : ""} ${sp.v >= 4 ? "shiny" : ""} ${sp.void ? "void" : ""}`} style={{ ["--mc" as string]: m?.color }} onClick={() => p && onInspect(p.id, sp.v, sp.id)}>
+              {sp.shown && <span className="vc-n"><Glyph name="museum" size={12} /></span>}
+              {sp.kind === "mini" ? <MiniArt seed={sd} idx={idx} size={72} v={sp.v} mut={sp.mut} scale={SIZES[sp.size].scale} /> : <Portrait planet={p} size={72} variant={sp.v} mut={sp.mut} />}
+              <div className="vc-name">{e?.baseName ?? specialName(sp)}</div>
+              <Tags variant={sp.v || undefined} mut={sp.mut || undefined} size={sp.size > 0 ? SIZES[sp.size].name : undefined} isVoid={!!sp.void} colour={e?.morphName}
+                extra={<>{sp.fe && <Chip kind="size" c="#9fe8f0">1st edition</Chip>}{sp.mint && <Chip kind="size" c="#5fd39a">Mint</Chip>}</>} />
+              <div className="muted small">Value {fmt(specialValue(sp))}</div>
+            </button>
+          );
+        }} />
     </>
   );
 }
@@ -61,7 +54,7 @@ export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: num
   const s = useGame();
   const [tab, setTab] = useState<Tab>(initial === "specials" ? "specials" : "vault");
   return (
-    <div className="page">
+    <div className="page fit">
       <div className="page-head">
         <div>
           <div className="eyebrow">Every copy you hold</div>
@@ -71,7 +64,6 @@ export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: num
       </div>
       {tab === "vault" && <VaultList onInspect={onInspect} />}
       {tab === "specials" && <Specials onInspect={onInspect} />}
-      <p className="small faint" style={{ marginTop: 14 }}>The Forge is in the Workshop. The Variant Index is in the Codex, under Forms.</p>
     </div>
   );
 }
@@ -110,7 +102,6 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
   list = [...list].sort((a, b) => (sort === "rare" ? (b.v & 3) - (a.v & 3) || b.v - a.v || b.tier - a.tier || b.n - a.n : sort === "count" ? b.n - a.n : CODEX_BY_ID[a.cid].name.localeCompare(CODEX_BY_ID[b.cid].name)));
   const byV = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => all.filter((x) => x.v === v).reduce((a, x) => a + x.n, 0));
   const total = byV.reduce((a, b) => a + b, 0);
-  const shown = list.slice(0, 240);
   return (
     <>
       <div className="vault-line">
@@ -131,26 +122,21 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
         <button className="btn sm" onClick={() => setBulk(true)}><Glyph name="refresh" size={14} /> Bulk recycle</button>
         <span className="muted small">{list.length} stacks</span>
       </div>
-      {list.length === 0 ? (
-        <Empty icon="g:vault:#9fb3c8" title="Your vault is empty" body="Every planet you scan leaves a copy here. Collect five of one kind to forge a Silver." />
-      ) : (
-        <div className="vault-grid">
-          {shown.map((x) => {
-            const e = CODEX_BY_ID[x.cid];
-            const fc = canForge(s, x.cid, x.v);
-            return (
-              <button key={`${x.cid}:${x.v}`} className={`vault-card vm${x.v & 3} ${x.v >= 4 ? "shiny" : ""} ${x.v ? "var" : ""}`} style={{ ["--c" as string]: TIERS[x.tier].color }} onClick={() => setOpen(x)}>
-                <span className="vc-n">×{x.n}</span>
-                {fc.ok && <span className="vc-forge" title="Ready to forge"><Glyph name="hammer" size={12} /></span>}
-                <StackArt cid={x.cid} v={x.v} size={76} />
-                <div className="vc-name">{e.name}</div>
-                <div className="vc-foot"><TierBadge tier={x.tier} small />{x.v > 0 && <VariantTag v={x.v} small />}</div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {list.length > shown.length && <div className="muted small center">Showing the first {shown.length}. Search or filter to see more.</div>}
+      <PagedGrid items={list} min={150} rowH={196} resetKey={`${q}|${vf}|${sort}`}
+        empty={<Empty icon="g:vault:#9fb3c8" title="Your vault is empty" body="Every planet you scan leaves a copy here. Collect five of one kind to forge a Silver." />}
+        render={(x) => {
+          const e = CODEX_BY_ID[x.cid];
+          const fc = canForge(s, x.cid, x.v);
+          return (
+            <button key={`${x.cid}:${x.v}`} className={`vault-card vm${x.v & 3} ${x.v >= 4 ? "shiny" : ""} ${x.v ? "var" : ""}`} style={{ ["--c" as string]: TIERS[x.tier].color }} onClick={() => setOpen(x)}>
+              <span className="vc-n">×{x.n}</span>
+              {fc.ok && <span className="vc-forge" title="Ready to forge"><Glyph name="hammer" size={12} /></span>}
+              <StackArt cid={x.cid} v={x.v} size={76} />
+              <div className="vc-name">{e.baseName ?? e.name}</div>
+              <Tags tier={x.tier} variant={x.v || undefined} colour={e.morphName} />
+            </button>
+          );
+        }} />
       {open && <StackModal st={open} onClose={() => setOpen(null)} onInspect={onInspect} />}
       {bulk && <BulkRecycle onClose={() => setBulk(false)} />}
     </>

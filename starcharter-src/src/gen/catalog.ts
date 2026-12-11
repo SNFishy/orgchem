@@ -511,6 +511,9 @@ export interface CodexEntry {
   subtype?: string;
   subName?: string;
   morph?: string;
+  /** the name without its colour form, and that form on its own (shown as a tag) */
+  baseName?: string;
+  morphName?: string;
   phen?: string;
   /** can be collected in silver / gold / rainbow / shiny */
   variants?: boolean;
@@ -540,6 +543,8 @@ export const CODEX: CodexEntry[] = [
         subtype: st.key,
         subName: st.name,
         morph: m.key,
+        baseName: st.name.endsWith(archShort(a)) ? st.name : `${st.name} ${archShort(a)}`,
+        morphName: m.key === "pristine" ? undefined : morphLabel(m.name, st.name),
         variants: true,
       })),
     ),
