@@ -40,6 +40,7 @@ type Own = "all" | "owned" | "missing";
 type Sort = "codex" | "tier" | "grade" | "count" | "recent";
 type VFilter = "any" | "1" | "2" | "3" | "shiny" | "need1" | "need2" | "need3";
 
+const MUT_FAMILY = new Map(MUTATIONS.filter((m) => m.mod === 0).map((m) => [m.base, m.name] as const));
 type CTab = "planets" | "forms" | "mutations" | "life" | "seeds" | "legends" | "worlds" | "galaxies";
 type LifeTab = "moons" | "creatures" | "minerals" | "rings" | "constellations";
 type SeedTab = "seeds" | "minis";
@@ -85,7 +86,7 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
           {form === "forms" ? <PlanetForms /> : <VariantIndex />}
         </>
       )}
-      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color }))} />}
+      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />}
       {tab === "life" && (
         <>
           <div className="sub-seg"><Seg value={life} onChange={setLife} options={[

@@ -44,7 +44,7 @@ function FoundToggle({ only, set, n, total }: { only: boolean; set: (b: boolean)
 type Sec = "home" | "types" | "mutations" | "moons" | "creatures" | "minerals" | "rings" | "constellations" | "myths" | "seasonal" | "fusion" | "lore" | "passport" | "badges" | "binder" | "system";
 
 export function SimpleCat({ kind, items, have, unit }: { kind: string; items: SimpleItem[]; have: Record<number, number>; unit: string }) {
-  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0, blurb: it.blurb, color: it.color })), [items, have, kind]);
+  const list = useMemo(() => items.map((it) => ({ ref: `${kind}:${it.id}`, name: it.name, rarity: it.rarity, have: have[it.id] ?? 0, blurb: it.blurb, color: it.color, group: it.where ? `${it.where[0].toUpperCase()}${it.where.slice(1)} worlds` : `${items[it.base]?.name ?? 'Other'} family` })), [items, have, kind]);
   return <CatalogGrid items={list} unit={unit} />;
 }
 
@@ -52,7 +52,20 @@ export function SimpleCat({ kind, items, have, unit }: { kind: string; items: Si
 export function PlanetForms() {
   const s = useGame();
   const [arch, setArch] = useState<ArchetypeId | "">("");
-  const list = VARIANT_ENTRIES.filter((e) => !arch || e.archetype === arch);
+  const [sort, setSort] = useState<"default" | "forms" | "combos" | "az" | "near">(() => (localStorage.getItem("sc.forms.sort") as "default") || "default");
+  const setSortP = (v: typeof sort) => { setSort(v); try { localStorage.setItem("sc.forms.sort", v); } catch { /* ignore */ } };
+  const formsOf = (id: string) => new Set((s.col.combos[`p:${id}`] ?? []).map((x) => decodePlanet(x).strain)).size;
+  const list = useMemo(() => {
+    const l = VARIANT_ENTRIES.filter((e) => (!arch || e.archetype === arch) && (sort !== "near" || (formsOf(e.id) >= 10 && formsOf(e.id) < 20)));
+    const by: Record<string, (a: (typeof l)[number], b: (typeof l)[number]) => number> = {
+      default: () => 0,
+      forms: (a, b) => formsOf(b.id) - formsOf(a.id),
+      combos: (a, b) => (s.col.combos[`p:${b.id}`]?.length ?? 0) - (s.col.combos[`p:${a.id}`]?.length ?? 0),
+      az: (a, b) => (s.found[b.id] ? 1 : 0) - (s.found[a.id] ? 1 : 0) || a.name.localeCompare(b.name),
+      near: (a, b) => formsOf(b.id) - formsOf(a.id),
+    };
+    return [...l].sort(by[sort]);
+  }, [arch, sort, Object.keys(s.col.combos).length]);
   const { slice, pager, setPage } = usePaged(list, 40);
   const st = colStats(s);
   return (
@@ -63,6 +76,18 @@ export function PlanetForms() {
         {ARCHETYPES.map((a) => <button key={a.id} className={`arch-cell ${arch === a.id ? "on" : ""}`} onClick={() => { setArch(a.id); setPage(0); }} title={a.name}><Ico i={`arch:${a.id}`} size={34} /></button>)}
       </div>
       {arch && <Tap r={`arch:${arch}`} className="link small">About {ARCH_BY_ID[arch].name.toLowerCase()}s</Tap>}
+      <div className="cat-tools" style={{ marginTop: 8 }}>
+        <label className="cat-sort"><Glyph name="layers" size={14} />
+          <select className="input" value={sort} onChange={(e) => { setSortP(e.target.value as typeof sort); setPage(0); }}>
+            <option value="default">Codex order</option>
+            <option value="forms">Most colour forms</option>
+            <option value="combos">Most combos</option>
+            <option value="az">A to Z (found first)</option>
+            <option value="near">Nearly complete (10+ of 20 forms)</option>
+          </select>
+        </label>
+        <span className="small muted">{fmt(list.length)} kinds shown</span>
+      </div>
       <div className="form-list">
         {slice.map((e) => {
           const codes = s.col.combos[`p:${e.id}`] ?? [];

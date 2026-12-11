@@ -148,6 +148,8 @@ export interface CollectState {
   combosInit?: number;
   /** museum hall tiers already announced, per galaxy */
   hallTier: Record<number, number>;
+  /** pinned collectibles (detail refs), shown first in every list */
+  pins?: string[];
   plots: (Plot | null)[];
   /** seed id -> 32 words of bits for its 1000 minis */
   minis: Record<number, number[]>;

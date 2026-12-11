@@ -748,6 +748,14 @@ const GEN_BADGES: Badge[] = BADGE_METRICS.flatMap(([key, title, glyph, max, val]
   }),
 );
 export const BADGES: Badge[] = [...BADGE_ROWS.map(([id, name, icon, desc, test]) => ({ id, name, icon, desc, test })), ...GEN_BADGES];
+export function togglePin(ref: string) {
+  const c = store.save.col;
+  const l = (c.pins ??= []);
+  const i = l.indexOf(ref);
+  if (i >= 0) l.splice(i, 1);
+  else l.push(ref);
+  store.emit();
+}
 export function toggleBadge(id: string) {
   const s = store.save;
   const i = s.col.badges.indexOf(id);
