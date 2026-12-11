@@ -16,6 +16,7 @@ import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, ke
 import { eventOf } from "./extras-data";
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
+import { checkRecords } from "./records";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type MutSpec, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -1316,6 +1317,7 @@ export function afterChange(s: SaveData) {
     checkAchievements(s);
     checkMastery(s);
     checkGoals(s);
+    checkRecords(s);
     store.emit();
   }, 250);
 }

@@ -222,6 +222,10 @@ export interface Extras {
   /** pinned collection goals: a mineral, shape or colour, aiming for the next mastery tier */
   goals: { kind: "mineral" | "shape" | "colour"; id: number; tier: number; at: number }[];
   goalsDone: number;
+  /** personal bests: key -> [value, when set] */
+  records: Record<string, [number, number]>;
+  /** records beaten: time, key, new value, old value */
+  recordLog: [number, string, number, number][];
 }
 
 export interface SaveData {

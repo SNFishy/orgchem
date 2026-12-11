@@ -7,12 +7,13 @@ import { ITEMS, POTIONS, SETS, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
 import { WORLDS } from "../gen/worlds";
 import { mineSummaries } from "../game/mines";
+import { RECORDS, recFmt } from "../game/records";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
 import { derived, luckOf, useGame, variantProbs } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
 import { HBars } from "./charts";
-import { Modal, Thumb, dateStr, dateTime, dur, fmt, fmt1, odds, pct } from "./common";
+import { Modal, Seg, Thumb, dateStr, dateTime, dur, fmt, fmt1, odds, pct } from "./common";
 import { FamilyIcon, HabitIcon } from "./icons";
 
 const TIER_NAMES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
@@ -88,6 +89,7 @@ function Finds({ list }: { list: { id: number; v: number; salt: number; t: numbe
 const PopH = ({ children }: { children: ReactNode }) => <div className="label" style={{ margin: "16px 0 8px" }}>{children}</div>;
 
 export function EverythingStats() {
+  const [range, setRange] = useState<"today" | "week" | "all">("all");
   const s = useGame();
   const d = derived(s);
   const ix = useIndex(s);
@@ -209,8 +211,15 @@ export function EverythingStats() {
   const gems = x.gems.length;
   const potionsHeld = ITEMS.filter((i) => i.kind === "potion").reduce((a, i) => a + (s.items[i.id] ?? 0), 0);
   const seedsHeld = Object.values(x.seeds).reduce((a, b) => a + b, 0);
+  const rangeBar = (
+    <div className="erange">
+      <Seg value={range} onChange={setRange} options={[{ id: "today", label: "Today" }, { id: "week", label: "This week" }, { id: "all", label: "All time" }]} />
+    </div>
+  );
+  if (range !== "all") return <>{rangeBar}<RangeView days={range === "today" ? 1 : 7} /></>;
   return (
     <>
+      {rangeBar}
       <div className="ehero">
         <button className="ehero-main" onClick={() => open(simple("Crystals grown", [["All crystals ever grown", fmt(c.crystals)], ["From forges", fmt(c.forges)], ["Average per forge", fmt1(c.crystals / Math.max(1, c.forges))], ["Auto-Kiln forges", fmt(c.autoForges)], ["Kept as copies", fmt(s.agg.outcome[2] ?? 0)], ["Melted", fmt(c.melted)], ["New to the Codex", fmt(s.agg.outcome[0] ?? 0)]]))}>
           <span className="etile-l">Crystals grown, all time</span>
@@ -389,6 +398,85 @@ export function PossibleStats() {
         <Tile label="Sets" value={SETS.length} sub={`${d.setsDone} complete`} color="#f2c55a" onClick={() => open(detail("Sets", SETS.length, d.setsDone, [["Ready to claim", d.setsClaimable]]))} />
         <Tile label="Achievements" value={ACHIEVEMENTS.length} sub={`${Object.keys(s.ach).length} earned`} color="#b88aff" onClick={() => open(detail("Achievements", ACHIEVEMENTS.length, Object.keys(s.ach).length))} />
         <Tile label="Gem cuts" value={CUTS.length} sub={`${new Set(s.x.gems.map((g) => g[3])).size} used`} color="#5aa9ff" onClick={() => open(detail("Gem cuts", CUTS.length, new Set(s.x.gems.map((g) => g[3])).size))} />
+      </Section>
+      {pop && <Modal onClose={() => setPop(null)} title={pop.title}>{pop.body()}</Modal>}
+    </>
+  );
+}
+
+// ---------- one day or one week ----------
+function RangeView({ days }: { days: number }) {
+  const s = useGame();
+  const [pop, setPop] = useState<Pop | null>(null);
+  const start = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() - (days - 1) * 86400_000; })();
+  const keys = Array.from({ length: days }, (_, i) => keyOfDay(start + i * 86400_000));
+  const sum = (i: number) => keys.reduce((a, k) => a + (s.agg.days[k]?.[i] ?? 0), 0);
+  const log = s.log.filter((f) => f[0] >= start);
+  const partial = s.log.length >= 4000 && s.log[0][0] > start;
+  const finds = (pred: (f: SaveData["log"][number]) => boolean) => log.filter(pred).slice(-12).reverse().map((f) => ({ id: f[1], v: f[2], salt: f[5], t: f[0], mut: f[9] }));
+  const count = (pred: (f: SaveData["log"][number]) => boolean) => log.reduce((a, f) => a + (pred(f) ? 1 : 0), 0);
+  const listPop = (title: ReactNode, pred: (f: SaveData["log"][number]) => boolean, rows: [ReactNode, ReactNode][] = []): Pop => ({ title, body: () => <><KV rows={[["Found in this period", fmt(count(pred))], ...rows]} /><PopH>Latest</PopH><Finds list={finds(pred)} /></> });
+  const label = days === 1 ? "today" : "this week";
+  const mutCounts = MUTATIONS.map((m) => count((f) => f[9] === m.id));
+  const famCounts = FAMILIES.map((fm) => count((f) => crystal(f[1]).mineral.family === fm.id));
+  const newMinerals = Object.entries(s.minerals).filter(([, t]) => t >= start);
+  return (
+    <>
+      {partial && <p className="small muted">Only your last 4,000 finds are kept in detail, so counts by variant, rarity and mutation start partway through this period.</p>}
+      <div className="ehero">
+        <button className="ehero-main" onClick={() => setPop({ title: `Crystals grown ${label}`, body: () => <KV rows={keys.map((k) => [k, fmt(s.agg.days[k]?.[1] ?? 0)])} /> })}>
+          <span className="etile-l">Crystals grown {label}</span>
+          <b className="ehero-n">{fmt(sum(1))}</b>
+          <span className="etile-s">{fmt(sum(0))} forges · {dur(sum(5))} played</span>
+        </button>
+        <div className="ehero-side">
+          <Tile big label="New to the Codex" value={fmt(sum(2))} sub={label} color="#a99bff" onClick={() => setPop(listPop("New to the Codex", (f) => f[6] === 0))} />
+          <Tile big label="Shards earned" value={fmt(sum(3))} sub={label} color="#f2c55a" />
+          <Tile big label="Special variants" value={fmt(sum(4))} sub={label} color="#ffc451" onClick={() => setPop(listPop("Special variants", (f) => f[2] > 0))} />
+          <Tile big label="New minerals" value={fmt(newMinerals.length)} sub={newMinerals.slice(0, 3).map(([m]) => MINERALS[+m].name).join(", ") || "none yet"} color="#6fd39c" onClick={() => setPop({ title: `New minerals ${label}`, body: () => <KV rows={newMinerals.map(([m, t]) => [MINERALS[+m].name, dateTime(t)])} /> })} />
+        </div>
+      </div>
+      <Section title="Variants" count={label}>
+        {VARIANTS.map((v) => <Tile key={v.id} label={v.name} value={fmt(count((f) => f[2] === v.id))} color={v.color} onClick={() => setPop(listPop(v.name, (f) => f[2] === v.id))} />)}
+      </Section>
+      <Section title="Rarity tiers" count={label}>
+        {TIERS.map((t) => <Tile key={t.id} label={t.name} value={fmt(count((f) => crystal(f[1]).tier === t.id))} color={t.color} onClick={() => setPop(listPop(t.name, (f) => crystal(f[1]).tier === t.id))} />)}
+      </Section>
+      <Section title="Mutations" count={`${mutCounts.filter((n) => n).length} kinds ${label}`}>
+        {MUTATIONS.filter((m) => mutCounts[m.id]).map((m) => <Tile key={m.id} label={m.name} value={fmt(mutCounts[m.id])} color={m.color} onClick={() => setPop(listPop(m.name, (f) => f[9] === m.id))} />)}
+        {!mutCounts.some((n) => n) && <p className="small muted">No mutations {label} yet.</p>}
+      </Section>
+      <Section title="Families" count={label}>
+        {FAMILIES.map((fm) => <Tile key={fm.id} label={fm.name} value={fmt(famCounts[fm.id])} color={fm.color} onClick={() => setPop(listPop(fm.name, (f) => crystal(f[1]).mineral.family === fm.id))} />)}
+      </Section>
+      {pop && <Modal onClose={() => setPop(null)} title={pop.title}>{pop.body()}</Modal>}
+    </>
+  );
+}
+
+// ---------- personal bests ----------
+export function PersonalBests() {
+  const s = useGame();
+  const [pop, setPop] = useState<Pop | null>(null);
+  const rec = s.x.records ?? {};
+  const log = s.x.recordLog ?? [];
+  return (
+    <>
+      <Section title="Personal bests" count={`${log.length} records broken so far`}>
+        {RECORDS.map((r) => {
+          const cur = rec[r.key];
+          const hist = log.filter((l) => l[1] === r.key);
+          return (
+            <Tile key={r.key} label={r.name} value={cur ? `${recFmt(r, cur[0])}` : "—"} sub={cur ? `${r.unit} · ${dateStr(cur[1])}` : r.unit} color={r.key.startsWith("dry") ? "#5d6474" : "#f2c55a"}
+              onClick={() => setPop({ title: r.name, body: () => (
+                <>
+                  <p className="muted" style={{ marginTop: 0 }}>{r.blurb}</p>
+                  <KV rows={[["Best", cur ? `${recFmt(r, cur[0])} ${r.unit}` : "Not set yet"], ["Set on", cur ? dateTime(cur[1]) : "—"], ["Times broken", fmt(hist.length)]]} />
+                  {hist.length > 0 && <><PopH>History</PopH><KV rows={[...hist].reverse().slice(0, 20).map((h) => [dateTime(h[0]), `${recFmt(r, h[3])} → ${recFmt(r, h[2])}`])} /></>}
+                </>
+              ) })} />
+          );
+        })}
       </Section>
       {pop && <Modal onClose={() => setPop(null)} title={pop.title}>{pop.body()}</Modal>}
     </>

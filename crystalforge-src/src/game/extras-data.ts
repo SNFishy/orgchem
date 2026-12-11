@@ -1,8 +1,8 @@
 // Static data for the newer systems: seeds, mutations, gem cuts, the museum, expeditions, boulders,
 // seasons, weekly events, customers, cosmetics, pets, prestige, the mineral notebook and challenges.
 import { FAMILIES, HABITS, LAYERS, MINERALS, ORES, STARSTONE, TINTS, TRACES, WORLD, type Mineral } from "../gen/catalog";
-import { WORLD_DATA } from "../gen/worlds";
-const WD = WORLD_DATA[WORLD];
+import { worldData } from "../gen/worlds";
+const WD = worldData();
 import { hash32 } from "../gen/rng";
 
 // ---------- mutations ----------

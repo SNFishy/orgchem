@@ -1,12 +1,12 @@
 // Static game data: rarity tiers, ores and mine layers, trace elements and tints, crystal habits,
 // minerals, the recipe table, variants, and the 2,000,000-entry Codex (decoded from an id, never stored).
 
-import { activeWorld, WORLD_DATA, WORLDS, type Warp, type FamilyGen } from "./worlds";
+import { activeWorld, worldData, WORLDS, type Warp, type FamilyGen } from "./worlds";
 import { Rng, hash32 } from "./rng";
 
 /** The mine this page was loaded for (0 = Greystone). */
 export const WORLD = activeWorld();
-const WD = WORLD_DATA[WORLD];
+const WD = worldData();
 
 export const TIERS = [
   { id: 0, name: "Common", color: "#a7b0bf", shards: 2 },
