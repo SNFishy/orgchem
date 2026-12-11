@@ -14,7 +14,7 @@ import { Vault } from "./ui/Vault";
 import { Profile } from "./ui/Profile";
 import { Stats } from "./ui/Stats";
 import { Inspector } from "./ui/Inspector";
-import { Collections } from "./ui/Collections";
+import { Workshop } from "./ui/Workshop";
 import { Garden } from "./ui/Garden";
 import { Museum } from "./ui/Museum";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
@@ -25,14 +25,14 @@ import * as features from "./game/features";
 import * as collect from "./game/collect";
 import * as universe from "./gen/universe";
 
-type Tab = "map" | "atlas" | "album" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
+type Tab = "map" | "atlas" | "workshop" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
   { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
-  { id: "album", label: "Collections", icon: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Zm-7-7v3h3V6H6Zm9 0v3h3V6h-3ZM6 15v3h3v-3H6Zm9 0v3h3v-3h-3Z" },
   { id: "garden", label: "Garden", icon: "M12 22v-8.2C9.6 13.4 7 11.6 7 8V6c3.3 0 5 1.6 5 4.5C12 6.6 14.3 4 18 4v2.5c0 3.6-2.5 5.6-5 6.1V22h-1Zm-8 0h16v-2H4v2Z" },
   { id: "museum", label: "Museum", icon: "M12 2 2 7v2h20V7L12 2Zm-7 9v7h2v-7H5Zm4 0v7h2v-7H9Zm4 0v7h2v-7h-2Zm4 0v7h2v-7h-2ZM3 20v2h18v-2H3Z" },
   { id: "vault", label: "Vault", icon: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" },
+  { id: "workshop", label: "Workshop", icon: "M21.7 18.6 13.4 10.3c.8-2.1.4-4.6-1.3-6.3-1.8-1.8-4.4-2.2-6.6-1.2l3.9 3.9-2.7 2.7-3.9-3.9C1.8 7.7 2.2 10.3 4 12.1c1.7 1.7 4.2 2.1 6.3 1.3l8.3 8.3c.4.4.9.4 1.3 0l1.8-1.8c.4-.4.4-1 0-1.3Z" },
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
   { id: "goals", label: "Goals", icon: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z" },
@@ -136,7 +136,7 @@ function Game() {
           return (
             <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
-              <span data-short={n.id === "album" ? "Collect" : n.label}>{n.label}</span>
+              <span data-short={n.id === "workshop" ? "Craft" : n.label}>{n.label}</span>
               {badge > 0 && <em className="badge">{badge}</em>}
             </button>
           );
@@ -146,8 +146,8 @@ function Game() {
         <div className={`screen ${tab === "map" ? "" : "hidden"}`}>
           <MapScreen active={tab === "map" && !inspect} onInspect={onInspect} goto={goto} />
         </div>
-        {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
-        {tab === "album" && <Collections onGoto={gotoSystem} onInspect={onInspect} />}
+        {tab === "atlas" && <Atlas key={sub ?? ""} initial={sub} onGoto={gotoSystem} onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
+        {tab === "workshop" && <Workshop key={sub ?? ""} initial={sub} />}
         {tab === "garden" && <Garden initial={sub} />}
         {tab === "museum" && <Museum onGoto={gotoSystem} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
@@ -155,7 +155,7 @@ function Game() {
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
         {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
         {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
-        {tab === "profile" && <Profile onInspect={onInspect} onNav={(x) => nav(x)} />}
+        {tab === "profile" && <Profile key={sub ?? ""} initial={sub} onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
       </main>
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}

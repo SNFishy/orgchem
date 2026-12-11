@@ -5,6 +5,7 @@ import { RARITIES, rarityColor } from "../gen/collect";
 import { Tap } from "./Detail";
 import { Ico } from "./icons";
 import { Progress, fmt } from "./common";
+import { findHint } from "./hints";
 
 export interface CatItem { ref: string; name: string; rarity: number; have: number; sub?: string; art?: ReactNode; secret?: boolean; blurb?: string; color?: string }
 
@@ -54,7 +55,7 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
                 <span className="mut-ph" style={{ ["--c" as string]: c }}>{x.secret && !x.have ? <span className="cat-q">?</span> : <span className={x.have ? "" : "mut-dim"}>{x.art ?? <Ico i={x.ref} size={artSize} />}</span>}</span>
                 <span className="mut-name">{x.have ? x.name : "???"}</span>
                 <span className="small"><span style={{ color: rarityColor(x.rarity) }}>{RARITIES[Math.min(6, x.rarity)].name}</span>{x.have ? ` · ${x.sub ?? `found ${fmt(x.have)}×`}` : ""}</span>
-                <span className="small muted mut-blurb">{x.have ? x.blurb ?? "" : "Not found yet."}</span>
+                <span className="small muted mut-blurb">{x.have ? x.blurb ?? "" : findHint(x.ref)}</span>
               </Tap>
             );
           })}

@@ -750,7 +750,8 @@ const pctS = (a: number, b: number) => {
   const p = (a / Math.max(1, b)) * 100;
   return p === 0 ? "0%" : p < 0.1 ? "<0.1%" : p < 10 ? `${p.toFixed(1)}%` : `${Math.floor(p)}%`;
 };
-const GO_NAME: Record<string, string> = { atlas: "Codex", album: "Collections", garden: "Garden", museum: "Museum", map: "Map", goals: "Goals", vault: "Vault" };
+const GROUP_ORDER = ["Planets", "Forms", "Mutations", "Life and moons", "Seeds and minis", "Legends", "Workshop", "Exploration", "Museum", "Profile"];
+const GO_NAME: Record<string, string> = { workshop: "Workshop", profile: "Profile", atlas: "Codex", garden: "Garden", museum: "Museum", map: "Map", goals: "Goals", vault: "Vault" };
 
 function JRing({ frac }: { frac: number }) {
   const r = 30, c = 2 * Math.PI * r;
@@ -779,42 +780,42 @@ function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number
     const sysTotal = gals.reduce((a, g) => a + g.systemCount, 0);
     const tiers = s.unlocked.reduce((a, g) => a + (s.col.hallTier[g] ?? 0), 0);
     return [
-      { key: "codex", name: "Codex entries", icon: "g:book", group: "Codex", found: codexCount(s), total: CODEX.length, blurb: "Every kind of world, anomaly, star and phenomenon.", go: ["atlas"] },
-      { key: "planets", name: "Planet types", icon: "g:planet", group: "Codex", found: foundIn("planets"), total: chap("planets").length, blurb: "Every archetype, subtype and surface.", go: ["atlas"] },
-      { key: "colossal", name: "Colossal worlds", icon: "g:ringed", group: "Codex", found: foundIn("colossal"), total: chap("colossal").length, blurb: "Giants far bigger than they should be.", go: ["atlas"] },
-      { key: "anomalies", name: "Anomalies", icon: "g:eye", group: "Codex", found: foundIn("anomalies"), total: chap("anomalies").length, blurb: "Ruins, signals and other strange things.", go: ["atlas"] },
-      { key: "stars", name: "Star classes", icon: "g:sun", group: "Codex", found: foundIn("stars"), total: chap("stars").length, blurb: "Every kind of star.", go: ["atlas"] },
-      { key: "phen", name: "Phenomena", icon: "g:aurora", group: "Codex", found: foundIn("phenomena"), total: chap("phenomena").length, blurb: "Rare events in the sky.", go: ["atlas"] },
-      { key: "arch", name: "Archetypes", icon: "g:globe", group: "Codex", found: arch.size, total: ARCHETYPES.length, blurb: "The 18 families of worlds.", go: ["atlas"] },
-      { key: "forms", name: "Colour forms", icon: "g:layers", group: "Forms", found: ct.forms, total: CODEX.length * STRAINS.length, blurb: "Every Codex entry in each of its 20 colour forms.", go: ["album"] },
-      { key: "variants", name: "Variant forms", icon: "g:sparkle", group: "Forms", found: varForms, total: CODEX.length * VARIANTS.length, blurb: "Every entry in Normal, Silver, Gold, Rainbow and their Shinies.", go: ["vault"] },
-      { key: "muts", name: "Mutations", icon: "g:dna", group: "Forms", found: cs.muts, total: T.muts, blurb: "Strange forms that turn up now and then.", go: ["album"] },
-      { key: "pcombos", name: "Planet combos", icon: "g:infinity", group: "Forms", found: ct.planets, total: CODEX.length * PLANET_COMBOS_PER, blurb: "Colour form x variant x mutation. Practically endless.", go: ["atlas"] },
-      { key: "seeds", name: "Seeds", icon: "g:seed", group: "Garden", found: seedsFound, total: SEEDS.length, blurb: "Plant them in the garden.", go: ["garden"] },
-      { key: "scombos", name: "Seed forms", icon: "g:sprout", group: "Garden", found: ct.seeds, total: SEEDS.length * VM_PER, blurb: "Each seed x 8 variants x every mutation.", go: ["garden"] },
-      { key: "minis", name: "Mini planets", icon: "g:orb", group: "Garden", found: cs.minis, total: T.minis, blurb: "Each seed grows 1,000 different minis.", go: ["garden"] },
-      { key: "mcombos", name: "Mini forms", icon: "g:flower", group: "Garden", found: ct.minis, total: MINI_TOTAL * VM_PER, blurb: "Mini x variant x mutation.", go: ["garden"] },
-      { key: "systems", name: "Systems charted", icon: "g:target", group: "Universe", found: Object.keys(s.scanned).length, total: sysTotal, blurb: "Every star system in every galaxy.", go: ["map"] },
-      { key: "galaxies", name: "Galaxies open", icon: "g:galaxy", group: "Universe", found: s.unlocked.length, total: gals.length, blurb: "Warp further out to open more.", go: ["map"] },
-      { key: "moons", name: "Moon types", icon: "g:moon", group: "Universe", found: cs.moons, total: T.moons, blurb: "Every kind of moon.", go: ["album"] },
-      { key: "life", name: "Life forms", icon: "g:paw", group: "Universe", found: cs.creatures, total: T.creatures, blurb: "Creatures from every habitable world.", go: ["album"] },
-      { key: "minerals", name: "Minerals", icon: "g:gem", group: "Universe", found: cs.minerals, total: T.minerals, blurb: "Deposits found on charted worlds.", go: ["album"] },
-      { key: "rings", name: "Ring styles", icon: "g:ring", group: "Universe", found: cs.rings, total: T.rings, blurb: "Every kind of ring system.", go: ["album"] },
-      { key: "consts", name: "Constellations", icon: "g:constellation", group: "Universe", found: cs.consts, total: T.consts, blurb: "Chart every star in a pattern to name it.", go: ["album"] },
-      { key: "myths", name: "Mythic worlds", icon: "g:crown", group: "Legends", found: cs.myths, total: T.myths, blurb: "Follow the clues to find them.", go: ["album"] },
-      { key: "seasonal", name: "Seasonal worlds", icon: "g:calendar", group: "Legends", found: cs.seasonal, total: T.seasonal, blurb: "Each only shows up in its month.", go: ["album"] },
-      { key: "hybrids", name: "Hybrids", icon: "g:fuse", group: "Legends", found: cs.hybrids, total: T.hybrids, blurb: "Fuse two worlds together.", go: ["album"] },
-      { key: "lore", name: "Lore pages", icon: "g:scroll", group: "Legends", found: cs.lore, total: T.lore, blurb: "Fragments of the old charters.", go: ["album"] },
-      { key: "frames", name: "Card frames", icon: "g:card", group: "Legends", found: cs.frames, total: T.frames, blurb: "Frames for your trading cards.", go: ["album"] },
-      { key: "ach", name: "Achievements", icon: "g:trophy", group: "Goals", found: ACHIEVEMENTS.filter((a) => s.ach[a.id]).length, total: ACHIEVEMENTS.length, blurb: "Milestones of every kind.", go: ["goals"] },
-      { key: "badges", name: "Badges", icon: "g:badge", group: "Goals", found: s.col.badges.length, total: BADGES.length, blurb: "Earned from your collection.", go: ["album"] },
+      { key: "codex", name: "Codex entries", icon: "g:book", group: "Planets", found: codexCount(s), total: CODEX.length, blurb: "Every kind of world, anomaly, star and phenomenon.", go: ["atlas", "planets"] },
+      { key: "planets", name: "Planet types", icon: "g:planet", group: "Planets", found: foundIn("planets"), total: chap("planets").length, blurb: "Every archetype, subtype and surface.", go: ["atlas", "planets"] },
+      { key: "colossal", name: "Colossal worlds", icon: "g:ringed", group: "Planets", found: foundIn("colossal"), total: chap("colossal").length, blurb: "Giants far bigger than they should be.", go: ["atlas", "planets"] },
+      { key: "anomalies", name: "Anomalies", icon: "g:eye", group: "Planets", found: foundIn("anomalies"), total: chap("anomalies").length, blurb: "Ruins, signals and other strange things.", go: ["atlas", "planets"] },
+      { key: "stars", name: "Star classes", icon: "g:sun", group: "Planets", found: foundIn("stars"), total: chap("stars").length, blurb: "Every kind of star.", go: ["atlas", "planets"] },
+      { key: "phen", name: "Phenomena", icon: "g:aurora", group: "Planets", found: foundIn("phenomena"), total: chap("phenomena").length, blurb: "Rare events in the sky.", go: ["atlas", "planets"] },
+      { key: "arch", name: "Archetypes", icon: "g:globe", group: "Planets", found: arch.size, total: ARCHETYPES.length, blurb: "The 18 families of worlds.", go: ["atlas", "planets"] },
+      { key: "forms", name: "Colour forms", icon: "g:layers", group: "Forms", found: ct.forms, total: CODEX.length * STRAINS.length, blurb: "Every Codex entry in each of its 20 colour forms.", go: ["atlas", "forms"] },
+      { key: "variants", name: "Variant forms", icon: "g:sparkle", group: "Forms", found: varForms, total: CODEX.length * VARIANTS.length, blurb: "Every entry in Normal, Silver, Gold, Rainbow and their Shinies.", go: ["atlas", "forms:index"] },
+      { key: "muts", name: "Mutations", icon: "g:dna", group: "Mutations", found: cs.muts, total: T.muts, blurb: "Strange forms that turn up now and then.", go: ["atlas", "mutations"] },
+      { key: "pcombos", name: "Planet combos", icon: "g:infinity", group: "Forms", found: ct.planets, total: CODEX.length * PLANET_COMBOS_PER, blurb: "Colour form x variant x mutation. Practically endless.", go: ["atlas", "forms"] },
+      { key: "seeds", name: "Seeds", icon: "g:seed", group: "Seeds and minis", found: seedsFound, total: SEEDS.length, blurb: "Plant them in the garden.", go: ["atlas", "seeds:seeds"] },
+      { key: "scombos", name: "Seed forms", icon: "g:sprout", group: "Seeds and minis", found: ct.seeds, total: SEEDS.length * VM_PER, blurb: "Each seed x 8 variants x every mutation.", go: ["atlas", "seeds:seeds"] },
+      { key: "minis", name: "Mini planets", icon: "g:orb", group: "Seeds and minis", found: cs.minis, total: T.minis, blurb: "Each seed grows 1,000 different minis.", go: ["atlas", "seeds:minis"] },
+      { key: "mcombos", name: "Mini forms", icon: "g:flower", group: "Seeds and minis", found: ct.minis, total: MINI_TOTAL * VM_PER, blurb: "Mini x variant x mutation.", go: ["atlas", "seeds:minis"] },
+      { key: "systems", name: "Systems charted", icon: "g:target", group: "Exploration", found: Object.keys(s.scanned).length, total: sysTotal, blurb: "Every star system in every galaxy.", go: ["map"] },
+      { key: "galaxies", name: "Galaxies open", icon: "g:galaxy", group: "Exploration", found: s.unlocked.length, total: gals.length, blurb: "Warp further out to open more.", go: ["map"] },
+      { key: "moons", name: "Moon types", icon: "g:moon", group: "Life and moons", found: cs.moons, total: T.moons, blurb: "Every kind of moon.", go: ["atlas", "life:moons"] },
+      { key: "life", name: "Life forms", icon: "g:paw", group: "Life and moons", found: cs.creatures, total: T.creatures, blurb: "Creatures from every habitable world.", go: ["atlas", "life:creatures"] },
+      { key: "minerals", name: "Minerals", icon: "g:gem", group: "Life and moons", found: cs.minerals, total: T.minerals, blurb: "Deposits found on charted worlds.", go: ["atlas", "life:minerals"] },
+      { key: "rings", name: "Ring styles", icon: "g:ring", group: "Life and moons", found: cs.rings, total: T.rings, blurb: "Every kind of ring system.", go: ["atlas", "life:rings"] },
+      { key: "consts", name: "Constellations", icon: "g:constellation", group: "Life and moons", found: cs.consts, total: T.consts, blurb: "Chart every star in a pattern to name it.", go: ["atlas", "life:constellations"] },
+      { key: "myths", name: "Mythic worlds", icon: "g:crown", group: "Legends", found: cs.myths, total: T.myths, blurb: "Follow the clues to find them.", go: ["atlas", "legends:myths"] },
+      { key: "seasonal", name: "Seasonal worlds", icon: "g:calendar", group: "Legends", found: cs.seasonal, total: T.seasonal, blurb: "Each only shows up in its month.", go: ["atlas", "legends:seasonal"] },
+      { key: "hybrids", name: "Hybrids", icon: "g:fuse", group: "Workshop", found: cs.hybrids, total: T.hybrids, blurb: "Fuse two worlds together.", go: ["workshop", "fusion"] },
+      { key: "lore", name: "Lore pages", icon: "g:scroll", group: "Legends", found: cs.lore, total: T.lore, blurb: "Fragments of the old charters.", go: ["atlas", "legends:lore"] },
+      { key: "frames", name: "Card frames", icon: "g:card", group: "Profile", found: cs.frames, total: T.frames, blurb: "Frames for your trading cards.", go: ["profile", "binder"] },
+      { key: "ach", name: "Achievements", icon: "g:trophy", group: "Profile", found: ACHIEVEMENTS.filter((a) => s.ach[a.id]).length, total: ACHIEVEMENTS.length, blurb: "Milestones of every kind.", go: ["goals"] },
+      { key: "badges", name: "Badges", icon: "g:badge", group: "Profile", found: s.col.badges.length, total: BADGES.length, blurb: "Earned from your collection.", go: ["profile", "badges"] },
       { key: "halls", name: "Museum halls", icon: "g:museum", group: "Museum", found: s.unlocked.filter((g) => (s.col.hallTier[g] ?? 0) > 0).length, total: gals.length, blurb: "Halls with at least Bronze mastery.", go: ["museum"] },
       { key: "mastery", name: "Hall mastery", icon: "g:medal", group: "Museum", found: tiers, total: gals.length * HALL_TIERS.length, blurb: "Every hall up to Prismatic: ten tiers each.", go: ["museum"] },
     ];
   }, [s.log.finds.length, Object.keys(s.scanned).length, s.col.harvests, Object.keys(s.col.combos).length, s.unlocked.length, Object.keys(s.ach).length]);
   const fair = cats.filter((c) => c.total <= 20000);
   const overall = fair.reduce((a, c) => a + c.found / c.total, 0) / fair.length;
-  const groups = [...new Set(cats.map((c) => c.group))];
+  const groups = GROUP_ORDER.filter((g) => cats.some((c) => c.group === g));
   const recent = s.log.finds.filter((f) => f[5] !== 3).slice(-12).reverse();
   const firsts = Object.entries(s.ach).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const byTier = TIERS.map((t) => [CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length]);

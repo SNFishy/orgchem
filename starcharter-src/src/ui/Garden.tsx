@@ -20,16 +20,16 @@ export function MiniArt({ seed, idx, size = 72, v = 0, mut = 0, known = true, sc
 
 export function Garden({ initial }: { initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>((initial as Tab) || "plots");
+  const [tab, setTab] = useState<Tab>(initial === "seeds" ? "seeds" : "plots");
   return (
     <div className="page garden-page">
       <div className="page-head">
         <h1>Garden</h1>
-        <Seg value={tab} onChange={setTab} options={[{ id: "plots", label: "Plots" }, { id: "seeds", label: <>Seeds <small>{seedsHeld(s.col)}</small></> }, { id: "minis", label: <>Minis <small>{fmt(miniCount(s.col))}</small></> }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "plots", label: "Plots" }, { id: "seeds", label: <>Seed bag <small>{seedsHeld(s.col)}</small></> }]} />
       </div>
       {tab === "plots" && <Plots />}
       {tab === "seeds" && <SeedBag />}
-      {tab === "minis" && <MiniCollection />}
+      <p className="small faint" style={{ marginTop: 14 }}>Every seed and mini planet you've found is listed in the Codex, under Seeds and minis.</p>
     </div>
   );
 }
@@ -162,18 +162,10 @@ function HarvestModal({ h, onClose }: { h: Harvest; onClose: () => void }) {
 
 function SeedBag() {
   const s = useGame();
-  const [view, setView] = useState<"bag" | "dex">("bag");
   const held = Object.entries(s.col.sbag).filter(([, n]) => n > 0).map(([key, n]) => ({ key, n, ...parseSeedKey(key) }));
-  const items = useMemo(() => SEEDS.map((sd) => {
-    const have = (s.col.combos[`s:${sd.id}`]?.length ?? 0) + miniCountSeed(s.col, sd.id);
-    return { ref: `seed:${sd.id}`, name: sd.name, rarity: sd.rarity, have, secret: sd.rarity === 6, sub: `${s.col.combos[`s:${sd.id}`]?.length ?? 0}/${fmt(VM_PER)} combos` };
-  }), [s.col.combos, s.col.minis]);
   return (
     <>
-      <div className="row between wrap gap" style={{ marginBottom: 12 }}>
-        <Seg value={view} onChange={setView} options={[{ id: "bag", label: `Your bag · ${seedsHeld(s.col)}` }, { id: "dex", label: `Seed index · ${fmt(SEEDS.length)}` }]} />
-      </div>
-      {view === "bag" && (!held.length ? <Empty icon="g:seed:#a0703a" title="Your seed bag is empty" body="Scan new star systems: about one in five drops a seed." /> : (
+      {(!held.length ? <Empty icon="g:seed:#a0703a" title="Your seed bag is empty" body="Scan new star systems: about one in five drops a seed." /> : (
         <div className="seed-grid">
           {held.sort((a, b) => SEEDS[b.id].rarity - SEEDS[a.id].rarity).map(({ key, n, id, v, mut }) => {
             const sd = SEEDS[id];
@@ -188,12 +180,20 @@ function SeedBag() {
           })}
         </div>
       ))}
-      {view === "dex" && <CatalogGrid items={items} unit="seeds found" />}
     </>
   );
 }
 
-function MiniCollection() {
+export function SeedIndex() {
+  const s = useGame();
+  const items = useMemo(() => SEEDS.map((sd) => {
+    const have = (s.col.combos[`s:${sd.id}`]?.length ?? 0) + miniCountSeed(s.col, sd.id);
+    return { ref: `seed:${sd.id}`, name: sd.name, rarity: sd.rarity, have, secret: sd.rarity === 6, blurb: sd.blurb, color: sd.color, sub: `${s.col.combos[`s:${sd.id}`]?.length ?? 0}/${fmt(VM_PER)} combos` };
+  }), [s.col.combos, s.col.minis]);
+  return <CatalogGrid items={items} unit="seeds" />;
+}
+
+export function MiniCollection() {
   const s = useGame();
   const [seed, setSeed] = useState<number | null>(null);
   const [page, setPage] = useState(0);

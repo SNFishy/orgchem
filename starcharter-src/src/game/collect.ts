@@ -278,7 +278,7 @@ function mythLocation(s: SaveData, id: number): [number, number] {
 function givePage(s: SaveData, toast: Toast) {
   if (s.col.lore >= LORE.length) return;
   s.col.lore++;
-  toast({ kind: "good", title: `Lore page ${s.col.lore}: ${LORE[s.col.lore - 1].title}`, body: "Read it in Collections · Lore" });
+  toast({ kind: "good", title: `Lore page ${s.col.lore}: ${LORE[s.col.lore - 1].title}`, body: "Read it in the Codex, under Legends" });
 }
 /** Seeds roll variants a little less often than planets. */
 export function rollSeedVariant(r: Rng, L = 1): number {

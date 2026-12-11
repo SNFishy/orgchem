@@ -59,21 +59,19 @@ type Tab = "vault" | "specials" | "forge" | "index";
 
 export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: number, sp?: number) => void; initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "vault");
-  const ready = useMemo(() => forgeReady(s).length, [s.updated]);
+  const [tab, setTab] = useState<Tab>(initial === "specials" ? "specials" : "vault");
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">Copies, forging and variants</div>
+          <div className="eyebrow">Every copy you hold</div>
           <h1>Vault</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "vault", label: "Vault" }, { id: "specials", label: `Specials · ${s.col.specials.length}` }, { id: "forge", label: `Forge${ready ? ` · ${ready}` : ""}` }, { id: "index", label: "Variant Index" }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "vault", label: "Copies" }, { id: "specials", label: `Specials · ${s.col.specials.length}` }]} />
       </div>
       {tab === "vault" && <VaultList onInspect={onInspect} />}
       {tab === "specials" && <Specials onInspect={onInspect} />}
-      {tab === "forge" && <Forge />}
-      {tab === "index" && <Index />}
+      <p className="small faint" style={{ marginTop: 14 }}>The Forge is in the Workshop. The Variant Index is in the Codex, under Forms.</p>
     </div>
   );
 }
@@ -257,7 +255,7 @@ function BulkRecycle({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Forge() {
+export function Forge() {
   const s = useGame();
   const ready = forgeReady(s);
   const [busy, setBusy] = useState<string | null>(null);
@@ -322,7 +320,7 @@ function Forge() {
   );
 }
 
-function Index() {
+export function VariantIndex() {
   const s = useGame();
   const total = VARIANT_ENTRIES.length;
   return (

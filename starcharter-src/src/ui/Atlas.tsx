@@ -1,3 +1,9 @@
+import { COLLECTION_TOTALS, colStats } from "../game/collect";
+import { CREATURES, MINERALS, MOON_TYPES, MUTATIONS, RING_STYLES, SEEDS } from "../gen/collect";
+import { CatalogGrid } from "./Catalog";
+import { Constellations, Lore, Myths, PlanetForms, Seasonal, SimpleCat } from "./Collections";
+import { MiniCollection, SeedIndex } from "./Garden";
+import { VariantIndex } from "./Vault";
 import { useEffect, useMemo, useState } from "react";
 import { ComboPanel, Tap } from "./Detail";
 import { decodePlanet } from "../game/collect";
@@ -34,18 +40,80 @@ type Own = "all" | "owned" | "missing";
 type Sort = "codex" | "tier" | "grade" | "count" | "recent";
 type VFilter = "any" | "1" | "2" | "3" | "shiny" | "need1" | "need2" | "need3";
 
-export function Atlas({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
-  const [tab, setTab] = useState<"codex" | "worlds" | "galaxies">("codex");
+type CTab = "planets" | "forms" | "mutations" | "life" | "seeds" | "legends" | "worlds" | "galaxies";
+type LifeTab = "moons" | "creatures" | "minerals" | "rings" | "constellations";
+type SeedTab = "seeds" | "minis";
+type LegTab = "myths" | "seasonal" | "lore";
+type FormTab = "forms" | "index";
+
+/** The Codex holds every collectible, each in exactly one tab. */
+export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void; onGoto: (g: number, s: number) => void; initial?: string }) {
+  const s = useGame();
+  const [t0, t1] = (initial ?? "").split(":");
+  const [tab, setTab] = useState<CTab>((t0 as CTab) || "planets");
+  const [life, setLife] = useState<LifeTab>((t0 === "life" && (t1 as LifeTab)) || "moons");
+  const [seeds, setSeeds] = useState<SeedTab>((t0 === "seeds" && (t1 as SeedTab)) || "seeds");
+  const [leg, setLeg] = useState<LegTab>((t0 === "legends" && (t1 as LegTab)) || "myths");
+  const [form, setForm] = useState<FormTab>((t0 === "forms" && (t1 as FormTab)) || "forms");
+  const st = colStats(s);
+  const T = COLLECTION_TOTALS;
+  const n = (a: number, b: number) => <small className="muted"> {fmt(a)}/{fmt(b)}</small>;
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <div className="eyebrow">Everything you've charted</div>
+          <div className="eyebrow">Everything there is to collect, each in one place</div>
           <h1>Codex</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "codex", label: "Codex" }, { id: "worlds", label: "Worlds" }, { id: "galaxies", label: "Galaxies" }]} />
       </div>
-      {tab === "codex" && <Codex onInspect={onInspect} onHunt={onHunt} />}
+      <div className="tabs-scroll" style={{ marginBottom: 14 }}>
+        <Seg value={tab} onChange={setTab} options={[
+          { id: "planets", label: <>Planets{n(codexCount(s), CODEX.length)}</> },
+          { id: "forms", label: <>Forms{n(st.forms, VARIANT_ENTRIES.length * STRAINS.length)}</> },
+          { id: "mutations", label: <>Mutations{n(st.muts, T.muts)}</> },
+          { id: "life", label: <>Life and moons{n(st.moons + st.creatures + st.minerals + st.rings + st.consts, T.moons + T.creatures + T.minerals + T.rings + T.consts)}</> },
+          { id: "seeds", label: <>Seeds and minis{n(st.minis, T.minis)}</> },
+          { id: "legends", label: <>Legends{n(st.myths + st.seasonal + st.lore, T.myths + T.seasonal + T.lore)}</> },
+          { id: "worlds", label: "Your worlds" },
+          { id: "galaxies", label: "Galaxies" },
+        ]} />
+      </div>
+      {tab === "planets" && <Codex onInspect={onInspect} onHunt={onHunt} />}
+      {tab === "forms" && (
+        <>
+          <div className="sub-seg"><Seg value={form} onChange={setForm} options={[{ id: "forms", label: "Colour forms and combos" }, { id: "index", label: "Variant index" }]} /></div>
+          {form === "forms" ? <PlanetForms /> : <VariantIndex />}
+        </>
+      )}
+      {tab === "mutations" && <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color }))} />}
+      {tab === "life" && (
+        <>
+          <div className="sub-seg"><Seg value={life} onChange={setLife} options={[
+            { id: "moons", label: <>Moons{n(st.moons, T.moons)}</> }, { id: "creatures", label: <>Life{n(st.creatures, T.creatures)}</> },
+            { id: "minerals", label: <>Minerals{n(st.minerals, T.minerals)}</> }, { id: "rings", label: <>Rings{n(st.rings, T.rings)}</> },
+            { id: "constellations", label: <>Constellations{n(st.consts, T.consts)}</> },
+          ]} /></div>
+          {life === "moons" && <SimpleCat kind="moon" items={MOON_TYPES} have={s.col.moons} unit="moon types" />}
+          {life === "creatures" && <SimpleCat kind="cr" items={CREATURES} have={s.col.creatures} unit="life forms" />}
+          {life === "minerals" && <SimpleCat kind="min" items={MINERALS} have={s.col.minerals} unit="minerals" />}
+          {life === "rings" && <SimpleCat kind="ring" items={RING_STYLES} have={s.col.rings} unit="ring styles" />}
+          {life === "constellations" && <Constellations onGoto={onGoto} />}
+        </>
+      )}
+      {tab === "seeds" && (
+        <>
+          <div className="sub-seg"><Seg value={seeds} onChange={setSeeds} options={[{ id: "seeds", label: <>Seeds{n(Object.keys(s.col.combos).filter((k) => k.startsWith("s:")).length, SEEDS.length)}</> }, { id: "minis", label: <>Mini planets{n(st.minis, T.minis)}</> }]} /></div>
+          {seeds === "seeds" ? <SeedIndex /> : <MiniCollection />}
+        </>
+      )}
+      {tab === "legends" && (
+        <>
+          <div className="sub-seg"><Seg value={leg} onChange={setLeg} options={[{ id: "myths", label: <>Mythic worlds{n(st.myths, T.myths)}</> }, { id: "seasonal", label: <>Seasonal{n(st.seasonal, T.seasonal)}</> }, { id: "lore", label: <>Lore{n(st.lore, T.lore)}</> }]} /></div>
+          {leg === "myths" && <Myths onGoto={onGoto} />}
+          {leg === "seasonal" && <Seasonal />}
+          {leg === "lore" && <Lore />}
+        </>
+      )}
       {tab === "worlds" && <Worlds onInspect={onInspect} />}
       {tab === "galaxies" && <Galaxies />}
     </div>

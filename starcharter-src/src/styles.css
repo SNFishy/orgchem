@@ -1747,3 +1747,6 @@ button.disc-card.disc-main { border: 1px solid var(--hair); }
 .forms .strain-tiles, .forms .mut-tiles { grid-template-columns: repeat(auto-fill, minmax(30px, 36px)); }
 .forms .vstrip { max-width: 520px; }
 @media (max-width: 820px) { .mi-hall { width: 210px; } .mi-hall.locked { width: 150px; } }
+.sub-seg { margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.mut-blurb { -webkit-line-clamp: 3; }
+#collection-book { margin-bottom: 16px; }
