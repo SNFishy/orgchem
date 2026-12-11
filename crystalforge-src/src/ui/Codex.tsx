@@ -115,6 +115,21 @@ function CodexHero() {
   );
 }
 
+/** Every form a mineral can take: its 8,000 normal crystals plus each of them with each mutation (8,000 × 51 = 408,000). */
+const FORMS_PER_MINERAL = PER_MINERAL * (MUTATIONS.length + 1);
+/** Mutated forms found, per mineral, in one pass. */
+function mutatedPerMineral(s: ReturnType<typeof useGame>): number[] {
+  const out = new Array(MINERALS.length).fill(0);
+  for (const k in s.x.mf) {
+    const list = s.x.mf[+k];
+    if (!list?.length) continue;
+    const seen = new Set<number>();
+    for (const c of list) seen.add(Math.floor(c / 8));
+    out[Math.floor(+k / PER_MINERAL)] += seen.size;
+  }
+  return out;
+}
+
 /** Every mineral's cover crystal in one pass over the Codex (was one pass per mineral). */
 function allCovers(s: ReturnType<typeof useGame>): ({ id: number; v: number; salt: number } | null)[] {
   const best: ({ id: number; v: number; salt: number; sc: number } | null)[] = MINERALS.map(() => null);
@@ -143,6 +158,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const ui = useUI();
   const hf = hallFound(d.perMineral);
   const covers = useMemo(() => allCovers(s), [d.codex]);
+  const mutPer = useMemo(() => mutatedPerMineral(s), [d.codex, s.counters.crystals]);
   const shown = MINERALS.filter((m) => {
     if (press !== "all" && (press === "deep") !== m.deep) return false;
     const found = !!s.minerals[m.id];
@@ -171,8 +187,9 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
         <Thumb id={c?.id ?? crystalId(m.id, 0, 0)} variant={c?.v ?? 0} salt={c?.salt ?? 1} size={58} dim={!found} />
         <div className="grow">
           <div className="mc-name"><TierGem tier={nx.tier} size={11} /> {found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
-          <div className="mc-sub">{found ? (sort === "next" && nx.next !== null ? `${fmt(nx.need)} to ${MASTERY[nx.next].name}` : `${fmt(n)} / ${fmt(PER_MINERAL)}`) : FAMILIES[m.family].short}</div>
-          <Progress value={n} max={PER_MINERAL} />
+          <div className="mc-sub">{found ? (sort === "next" && nx.next !== null ? `${fmt(nx.need)} to ${MASTERY[nx.next].name}` : `${fmt(n + mutPer[m.id])} / ${fmt(FORMS_PER_MINERAL)}`) : FAMILIES[m.family].short}</div>
+          {found && <div className="mc-split">{fmt(n)} normal · {fmt(mutPer[m.id])} mutated</div>}
+          <Progress value={n + mutPer[m.id]} max={FORMS_PER_MINERAL} />
         </div>
       </button>
     );
@@ -196,7 +213,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
             {open && <div className="mgrid">{ms.map(card)}</div>}
           </div>
         );
-      }) : <div className="mgrid">{sorted.map(card)}</div>, [d.codex, sort, press, status, shut, covers, shown.length]);
+      }) : <div className="mgrid">{sorted.map(card)}</div>, [d.codex, sort, press, status, shut, covers, mutPer, shown.length]);
   return (
     <>
       <p className="small muted desk-only" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
@@ -343,7 +360,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           </div>
         </div>
         <div className="stat-strip" style={{ marginTop: 12 }}>
-          <div><b>{fmt(d.perMineral[id])}</b><span>of {fmt(PER_MINERAL)}</span></div>
+          <div><b>{fmt(d.perMineral[id] + o.mutTotal)}</b><span>of {fmt(FORMS_PER_MINERAL)} forms</span></div>
+          <div><b>{fmt(d.perMineral[id])}</b><span>of {fmt(PER_MINERAL)} normal</span></div>
+          <div><b>{fmt(o.mutTotal)}</b><span>of {fmt(PER_MINERAL * MUTATIONS.length)} mutated</span></div>
           <div><b>{fmt(o.found)}</b><span>found in total</span></div>
           <div><b>{o.perHabit.filter(Boolean).length}</b><span>of {HABITS.length} shapes</span></div>
           <div><b>{o.perColour.filter(Boolean).length}</b><span>of {COLOURS.length} colours</span></div>
