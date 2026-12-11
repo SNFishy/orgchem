@@ -168,3 +168,38 @@ export function OddsNow() {
     </div>
   );
 }
+
+const HIT: Record<string, string> = { silver: "Silvers", gold: "Golds", rainbow: "Rainbows", shiny: "Shinies", mutation: "Mutations", luck: "Silver, Gold or Rainbow", shape: "Rare shapes", colour: "Rare colours" };
+/** Stats: what each potion has actually got you, against what you'd expect without it. */
+export function PotionStats() {
+  const s = useGame();
+  const rows = POTIONS.filter((p) => s.x.potionLog[p.kind]);
+  return (
+    <div className="col gap">
+      <div className="stat-strip">
+        <div><b>{fmt(s.x.brewed)}</b><span>brewed</span></div>
+        <div><b>{fmt(s.x.drunk)}</b><span>drunk</span></div>
+        <div><b>{fmt(Object.values(s.x.potionLog).reduce((a, r) => a + r[0], 0))}</b><span>boosted forges</span></div>
+      </div>
+      {!rows.length ? <div className="card"><div className="small muted">Drink a potion and forge a few times. This shows how many extra finds each potion got you.</div></div> : (
+        <div className="card">
+          <div className="card-head"><h3>What potions got you</h3><span className="small muted">Found while it worked, against what you'd expect without it</span></div>
+          <div className="potion-log">
+            {rows.map((p) => {
+              const [forges, crystals, hits, exp] = s.x.potionLog[p.kind];
+              const extra = hits - exp;
+              return (
+                <div key={p.kind} className="plog-row">
+                  <span className="row gap-s" style={{ minWidth: 0 }}><span style={{ color: p.color, display: "inline-flex" }}><Icon name="potion-2" size={16} /></span><b className="ellipsis">{p.name}</b></span>
+                  <span className="small muted">{fmt(forges)} forges · {fmt(crystals)} crystals</span>
+                  <span className="small">{HIT[p.kind]}: <b>{fmt(hits)}</b> <span className="muted">vs about {exp < 10 ? exp.toFixed(1) : fmt(exp)} without</span></span>
+                  <span className={`small ${extra > 0 ? "good" : "muted"}`}>{extra >= 0 ? "+" : ""}{Math.abs(extra) < 10 ? extra.toFixed(1) : fmt(extra)} extra{exp > 0 ? ` · ×${(hits / exp).toFixed(1)}` : ""}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

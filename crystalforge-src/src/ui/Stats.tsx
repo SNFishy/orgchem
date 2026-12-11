@@ -1,4 +1,5 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
+import { PotionStats } from "./Potions";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -17,7 +18,7 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
@@ -38,7 +39,7 @@ export function Stats() {
           { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
           { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
           { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
-          { id: "mutations", label: "Mutations" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Mastery" }, { id: "adventures", label: "Adventures" },
+          { id: "mutations", label: "Mutations" }, { id: "potions", label: "Potions" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Mastery" }, { id: "adventures", label: "Adventures" },
           { id: "log", label: "Find log" },
         ]} />
       </div>
@@ -51,6 +52,7 @@ export function Stats() {
       {tab === "mining" && <Mining />}
       {tab === "time" && <Time />}
       {tab === "mutations" && <MutationStats />}
+      {tab === "potions" && <PotionStats />}
       {tab === "lab" && <LabStats />}
       {tab === "museum" && <MuseumStats />}
       {tab === "adventures" && <AdventureStats />}

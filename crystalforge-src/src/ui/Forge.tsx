@@ -8,6 +8,7 @@ import {
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
+import { GoalPicker, PinnedGoals } from "./Pinned";
 import { useUI, useHist } from "../App";
 import { Modal, Seg, Thumb, TierBadge, VariantTag, carats, fmt, odds, useNow, countdown } from "./common";
 import { Viewer } from "../three/Viewer";
@@ -288,6 +289,7 @@ function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: 
 
 function ForgeSide({ onRecipe, onOpen, onPotions }: { onRecipe: (r: Partial<Recipe>) => void; onOpen: (id: number, v?: number) => void; onPotions: () => void }) {
   const s = useGame();
+  const [picking, setPicking] = useState(false);
   const potionsHeld = Object.entries(s.items).filter(([k, n]) => k.startsWith("p_") && n > 0).reduce((a, [, n]) => a + n, 0);
   const now = useNow(1000);
   const recent = s.log.slice(-15).reverse();
@@ -310,6 +312,11 @@ function ForgeSide({ onRecipe, onOpen, onPotions }: { onRecipe: (r: Partial<Reci
             <div key={t.id} className="res-row"><span className="grow"><i className="ore-dot" style={{ background: t.color, width: 9, height: 9 }} />{t.name}</span><b className="num">{fmt(s.traces[t.id])}</b></div>
           ))}
         </div>
+      </div>
+      <div className="card tight" style={{ marginBottom: 0 }}>
+        <div className="label">Goals</div>
+        <PinnedGoals onPick={() => setPicking(true)} />
+        {picking && <GoalPicker onClose={() => setPicking(false)} />}
       </div>
       <div className="card tight" style={{ marginBottom: 0 }}>
         <div className="row between" style={{ marginBottom: 6 }}>

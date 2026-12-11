@@ -3,8 +3,8 @@ import { useMemo, useState } from "react";
 import { TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { ITEMS, ITEM_BY_ID } from "../game/defs";
 import { CUTS, GRADES, MUTATIONS, SEEDS } from "../game/extras-data";
-import { FORMS_PER, gemValue, sellGem } from "../game/extras";
-import { FUSE_NEED, crackGeode, derived, fuse, meltSpares, meltValue, store, useBoost, useGame, type Loot } from "../game/store";
+import { FORMS_PER, gemValue, sellGem, sellGems } from "../game/extras";
+import { FUSE_NEED, crackGeode, derived, fuse, isLocked, isSpecLocked, meltMany, meltSpares, meltValue, setLock, setSpecLock, store, useBoost, useGame, type Loot } from "../game/store";
 import type { MutSpec } from "../game/types";
 import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, VirtualGrid, carats, dur, fmt } from "./common";
@@ -12,7 +12,7 @@ import { GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard, Icon, MutIcon } from "./icons";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
-import { GROUP_LABEL, GroupSelect, Grouped, SortSelect, sectionOf, type GroupBy, type Section } from "./Sorting";
+import { GROUP_LABEL, GroupSelect, Grouped, SavedViews, SortSelect, sectionOf, type GroupBy, type Section } from "./Sorting";
 
 type ITab = "crystals" | "mutated" | "gems" | "potions" | "seeds" | "items";
 const ITABS: ITab[] = ["crystals", "mutated", "gems", "potions", "seeds", "items"];
@@ -62,7 +62,10 @@ function CopiesTab() {
   const ui = useUI();
   const d = derived(s);
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "variants" | "shiny" | "fuse" | "spare">("all");
+  const [filter, setFilter] = useState<"all" | "variants" | "shiny" | "fuse" | "spare" | "locked">("all");
+  const [selecting, setSelecting] = useState(false);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [bulkMelt, setBulkMelt] = useState(false);
   const [sort, setSort] = useState<CopySort>("rarity");
   const [group, setGroup] = useState<GroupBy>("variant");
   const [confirmMelt, setConfirmMelt] = useState(false);
@@ -78,6 +81,7 @@ function CopiesTab() {
         if (filter === "variants" && (v & 3) === 0) return;
         if (filter === "shiny" && v < 4) return;
         if (filter === "spare" && (v !== 0 || n < 2)) return;
+        if (filter === "locked" && !isLocked(s, id, v)) return;
         out.push({ id, v, n });
       });
     }
@@ -91,23 +95,30 @@ function CopiesTab() {
   }, [store.rev, filter, sort, q]);
   const fusable = useMemo(() => {
     let n = 0;
-    for (const k in s.inv) s.inv[+k].forEach((c, v) => { if ((v & 3) < 3) n += Math.floor(c / FUSE_NEED); });
+    for (const k in s.inv) s.inv[+k].forEach((c, v) => { if ((v & 3) < 3 && !isLocked(s, +k, v)) n += Math.floor(c / FUSE_NEED); });
     return n;
   }, [store.rev]);
   const spare = useMemo(() => {
     let n = 0, val = 0;
     for (const k in s.inv) {
-      const extra = s.inv[+k][0] - 1;
+      const extra = isLocked(s, +k, 0) ? 0 : s.inv[+k][0] - 1;
       if (extra > 0) { n += extra; val += meltValue(s, +k, 0) * extra; }
     }
     return { n, val };
   }, [store.rev]);
+  const key = (r: { id: number; v: number }) => `${r.id}:${r.v}`;
+  const picked = rows.filter((r) => sel.has(key(r)));
+  const toggle = (r: { id: number; v: number }) => { const n = new Set(sel); if (n.has(key(r))) n.delete(key(r)); else n.add(key(r)); setSel(n); };
+  const pickedMelt = picked.filter((r) => !isLocked(s, r.id, r.v));
+  const meltVal = pickedMelt.reduce((a, r) => a + meltValue(s, r.id, r.v) * r.n, 0);
+  const pickedFuse = picked.filter((r) => !isLocked(s, r.id, r.v) && (r.v & 3) < 3 && r.n >= FUSE_NEED);
+  const stopSel = () => { setSelecting(false); setSel(new Set()); };
   const fuseAll = () => {
     let done = 0;
     for (const k in s.inv) {
       const id = +k;
       for (let v = 0; v < 8; v++) {
-        if ((v & 3) === 3) continue;
+        if ((v & 3) === 3 || isLocked(s, id, v)) continue;
         const times = Math.floor((s.inv[id]?.[v] ?? 0) / FUSE_NEED);
         if (times && fuse(id, v, times)) done += times;
       }
@@ -116,16 +127,19 @@ function CopiesTab() {
   };
   const card = (r: { id: number; v: number; n: number }) => {
     const c = crystal(r.id);
-    const can = r.n >= FUSE_NEED && (r.v & 3) < 3;
+    const lk = isLocked(s, r.id, r.v);
+    const can = r.n >= FUSE_NEED && (r.v & 3) < 3 && !lk;
+    const on = selecting && sel.has(key(r));
     return (
-      <div className="ccard" onClick={() => ui.inspect(r.id, r.v)}>
-        <span className="cc-count">×{r.n}</span>
+      <div className={`ccard ${on ? "picked" : ""}`} onClick={() => (selecting ? toggle(r) : ui.inspect(r.id, r.v))}>
+        <span className="cc-count">{lk && <Icon name="lock" size={11} />}×{r.n}</span>
+        {selecting && <span className={`cc-check ${on ? "on" : ""}`}>{on && <Icon name="check" size={12} />}</span>}
         {r.v > 0 && <span className="cc-corner"><VariantTag v={r.v} /></span>}
         <Thumb id={r.id} variant={r.v} salt={s.best[r.id]?.[2] ?? 1} size={120} />
         <span className="cc-name">{c.name}</span>
         <span className="cc-meta">
           <TierBadge tier={c.tier} />
-          {can && <button className="btn sm" style={{ padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); if (fuse(r.id, r.v)) sfx.fuse(); }}>Fuse to {VARIANTS[r.v + 1].name}</button>}
+          {can && !selecting && <button className="btn sm" style={{ padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); if (fuse(r.id, r.v)) sfx.fuse(); }}>Fuse to {VARIANTS[r.v + 1].name}</button>}
         </span>
       </div>
     );
@@ -144,10 +158,12 @@ function CopiesTab() {
         <input className="input sm grow-in" placeholder="Search copies" value={q} onChange={(e) => setQ(e.target.value)} />
         <SortSelect value={sort} onChange={setSort} options={[["rarity", "Rarest first"], ["count", "Most copies"], ["value", "Melt value"], ["name", "Name"], ["newest", "Newest found"]]} />
         <GroupSelect value={group} onChange={setGroup} options={["none", "variant", "rarity", "family", "mineral", "colour", "shape"]} />
+        <SavedViews where="inv" state={{ q, filter, sort, group }} apply={(v) => { setQ((v.q as string) ?? ""); setFilter((v.filter as "all") ?? "all"); setSort((v.sort as CopySort) ?? "rarity"); setGroup((v.group as GroupBy) ?? "variant"); }} />
+        <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => (selecting ? stopSel() : setSelecting(true))}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
       <div className="row between wrap gap" style={{ marginBottom: 14 }}>
         <div className="tabs-scroll" style={{ marginBottom: 0 }}>
-          <Seg value={filter} onChange={setFilter} options={[{ id: "all", label: "All" }, { id: "variants", label: "Silver and up" }, { id: "shiny", label: "Shiny" }, { id: "spare", label: "Spares" }, { id: "fuse", label: `Ready to fuse${fusable ? ` (${fusable})` : ""}` }]} />
+          <Seg value={filter} onChange={setFilter} options={[{ id: "all", label: "All" }, { id: "variants", label: "Silver and up" }, { id: "shiny", label: "Shiny" }, { id: "spare", label: "Spares" }, { id: "fuse", label: `Ready to fuse${fusable ? ` (${fusable})` : ""}` }, { id: "locked", label: "Locked" }]} />
         </div>
         <div className="row gap-s wrap">
           <button className="btn sm" disabled={!fusable} onClick={fuseAll}>Fuse everything ({fusable})</button>
@@ -159,9 +175,29 @@ function CopiesTab() {
       ) : (
         <Grouped items={rows} sectionFor={(r) => sectionOf(group, r.id, r.v)} render={card} extra={(l) => <span className="small muted">{fmt(l.reduce((a, r) => a + r.n, 0))} copies</span>} />
       )}
+      {selecting && (
+        <div className="bulk-bar">
+          <span className="grow"><b>{picked.length}</b> selected</span>
+          <button className="btn sm ghost" onClick={() => setSel(new Set(rows.slice(0, 2000).map(key)))}>All shown</button>
+          <button className="btn sm ghost" disabled={!picked.length} onClick={() => setSel(new Set())}>None</button>
+          <button className="btn sm" disabled={!picked.length} onClick={() => { picked.forEach((r) => setLock(r.id, r.v, true)); }}><Icon name="lock" size={12} /> Lock</button>
+          <button className="btn sm" disabled={!picked.length} onClick={() => { picked.forEach((r) => setLock(r.id, r.v, false)); }}>Unlock</button>
+          <button className="btn sm" disabled={!pickedFuse.length} onClick={() => { let n = 0; for (const r of pickedFuse) if (fuse(r.id, r.v, Math.floor(r.n / FUSE_NEED))) n++; if (n) sfx.fuse(); setSel(new Set()); }}>Fuse</button>
+          <button className="btn sm" disabled={!pickedMelt.length} onClick={() => setBulkMelt(true)}>Melt</button>
+        </div>
+      )}
+      {bulkMelt && (
+        <Modal onClose={() => setBulkMelt(false)} title={`Melt ${fmt(pickedMelt.reduce((a, r) => a + r.n, 0))} copies?`}>
+          <p style={{ marginTop: 0 }}>Every copy in the {pickedMelt.length} selected stack{pickedMelt.length === 1 ? "" : "s"} melts into about <b className="gold"><Shard size={11} /> {fmt(meltVal)}</b> shards.{picked.length > pickedMelt.length ? ` ${picked.length - pickedMelt.length} locked stack${picked.length - pickedMelt.length === 1 ? " is" : "s are"} left alone.` : ""} Your Codex doesn't change.</p>
+          <div className="row gap" style={{ justifyContent: "flex-end" }}>
+            <button className="btn" onClick={() => setBulkMelt(false)}>Cancel</button>
+            <button className="btn primary" onClick={() => { const r = meltMany(pickedMelt.map((x) => [x.id, x.v, x.n])); sfx.coin(); store.toast({ kind: "good", title: `Melted ${fmt(r.n)} copies`, body: `+${fmt(r.shards)} shards` }); setBulkMelt(false); setSel(new Set()); }}>Melt them</button>
+          </div>
+        </Modal>
+      )}
       {confirmMelt && (
         <Modal onClose={() => setConfirmMelt(false)} title="Melt spare copies?">
-          <p style={{ marginTop: 0 }}>This keeps one normal copy of every crystal and melts the other {fmt(spare.n)} into about <b className="gold"><Shard size={11} /> {fmt(spare.val)}</b> shards. Variants are never melted. Your Codex doesn't change.</p>
+          <p style={{ marginTop: 0 }}>This keeps one normal copy of every crystal, and every locked one, and melts the other {fmt(spare.n)} into about <b className="gold"><Shard size={11} /> {fmt(spare.val)}</b> shards. Variants are never melted. Your Codex doesn't change.</p>
           <p className="small muted">Spare normal copies are what you fuse into Silver and brew potions from, so you may want to do those first.</p>
           <div className="row gap" style={{ justifyContent: "flex-end" }}>
             <button className="btn" onClick={() => setConfirmMelt(false)}>Cancel</button>
@@ -189,8 +225,13 @@ function MutatedTab() {
     else out.sort((a, b) => b[4] - a[4]);
     return out;
   }, [store.rev, q, sort]);
+  const [selecting, setSelecting] = useState(false);
+  const [sel, setSel] = useState<Set<MutSpec>>(new Set());
+  const toggle = (sp: MutSpec) => { const n = new Set(sel); if (n.has(sp)) n.delete(sp); else n.add(sp); setSel(n); };
   const card = (sp: MutSpec) => (
-    <div className="ccard" onClick={() => ui.inspect(sp[1], sp[2])}>
+    <div className={`ccard ${selecting && sel.has(sp) ? "picked" : ""}`} onClick={() => (selecting ? toggle(sp) : ui.inspect(sp[1], sp[2]))}>
+      {isSpecLocked(s, sp) && <span className="cc-count"><Icon name="lock" size={11} /></span>}
+      {selecting && <span className={`cc-check ${sel.has(sp) ? "on" : ""}`}>{sel.has(sp) && <Icon name="check" size={12} />}</span>}
       {sp[2] > 0 && <span className="cc-corner"><VariantTag v={sp[2]} /></span>}
       <Thumb id={sp[1]} variant={sp[2]} mut={sp[3]} salt={sp[6]} size={120} />
       <span className="cc-name">{crystal(sp[1]).name}</span>
@@ -211,8 +252,17 @@ function MutatedTab() {
           <option value="mutation">Group: Mutation</option>
           {(["none", "rarity", "variant", "family", "colour", "shape"] as GroupBy[]).map((g) => <option key={g} value={g}>{g === "none" ? "No groups" : `Group: ${GROUP_LABEL[g]}`}</option>)}
         </select>
+        <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
       {list.length === 0 ? <Empty title="Nothing matches" body="Try another search." /> : group === "none" ? <VirtualGrid items={list} minCol={150} rowH={226} render={card} /> : <Grouped items={list} sectionFor={sectionFor} render={card} />}
+      {selecting && (
+        <div className="bulk-bar">
+          <span className="grow"><b>{sel.size}</b> selected</span>
+          <button className="btn sm ghost" onClick={() => setSel(new Set(list.slice(0, 2000)))}>All shown</button>
+          <button className="btn sm" disabled={!sel.size} onClick={() => sel.forEach((sp) => setSpecLock(sp, true))}><Icon name="lock" size={12} /> Lock</button>
+          <button className="btn sm" disabled={!sel.size} onClick={() => sel.forEach((sp) => setSpecLock(sp, false))}>Unlock</button>
+        </div>
+      )}
     </>
   );
 }
@@ -222,6 +272,8 @@ function GemsTab() {
   const ui = useUI();
   const [sort, setSort] = useState<"newest" | "value" | "carats" | "grade">("value");
   const [group, setGroup] = useState<"none" | "cut" | "grade" | "rarity">("cut");
+  const [selecting, setSelecting] = useState(false);
+  const [sel, setSel] = useState<Set<number>>(new Set());
   const gems = useMemo(() => {
     const out = s.x.gems.map((g, i) => ({ g, i, val: gemValue(s, g) }));
     if (sort === "newest") out.sort((a, b) => b.g[0] - a.g[0]);
@@ -231,13 +283,15 @@ function GemsTab() {
     return out;
   }, [store.rev, sort]);
   const total = gems.reduce((a, x) => a + x.val, 0);
+  const selVal = gems.filter((x) => sel.has(x.i)).reduce((a, x) => a + x.val, 0);
   const card = ({ g, i, val }: (typeof gems)[number]) => (
-    <div className="ccard" onClick={() => ui.inspect(g[1], g[2])}>
+    <div className={`ccard ${selecting && sel.has(i) ? "picked" : ""}`} onClick={() => { if (!selecting) return ui.inspect(g[1], g[2]); const n = new Set(sel); if (n.has(i)) n.delete(i); else n.add(i); setSel(n); }}>
+      {selecting && <span className={`cc-check ${sel.has(i) ? "on" : ""}`}>{sel.has(i) && <Icon name="check" size={12} />}</span>}
       {g[2] > 0 && <span className="cc-corner"><VariantTag v={g[2]} /></span>}
       <Thumb id={g[1]} variant={g[2]} mut={g[6]} cut={g[3]} salt={g[7]} size={120} />
       <span className="cc-name">{crystal(g[1]).name}</span>
       <span className="cc-meta"><GemLabel cut={g[3]} grade={g[4]} /></span>
-      <button className="btn sm" onClick={(e) => { e.stopPropagation(); const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+${fmt(v)} shards` }); } }}>Sell <Shard size={10} /> {fmt(val)}</button>
+      {!selecting && <button className="btn sm" onClick={(e) => { e.stopPropagation(); const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+${fmt(v)} shards` }); } }}>Sell <Shard size={10} /> {fmt(val)}</button>}
     </div>
   );
   if (!gems.length) return <Empty title="No gems yet" body={<>Cut crystals into gems in the Lab. <button className="link" onClick={() => ui.nav("lab", "cutting")}>Open the cutting bench</button></>} />;
@@ -247,7 +301,15 @@ function GemsTab() {
       <div className="inv-bar">
         <SortSelect value={sort} onChange={setSort} options={[["value", "Most valuable"], ["newest", "Newest"], ["carats", "Biggest"], ["grade", "Best grade"]]} />
         <SortSelect value={group} onChange={setGroup} options={[["cut", "Group: Cut"], ["grade", "Group: Grade"], ["rarity", "Group: Rarity"], ["none", "No groups"]]} />
+        <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
+      {selecting && (
+        <div className="bulk-bar">
+          <span className="grow"><b>{sel.size}</b> selected · <Shard size={10} /> {fmt(selVal)}</span>
+          <button className="btn sm ghost" onClick={() => setSel(new Set(gems.map((x) => x.i)))}>All</button>
+          <button className="btn sm primary" disabled={!sel.size} onClick={() => { const v = sellGems([...sel]); if (v) { sfx.coin(); store.toast({ kind: "good", title: `Sold ${sel.size} gems`, body: `+${fmt(v)} shards` }); } setSel(new Set()); }}>Sell selected</button>
+        </div>
+      )}
       {group === "none" ? <VirtualGrid items={gems} minCol={150} rowH={260} render={card} /> : (
         <Grouped items={gems} render={card} sectionFor={({ g }) => group === "cut" ? { key: g[3], label: CUTS[g[3]].name } : group === "grade" ? { key: -g[4], label: GRADES[g[4]] } : sectionOf("rarity", g[1])}
           extra={(l) => <span className="small muted"><Shard size={10} /> {fmt(l.reduce((a, x) => a + x.val, 0))}</span>} />

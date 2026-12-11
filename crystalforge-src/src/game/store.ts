@@ -14,8 +14,9 @@ import {
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
-import { lootPotion } from "./potions";
-import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
+import { logPotions, lootPotion } from "./potions";
+import { checkGoals } from "./goals";
+import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type MutSpec, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
 export const HALL_SIZE = 12;
@@ -410,6 +411,28 @@ let forgeSeq = 0;
 export const meltValue = (s: SaveData, id: number, v: number) => Math.max(1, Math.round(TIERS[crystal(id).tier].shards * 0.5 * (1 + s.up.polish * 0.15) * VARIANT_VALUE[v] * bonuses(s).melt));
 export const newValue = (id: number, v: number) => Math.round(TIERS[crystal(id).tier].shards * 2 * VARIANT_VALUE[v] * (eventOf().key === "newshards" ? 2 : 1) * bonuses(store.save).newShard);
 
+/** Locked copies are never melted, fused, brewed, traded, cut, fed or handed over. */
+export const isLocked = (s: SaveData, id: number, v: number) => (((s.x.locked[id] ?? 0) >> v) & 1) === 1;
+export const specKey = (sp: MutSpec) => `${sp[0]}:${sp[1]}:${sp[3]}:${sp[6]}`;
+export const isSpecLocked = (s: SaveData, sp: MutSpec) => !!s.x.lockedSpecs[specKey(sp)];
+export function setLock(id: number, v: number, on: boolean) {
+  const s = store.save;
+  const m = (s.x.locked[id] ?? 0) & ~(1 << v);
+  if (on || m) s.x.locked[id] = m | (on ? 1 << v : 0);
+  else delete s.x.locked[id];
+  colRev++;
+  store.dirty = true;
+  store.emit();
+}
+export function setSpecLock(sp: MutSpec, on: boolean) {
+  const s = store.save;
+  if (on) s.x.lockedSpecs[specKey(sp)] = 1;
+  else delete s.x.lockedSpecs[specKey(sp)];
+  colRev++;
+  store.dirty = true;
+  store.emit();
+}
+
 export function addCopy(s: SaveData, id: number, v: number, n = 1) {
   colRev++;
   const inv = (s.inv[id] ??= zeros(8));
@@ -550,6 +573,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   afterForge(s, rng, n);
   // boosts
   for (const b of ["b_lucky", "b_heat", "b_twin"]) if (s.boosts[b]) { s.boosts[b]--; if (!s.boosts[b]) delete s.boosts[b]; }
+  logPotions(s, finds, L, ctx, baseMineral, r.trace);
   tickPotions(s);
   if (!auto) s.focus = { habit: -1, tint: -1 };
   s.last = { ...r };
@@ -589,7 +613,7 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
     // mutated crystals are kept as specimens of their own
     keepMutation(s, mut, id, v, clarity, carats, salt);
     outcome = outcome === 2 ? 5 : outcome;
-  } else if (v === 0 && held >= s.settings.keepCopies) {
+  } else if (v === 0 && held >= s.settings.keepCopies && !isLocked(s, id, 0)) {
     outcome = outcome === 2 ? 3 : outcome;
     shards += meltValue(s, id, 0);
     s.counters.melted++;
@@ -647,7 +671,7 @@ export const FUSE_NEED = 5;
 export function fuse(id: number, v: number, times = 1): boolean {
   if (!guard()) return false;
   const s = store.save;
-  if ((v & 3) >= 3) return false;
+  if ((v & 3) >= 3 || isLocked(s, id, v)) return false;
   let done = 0;
   for (let i = 0; i < times; i++) {
     if ((s.inv[id]?.[v] ?? 0) < FUSE_NEED) break;
@@ -674,7 +698,7 @@ export function fuse(id: number, v: number, times = 1): boolean {
 export function melt(id: number, v: number, n: number): number {
   if (!guard()) return 0;
   const s = store.save;
-  const have = s.inv[id]?.[v] ?? 0;
+  const have = isLocked(s, id, v) ? 0 : s.inv[id]?.[v] ?? 0;
   n = Math.min(n, have);
   if (n <= 0) return 0;
   s.inv[id][v] -= n;
@@ -687,6 +711,43 @@ export function melt(id: number, v: number, n: number): number {
   store.emit();
   return val;
 }
+/** Save a list's settings under a name, to bring back with one tap. */
+export function saveView(where: string, name: string, state: Record<string, unknown>) {
+  const s = store.save;
+  const id = Math.max(0, ...s.x.views.map((v) => v.id)) + 1;
+  s.x.views.push({ id, where, name: name.trim().slice(0, 40) || `View ${id}`, state: JSON.parse(JSON.stringify(state)) });
+  store.dirty = true;
+  store.emit();
+}
+export function deleteView(id: number) {
+  const s = store.save;
+  s.x.views = s.x.views.filter((v) => v.id !== id);
+  store.dirty = true;
+  store.emit();
+}
+/** Melt several stacks at once (locked ones are skipped). */
+export function meltMany(list: [number, number, number][]): { n: number; shards: number } {
+  if (!guard()) return { n: 0, shards: 0 };
+  const s = store.save;
+  let n = 0, shards = 0;
+  for (const [id, v, want] of list) {
+    if (isLocked(s, id, v)) continue;
+    const k = Math.min(want, s.inv[id]?.[v] ?? 0);
+    if (k <= 0) continue;
+    s.inv[id][v] -= k;
+    addCopy(s, id, v, 0);
+    shards += meltValue(s, id, v) * k;
+    n += k;
+  }
+  if (n) {
+    addShards(s, shards, "melt");
+    s.counters.melted += n;
+    progress(s, "melt", n);
+    afterChange(s);
+    store.emit();
+  }
+  return { n, shards };
+}
 /** Melt every normal copy above `keep` for every crystal. */
 export function meltSpares(keep: number): { n: number; shards: number } {
   if (!guard()) return { n: 0, shards: 0 };
@@ -694,7 +755,7 @@ export function meltSpares(keep: number): { n: number; shards: number } {
   let n = 0, shards = 0;
   for (const k in s.inv) {
     const id = +k;
-    const extra = s.inv[id][0] - keep;
+    const extra = isLocked(s, id, 0) ? 0 : s.inv[id][0] - keep;
     if (extra > 0) {
       s.inv[id][0] -= extra;
       shards += meltValue(s, id, 0) * extra;
@@ -714,7 +775,7 @@ export function meltSpares(keep: number): { n: number; shards: number } {
 export function starshine(id: number, v: number): boolean {
   if (!guard()) return false;
   const s = store.save;
-  if (v >= 4 || (s.inv[id]?.[v] ?? 0) < 1 || !take(s, "t_star")) return false;
+  if (v >= 4 || (s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v) || !take(s, "t_star")) return false;
   s.inv[id][v]--;
   const nv = v + 4;
   s.own[id] = (s.own[id] ?? 0) | (1 << nv);
@@ -1254,6 +1315,7 @@ export function afterChange(s: SaveData) {
     recordMilestones(s);
     checkAchievements(s);
     checkMastery(s);
+    checkGoals(s);
     store.emit();
   }, 250);
 }

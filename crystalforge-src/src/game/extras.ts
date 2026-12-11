@@ -14,7 +14,7 @@ import {
   seasonOf, type Cosmetic, type Seed,
 } from "./extras-data";
 import {
-  addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
+  addCopy, addShards, addXp, isLocked, isSpecLocked, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
   oddsCtx, potionMult, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
@@ -39,7 +39,7 @@ export function newExtras(): Extras {
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
     mf: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
-    potions: {}, brewed: 0, drunk: 0,
+    potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0,
   };
 }
 
@@ -336,6 +336,7 @@ export function cutGem(id: number, v: number, cut: number, spec?: MutSpec): numb
   const c = cutCost(s, id, cut, spec ? spec[2] : v);
   if (s.shards < c) return null;
   let clarity = s.best[id]?.[0] ?? 60, carats = s.best[id]?.[1] ?? 100, mut = -1, salt = s.best[id]?.[2] ?? 1;
+  if (spec ? isSpecLocked(s, spec) : isLocked(s, id, v)) return null;
   if (spec) {
     if (!s.x.mutSpecs.includes(spec)) return null;
     removeMutSpec(s, spec);
@@ -370,6 +371,22 @@ export function sellGem(i: number): number {
   s.x.gemsSold++;
   addShards(s, val, "gems");
   store.emit();
+  return val;
+}
+
+/** Sell several gems at once, by index. */
+export function sellGems(idx: number[]): number {
+  if (!guard()) return 0;
+  const s = store.save;
+  let val = 0;
+  for (const i of [...new Set(idx)].sort((a, b) => b - a)) {
+    const g = s.x.gems[i];
+    if (!g) continue;
+    val += gemValue(s, g);
+    s.x.gems.splice(i, 1);
+    s.x.gemsSold++;
+  }
+  if (val) { addShards(s, val, "gems"); store.emit(); }
   return val;
 }
 
@@ -611,7 +628,7 @@ export function candidates(s: SaveData, o: Order, limit = 40): [number, number, 
   const out: [number, number, number][] = [];
   for (const k in s.inv) {
     const inv = s.inv[k];
-    for (let v = 0; v < 8; v++) if (inv[v] > 0 && fits(s, o, +k, v)) out.push([+k, v, inv[v]]);
+    for (let v = 0; v < 8; v++) if (inv[v] > 0 && !isLocked(s, +k, v) && fits(s, o, +k, v)) out.push([+k, v, inv[v]]);
   }
   out.sort((a, b) => b[2] - a[2] || crystal(a[0]).tier - crystal(b[0]).tier);
   return out.slice(0, limit);
@@ -621,7 +638,7 @@ export function fulfil(orderId: number, id: number, v: number): boolean {
   const s = store.save;
   const i = s.x.orders.findIndex((o) => o.id === orderId);
   const o = s.x.orders[i];
-  if (!o || (s.inv[id]?.[v] ?? 0) < 1 || !fits(s, o, id, v)) return false;
+  if (!o || (s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v) || !fits(s, o, id, v)) return false;
   addCopy(s, id, v, -1);
   addShards(s, o.reward, "customers");
   s.x.rep += o.rep;
@@ -645,7 +662,7 @@ export function dismissOrder(orderId: number) {
 export function spareTokens(s: SaveData, keep: number) {
   let n = 0, copies = 0;
   for (const k in s.inv) {
-    const extra = s.inv[k][0] - keep;
+    const extra = isLocked(s, +k, 0) ? 0 : s.inv[k][0] - keep;
     if (extra > 0) {
       n += extra * TOKEN_IN[crystal(+k).tier];
       copies += extra;
@@ -658,7 +675,7 @@ export function tradeInSpares(keep: number): number {
   const s = store.save;
   let n = 0;
   for (const k in s.inv) {
-    const extra = s.inv[k][0] - keep;
+    const extra = isLocked(s, +k, 0) ? 0 : s.inv[k][0] - keep;
     if (extra > 0) {
       s.inv[k][0] -= extra;
       n += extra * TOKEN_IN[crystal(+k).tier];
@@ -707,7 +724,7 @@ export function transmute(parts: [number, number][]): AlchemyResult | null {
   if (!guard()) return null;
   const s = store.save;
   if (parts.length !== 3 || new Set(parts.map((p) => p[0])).size !== 3) return null;
-  for (const [id, v] of parts) if ((s.inv[id]?.[v] ?? 0) < 1) return null;
+  for (const [id, v] of parts) if ((s.inv[id]?.[v] ?? 0) < 1 || isLocked(s, id, v)) return null;
   for (const [id, v] of parts) addCopy(s, id, v, -1);
   const r = rngFor(s, "alchemy", s.x.alchemy);
   const pts = parts.reduce((a, [id, v]) => a + ALCHEMY_TIER_POINTS[crystal(id).tier] * [1, 4, 15, 60][v & 3] * (v >= 4 ? 3 : 1), 0);
@@ -807,7 +824,7 @@ export function feedPet(id: number, v: number, n: number): number {
   if (!guard()) return 0;
   const s = store.save;
   if (!s.x.pet) return 0;
-  n = Math.min(n, s.inv[id]?.[v] ?? 0);
+  n = isLocked(s, id, v) ? 0 : Math.min(n, s.inv[id]?.[v] ?? 0);
   if (n <= 0) return 0;
   addCopy(s, id, v, -n);
   const xp = n * (2 + crystal(id).tier * 3) * [1, 4, 15, 50][v & 3];

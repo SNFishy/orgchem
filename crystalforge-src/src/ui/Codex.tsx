@@ -8,7 +8,8 @@ import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { derived, store, toggleWish, useGame } from "../game/store";
 import { useUI, useHist } from "../App";
-import { GroupSelect, Grouped, SortSelect, sectionOf, type GroupBy } from "./Sorting";
+import { MAX_GOALS, pinGoal } from "../game/goals";
+import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
 import { MutationBook, Notebook } from "./CodexExtras";
 import { MUTATIONS } from "../game/extras-data";
 import { Empty, Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
@@ -111,7 +112,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const preset = (st: typeof status, so: MSort) => { setStatus(st); setSort(so); };
   return (
     <>
-      <p className="small muted" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
+      <p className="small muted desk-only" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
       <div className="smart-lists">
         <span className="small muted">Quick lists</span>
         <button className={`chip ${status === "going" && sort === "next" ? "on" : ""}`} onClick={() => preset("going", "next")}>Closest to the next tier</button>
@@ -193,6 +194,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
         <button className="btn sm" onClick={onBack}><Icon name="arrow-left" size={12} /> Back</button>
         <span className="grow" />
+        {s.minerals[id] && (s.x.goals.some((g) => g.kind === "mineral" && g.id === id)
+          ? <span className="small muted">Pinned as a goal</span>
+          : <button className="btn sm" disabled={s.x.goals.length >= MAX_GOALS} title={s.x.goals.length >= MAX_GOALS ? `You can pin up to ${MAX_GOALS} goals` : "Show progress to the next tier on the Forge"} onClick={() => { const e = pinGoal("mineral", id); if (e) store.toast({ kind: "warn", title: e }); else store.toast({ kind: "good", title: `${MINERALS[id].name} pinned`, body: "Its progress shows on the Forge" }); }}>Pin as goal</button>)}
         <button className="btn sm ghost" disabled={id === 0} onClick={() => onOpen(id - 1)}>Prev</button>
         <button className="btn sm ghost" disabled={id === MINERALS.length - 1} onClick={() => onOpen(id + 1)}>Next</button>
       </div>
@@ -344,6 +348,11 @@ function AllCrystals() {
     return out;
   }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex, store.rev]);
   const preset = (o: typeof own, so: typeof sort) => { setOwn(o); setSort(so); };
+  const applyView = (v: Record<string, unknown>) => {
+    const n = (k: string) => (typeof v[k] === "number" ? (v[k] as number) : -1);
+    setQ((v.q as string) ?? ""); setOwn((v.own as typeof own) ?? "owned"); setTier(n("tier")); setFam(n("fam")); setTrace(n("trace"));
+    setHabit(n("habit")); setVf(n("vf")); setMineral(n("mineral")); setSort((v.sort as typeof sort) ?? "rarity"); setGroup((v.group as GroupBy) ?? "none");
+  };
   const cardOf = (id: number) => {
     const c = crystal(id);
     const mk = s.own[id] ?? 0;
@@ -367,6 +376,7 @@ function AllCrystals() {
         <button className={`chip ${own === "owned" && sort === "most" ? "on" : ""}`} onClick={() => preset("owned", "most")}>Grown the most</button>
         <button className={`chip ${own === "owned" && sort === "fewest" ? "on" : ""}`} onClick={() => preset("owned", "fewest")}>Found only once</button>
         <button className={`chip ${own === "missing" ? "on" : ""}`} onClick={() => preset("missing", "rarity")}>Never found, in minerals you know</button>
+        <ViewChips where="codex" apply={applyView} />
       </div>
       <div className="filters">
         <input className="input sm" placeholder="Search: ruby sceptre, diamond…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -381,6 +391,7 @@ function AllCrystals() {
         <select className="input sm auto" value={vf} onChange={(e) => setVf(+e.target.value)}><option value={-1}>Any variant</option>{["Normal", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"].map((n, i) => <option key={i} value={i}>{n}</option>)}</select>
         <select className="input sm auto" value={sort} onChange={(e) => setSort(e.target.value as "id")}><option value="rarity">Rarest first</option><option value="recent">Newest first</option><option value="most">Most found</option><option value="fewest">Fewest found</option><option value="name">Name</option><option value="id">Catalogue order</option></select>
         <GroupSelect value={group} onChange={setGroup} options={["none", "rarity", "family", "mineral", "colour", "tone", "shape"]} />
+        <SavedViews where="codex" state={{ q, own, tier, fam, trace, habit, vf, mineral, sort, group }} apply={applyView} />
         <span className="small muted">{ids.length >= SEARCH_CAP && own !== "owned" ? `First ${fmt(SEARCH_CAP)} matches` : `${fmt(ids.length)} crystal${ids.length === 1 ? "" : "s"}`}</span>
       </div>
       {ids.length === 0 ? <div className="empty"><div className="empty-t">Nothing here yet</div><div className="empty-b">Grow some crystals in the Forge, or change the filters.</div></div> : (

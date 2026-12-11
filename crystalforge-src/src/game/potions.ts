@@ -1,10 +1,11 @@
 // Potions: brewed in the Lab from spare copies and shards, drunk to boost the odds for a number of forges.
-import { crystal } from "../gen/catalog";
+import { HABITS, MINERALS, TINTS, crystal, tintOf } from "../gen/catalog";
 import type { Rng } from "../gen/rng";
-import { ITEM_BY_ID, POTIONS, POTION_BY_KIND, STRENGTHS, potionId, parsePotion, type PotionKind } from "./defs";
+import { ITEM_BY_ID, POTIONS, POTION_BY_KIND, STRENGTHS, potionId, parsePotion, variantOdds, type Luck, type PotionKind } from "./defs";
 import { MUTATIONS } from "./extras-data";
-import { addCopy, addShards, afterChange, give, guard, store, take } from "./store";
-import type { MutSpec, SaveData } from "./types";
+import { addCopy, addShards, afterChange, give, guard, habitWeights, isLocked, isSpecLocked, store, take, tintWeights, toneWeights, type OddsCtx } from "./store";
+import { mutChance } from "./extras";
+import type { Find, MutSpec, SaveData } from "./types";
 
 /** Which held copies a potion can be brewed from. */
 export function copyFits(kind: PotionKind, id: number, v: number): boolean {
@@ -43,6 +44,7 @@ export function ingredients(s: SaveData, kind: PotionKind, lvl: number, keepOne 
   if (kind === "mutation") {
     const byForm = new Map<string, MutSpec[]>();
     for (const sp of s.x.mutSpecs) {
+      if (isSpecLocked(s, sp)) continue;
       const k = `${sp[1]}:${sp[3]}:${sp[2]}`;
       (byForm.get(k) ?? byForm.set(k, []).get(k)!).push(sp);
     }
@@ -59,7 +61,7 @@ export function ingredients(s: SaveData, kind: PotionKind, lvl: number, keepOne 
     const id = +k;
     s.inv[id].forEach((n, v) => {
       const use = n - (keepOne ? 1 : 0);
-      if (use > 0 && copyFits(kind, id, v)) pool.push([id, v, use]);
+      if (use > 0 && !isLocked(s, id, v) && copyFits(kind, id, v)) pool.push([id, v, use]);
     });
   }
   pool.sort((a, b) => crystal(a[0]).tier - crystal(b[0]).tier || b[2] - a[2]);
@@ -132,3 +134,91 @@ export function lootPotion(r: Rng, level: number): string {
 
 export const activePotions = (s: SaveData) =>
   POTIONS.filter((p) => s.x.potions[p.kind]).map((p) => ({ def: p, ...s.x.potions[p.kind], st: STRENGTHS[s.x.potions[p.kind].lvl] }));
+
+/** Potions that would help find this crystal (or its missing variants), most useful first. */
+export function suggestPotions(s: SaveData, id: number): PotionKind[] {
+  const c = crystal(id);
+  const mask = s.own[id] ?? 0;
+  const out: PotionKind[] = [];
+  if (c.habit.rar >= 2) out.push("shape");
+  if (c.tint.rar >= 2) out.push("colour");
+  if (mask) {
+    if (!(mask & 0b10)) out.push("silver");
+    else if (!(mask & 0b100)) out.push("gold");
+    else if (!(mask & 0b1000)) out.push("rainbow");
+    if (!(mask >> 4)) out.push("shiny");
+    if (!s.x.mf[id]?.length) out.push("mutation");
+  }
+  return out.slice(0, 3);
+}
+
+/** Drink the strongest one you hold, or brew the strongest you can afford and drink it. Returns what happened. */
+export function brewAndDrink(kind: PotionKind, keepOne = true): string | null {
+  const s = store.save;
+  for (let lvl = 2; lvl >= 0; lvl--) {
+    const id = potionId(kind, lvl);
+    if (s.items[id] > 0 && !drinkBlock(s, id)) return drinkPotion(id) ? `Drank a ${ITEM_BY_ID[id].name}` : null;
+  }
+  for (let lvl = 2; lvl >= 0; lvl--) {
+    const id = potionId(kind, lvl);
+    const on = s.x.potions[kind];
+    if (on && on.lvl > lvl) break;
+    const ing = ingredients(s, kind, lvl, keepOne);
+    if (ing.have >= ing.need && s.shards >= ing.shards && brewPotion(kind, lvl, keepOne)) return drinkPotion(id) ? `Brewed and drank a ${ITEM_BY_ID[id].name}` : null;
+  }
+  return null;
+}
+/** Whether brewAndDrink() could do anything right now. */
+export function canBrewAndDrink(s: SaveData, kind: PotionKind, keepOne = true): boolean {
+  for (let lvl = 2; lvl >= 0; lvl--) {
+    const id = potionId(kind, lvl);
+    if (s.items[id] > 0 && !drinkBlock(s, id)) return true;
+    const on = s.x.potions[kind];
+    if (on && on.lvl > lvl) return false;
+    const ing = ingredients(s, kind, lvl, keepOne);
+    if (ing.have >= ing.need && s.shards >= ing.shards) return true;
+  }
+  return false;
+}
+
+const share = (w: number[], ok: (i: number) => boolean) => { const tot = w.reduce((a, b) => a + b, 0); return w.reduce((a, x, i) => a + (ok(i) ? x : 0), 0) / tot; };
+/** Record what each active potion got you on this forge, and what you'd expect without it. */
+export function logPotions(s: SaveData, finds: Find[], L: Luck, ctx: OddsCtx, mineral: number, trace: number) {
+  const n = finds.length;
+  if (!n) return;
+  for (const k in s.x.potions) {
+    const kind = k as PotionKind;
+    const mult = STRENGTHS[s.x.potions[kind].lvl].mult;
+    let hits = 0, exp = 0;
+    const count = (f: (x: Find) => boolean) => finds.reduce((a, x) => a + (f(x) ? 1 : 0), 0);
+    if (kind === "silver" || kind === "gold" || kind === "rainbow") {
+      const vi = kind === "silver" ? 1 : kind === "gold" ? 2 : 3;
+      hits = count((x) => (x.variant & 3) === vi);
+      const L0: Luck = { ...L, [kind]: ((L[kind] ?? 1) as number) / mult };
+      exp = n * variantOdds(L0)[vi - 1];
+    } else if (kind === "luck") {
+      hits = count((x) => (x.variant & 3) > 0);
+      exp = n * variantOdds({ ...L, variant: L.variant / mult }).reduce((a, b) => a + b, 0);
+    } else if (kind === "shiny") {
+      hits = count((x) => x.variant >= 4);
+      exp = n * Math.min(1, L.shiny / mult / 300);
+    } else if (kind === "mutation") {
+      hits = count((x) => x.mut >= 0);
+      exp = (n * mutChance(s)) / mult;
+    } else if (kind === "shape") {
+      if (s.focus.habit >= 0) continue;
+      hits = count((x) => crystal(x.id).habit.rar >= 2);
+      exp = n * share(habitWeights(MINERALS[mineral], { ...ctx, shapeK: 1 }), (i) => HABITS[i].rar >= 2);
+    } else if (kind === "colour") {
+      if (s.focus.tint >= 0) continue;
+      hits = count((x) => crystal(x.id).tint.rar >= 2);
+      const c0 = { ...ctx, colourK: 1 };
+      const tw = tintWeights(trace, c0), nw = toneWeights(c0);
+      const tt = tw.reduce((a, b) => a + b, 0), nt = nw.reduce((a, b) => a + b, 0);
+      for (let c = 0; c < 5; c++) for (let t = 0; t < 5; t++) if (TINTS[tintOf(trace * 5 + c, t)].rar >= 2) exp += n * (tw[c] / tt) * (nw[t] / nt);
+    }
+    const row = (s.x.potionLog[kind] ??= [0, 0, 0, 0]);
+    row[0]++; row[1] += n; row[2] += hits; row[3] += exp;
+  }
+}
+

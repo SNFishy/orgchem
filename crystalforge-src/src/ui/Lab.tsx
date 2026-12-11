@@ -5,7 +5,7 @@ import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eve
 import {
   FORMS_PER, buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
-import { store, useGame } from "../game/store";
+import { isLocked, isSpecLocked, store, useGame } from "../game/store";
 import type { MutSpec } from "../game/types";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
@@ -225,12 +225,12 @@ export function CopyPicker({ title, onClose, onPick, filter, mutated = true, exc
   const rows = useMemo(() => {
     const ql = q.trim().toLowerCase();
     const out: (Pick & { n: number })[] = [];
-    if (mutated) for (const sp of [...s.x.mutSpecs].reverse()) if (!exclude.includes(sp[1]) && (!ql || crystal(sp[1]).name.toLowerCase().includes(ql) || MUTATIONS[sp[3]].name.toLowerCase().includes(ql))) out.push({ id: sp[1], v: sp[2], spec: sp, n: 1 });
+    if (mutated) for (const sp of [...s.x.mutSpecs].reverse()) if (!exclude.includes(sp[1]) && !isSpecLocked(s, sp) && (!ql || crystal(sp[1]).name.toLowerCase().includes(ql) || MUTATIONS[sp[3]].name.toLowerCase().includes(ql))) out.push({ id: sp[1], v: sp[2], spec: sp, n: 1 });
     for (const k in s.inv) {
       const id = +k;
       if (exclude.includes(id)) continue;
       if (ql && !crystal(id).name.toLowerCase().includes(ql)) continue;
-      s.inv[k].forEach((n, v) => { if (n > 0 && (!filter || filter(id, v))) out.push({ id, v, n }); });
+      s.inv[k].forEach((n, v) => { if (n > 0 && !isLocked(s, id, v) && (!filter || filter(id, v))) out.push({ id, v, n }); });
     }
     out.sort((a, b) => (b.spec ? 1 : 0) - (a.spec ? 1 : 0) || crystal(b.id).points - crystal(a.id).points || (b.v & 3) - (a.v & 3));
     return out.slice(0, 120);

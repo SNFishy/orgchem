@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FAMILIES, HABITS, HEATS, ORES, PER_MINERAL, TINTS, TRACES, VARIANTS, crystal, pairsFor, pairKey } from "../gen/catalog";
-import { ITEM_BY_ID } from "../game/defs";
+import { ITEM_BY_ID, POTION_BY_KIND, heatsOpen } from "../game/defs";
+import { brewAndDrink, canBrewAndDrink, suggestPotions } from "../game/potions";
 import {
   FUSE_NEED, crystalOdds, fuse, meltValue, melt, placeInGallery, starshine, toggleFav, toggleShowcase, toggleWish, useGame, HALL_SIZE,
 } from "../game/store";
@@ -13,7 +14,7 @@ import { PhotoMode } from "./PhotoMode";
 import { CUTS, GRADES, MUTATIONS } from "../game/extras-data";
 import { FORMS_PER, setPet } from "../game/extras";
 import { FormsMap } from "./Collection";
-import { store } from "../game/store";
+import { isLocked, isSpecLocked, setLock, setSpecLock, store } from "../game/store";
 import { Thumb } from "./common";
 import type { MutSpec } from "../game/types";
 import { Icon, MutIcon } from "./icons";
@@ -45,6 +46,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const formsN = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => mask & (1 << x)).length + (s.x.mf[id]?.length ?? 0);
   const mutOf = (x: number) => { let n = 0; const r = s.x.mfc[id] ?? {}; for (const k in r) if (+k % 8 === x) n += r[+k]; return n; };
   const canView = (x: number) => !!(mask & (1 << x)) || x === 0;
+  const suggest = suggestPotions(s, id);
 
   return (
     <Modal onClose={onClose} wide title={<span className="row gap-s"><button className="top-back sm" onClick={() => ui.back()} aria-label="Back" title="Back"><Icon name="arrow-left" size={16} /></button>{d.no}<span className="faint">·</span><span className="muted">{FAMILIES[d.mineral.family].name}</span></span>}>
@@ -107,11 +109,31 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
               <div className="small">
                 <b>{ORES[p[0]].name} + {ORES[p[1]].name}</b> with <b>{TRACES[d.tint.trace].name}</b>
                 <div className="muted">About {odds(chance)} per crystal at {HEATS[s.last.heat].name} heat. A Shape Mould ({d.habit.name}) and a Colour Lens ({d.tint.name}) make it certain.</div>
+                <button className="btn sm" style={{ marginTop: 8 }} onClick={() => { store.save.last = { ...store.save.last, a: p[0], b: p[1], trace: d.tint.trace, deep: d.mineral.deep, heat: Math.min(heatsOpen(s.up.bellows) - 1, Math.max(s.last.heat, d.habit.rar + d.tint.rar >= 3 ? 3 : 1)) }; store.emit(); ui.nav("forge"); }}>Set it up in the Forge</button>
               </div>
             ) : (
               <div className="small muted">You haven't found the ore pair for {d.mineral.name} yet. Try new pairs in the Forge, or build the Assay Lab.</div>
             )}
           </div>
+          {suggest.length > 0 && (
+            <div className="card tight" style={{ marginBottom: 12, background: "var(--surface-2)" }}>
+              <div className="label">Potions that help</div>
+              <div className="col gap-s">
+                {suggest.map((k) => {
+                  const pd = POTION_BY_KIND[k];
+                  const on = s.x.potions[k];
+                  const why = k === "shape" ? `${d.habit.name} is a rare shape` : k === "colour" ? `${d.tint.name} is a rare colour` : k === "mutation" ? "no mutated form yet" : `no ${k === "shiny" ? "Shiny" : VARIANTS[k === "silver" ? 1 : k === "gold" ? 2 : 3].name} yet`;
+                  return (
+                    <div key={k} className="row gap-s">
+                      <span style={{ color: pd.color, display: "inline-flex" }}><Icon name="potion-2" size={16} /></span>
+                      <span className="grow small" style={{ minWidth: 0 }}><b>{pd.name}</b> <span className="muted">· {why}{on ? ` · ${on.left} forges left` : ""}</span></span>
+                      <button className="btn sm" disabled={!canBrewAndDrink(s, k)} title={canBrewAndDrink(s, k) ? undefined : "Nothing to drink, and not enough to brew one"} onClick={() => { const r = brewAndDrink(k); if (r) sfx.fuse(); }}>{on ? "Top up" : "Brew and drink"}</button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="row gap-s wrap">
             <button className="btn sm" onClick={() => toggleWish(id)}><Icon name={wish ? "star" : "star-o"} size={13} /> {wish ? "On wishlist" : "Wishlist"}</button>
             {owned && <button className="btn sm" onClick={() => toggleFav(id)}><Icon name={fav ? "heart" : "heart-o"} size={13} /> Favourite</button>}
@@ -141,12 +163,28 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
               <div className="col gap-s">
                 {VARIANTS.map((x) => inv[x.id] > 0 && (
                   <div key={x.id} className="row gap wrap" style={{ justifyContent: "space-between" }}>
-                    <span className="small"><b>{x.name}</b> ×{inv[x.id]}</span>
+                    <span className="small">{isLocked(s, id, x.id) && <Icon name="lock" size={11} />} <b>{x.name}</b> ×{inv[x.id]}</span>
                     <span className="row gap-s wrap">
+                      <button className="btn sm ghost" onClick={() => setLock(id, x.id, !isLocked(s, id, x.id))} title="Locked copies are never melted, fused, brewed, traded, cut or fed">{isLocked(s, id, x.id) ? "Unlock" : "Lock"}</button>
+                      {!isLocked(s, id, x.id) && <>
                       {(x.id & 3) < 3 && <button className="btn sm" disabled={inv[x.id] < FUSE_NEED} onClick={() => { if (fuse(id, x.id)) { sfx.fuse(); setV(x.id + 1); } }} title={`${FUSE_NEED} ${x.name} → 1 ${VARIANTS[x.id + 1].name}`}>Fuse {FUSE_NEED} → {VARIANTS[x.id + 1].name}</button>}
                       {x.id < 4 && (s.items.t_star ?? 0) > 0 && <button className="btn sm" onClick={() => { if (starshine(id, x.id)) setV(x.id + 4); }} title={ITEM_BY_ID.t_star.blurb}><Icon name="shiny" size={13} /> Make shiny</button>}
                       <button className="btn sm ghost" onClick={() => { melt(id, x.id, 1); sfx.coin(); }} title="Melt one copy into shards">Melt 1 (+{fmt(meltValue(s, id, x.id))})</button>
+                      </>}
                     </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {specs.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <div className="label">Mutated specimens</div>
+              <div className="col gap-s">
+                {specs.slice(0, 30).map((sp, i) => (
+                  <div key={i} className="row gap-s">
+                    <span className="grow small" style={{ minWidth: 0 }}>{isSpecLocked(s, sp) && <Icon name="lock" size={11} />} <b style={{ color: MUTATIONS[sp[3]].color }}>{MUTATIONS[sp[3]].name}</b> <span className="muted">{VARIANTS[sp[2]].name} · {carats(sp[5])}</span></span>
+                    <button className="btn sm ghost" onClick={() => setSpecLock(sp, !isSpecLocked(s, sp))}>{isSpecLocked(s, sp) ? "Unlock" : "Lock"}</button>
                   </div>
                 ))}
               </div>

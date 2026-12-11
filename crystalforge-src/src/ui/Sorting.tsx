@@ -2,7 +2,8 @@
 import { useState, type ReactNode } from "react";
 import { COLOURS, FAMILIES, HABITS, MINERALS, TIERS, TONES, VARIANTS, crystal } from "../gen/catalog";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
-import { Swatch, fmt } from "./common";
+import { Modal, Swatch, fmt } from "./common";
+import { deleteView, saveView, useGame } from "../game/store";
 
 export type GroupBy = "none" | "rarity" | "family" | "mineral" | "colour" | "tone" | "shape" | "variant";
 export const GROUP_LABEL: Record<GroupBy, string> = {
@@ -97,3 +98,42 @@ export function Grouped<T>({ items, sectionFor, render, minCol = 150, limit = 24
 
 export const MINERAL_NAME = (id: number) => MINERALS[id].name;
 export { HABITS };
+
+/** Saved views for a list: tap one to bring back its search, filters, sort and groups. */
+export function SavedViews({ where, state, apply }: { where: string; state: Record<string, unknown>; apply: (v: Record<string, unknown>) => void }) {
+  const s = useGame();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const mine = s.x.views.filter((v) => v.where === where);
+  return (
+    <>
+      <button className="btn sm" onClick={() => setOpen(true)}>Saved views{mine.length ? ` (${mine.length})` : ""}</button>
+      {open && (
+        <Modal onClose={() => setOpen(false)} title="Saved views">
+          <p className="small muted" style={{ marginTop: 0 }}>A saved view remembers this list's search, filters, sort and groups.</p>
+          {mine.length > 0 && (
+            <div className="col gap-s" style={{ marginBottom: 14 }}>
+              {mine.map((v) => (
+                <div key={v.id} className="row gap-s">
+                  <button className="btn sm grow" style={{ justifyContent: "flex-start" }} onClick={() => { apply(v.state); setOpen(false); }}>{v.name}</button>
+                  <button className="btn sm ghost" onClick={() => deleteView(v.id)} aria-label={`Delete ${v.name}`} title="Delete"><Icon name="close" size={12} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="label">Save what's showing now</div>
+          <div className="row gap-s">
+            <input className="input sm grow" placeholder="Name, like Gold Quartz I'm missing" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { saveView(where, name, state); setName(""); } }} />
+            <button className="btn sm primary" onClick={() => { saveView(where, name, state); setName(""); }}>Save</button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+/** Saved views as quick-list chips. */
+export function ViewChips({ where, apply }: { where: string; apply: (v: Record<string, unknown>) => void }) {
+  const s = useGame();
+  return <>{s.x.views.filter((v) => v.where === where).map((v) => <button key={v.id} className="chip saved" onClick={() => apply(v.state)}>{v.name}</button>)}</>;
+}

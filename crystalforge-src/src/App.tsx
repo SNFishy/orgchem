@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, createContext, lazy, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
@@ -8,25 +8,27 @@ import { DAILY, ITEM_BY_ID, TITLES, rankOf } from "./game/defs";
 import { Modal, RankRing, dur, fmt, Thumb } from "./ui/common";
 import { sfx, wireToastSounds } from "./ui/sfx";
 import { Forge } from "./ui/Forge";
-import { Mine } from "./ui/Mine";
-import { Codex } from "./ui/Codex";
-import { Vault } from "./ui/Vault";
-import { Market } from "./ui/Market";
-import { Gallery } from "./ui/Gallery";
-import { Goals } from "./ui/Goals";
-import { Workshop } from "./ui/Workshop";
-import { Profile } from "./ui/Profile";
-import { Stats } from "./ui/Stats";
-import { Settings } from "./ui/Settings";
-import { Inspector } from "./ui/Inspector";
 import * as actions from "./game/store";
 import * as extras from "./game/extras";
-import { Lab } from "./ui/Lab";
-import { Museum } from "./ui/Museum";
 import { PetFloater } from "./ui/Pet";
 import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
 import { Shard, Icon } from "./ui/icons";
+
+// Pages load on demand, so the Forge opens without waiting for every other screen
+const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
+const Codex = lazy(() => import("./ui/Codex").then((m) => ({ default: m.Codex })));
+const Vault = lazy(() => import("./ui/Vault").then((m) => ({ default: m.Vault })));
+const Market = lazy(() => import("./ui/Market").then((m) => ({ default: m.Market })));
+const Gallery = lazy(() => import("./ui/Gallery").then((m) => ({ default: m.Gallery })));
+const Goals = lazy(() => import("./ui/Goals").then((m) => ({ default: m.Goals })));
+const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
+const Profile = lazy(() => import("./ui/Profile").then((m) => ({ default: m.Profile })));
+const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
+const Settings = lazy(() => import("./ui/Settings").then((m) => ({ default: m.Settings })));
+const Lab = lazy(() => import("./ui/Lab").then((m) => ({ default: m.Lab })));
+const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
+const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.Inspector })));
 
 export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
@@ -251,6 +253,7 @@ function Game() {
           </button>
         </nav>
         <main className="main">
+          <Suspense fallback={<div className="page-loading" />}>
           {tab === "forge" && <Forge key={sub ?? ""} initial={sub} />}
           {tab === "mine" && <Mine />}
           {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
@@ -264,8 +267,9 @@ function Game() {
           {tab === "profile" && <Profile />}
           {tab === "stats" && <Stats />}
           {tab === "settings" && <Settings />}
+          </Suspense>
         </main>
-        {inspect && <Inspector id={inspect.id} variant={inspect.v} onClose={closeInspect} />}
+        {inspect && <Suspense fallback={null}><Inspector id={inspect.id} variant={inspect.v} onClose={closeInspect} /></Suspense>}
         {more && (
           <Modal onClose={() => setMore(false)} title="More">
             <div className="more-sheet">

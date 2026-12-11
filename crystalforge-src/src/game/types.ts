@@ -211,6 +211,17 @@ export interface Extras {
   /** potions brewed and drunk, all time */
   brewed: number;
   drunk: number;
+  /** crystal id -> bitmask of variants locked against melting, fusing, brewing, trading and so on */
+  locked: Record<number, number>;
+  /** locked mutated specimens, by specKey() */
+  lockedSpecs: Record<string, 1>;
+  /** saved searches: where they live, a name, and the list's settings */
+  views: { id: number; where: string; name: string; state: Record<string, unknown> }[];
+  /** per potion kind: forges, crystals, boosted outcomes seen, outcomes expected without the potion */
+  potionLog: Record<string, [number, number, number, number]>;
+  /** pinned collection goals: a mineral, shape or colour, aiming for the next mastery tier */
+  goals: { kind: "mineral" | "shape" | "colour"; id: number; tier: number; at: number }[];
+  goalsDone: number;
 }
 
 export interface SaveData {
