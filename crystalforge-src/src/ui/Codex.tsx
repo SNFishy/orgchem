@@ -8,7 +8,7 @@ import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame } from "../game/store";
-import { CardTags } from "./xcommon";
+import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
 import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
@@ -322,7 +322,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                           key={tn.id}
                           className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${!vmap && o.mutCells.has(cid) ? "mutd" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk & 0xfe ? ` · ${VARIANTS.filter((x) => x.id && mk & (1 << x.id)).map((x) => x.name).join(", ")}` : ""}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
+                          data-cid={cid}
                           onClick={() => ui.inspect(cid)}
                         >{mk & 0xf0 ? <i className="shn" /> : null}{showPips(mk) ? <span className="vpips">{[1, 2, 3, 4, 5, 6, 7].filter((b) => mk & (1 << b)).map((b) => <i key={b} className={`vp m${b & 3} ${b >= 4 ? "sh" : ""}`} />)}</span> : null}</button>
                       );
@@ -397,7 +397,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <h3><HabitIcon habit={shape} size={16} /> {vm ? <span style={{ color: vm.color }}>{vm.name} </span> : null}{h.name} · {shapeN >= TINTS.length ? "Complete" : `${shapeN} / ${TINTS.length}`}{!vm && <span className="muted small" style={{ fontWeight: 500 }}> · found {fmt(o.habitFound[shape])}×</span>}</h3>
           <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
-        {toneGrid}
+        <CellHover mid={id} view={view}>{toneGrid}</CellHover>
         <div className="tg-legend small muted">
           <span><i className="cell own" style={{ ["--c" as string]: "#8aa" }} /> owned</span>
           <span><i className="cell" style={{ ["--c" as string]: "#8aa" }} /> missing</span>

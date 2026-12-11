@@ -1661,3 +1661,29 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .tone-grid .cell .vp.m2 { background: #ffd35a; }
 .tone-grid .cell .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
 .tone-grid .cell .vp.sh { box-shadow: 0 0 0 1px #0b0d12cc, 0 0 0 2.5px #ffe16b; }
+
+/* custom gem cursor (falls back to the normal cursor where custom cursors aren't supported) */
+@media (pointer: fine) {
+  html, body, .app { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%202%20L20%209%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23a99bff%22%20stroke%3D%22%230b0d12%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L20%209%20Z%22%20fill%3D%22%23d8d0ff%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23000%22%20opacity%3D%22.18%22/%3E%3Cpath%20d%3D%22M5.5%204.2%20L9.5%209%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") 3 2, auto; }
+  a, button, [role="button"], select, label, summary, .click, .cell, .mcard, .pick, .rcard, input[type="checkbox"], input[type="range"] { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%202%20L20%209%20L12%2012%20L9%2020%20Z%22%20fill%3D%22none%22%20stroke%3D%22%23ffd35a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M3%202%20L20%209%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23ffd35a%22%20stroke%3D%22%230b0d12%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L20%209%20Z%22%20fill%3D%22%23fff2b8%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23000%22%20opacity%3D%22.18%22/%3E%3Cpath%20d%3D%22M5.5%204.2%20L9.5%209%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") 3 2, pointer; }
+  button:disabled { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%202%20L20%209%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23a99bff%22%20stroke%3D%22%230b0d12%22%20stroke-width%3D%221.4%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L20%209%20Z%22%20fill%3D%22%23d8d0ff%22/%3E%3Cpath%20d%3D%22M3%202%20L12%2012%20L9%2020%20Z%22%20fill%3D%22%23000%22%20opacity%3D%22.18%22/%3E%3Cpath%20d%3D%22M5.5%204.2%20L9.5%209%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22/%3E%3C/svg%3E") 3 2, not-allowed; }
+  input[type="text"], input[type="search"], input:not([type]), textarea { cursor: text; }
+}
+
+/* hover card for colour-grid cells */
+.cellcard { position: fixed; z-index: 400; width: 270px; padding: 11px 12px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 96%, #000); border: 1px solid var(--hair-2, var(--hair)); box-shadow: 0 14px 40px -10px #000c; pointer-events: none; font-size: 12.5px; animation: ccIn .12s ease-out; }
+@keyframes ccIn { from { opacity: 0; } to { opacity: 1; } }
+.cellcard .swatch { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.cc-vars { display: grid; grid-template-columns: 1fr; gap: 3px; }
+.cc-var { display: flex; align-items: center; gap: 6px; opacity: .55; }
+.cc-var.on { opacity: 1; }
+.cc-var.on .grow { font-weight: 600; }
+.cc-var .num { font-variant-numeric: tabular-nums; font-size: 11.5px; white-space: nowrap; }
+.cc-var .grow { white-space: nowrap; }
+.cellcard .vp { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px #0b0d12cc; }
+.cellcard .vp.m0 { background: #a7b0bf; } .cellcard .vp.m1 { background: #eef2f8; } .cellcard .vp.m2 { background: #ffd35a; }
+.cellcard .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
+.cellcard .vp.sh { box-shadow: 0 0 0 1px #0b0d12cc, 0 0 0 2.5px #ffe16b; }
+.cc-muts { display: flex; flex-direction: column; gap: 3px; }
+.cc-mut { display: flex; align-items: center; gap: 6px; }
+.cc-mut b { color: color-mix(in srgb, var(--c) 65%, #fff); font-weight: 600; }
