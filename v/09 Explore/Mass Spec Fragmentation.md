@@ -12,12 +12,12 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Explore", 
 ```
 
 > [!subnav]
-> [[Explore|Overview]] [[Periodic Table|Elements]] [[pKa Ladder|pKa]] [[Colour from Conjugation|Colour]] [[Substitution or Elimination|SN/E]] [[Energy Profile Builder|Energy]] [[Chirality in Real Life|Chirality]] [[Molecule Collection|Collection]] [[Chapter Mind Maps|Mind Maps]]
+> [[Explore|Overview]] [[Periodic Table|Elements]] [[pKa Ladder|pKa]] [[Colour from Conjugation|Colour]] [[Substitution or Elimination|SN/E]] [[Energy Profile Builder|Energy]] [[Chirality in Real Life|Chirality]] [[Molecule Collection|Collection]] [[Chapter Mind Maps|Mind Maps]] **Mass Spec Fragmentation**
 
 # Mass Spec Fragmentation
 
 > [!lede]
-> Fire the electron beam: the molecular ion forms, then breaks into fragments one at a time, each growing its own peak. See what each m/z is and what was lost.
+> Watch the molecular ion form and break into the fragments the Spectra Library lists, each one growing its peak. Peak m/z values are from the library; peak heights are illustrative.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

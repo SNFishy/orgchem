@@ -90,7 +90,6 @@ R({
   read(P, t, S) { return `<span>ΔG° <b>${P.dG}</b> · ΔG‡ ≈ <b>${S.Ea.toFixed(0)}</b> kJ mol⁻¹ (illustrative)</span><span>TS is <b>${S.xs < 0.45 ? "early (reactant-like)" : S.xs > 0.55 ? "late (product-like)" : "central"}</b></span>${S.ts ? "<span><b>at the transition state</b></span>" : ""}${H.curve(S.pts, S.x, { label: "energy along the reaction path", marks: [[0, "reactants"], [S.xs, "TS"], [1, "products"]] })}`; }
 });
 
-
 // ================================================================ website addition: 3D synthesis-route map
 {
 const V = H.V, SR_OPTS = [["acid-anhydride", "Acid anhydride"], ["acyl-chloride", "Acyl chloride"], ["alcohol", "Alcohol"], ["aldehyde", "Aldehyde"], ["alkane", "Alkane"], ["alkene", "Alkene"], ["alkylbenzene", "Alkylbenzene"], ["amide", "Amide"], ["amine", "Amine"], ["amino-acid", "α-Amino acid"], ["arene", "Arene (benzene)"], ["aryl-halide", "Aryl halide"], ["aryl-ketone", "Aryl ketone"], ["benzoic-acid", "Benzoic acid"], ["carboxylate", "Carboxylate salt"], ["carboxylic-acid", "Carboxylic acid"], ["ester", "Ester"], ["haloalkane", "Haloalkane"], ["hydroxynitrile", "Hydroxynitrile"], ["imine", "Imine (2,4-DNP)"], ["ketone", "Ketone"], ["nitrile", "Nitrile"], ["nitroarene", "Nitroarene"], ["phenol", "Phenol"], ["polymer", "Polymer"]];

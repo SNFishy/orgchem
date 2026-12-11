@@ -12,7 +12,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Explore", 
 ```
 
 > [!subnav]
-> [[Explore|Overview]] [[Periodic Table|Elements]] [[pKa Ladder|pKa]] [[Colour from Conjugation|Colour]] [[Substitution or Elimination|SN/E]] [[Energy Profile Builder|Energy]] [[Chirality in Real Life|Chirality]] [[Molecule Collection|Collection]] [[Chapter Mind Maps|Mind Maps]]
+> [[Explore|Overview]] [[Periodic Table|Elements]] [[pKa Ladder|pKa]] [[Colour from Conjugation|Colour]] [[Substitution or Elimination|SN/E]] [[Energy Profile Builder|Energy]] [[Chirality in Real Life|Chirality]] [[Molecule Collection|Collection]] [[Chapter Mind Maps|Mind Maps]] **NMR Splitting Trees**
 
 # NMR Splitting Trees
 
