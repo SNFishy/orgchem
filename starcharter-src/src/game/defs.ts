@@ -6,6 +6,7 @@ import { hash32, Rng } from "../gen/rng";
 import { CODEX, MATERIALS, SHINY_ODDS, VARIANT_ENTRIES, type CodexEntry } from "../gen/catalog";
 import type { SaveData } from "./types";
 import { pm } from "./potions";
+import { crewBonus } from "./opscore";
 
 // ---------- items ----------
 export type ItemKind = "boost" | "crate" | "shard" | "garden";
@@ -167,7 +168,7 @@ export function indexLuck(s: SaveData) {
 export function luckOf(s: SaveData, g: number | null, t = Date.now()): Luck {
   const b = s.boosts;
   const rank = rankOf(s.xp).rank;
-  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1);
+  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1) * (1 + crewBonus(s, "scientist"));
   const L: Luck = {
     all,
     m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold") * (REALM === 2 ? 2 : 1), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],

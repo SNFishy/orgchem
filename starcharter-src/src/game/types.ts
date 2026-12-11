@@ -266,4 +266,8 @@ export interface SaveData {
   frontier?: Record<number, number>;
   /** Ember: heat from scanning (0..100) */
   heat?: number;
+  /** this universe's outposts, terraforming, sky events, rival race and card binder */
+  ops?: import("./opscore").OpsState;
+  /** shared across universes: crew, ship looks and wormhole records */
+  fleet?: import("./opscore").FleetState;
 }

@@ -1,6 +1,7 @@
 // The collection layer: specials (mutations, sizes, Void, first editions, mint), seeds and the
 // garden, moons, creatures, minerals, rings, constellations, myths, seasonal worlds, fusion,
 // lore, card frames, the museum, collectors and auctions.
+import { crewBonus } from "./opscore";
 import { realmGrowth, realmVoid, rollLimited, rollPet, rollRift } from "./mvcore";
 import { LIMITED, RIFTS } from "../gen/multi";
 import { hash32, Rng } from "../gen/rng";
@@ -372,7 +373,7 @@ export function plant(plot: number, key: string): string | null {
   c.sbag[key]--;
   if (!c.sbag[key]) delete c.sbag[key];
   const now = Date.now();
-  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / pot(s, "growth")), watered: false };
+  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / (pot(s, "growth") * (1 + crewBonus(s, "botanist")))), watered: false };
   c.plots[plot] = p;
   store.emit();
   return null;

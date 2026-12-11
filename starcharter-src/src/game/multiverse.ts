@@ -14,7 +14,7 @@ import { saveNow } from "./persist";
 /** Everything that belongs to one universe. The rest of the save is shared. */
 export const REALM_KEYS = [
   "seed", "fragments", "unlocked", "galaxy", "scanned", "specimens", "found", "vars", "inv", "pv", "expeditions",
-  "sets", "index", "wish", "showcase", "worlds", "leads", "contracts", "log", "col", "frontier",
+  "sets", "index", "wish", "showcase", "worlds", "leads", "contracts", "log", "col", "frontier", "ops",
 ] as const satisfies readonly (keyof SaveData)[];
 
 /** Why a universe is closed, or null if you can go there. Universes open in order. */

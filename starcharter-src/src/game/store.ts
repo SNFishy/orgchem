@@ -1,5 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { crewBonus, opsHooks } from "./opscore";
 import { addHeat, coolHeat, overheated } from "./multiverse";
 import { POTION_BY_ID, bumpLab, ensurePot, lowPotions, matHook, tickPotions } from "./potions";
 import { colStats, collectOnCommit, newCollect } from "./collect";
@@ -410,13 +411,14 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
   const gear = gearOf(s);
   const now = Date.now();
   const L = luckOf(s, pend.systems[0]?.g ?? null);
+  const qm = crewBonus(s, "quartermaster");
   const xpBefore = s.xp;
   let dustTotal = 0;
   let newEntries = 0;
   let xp = 0;
   const dust = (n: number, src: string) => {
     if (!n) return;
-    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust : 1));
+    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust * (1 + qm) : 1));
     addDust(s, amt, src);
     dustTotal += amt;
   };
@@ -620,6 +622,9 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
     const lucky = newFinds.filter((f) => f.variant >= 1).length;
     if (lucky) for (const r of bumpLab(s, dayKey(), "luckyFind", lucky)) store.toast({ kind: "good", title: "Lab request done", body: `${r.text} · claim it in the Potion Lab` });
   }
+
+  // frontier operations: crew experience, sky events seen on the way, rival race points
+  opsHooks.commit?.(s, pend.systems, newFinds);
 
   s.pending = null;
   addXp(s, xp, L.xp);
@@ -913,6 +918,7 @@ export function tickPlay() {
   // garden plots that finished since the last tick
   const ready = s.col?.plots.filter((p) => p && p.end <= now && p.end > now - dt).length ?? 0;
   if (ready) store.toast({ kind: "good", title: ready > 1 ? `${ready} garden plots are ready` : "A garden plot is ready", body: "Harvest it in the Garden", icon: "g:sprout:#a8ff3a" });
+  opsHooks.tick?.(s, now);
   const sess = s.sessions[s.sessions.length - 1];
   if (sess) sess.end = now;
 }

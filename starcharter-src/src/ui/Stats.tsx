@@ -31,6 +31,8 @@ const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day
 const SOURCE_NAMES: Record<string, string> = {
   dup: "Converted duplicates", new: "First discoveries", mastery: "Mastery rewards", contract: "Daily contracts", bounty: "Weekly bounties", survey: "Survey data",
   find: "New variants", recycle: "Recycled copies", rank: "Rank-ups", crate: "Caches", daily: "Daily rewards", set: "Collection sets", index: "Variant index",
+  outpost: "Outposts", terraform: "Terraforming", wormhole: "Wormhole runs", sky: "Sky events", rival: "Rival race", cards: "Card duplicates",
+  build: "Outposts built", crew: "Crew hired and trained", pack: "Card packs", look: "Ship paint",
 };
 
 function computeStats(s: SaveData) {
