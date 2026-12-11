@@ -1,4 +1,5 @@
 // Small shared pieces for the newer screens.
+import { ownMask } from "../game/sweep-core";
 import { MUTATIONS, CUTS, GRADES } from "../game/extras-data";
 import { HabitIcon, MutIcon, SeedGlyph } from "./icons";
 import { HABITS, MINERALS, TINTS, VARIANTS, crystal, crystalId } from "../gen/catalog";
@@ -83,7 +84,7 @@ export function CellHover({ children }: { mid?: number; view?: number; children:
 function CellCard({ cid, style }: { cid: number; style: CSSProperties }) {
   const s = useGame();
   const c = crystal(cid);
-  const mask = s.own[cid] ?? 0;
+  const mask = ownMask(s, cid);
   const inv = s.inv[cid] ?? [];
   const muts = new Map<number, number[]>();
   for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); muts.set(m, [...(muts.get(m) ?? []), code % 8]); }
@@ -134,7 +135,7 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
   let best: number | null = null, bestN = 0;
   for (let t = 0; t < TINTS.length; t++) {
     const cid = crystalId(mid, h, t);
-    const mk = s.own[cid] ?? 0;
+    const mk = ownMask(s, cid);
     if (mk) {
       found++;
       for (let v = 0; v < 8; v++) if (mk & (1 << v)) {

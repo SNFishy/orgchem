@@ -18,6 +18,7 @@ import { MUT_BASE, MUT_COUNT, MUT_TIER_W, MUTATIONS, eventOf } from "./extras-da
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
 import { checkRecords } from "./records";
+import { BLOCKS, BLOCK_SIZE, mineralTiers, sweptArr, sweptCount } from "./sweep-core";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type MutSpec, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -216,7 +217,8 @@ export interface Derived {
   codex: number;
   tiers: number[]; // owned entries per tier
   variantsOwned: number[]; // entries owning each variant
-  perMineral: number[]; // owned entries per mineral
+  perMineral: number[]; // owned entries per mineral (a swept plain block counts as all 8,000)
+  rawPerMineral: number[]; // crystals actually found per mineral, sweeps aside
   minerals: number;
   shiny: number;
   rainbow: number;
@@ -231,19 +233,31 @@ let dRev = -1;
 let dSets = -1;
 let dSave: SaveData | null = null;
 let dCache: Derived | null = null;
+let dSw = -1;
 export function derived(s: SaveData = store.save): Derived {
   const nSets = Object.keys(s.sets).length;
-  if (dCache && dRev === colRev && dSave === s && dSets === nSets) return dCache;
-  const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length);
+  const nSw = sweptCount(s);
+  if (dCache && dRev === colRev && dSave === s && dSets === nSets && dSw === nSw) return dCache;
+  const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length), raw = zeros(MINERALS.length);
+  const sw = sweptArr(s);
   let codex = 0, copies = 0;
   for (const k in s.own) {
     const id = +k;
     const mask = s.own[id];
     if (!mask) continue;
+    const m = Math.floor(id / PER_MINERAL);
+    raw[m]++;
+    for (let v = 0; v < 8; v++) if (mask & (1 << v)) vo[v]++;
+    if (sw[m * BLOCKS]) continue; // counted as a whole block below
     codex++;
     tiers[crystal(id).tier]++;
-    pm[Math.floor(id / PER_MINERAL)]++;
-    for (let v = 0; v < 8; v++) if (mask & (1 << v)) vo[v]++;
+    pm[m]++;
+  }
+  for (let m = 0; m < MINERALS.length; m++) {
+    if (!sw[m * BLOCKS]) continue;
+    codex += BLOCK_SIZE; pm[m] = BLOCK_SIZE;
+    const mt = mineralTiers(m);
+    for (let t = 0; t < 6; t++) tiers[t] += mt[t];
   }
   for (const k in s.inv) for (const n of s.inv[+k]) copies += n;
   const minerals = Object.keys(s.minerals).length;
@@ -252,10 +266,11 @@ export function derived(s: SaveData = store.save): Derived {
     if (s.sets[st.id]) setsDone++;
     else if (setProgress(st, s.own) >= st.need) setsClaimable++;
   }
-  dCache = { codex, tiers, variantsOwned: vo, perMineral: pm, minerals, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7], copies, setsDone, setsClaimable };
+  dCache = { codex, tiers, variantsOwned: vo, perMineral: pm, rawPerMineral: raw, minerals, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7], copies, setsDone, setsClaimable };
   dRev = colRev;
   dSets = nSets;
   dSave = s;
+  dSw = nSw;
   return dCache;
 }
 export const codexCount = (s: SaveData) => derived(s).codex;
@@ -264,22 +279,41 @@ export const FORM_MULT = MUT_COUNT + 1;
 /** Every form there is to find in a mine: 2,000,000 crystals × 51 = 102,000,000. */
 export const ALL_FORMS = CODEX_SIZE * FORM_MULT;
 /** Mutated forms found (distinct crystal × mutation), split the same ways as the Codex. */
-export interface MutIndex { total: number; mineral: number[]; habit: number[]; tint: number[]; tier: number[]; family: number[] }
+export interface MutIndex { total: number; mineral: number[]; habit: number[]; tint: number[]; tier: number[]; family: number[]; /** crystals actually found per mineral × mutation (mineral × 50 + mutation), sweeps aside */ raw: Int32Array }
 let miKey = "", miVal: MutIndex | null = null;
 export function mutIndex(s: SaveData): MutIndex {
   const mf = s.x?.mf ?? {};
-  const key = `${s.counters.crystals}|${Object.keys(mf).length}|${s.seed}`;
+  const key = `${s.counters.crystals}|${Object.keys(mf).length}|${s.seed}|${sweptCount(s)}`;
   if (key === miKey && miVal) return miVal;
-  const o: MutIndex = { total: 0, mineral: new Array(MINERALS.length).fill(0), habit: new Array(HABITS.length).fill(0), tint: new Array(TINTS.length).fill(0), tier: new Array(TIERS.length).fill(0), family: new Array(FAMILIES.length).fill(0) };
+  const o: MutIndex = { total: 0, mineral: new Array(MINERALS.length).fill(0), habit: new Array(HABITS.length).fill(0), tint: new Array(TINTS.length).fill(0), tier: new Array(TIERS.length).fill(0), family: new Array(FAMILIES.length).fill(0), raw: new Int32Array(MINERALS.length * MUT_COUNT) };
+  const sw = sweptArr(s);
   for (const k in mf) {
     const list = mf[+k];
     if (!list?.length) continue;
+    const id = +k, m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL;
     const seen = new Set<number>();
-    for (const c of list) seen.add(Math.floor(c / 8));
-    const n = seen.size, id = +k;
-    const m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL;
+    for (const c of list) {
+      const mu = Math.floor(c / 8);
+      if (seen.has(mu) || seen.has(-1 - mu)) continue;
+      o.raw[m * MUT_COUNT + mu]++;
+      seen.add(sw[m * BLOCKS + mu + 1] ? -1 - mu : mu); // swept blocks are counted whole below
+    }
+    let n = 0;
+    for (const mu of seen) if (mu >= 0) n++;
+    if (!n) continue;
     o.total += n; o.mineral[m] += n; o.habit[Math.floor(r / TINTS.length)] += n; o.tint[r % TINTS.length] += n;
     o.tier[crystal(id).tier] += n; o.family[MINERALS[m].family] += n;
+  }
+  for (let m = 0; m < MINERALS.length; m++) {
+    let nb = 0;
+    for (let b = 1; b < BLOCKS; b++) if (sw[m * BLOCKS + b]) nb++;
+    if (!nb) continue;
+    const add = nb * BLOCK_SIZE;
+    o.total += add; o.mineral[m] += add; o.family[MINERALS[m].family] += add;
+    for (let h = 0; h < HABITS.length; h++) o.habit[h] += nb * TINTS.length;
+    for (let t = 0; t < TINTS.length; t++) o.tint[t] += nb * HABITS.length;
+    const mt = mineralTiers(m);
+    for (let t = 0; t < 6; t++) o.tier[t] += nb * mt[t];
   }
   miKey = key; miVal = o;
   return o;
