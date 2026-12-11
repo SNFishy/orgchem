@@ -10,6 +10,7 @@ import {
   hybridForm, mineralOf, miniTier, moonTypeOf, mutationOf, ringStyleOf, rollMiniIdx, rollMutation, rollSeed,
 } from "../gen/collect";
 import { dayKey } from "./economy";
+import { TIER_REWARD, checkHallTiers, hallBonus, tierColor, tierName } from "./museum";
 import { addDust, codexCount, store, sysKey } from "./store";
 import type { CollectState, PendingScan, Plot, SaveData, Special } from "./types";
 
@@ -245,6 +246,8 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
     }
   }
   checkConstellations(s, pend, toast, dust);
+  for (const up of checkHallTiers(s, pend.systems.map((x) => x.g), dust))
+    toast({ kind: "variant", title: `${up.name} hall reached ${tierName(up.tier)}!`, body: `+${TIER_REWARD[up.tier].toLocaleString()} Stardust · Museum`, icon: `g:museum:${tierColor(up.tier)}`, variant: up.tier >= 8 ? 7 : up.tier >= 5 ? 3 : 2 });
 }
 
 function giveClue(s: SaveData, toast: Toast) {
@@ -472,7 +475,7 @@ export const slotRate = (s: SaveData, slot: number) => {
   const it = museumItem(s, ref);
   return it ? Math.max(1, it.value * pedestalOf(slot).mult * 0.25) : 0;
 };
-export const museumRate = (s: SaveData) => s.col.museum.reduce((a, _, i) => a + slotRate(s, i), 0);
+export const museumRate = (s: SaveData) => s.col.museum.reduce((a, _, i) => a + slotRate(s, i), 0) * hallBonus(s);
 export function museumPending(s: SaveData, now = Date.now()) {
   const h = Math.min(MUSEUM_CAP_H, Math.max(0, (now - s.col.museumLast) / 3600000));
   return Math.floor(museumRate(s) * h);

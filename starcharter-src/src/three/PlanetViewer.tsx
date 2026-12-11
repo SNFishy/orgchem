@@ -6,8 +6,35 @@ import { planetTextures } from "../gen/texClient";
 import { buildPlanet } from "./planetMesh";
 import { disposeObject, glowSprite, starfield } from "./common";
 import { TIERS } from "../gen/catalog";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CreatureArt } from "../ui/icons";
 
-export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0, mut = 0, scale = 1 }: { planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number; mut?: number; scale?: number }) {
+/** Billboards of the world's native life, circling just above the surface. */
+function lifeSwarm(id: number, R: number, seed: number) {
+  const g = new THREE.Group();
+  const svg = renderToStaticMarkup(<CreatureArt id={id} size={128} />).replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  const img = new Image();
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  img.onload = () => { tex.needsUpdate = true; };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  const n = 3;
+  const pivots: { p: THREE.Object3D; v: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const pv = new THREE.Object3D();
+    pv.rotation.set(((seed >> (i * 3)) % 7) / 7 - 0.5, (i / n) * Math.PI * 2, ((seed >> (i * 5)) % 5) / 6 - 0.4);
+    const sp = new THREE.Sprite(mat);
+    sp.scale.setScalar(R * (i === 0 ? 0.3 : 0.22));
+    sp.position.x = R * (1.22 + i * 0.07);
+    pv.add(sp);
+    g.add(pv);
+    pivots.push({ p: pv, v: 0.25 + i * 0.08 });
+  }
+  return { group: g, update: (dt: number) => { for (const x of pivots) x.p.rotation.y += x.v * dt; }, dispose: () => { tex.dispose(); mat.dispose(); } };
+}
+
+export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0, mut = 0, scale = 1, life = null }: { life?: number | null; planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number; mut?: number; scale?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -40,6 +67,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     back.position.z = -R * 2;
     scene.add(back);
     let obj = buildPlanet(planet, null, R, { moons: false, detail: 48 });
+    let swarm: ReturnType<typeof lifeSwarm> | null = null;
     scene.add(obj.group);
     planetTextures(planet, quality === "high" ? 1024 : 512, showAurora, variant, mut).then((tex) => {
       if (disposed) return;
@@ -47,6 +75,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
       disposeObject(obj.group);
       obj = buildPlanet(planet, tex, R, { moons: true, detail: quality === "high" ? 128 : 72, variant });
       scene.add(obj.group);
+      if (life !== null && life !== undefined) { swarm = lifeSwarm(life, R, planet.seed); scene.add(swarm.group); }
       setLoading(false);
     });
     const resize = () => {
@@ -62,12 +91,14 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     renderer.setAnimationLoop(() => {
       const dt = Math.min(0.05, clock.getDelta());
       obj.update(reduced ? dt * 0.2 : dt);
+      swarm?.update(reduced ? dt * 0.2 : dt);
       controls.update();
       renderer.render(scene, cam);
     });
     return () => {
       disposed = true;
       renderer.setAnimationLoop(null);
+      swarm?.dispose();
       ro.disconnect();
       controls.dispose();
       scene.traverse(() => {});
@@ -75,7 +106,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [planet.id, variant, mut, scale, tier, quality, showAurora, reduced]);
+  }, [planet.id, variant, mut, scale, tier, quality, showAurora, reduced, life]);
   return (
     <div className="planet-viewer" ref={host}>
       {loading && <div className="pv-loading"><span className="spinner" /> Rendering surface…</div>}

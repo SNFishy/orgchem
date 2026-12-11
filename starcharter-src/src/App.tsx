@@ -149,7 +149,7 @@ function Game() {
         {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
         {tab === "album" && <Collections onGoto={gotoSystem} onInspect={onInspect} />}
         {tab === "garden" && <Garden initial={sub} />}
-        {tab === "museum" && <Museum />}
+        {tab === "museum" && <Museum onGoto={gotoSystem} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}

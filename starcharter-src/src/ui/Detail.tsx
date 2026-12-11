@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, STRAIN_TOTAL_W, VARIANTS, type ArchetypeId } from "../gen/catalog";
 import {
   COLLECTORS, CREATURES, FORMS, MINERALS, MINERAL_ARCH, MINIS_PER_SEED, MOON_TYPES, MUTATIONS, MUT_BASE_COUNT, RARITIES, RING_STYLES, SEEDS, SEED_BASE_COUNT,
-  miniName, miniPlanet, miniTier, mutationOf, rarityColor, rarityName, type SimpleItem,
+  HYBRIDS, MYTHS, SEASONAL, hybridRarity, miniName, miniPlanet, miniTier, mutationOf, rarityColor, rarityName, specialPlanet, type SimpleItem,
 } from "../gen/collect";
 import {
   BADGES, M1, PLANET_COMBOS_PER, VM_PER, colStats, decodePlanet, decodeVM, miniCountSeed, parseSeedKey,
@@ -55,6 +55,9 @@ function DetailTitle({ k, a }: { k: string; a: string }) {
     case "strain": return <>{STRAINS[n]?.name} form</>;
     case "arch": return <>{ARCH_BY_ID[a as ArchetypeId]?.name}</>;
     case "badge": return <>{BADGES.find((b) => b.id === a)?.name}</>;
+    case "myth": return <>{MYTHS[n]?.name}</>;
+    case "season": return <>{SEASONAL[n]?.name}</>;
+    case "hybrid": return <>{HYBRIDS[n]?.name}</>;
     default: return <>Details</>;
   }
 }
@@ -209,6 +212,21 @@ function DetailBody({ k, a }: { k: string; a: string }) {
       if (!b) return null;
       const ok = b.test(s, colStats(s));
       return <Head art={<Ico i={b.icon} size={120} />}><p>{b.desc}</p><KV rows={[["Earned", ok ? "Yes" : "Not yet"]]} /></Head>;
+    }
+    case "myth": case "season": case "hybrid": {
+      const w = k === "myth" ? MYTHS[n] : k === "season" ? SEASONAL[n] : HYBRIDS[n];
+      if (!w) return null;
+      const have = k === "myth" ? (c.myths[n] ? 1 : 0) : k === "season" ? c.seasonal[n] ?? 0 : c.hybrids[n] ?? 0;
+      const kind = k === "season" ? "season" : k;
+      const rar = k === "hybrid" ? hybridRarity(HYBRIDS[n]) : k === "myth" ? 5 : 4;
+      return (
+        <Head art={<Portrait planet={specialPlanet(kind as "myth" | "season" | "hybrid", w)} size={150} silhouette={!have} variant={w.variant} mut={w.mut} />}>
+          <RarityPill r={rar} />
+          <p>{have ? w.blurb : "Not found yet."}</p>
+          <KV rows={[["Owned", have], ["Kind", k === "myth" ? "Mythic world" : k === "season" ? `Seasonal · ${new Date(2026, (w as { month?: number }).month ?? 0, 1).toLocaleString(undefined, { month: "long" })}` : "Hybrid"], ["Mutation", mutationOf(w.mut)?.name ?? "None"]]} />
+          {k === "myth" && !have && <p className="muted small">Clues {c.mythClues[n] ?? 0}/3</p>}
+        </Head>
+      );
     }
     default: return null;
   }
