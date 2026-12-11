@@ -10,7 +10,7 @@ import { Portrait, RankRing, TierBadge, VariantTag, dur, fmt, pct } from "./comm
 import { samplePlanet } from "./Atlas";
 import { downloadCard } from "./card";
 
-export function Profile({ onInspect }: { onInspect: (pid: string, v?: number) => void }) {
+export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings") => void }) {
   const s = useGame();
   const r = rankOf(s.xp);
   const [name, setName] = useState(s.name);
@@ -31,6 +31,12 @@ export function Profile({ onInspect }: { onInspect: (pid: string, v?: number) =>
   }, [s.updated]);
   return (
     <div className="page">
+      {onNav && (
+        <div className="profile-links">
+          <button className="btn sm" onClick={() => onNav("stats")}>Statistics</button>
+          <button className="btn sm" onClick={() => onNav("settings")}>Settings</button>
+        </div>
+      )}
       <div className="profile-hero">
         <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} size={96} />
         <div className="grow">

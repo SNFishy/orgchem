@@ -27,8 +27,8 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
   { id: "goals", label: "Goals", icon: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z" },
-  { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
   { id: "profile", label: "Profile", icon: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z" },
+  { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
 
@@ -121,9 +121,10 @@ function Game() {
       )}
       <nav className="nav">
         {NAV.map((n, i) => {
+          const secondary = n.id === "stats" || n.id === "settings";
           const badge = n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
           return (
-            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
+            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
               <span>{n.label}</span>
               {badge > 0 && <em className="badge">{badge}</em>}
@@ -141,7 +142,7 @@ function Game() {
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
         {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
         {tab === "stats" && <Stats onInspect={onInspect} />}
-        {tab === "profile" && <Profile onInspect={onInspect} />}
+        {tab === "profile" && <Profile onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
       </main>
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
@@ -154,36 +155,21 @@ function Game() {
 
 function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
   const s = useGame();
-  const now = useNow(1000);
   const r = rankOf(s.xp);
-  const ev = eventAt(s, now);
-  const evd = EVENT_DEFS[ev.kind];
-  const gname = universe.getGalaxies(s.seed)[ev.g].name;
   const title = TITLES.filter((t) => t.id === s.title)[0]?.name ?? "Survey Cadet";
   const daily = dailyState(s);
-  const boosts = Object.entries(s.boosts);
   return (
     <header className="topbar">
       <button className="brand" onClick={() => onNav("profile")} title="Your profile">
         <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
         <div className="brand-txt">
           <div className="brand-t">{s.name}</div>
-          <div className="brand-s">{title} · {r.need ? `${fmt(r.into)}/${fmt(r.need)} XP` : "Max rank"}</div>
+          <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
-      <button className="event-pill" style={{ ["--c" as string]: evd.color }} onClick={() => onNav("map")} title={`${evd.blurb} in ${gname}`}>
-        <span className="ev-i">{evd.icon}</span>
-        <span className="ev-t"><b>{evd.name}</b><small>{gname} · {countdown(ev.end - now)}</small></span>
-      </button>
       <div className="top-stats">
-        {boosts.length > 0 && (
-          <span className="boost-strip" title="Active boosts">
-            {boosts.map(([k, n]) => <span key={k} className="boost-chip" style={{ ["--c" as string]: ITEM_BY_ID[k].color }} title={`${ITEM_BY_ID[k].name}: ${n} scans left`}>{ITEM_BY_ID[k].icon}<b>{n}</b></span>)}
-          </span>
-        )}
         {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready">🎁<i /></button>}
-        <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}</b><small>/{CODEX.length}</small><i>Codex</i></button>
-        <button className="ts shard" title="Shine Shards" onClick={() => onNav("vault", "forge")}><b>💠 {fmt(s.items.shard ?? 0)}</b><i>Shards</i></button>
+        <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>
         <span className="ts dust" title="Stardust"><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></span>
         <SaveDot />
       </div>
@@ -196,7 +182,7 @@ function SaveDot() {
   const saving = store.dirty && !store.readOnly;
   return (
     <span className={`save-dot ${saving ? "saving" : "saved"}`} title={store.savedAt ? `Saved ${new Date(store.savedAt).toLocaleTimeString()}` : "Saving"}>
-      <i />{saving ? "Saving" : "Saved"}
+      <i />
     </span>
   );
 }

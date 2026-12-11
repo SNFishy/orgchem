@@ -62,7 +62,7 @@ function Upgrades() {
               ) : (
                 <>
                   {!can && <Progress value={s.stardust} max={cost!} />}
-                  <button className="btn primary block" disabled={!can} onClick={() => buyUpgrade(u.id)}>
+                  <button className="btn block" disabled={!can} onClick={() => buyUpgrade(u.id)}>
                     Upgrade · ✦ {fmt(cost!)}
                   </button>
                 </>

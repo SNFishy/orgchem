@@ -70,15 +70,12 @@ function VaultList({ onInspect }: { onInspect: (pid: string, v?: number) => void
   const shown = list.slice(0, 240);
   return (
     <>
-      <div className="vault-summary">
-        <div className="vs-main"><b>{fmt(total)}</b><span>copies held</span></div>
-        {VARIANTS.map((v) => (
-          <div key={v.id} className={`vs-v vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""}`}>
-            <i />
-            <b>{fmt(byV[v.id])}</b>
-            <span>{v.name}</span>
-          </div>
+      <div className="vault-line">
+        <span className="vl-total"><b>{fmt(total)}</b> copies</span>
+        {VARIANTS.map((v) => (byV[v.id] > 0 || v.id < 4) && (
+          <span key={v.id} className={`vl-v vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""}`}><i /><b>{fmt(byV[v.id])}</b> {v.name}</span>
         ))}
+        <span className="vl-total"><b>💠 {fmt(s.items.shard ?? 0)}</b> Shine Shards</span>
       </div>
       <div className="filters">
         <input className="input search-in" placeholder="Search the vault…" value={q} onChange={(e) => setQ(e.target.value)} />

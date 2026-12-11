@@ -102,30 +102,25 @@ function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => 
   return (
     <>
       <div className="codex-summary">
-        <div className="cs-main">
-          <div className="cs-num">{have}<span>/{total}</span></div>
-          <div className="cs-label">Codex entries · {pct(have, total, 1)}</div>
+        <button className={`cs-ch all ${chapter === "all" ? "on" : ""}`} onClick={() => setChapter("all" as Chapter)}>
+          <div className="cs-ch-l">All entries</div>
+          <div className="cs-ch-n">{have}<small> / {total}</small></div>
           <Progress value={have} max={total} />
-        </div>
+        </button>
         {CHAPTERS.map((c) => {
           const l = CODEX.filter((e) => e.chapter === c.id);
           const h = l.filter((e) => s.found[e.id]).length;
           return (
             <button key={c.id} className={`cs-ch ${chapter === c.id ? "on" : ""}`} onClick={() => setChapter(c.id)}>
-              <div className="cs-ch-n">{c.icon} {h}<small>/{l.length}</small></div>
               <div className="cs-ch-l">{c.label}</div>
+              <div className="cs-ch-n">{h}<small> / {l.length}</small></div>
               <Progress value={h} max={l.length} />
             </button>
           );
         })}
-        <div className="cs-vars">
-          {[1, 2, 3].map((m) => <span key={m} className={`cs-v vm${m}`}><i />{vcount(m)}<small>{MATERIALS[m].name}</small></span>)}
-          <span className="cs-v shiny"><i />{VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & 0xf0).length}<small>Shiny</small></span>
-        </div>
       </div>
       <div className="filters">
         <input className="input search-in" placeholder="Search, e.g. “glacial ocean”" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Seg value={chapter} onChange={setChapter} options={[{ id: "all", label: "All" }, ...CHAPTERS.map((c) => ({ id: c.id as Chapter, label: c.label }))]} />
         <Seg value={own} onChange={setOwn} options={[{ id: "all", label: "Any" }, { id: "owned", label: "Found" }, { id: "missing", label: "Missing" }]} />
         <select className="input sel" value={vf} onChange={(e) => setVf(e.target.value as VFilter)}>
           <option value="any">Any variant</option>

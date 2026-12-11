@@ -394,6 +394,13 @@ export const MORPHS: Morph[] = [
   M("abyssal", "Abyssal", "gas", 2, 1.5, "Almost black, with deep blue lightning far below.", (l) => ({ ...recolor(l, chain(shade(0.35), tint("#2a1a6a", 0.35))), glow: "#6a8cff" })),
   M("radiant", "Radiant", "gas", 2, 1.2, "So bright it is easy to mistake for a small star.", (l) => ({ ...recolor(l, chain(saturate(1.3), lighten(0.3))), glow: "#fff0a0" })),
 ];
+// "Cratered Cratered Barren" reads like a typo, so a morph that repeats its subtype uses a synonym
+const MORPH_ALT: Record<string, string> = { Cratered: "Pockmarked", Rifted: "Fractured", Stormy: "Squall", Ashen: "Sooty", Ancient: "Primordial", Glacial: "Frostbound", Scorched: "Seared", Twilight: "Duskbound", Crystalline: "Faceted", Obsidian: "Glassy", Irradiated: "Hot-zone", Luminous: "Glowing", Banded: "Striped", Tempest: "Gale", Pale: "Faded", Dusky: "Shadowed", Hazy: "Smog", Vortex: "Cyclonic", Ember: "Smouldering", Auroral: "Lit", Inverted: "Mirrored", Abyssal: "Deep", Radiant: "Blazing" };
+export function morphLabel(morph: string, sub: string): string {
+  const stem = (w: string) => w.toLowerCase().replace(/(ed|y|ic|al|ous|ian|ine|ant|ing)$/, "").slice(0, 5);
+  const clash = sub.split(/\s+/).some((w) => stem(w) === stem(morph));
+  return clash ? MORPH_ALT[morph] ?? morph : morph;
+}
 export const morphsFor = (kind: "terrain" | "gas") => MORPHS.filter((m) => m.kind === kind);
 export function morphOf(kind: "terrain" | "gas", key: string): Morph {
   return MORPHS.find((m) => m.kind === kind && m.key === key) ?? morphsFor(kind)[0];
@@ -501,7 +508,7 @@ export const CODEX: CodexEntry[] = [
       morphsFor(a.id === "gas" || a.id === "icegiant" ? "gas" : "terrain").map<CodexEntry>((m) => ({
         id: `${a.id}.${st.key}.${m.key}`,
         chapter: "planets",
-        name: `${m.key === "pristine" ? "" : m.name + " "}${st.name} ${archShort(a)}`,
+        name: `${m.key === "pristine" ? "" : morphLabel(m.name, st.name) + " "}${st.name.endsWith(archShort(a)) ? st.name : `${st.name} ${archShort(a)}`}`,
         group: a.name,
         tier: pointsToTier(a.base + st.bonus + m.bonus + 1),
         blurb: `${st.blurb} ${m.key === "pristine" ? "" : m.blurb}`.trim(),
