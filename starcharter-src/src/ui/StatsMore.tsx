@@ -13,7 +13,7 @@ import { Modal, dateStr, dur, fmt } from "./common";
 import { Glyph, Ico } from "./icons";
 
 export interface Row { key: string; name: string; color?: string; sub?: string; vals: (number | string)[] }
-export interface Section { id: string; title: string; group: string; cols: string[]; rows: Row[]; note?: string; total?: boolean; limit?: number; hideZero?: boolean }
+export interface Section { id: string; title: string; group: string; cols: string[]; rows: Row[]; note?: string; total?: boolean; limit?: number; hideZero?: boolean; tiles?: boolean }
 
 const popcount = (n: number) => { let c = 0; for (let b = n >>> 0; b; b &= b - 1) c++; return c; };
 const MODE_NAMES = ["Minigame", "Quick scan", "Probe volley", "Rescan", "Expedition", "Autopilot"];
@@ -86,14 +86,14 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
   });
 
   const out: Section[] = [
-    { id: "variants", title: "Planets by variant", group: "Variants", total: true, cols: ["Scanned", "Entries", "Forms", "In vault"],
+    { id: "variants", tiles: true, title: "Planets by variant", group: "Variants", total: true, cols: ["Scanned", "Entries", "Forms", "In vault"],
       note: "Scanned: planets you found in that variant. Entries: Codex entries owned in it. Forms: every colour and mutation combo. In vault: copies held now.",
       rows: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => vRow(v, [scanned[v], entries[v], forms[v], vault[v]])) },
-    { id: "garden", title: "Garden by variant", group: "Variants", total: true, cols: ["Seeds held", "Seed forms", "Mini forms", "Specials"],
+    { id: "garden", tiles: true, title: "Garden by variant", group: "Variants", total: true, cols: ["Seeds held", "Seed forms", "Mini forms", "Specials"],
       rows: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => vRow(v, [seedsHeld[v], seedForms[v], miniForms[v], specials[v]])) },
-    { id: "tiers", title: "Planets by rarity", group: "Rarity", total: true, cols: ["Scanned", "Codex", "Of"],
+    { id: "tiers", tiles: true, title: "Planets by rarity", group: "Rarity", total: true, cols: ["Scanned", "Codex", "Of"],
       rows: TIERS.map((t) => ({ key: `t${t.id}`, name: t.name, color: t.color, vals: [tierFinds[t.id], CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length] })) },
-    { id: "mutrar", title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
+    { id: "mutrar", tiles: true, title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
       rows: [0, 1, 2, 3, 4, 5].map((r) => {
         const ms = MUTATIONS.filter((m) => Math.min(5, m.rarity) === r);
         return { key: `mr${r}`, name: rarityName(r), color: rarityColor(r), vals: [ms.filter((m) => c.mutsSeen[m.id]).length, ms.length, ms.reduce((a, m) => a + (c.mutsSeen[m.id] ?? 0), 0)] };
@@ -175,82 +175,139 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
 export function chapterSection(s: SaveData, chapter: string): Section {
   const list = CODEX.filter((e) => e.chapter === chapter);
   return {
-    id: `ch:${chapter}`, title: `Every ${CHAPTER_NAMES[chapter]?.toLowerCase() ?? chapter} entry`, group: "", cols: ["Found", "Rarity"], limit: 15,
+    id: `ch:${chapter}`, title: `All ${CHAPTER_NAMES[chapter]?.toLowerCase() ?? chapter}`, group: "", cols: ["Found", "Rarity"], limit: 15,
     rows: list.map((e) => ({ key: e.id, name: e.name, color: TIERS[e.tier].color, sub: e.group, vals: [s.found[e.id] ?? 0, TIERS[e.tier].name] }))
       .sort((a, b) => (b.vals[0] as number) - (a.vals[0] as number) || a.name.localeCompare(b.name)),
   };
 }
 
-// ---------------------------------------------------------------- table
+// ---------------------------------------------------------------- clean list
 const isNum = (v: unknown): v is number => typeof v === "number";
+const show = (v: number | string) => (isNum(v) ? fmt(v) : v);
+/** Turn a row's columns into a headline value and small labelled facts; "Of" columns merge into the one before as "a / b". */
+function facts(sec: Section, r: Row) {
+  const out: { label: string; value: string; frac?: number }[] = [];
+  sec.cols.forEach((c, i) => {
+    if (c === "Of" && out.length) {
+      const prev = out[out.length - 1];
+      const a = r.vals[i - 1], b = r.vals[i];
+      prev.value = `${show(a)} / ${show(b)}`;
+      if (isNum(a) && isNum(b) && b > 0) prev.frac = a / b;
+      return;
+    }
+    out.push({ label: c, value: show(r.vals[i]) });
+  });
+  return out;
+}
+
 export function StatTable({ sec, query = "", bare }: { sec: Section; query?: string; bare?: boolean }) {
-  const [sort, setSort] = useState<number | null>(null);
+  const [az, setAz] = useState(false);
   const [all, setAll] = useState(false);
   const q = query.trim().toLowerCase();
   let rows = q ? sec.rows.filter((r) => r.name.toLowerCase().includes(q) || (r.sub ?? "").toLowerCase().includes(q)) : sec.rows;
-  if (sort !== null) rows = [...rows].sort((a, b) => sort < 0 ? a.name.localeCompare(b.name) : isNum(a.vals[sort]) && isNum(b.vals[sort]) ? (b.vals[sort] as number) - (a.vals[sort] as number) : String(a.vals[sort]).localeCompare(String(b.vals[sort])));
+  if (az) rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+  if (q && !rows.length) return null;
   const limit = sec.limit ?? 20;
   const shown = all || q ? rows : rows.slice(0, limit);
-  const max = Math.max(1, ...rows.map((r) => (isNum(r.vals[0]) ? r.vals[0] : 0)));
-  const n = sec.cols.length;
-  const totals = sec.total ? sec.cols.map((_, i) => (rows.every((r) => isNum(r.vals[i])) ? rows.reduce((a, r) => a + (r.vals[i] as number), 0) : null)) : null;
-  if (q && !rows.length) return null;
-  const body = (
-    <>
-      <div className={`tt-row tt-head n${n}`} style={{ ["--n" as string]: n }}>
-        <button className="plain" onClick={() => setSort(sort === -1 ? null : -1)}>Name{sort === -1 ? " ▾" : ""}</button>
-        {sec.cols.map((c, i) => <button key={i} className="plain" onClick={() => setSort(sort === i ? null : i)}>{c}{sort === i ? " ▾" : ""}</button>)}
+  const totals = sec.total && rows.length > 1 ? sec.cols.map((c, i) => (c !== "Of" && rows.every((r) => isNum(r.vals[i])) ? rows.reduce((a, r) => a + (r.vals[i] as number), 0) : null)) : null;
+
+  const body = sec.tiles ? (
+    <div className="cl-tiles">
+      {shown.map((r) => {
+        const f = facts(sec, r);
+        return (
+          <div key={r.key} className="cl-tile" style={{ ["--c" as string]: r.color ?? "var(--accent)" }}>
+            <div className="cl-tile-name">{r.name}</div>
+            <div className="cl-tile-big">{f[0].value}</div>
+            <div className="cl-tile-lab">{f[0].label}</div>
+            {f.length > 1 && <div className="cl-tile-facts">{f.slice(1).map((x) => <span key={x.label}>{x.label} <b>{x.value}</b></span>)}</div>}
+            {r.sub && <div className="cl-tile-sub">{r.sub}</div>}
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <div className="cl-list">
+      {shown.length === 0 && <div className="small muted cl-empty">Nothing yet.</div>}
+      {shown.map((r) => {
+        const f = facts(sec, r);
+        const main = f[0];
+        return (
+          <div key={r.key} className={`cl-row ${main.value === "0" ? "zero" : ""}`}>
+            <i className="cl-dot" style={{ background: r.color ?? "var(--hair-2)" }} />
+            <div className="cl-main">
+              <div className="cl-name"><span className="ellipsis">{r.name}</span>{r.sub && <small>{r.sub}</small>}</div>
+              {(f.length > 1 || main.frac !== undefined) && (
+                <div className="cl-meta">
+                  {f.slice(1).map((x) => <span key={x.label}>{x.label && <>{x.label} </>}<b>{x.value}</b></span>)}
+                </div>
+              )}
+              {main.frac !== undefined && <div className="cl-bar"><i style={{ width: `${Math.min(100, main.frac * 100)}%`, background: r.color ?? "var(--accent)" }} /></div>}
+            </div>
+            <div className="cl-val">{main.value}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+  const head = bare && !totals ? null : (
+    <div className="cl-head">
+      <div className="grow" style={{ minWidth: 0 }}>
+        {!bare && <h3>{sec.title}</h3>}
+        {totals && <div className="cl-total">{sec.cols.map((c, i) => (totals[i] === null ? null : <span key={c}><b>{fmt(totals[i]!)}</b> {c.toLowerCase()}</span>))}</div>}
       </div>
-      {shown.length === 0 && <div className="small muted tt-empty">Nothing yet.</div>}
-      {shown.map((r) => (
-        <div key={r.key} className={`tt-row n${n}`} style={{ ["--n" as string]: n }}>
-          <span className="tt-name">
-            <i className="tt-fill" style={{ width: `${isNum(r.vals[0]) ? (r.vals[0] / max) * 100 : 0}%`, background: r.color ?? "var(--accent)" }} />
-            {r.color && <i className="tt-dot" style={{ background: r.color }} />}
-            <span className="ellipsis">{r.name}</span>
-            {r.sub && <small className="faint ellipsis">{r.sub}</small>}
-          </span>
-          {r.vals.map((v, i) => <span key={i} className={`tt-v ${isNum(v) && v === 0 ? "zero" : ""}`} data-l={sec.cols[i]}>{isNum(v) ? fmt(v) : v}</span>)}
-        </div>
-      ))}
-      {totals && rows.length > 1 && (
-        <div className={`tt-row tt-total n${n}`} style={{ ["--n" as string]: n }}>
-          <span className="tt-name"><b>Total</b></span>
-          {totals.map((t, i) => <span key={i} className="tt-v" data-l={sec.cols[i]}><b>{t === null ? "" : fmt(t)}</b></span>)}
+    </div>
+  );
+  return (
+    <div className={bare ? "cl" : "card cl"} id={`tt-${sec.id}`}>
+      {head}
+      {sec.note && <p className="cl-note">{sec.note}</p>}
+      {!sec.tiles && (
+        <div className="cl-colhead">
+          {rows.length > 3 ? <button className="cl-sort" onClick={() => setAz(!az)}>Sort: {az ? "A–Z" : `most ${sec.cols[0].toLowerCase()}`}</button> : <span>Name</span>}
+          <span>{sec.cols[0]}</span>
         </div>
       )}
-      {!q && rows.length > limit && <button className="btn sm ghost tt-more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${fmt(rows.length)}`}</button>}
-    </>
-  );
-  if (bare) return <div className="tt">{body}</div>;
-  return (
-    <div className="card tt" id={`tt-${sec.id}`}>
-      <h3>{sec.title}</h3>
-      {sec.note && <p className="small muted tt-note">{sec.note}</p>}
       {body}
+      {!q && rows.length > limit && <button className="btn sm cl-more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${fmt(rows.length)}`}</button>}
     </div>
   );
 }
 
 // ---------------------------------------------------------------- "All totals" tab
+const GROUP_ICON: Record<string, string> = {
+  Variants: "sparkle", Rarity: "star", Mutations: "dna", Forms: "layers", Worlds: "globe", Galaxies: "galaxy", "Seeds and minis": "seed",
+  "Life and moons": "moon", Legends: "crown", Items: "gem", Activity: "target", Profile: "trophy", Multiverse: "orb",
+};
 export function AllTotals({ s, sourceNames }: { s: SaveData; sourceNames: Record<string, string> }) {
   const secs = useMemo(() => buildSections(s, sourceNames), [s.log.finds.length, s.log.scans.length, Object.keys(s.col.combos).length, s.col.specials.length, s.updated]);
   const [q, setQ] = useState("");
-  const [grp, setGrp] = useState("All");
-  const groups = ["All", ...Array.from(new Set(secs.map((x) => x.group)))];
-  const shown = secs.filter((x) => grp === "All" || x.group === grp);
+  const groups = Array.from(new Set(secs.map((x) => x.group)));
+  const [grp, setGrp] = useState(groups[0]);
+  const searching = q.trim().length > 0;
+  const shown = searching ? secs : secs.filter((x) => x.group === grp);
+  const hits = searching ? secs.reduce((a, x) => a + x.rows.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase())).length, 0) : 0;
   return (
-    <div className="tt-page">
-      <div className="tt-tools">
-        <input className="input" placeholder="Search any stat, mutation, world…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="tt-chips">
-          {groups.map((g) => <button key={g} className={`chip ${grp === g ? "on" : ""}`} onClick={() => setGrp(g)}>{g}</button>)}
+    <div className="cl-page">
+      <aside className="cl-side">
+        <div className="cl-search">
+          <Glyph name="search" size={14} />
+          <input placeholder="Search every stat" value={q} onChange={(e) => setQ(e.target.value)} />
+          {q && <button className="plain" onClick={() => setQ("")} aria-label="Clear">✕</button>}
         </div>
+        <nav className="cl-nav">
+          {groups.map((g) => (
+            <button key={g} className={!searching && grp === g ? "on" : ""} onClick={() => { setGrp(g); setQ(""); }}>
+              <Glyph name={GROUP_ICON[g] ?? "dot"} size={15} /><span>{g}</span>
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <div className="cl-body">
+        <div className="cl-title">{searching ? <>{fmt(hits)} result{hits === 1 ? "" : "s"} for “{q.trim()}”</> : grp}</div>
+        {shown.map((x) => <StatTable key={`${x.id}:${grp}`} sec={x} query={q} />)}
+        {searching && hits === 0 && <div className="card small muted">Nothing matches that. Try a mutation, variant, galaxy or counter name.</div>}
       </div>
-      <div className="tt-grid">
-        {shown.map((x) => <StatTable key={x.id} sec={x} query={q} />)}
-      </div>
-      {q && !shown.some((x) => x.rows.some((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()))) && <div className="card small muted">Nothing matches "{q}".</div>}
     </div>
   );
 }
