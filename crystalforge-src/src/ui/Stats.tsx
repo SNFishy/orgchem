@@ -1,5 +1,6 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
 import { PotionStats } from "./Potions";
+import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
 import { WORLD_META } from "../gen/catalog";
 import { WORLDS } from "../gen/worlds";
 import { mineSummaries } from "../game/mines";
@@ -21,7 +22,7 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines" | "minerals" | "shapes" | "sessions" | "forecast";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
@@ -37,15 +38,19 @@ export function Stats() {
           <p>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</p>
         </div>
       </div>
-      <div className="tabs-scroll">
-        <Seg value={tab} onChange={setTab} options={[
-          { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
-          { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
-          { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
-          { id: "mutations", label: "Mutations" }, { id: "potions", label: "Potions" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Mastery" }, { id: "adventures", label: "Adventures" },
-          { id: "log", label: "Find log" }, { id: "mines", label: "All mines" },
-        ]} />
-      </div>
+      <div className="stats-shell">
+        <nav className="stats-nav" aria-label="Stats sections">
+          {STAT_GROUPS.map((g) => (
+            <div key={g.name} className="sn-group">
+              <div className="sn-h">{g.name}</div>
+              {g.tabs.map(([id, label]) => <button key={id} className={`sn-b ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>{label}</button>)}
+            </div>
+          ))}
+        </nav>
+        <select className="input stats-pick" value={tab} onChange={(e) => setTab(e.target.value as Tab)} aria-label="Stats section">
+          {STAT_GROUPS.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</optgroup>)}
+        </select>
+        <div className="stats-main">
       {tab === "overview" && <Overview />}
       {tab === "collection" && <Collection />}
       {tab === "records" && <Records />}
@@ -61,9 +66,22 @@ export function Stats() {
       {tab === "adventures" && <AdventureStats />}
       {tab === "log" && <FindLog />}
       {tab === "mines" && <AllMines />}
+      {tab === "minerals" && <MineralStats />}
+      {tab === "shapes" && <ShapeColourStats />}
+      {tab === "sessions" && <SessionStats />}
+      {tab === "forecast" && <ForecastStats />}
+        </div>
+      </div>
     </div>
   );
 }
+const STAT_GROUPS: { name: string; tabs: [Tab, string][] }[] = [
+  { name: "Summary", tabs: [["overview", "Overview"], ["forecast", "Forecast"], ["mines", "All mines"]] },
+  { name: "Collection", tabs: [["collection", "Collection"], ["minerals", "Every mineral"], ["shapes", "Shapes and colours"], ["mutations", "Mutations"], ["museum", "Mastery"]] },
+  { name: "Play", tabs: [["forging", "Forging"], ["luck", "Luck"], ["records", "Records"], ["sessions", "Sessions"], ["time", "Time"]] },
+  { name: "Economy", tabs: [["economy", "Shards"], ["mining", "Mining"], ["potions", "Potions"], ["lab", "Lab"], ["adventures", "Adventures"]] },
+  { name: "History", tabs: [["log", "Find log"]] },
+];
 
 // ---------- helpers ----------
 const keyOf = (t: number) => {
