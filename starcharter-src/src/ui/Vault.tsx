@@ -54,7 +54,7 @@ export function Vault({ onInspect, initial }: { onInspect: (pid: string, v?: num
   const s = useGame();
   const [tab, setTab] = useState<Tab>(initial === "specials" ? "specials" : "vault");
   return (
-    <div className="page fit">
+    <div className="page">
       <div className="page-head">
         <div>
           <div className="eyebrow">Every copy you hold</div>

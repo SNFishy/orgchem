@@ -24,7 +24,7 @@ export function Shipyard({ initial, onGoto }: { initial?: string; onGoto: (g: nu
   const [tab, setTab] = useState<"tech" | "upgrades" | "expeditions" | "crew" | "look">((["tech", "upgrades", "expeditions", "crew", "look"].includes(initial ?? "") ? initial : "tech") as "tech");
   void onGoto;
   return (
-    <div className={`page ${tab === "tech" ? "fit" : ""}`}>
+    <div className="page">
       <div className="page-head">
         <div>
           <div className="eyebrow">Your survey ship</div>

@@ -1,6 +1,7 @@
 import { mutationOf, rarityColor, rarityName } from "../gen/collect";
 import { Ico, Glyph } from "./icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { TIERS, TRAIT_BY_ID, VARIANTS, type TraitId } from "../gen/catalog";
 import { ITEM_BY_ID } from "../game/defs";
 import { planetPortrait } from "../gen/texClient";
@@ -90,7 +91,7 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [onClose]);
-  return (
+  return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? "wide" : ""} ${className}`} role="dialog" aria-modal="true">
         <div className="modal-head">
@@ -99,7 +100,8 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
         </div>
         <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.querySelector(".app") ?? document.body,
   );
 }
 
@@ -205,78 +207,29 @@ export function RankRing({ rank, frac, size = 40 }: { rank: number; frac: number
 
 // ---------------------------------------------------------------- game-style paging
 /**
- * A grid that fits its box and pages instead of scrolling: it measures the space it has,
- * shows as many cells as fit, and flips pages with arrows, the mouse wheel, arrow keys or a swipe.
+ * A card grid that fills the width and grows as you scroll: it shows a batch of cards and adds
+ * more when you reach the bottom, so huge lists stay fast without page buttons.
  */
 export function PagedGrid<T>({ items, render, min = 150, rowH = 210, gap = 12, className = "", resetKey, empty }: {
   items: T[]; render: (x: T, i: number) => ReactNode; min?: number; rowH?: number; gap?: number; className?: string; resetKey?: string | number; empty?: ReactNode;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [dim, setDim] = useState({ w: 0, h: 0 });
-  const [page, setPage] = useState(0);
+  const [n, setN] = useState(60);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => setN(60), [resetKey]);
   useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setDim({ w: el.clientWidth, h: el.clientHeight }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  useEffect(() => setPage(0), [resetKey, items.length]);
-  const cols = Math.max(1, Math.floor((dim.w + gap) / (min + gap)));
-  const rows = Math.max(1, Math.floor((dim.h + gap) / (rowH + gap)));
-  const per = cols * rows;
-  const pages = Math.max(1, Math.ceil(items.length / per));
-  const pg = Math.min(page, pages - 1);
-  const go = (d: number) => setPage((p) => Math.max(0, Math.min(pages - 1, Math.min(p, pages - 1) + d)));
-  const last = useRef(0);
-  const touch = useRef<number | null>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      if (pages <= 1) return;
-      e.preventDefault();
-      const now = Date.now();
-      if (now - last.current < 280 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 8) return;
-      last.current = now;
-      go((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) > 0 ? 1 : -1);
-    };
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  });
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || document.querySelector(".modal-back")) return;
-      if (!box.current?.offsetParent) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown") { go(1); e.preventDefault(); }
-      if (e.key === "ArrowLeft" || e.key === "PageUp") { go(-1); e.preventDefault(); }
-    };
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  });
-  const slice = dim.w ? items.slice(pg * per, pg * per + per) : [];
+    const el = end.current;
+    if (!el || n >= items.length) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setN((x) => x + 60); }, { rootMargin: "600px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [n, items.length]);
+  if (!items.length) return <>{empty}</>;
   return (
     <div className={`pgrid ${className}`}>
-      <div className="pgrid-box" ref={box}
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
-        {!items.length && empty}
-        <div key={pg} className="pgrid-cells" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: `${rowH}px`, gap }}>
-          {slice.map((x, i) => render(x, pg * per + i))}
-        </div>
+      <div className="pgrid-cells" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${min}px, 1fr))`, gridAutoRows: `${rowH}px`, gap }}>
+        {items.slice(0, n).map((x, i) => render(x, i))}
       </div>
-      {pages > 1 && (
-        <div className="pgrid-nav">
-          <button className="pg-arrow" onClick={() => go(-1)} disabled={pg === 0} aria-label="Previous page">‹</button>
-          <div className="pg-dots">
-            {pages <= 14
-              ? Array.from({ length: pages }, (_, i) => <button key={i} className={i === pg ? "on" : ""} onClick={() => setPage(i)} aria-label={`Page ${i + 1}`} />)
-              : <span className="pg-n">Page <b>{pg + 1}</b> of {pages}</span>}
-          </div>
-          <button className="pg-arrow" onClick={() => go(1)} disabled={pg >= pages - 1} aria-label="Next page">›</button>
-        </div>
-      )}
+      {n < items.length && <div ref={end} className="pgrid-more">Loading more…</div>}
     </div>
   );
 }

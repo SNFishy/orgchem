@@ -62,7 +62,7 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
   const T = COLLECTION_TOTALS;
   const n = (a: number, b: number) => <small className="muted"> {fmt(a)}/{fmt(b)}</small>;
   return (
-    <div className={`page ${tab === "planets" || tab === "mutations" || (tab === "life" && life !== "constellations") || (tab === "seeds" && seeds === "seeds") ? "fit" : ""}`}>
+    <div className="page">
       <div className="page-head">
         <div>
           <div className="eyebrow">Everything there is to collect, each in one place</div>
