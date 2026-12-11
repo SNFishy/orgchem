@@ -77,3 +77,8 @@ create policy "friends: accept a request to you" on public.cf_friendships
 drop policy if exists "friends: remove" on public.cf_friendships;
 create policy "friends: remove" on public.cf_friendships
   for delete to authenticated using (auth.uid() in (requester, addressee));
+
+-- ---------- access: signed-in players (guests included) use the "authenticated" role ----------
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.cf_profiles to authenticated;
+grant select, insert, update, delete on public.cf_friendships to authenticated;
