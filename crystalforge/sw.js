@@ -1,5 +1,5 @@
 // Crystal Forge service worker. Scope is /orgchem/crystalforge/, separate from the other sites.
-const CACHE = "cf-v1";
+const CACHE = "cf-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("cf-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

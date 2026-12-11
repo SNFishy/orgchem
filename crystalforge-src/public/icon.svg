@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0d12"/><g transform="translate(96 72) scale(10)"><path d="M16 2 25 11 16 30 7 11Z" fill="#a99bff"/><path d="M16 2 20.5 11H11.5Z" fill="#d8d0ff"/><path d="M7 11h18L16 30Z" fill="#7e6cf0" opacity=".9"/><path d="M11.5 11 16 30 20.5 11Z" fill="#c4b8ff" opacity=".7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#3a2a86"/><stop offset=".55" stop-color="#171236"/><stop offset="1" stop-color="#0b0d12"/></radialGradient>
+  <radialGradient id="ember" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#ff9b4a" stop-opacity=".85"/><stop offset=".5" stop-color="#ff5d7a" stop-opacity=".25"/><stop offset="1" stop-color="#ff5d7a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e3ff"/><stop offset="1" stop-color="#a99bff"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7dff"/><stop offset="1" stop-color="#4b39c9"/></linearGradient>
+  <linearGradient id="g3" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cf0ff"/><stop offset="1" stop-color="#3f86e8"/></linearGradient>
+</defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#ember)"/><g>
+  <path d="M256 412 120 214h272Z" fill="url(#g2)"/>
+  <path d="M256 412 188 214h136Z" fill="url(#g3)" opacity=".85"/>
+  <path d="M256 412 120 214h68Z" fill="#3a2aa8" opacity=".7"/>
+  <path d="M120 214 172 142h168l52 72Z" fill="url(#g1)"/>
+  <path d="M172 142 188 214h136l16-72Z" fill="#fff" opacity=".55"/>
+  <path d="M188 214 256 142l68 72Z" fill="#cfc6ff" opacity=".8"/>
+  <path d="M120 214h272" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M352 96l8 22 22 8-22 8-8 22-8-22-22-8 22-8Z" fill="#fff"/>
+  <path d="M142 118l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffe3a8"/>
+</g></svg>
