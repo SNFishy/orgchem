@@ -53,9 +53,10 @@ const MORE: Tab[] = ["lab", "museum", "vault", "gallery", "market", "workshop", 
 
 export interface UI {
   nav: (t: Tab, sub?: string) => void;
+  back: () => void;
   inspect: (id: number, v?: number) => void;
 }
-const UICtx = createContext<UI>({ nav: () => {}, inspect: () => {} });
+const UICtx = createContext<UI>({ nav: () => {}, back: () => {}, inspect: () => {} });
 export const useUI = () => useContext(UICtx);
 
 export function App() {
@@ -108,14 +109,46 @@ function Game() {
     mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
   };
 
-  const nav = (t: Tab, sb?: string) => {
-    if (t !== tab) sfx.tab();
+  // Every screen change goes into the browser history, so the phone's back gesture and the Back button work.
+  const [depth, setDepth] = useState(0);
+  const show = (t: Tab, sb?: string) => {
     setTab(t);
     setSub(sb);
     setMore(false);
-    document.querySelector(".page")?.scrollTo(0, 0);
+    document.querySelector(".main")?.scrollTo(0, 0);
   };
-  const ui: UI = { nav, inspect: (id, v) => setInspect({ id, v }) };
+  const nav = (t: Tab, sb?: string) => {
+    if (t === tab && sb === sub) { if (inspect) closeInspect(); setMore(false); return; }
+    if (t !== tab) sfx.tab();
+    if (history.state?.insp) {
+      // leaving the inspector for another screen: that screen takes the inspector's place in history
+      history.replaceState({ cf: 1, tab: t, sub: sb, d: depth }, "");
+      setInspect(null);
+    } else {
+      history.pushState({ cf: 1, tab: t, sub: sb, d: depth + 1 }, "");
+      setDepth(depth + 1);
+    }
+    show(t, sb);
+  };
+  const back = () => history.back();
+  const openInspect = (id: number, v?: number) => {
+    if (!inspect) history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: 1 }, "");
+    setInspect({ id, v });
+  };
+  const closeInspect = () => (history.state?.insp ? history.back() : setInspect(null));
+  useEffect(() => {
+    if (!history.state?.cf) history.replaceState({ cf: 1, tab: "forge", d: 0 }, "");
+    const onPop = (e: PopStateEvent) => {
+      const st = e.state as { tab?: Tab; sub?: string; d?: number; insp?: number } | null;
+      setInspect(null);
+      setDailyOpen(false);
+      if (!st?.insp) show(st?.tab ?? "forge", st?.sub);
+      setDepth(st?.d ?? 0);
+    };
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+  const ui: UI = { nav, back, inspect: openInspect };
 
   // game loop: drills and the auto-kiln
   useEffect(() => {
@@ -156,7 +189,7 @@ function Game() {
   return (
     <UICtx.Provider value={ui}>
       <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: lookColor(s, "accent") }} onPointerDown={() => s.settings.music && syncMusic()}>
-        <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
+        <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} onBack={depth > 0 ? back : undefined} />
         {store.readOnly && (
           <div className="banner sticky">
             Crystal Forge is open in another tab, so this one is read-only.
@@ -199,7 +232,7 @@ function Game() {
           {tab === "stats" && <Stats />}
           {tab === "settings" && <Settings />}
         </main>
-        {inspect && <Inspector id={inspect.id} variant={inspect.v} onClose={() => setInspect(null)} />}
+        {inspect && <Inspector id={inspect.id} variant={inspect.v} onClose={closeInspect} />}
         {more && (
           <Modal onClose={() => setMore(false)} title="More">
             <div className="more-sheet">
@@ -222,13 +255,15 @@ function Game() {
   );
 }
 
-function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => void }) {
+function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: () => void; onBack?: () => void }) {
   const s = useGame();
   const r = rankOf(s.xp);
   const title = TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice";
   const daily = dailyState(s);
   return (
     <header className="topbar">
+      <div className="row gap" style={{ minWidth: 0 }}>
+      {onBack && <button className="top-back" onClick={onBack} aria-label="Back" title="Back"><Icon name="arrow-left" size={18} /></button>}
       <button className="brand" onClick={() => onNav("profile")} title="Your profile" style={{ ["--frame" as string]: lookColor(s, "frame") }}>
         <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
         <div style={{ minWidth: 0 }}>
@@ -236,6 +271,7 @@ function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => vo
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
+      </div>
       <PetFloater />
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}

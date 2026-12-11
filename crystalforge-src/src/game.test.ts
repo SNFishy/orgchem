@@ -176,6 +176,15 @@ describe("sets and achievements", () => {
 });
 
 describe("saving", () => {
+  test("total found counts every find per variant", () => {
+    const s = store.save;
+    s.ores[0] = s.ores[1] = 100000;
+    forge({ a: 0, b: 1, trace: 0, heat: 0, batch: 40 }, 0.6);
+    let n = 0;
+    for (const k in s.x.fc) n += s.x.fc[+k].reduce((a, b) => a + b, 0);
+    expect(n).toBe(s.counters.crystals);
+    for (const k in s.cnt) expect(s.x.fc[+k].reduce((a, b) => a + b, 0)).toBe(s.cnt[+k]);
+  });
   test("version 1 saves move to the 2,000,000-crystal numbering", () => {
     const old = JSON.parse(JSON.stringify(store.save));
     old.v = 1;

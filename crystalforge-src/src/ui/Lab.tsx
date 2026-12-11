@@ -200,7 +200,7 @@ function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
         <div><b>{dur(x.grow * 60_000)}</b><span>grow time</span></div>
       </div>
       <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
+        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
       </div>
       {hs.length > 0 && (
         <>

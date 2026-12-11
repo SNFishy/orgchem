@@ -556,6 +556,7 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
   const newVar = !(mask & (1 << v));
   s.own[id] = mask | (1 << v);
   s.cnt[id] = (s.cnt[id] ?? 0) + 1;
+  (s.x.fc[id] ?? (s.x.fc[id] = [0, 0, 0, 0, 0, 0, 0, 0]))[v]++;
   let outcome = isNew ? 0 : newVar ? 1 : 2;
   let shards = 0;
   if (isNew) {

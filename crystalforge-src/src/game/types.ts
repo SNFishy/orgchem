@@ -198,6 +198,12 @@ export interface Extras {
   mf: Record<number, number[]>;
   /** seed id -> forms harvested, each coded (mutation+1)×8 + variant (mutation −1 = none) */
   sf: Record<number, number[]>;
+  /** crystal id -> total ever found per variant (8), mutated ones included */
+  fc: Record<number, number[]>;
+  /** crystal id -> mutated form code (mutation×8 + variant) -> times found */
+  mfc: Record<number, Record<number, number>>;
+  /** seed id -> form code ((mutation+1)×8 + variant) -> times harvested */
+  sfc: Record<number, Record<number, number>>;
   /** last seen mastery tier of each hall, for tier-up notices */
   mastery: number[];
 }

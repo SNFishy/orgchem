@@ -280,7 +280,7 @@ export interface Cosmetic {
   kind: "accent" | "pedestal" | "frame";
   name: string;
   color: string;
-  need: { ach?: number; codex?: number; prestige?: number; museum?: number; challenge?: number };
+  need: { ach?: number; codex?: number; prestige?: number; museum?: number /* museum mastery tier, 1 = Bronze */; challenge?: number };
 }
 export const COSMETICS: Cosmetic[] = [
   { id: "ac_violet", kind: "accent", name: "Amethyst", color: "#a99bff", need: {} },
@@ -288,13 +288,13 @@ export const COSMETICS: Cosmetic[] = [
   { id: "ac_rose", kind: "accent", name: "Rose quartz", color: "#f29ab8", need: { ach: 20 } },
   { id: "ac_amber", kind: "accent", name: "Amber", color: "#f2c55a", need: { ach: 35 } },
   { id: "ac_sky", kind: "accent", name: "Sky topaz", color: "#7ab8ff", need: { codex: 5000 } },
-  { id: "ac_lime", kind: "accent", name: "Peridot", color: "#a8e06a", need: { museum: 2000 } },
+  { id: "ac_lime", kind: "accent", name: "Peridot", color: "#a8e06a", need: { museum: 6 } },
   { id: "ac_ruby", kind: "accent", name: "Ruby", color: "#ff6b7a", need: { prestige: 1 } },
   { id: "ac_pearl", kind: "accent", name: "Pearl", color: "#e8e4dc", need: { challenge: 3 } },
   { id: "pd_basalt", kind: "pedestal", name: "Basalt", color: "#3a4150", need: {} },
   { id: "pd_marble", kind: "pedestal", name: "Marble", color: "#d8d4cc", need: { ach: 15 } },
   { id: "pd_obsidian", kind: "pedestal", name: "Obsidian", color: "#16141c", need: { ach: 30 } },
-  { id: "pd_brass", kind: "pedestal", name: "Brass", color: "#b08a4a", need: { museum: 500 } },
+  { id: "pd_brass", kind: "pedestal", name: "Brass", color: "#b08a4a", need: { museum: 3 } },
   { id: "pd_jade", kind: "pedestal", name: "Jade", color: "#3a8a6a", need: { codex: 10000 } },
   { id: "pd_glass", kind: "pedestal", name: "Glass", color: "#a8c8e8", need: { prestige: 2 } },
   { id: "fr_none", kind: "frame", name: "Plain", color: "#2a2f3c", need: {} },

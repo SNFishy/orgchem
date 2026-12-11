@@ -40,6 +40,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const fav = s.favs.includes(id);
   const wish = s.wish.includes(id);
   const show = s.showcase.some(([a, b]) => a === id && b === v);
+  const mutOf = (x: number) => { let n = 0; const r = s.x.mfc[id] ?? {}; for (const k in r) if (+k % 8 === x) n += r[+k]; return n; };
   const canView = (x: number) => !!(mask & (1 << x)) || x === 0;
 
   return (
@@ -63,7 +64,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           <div className="row gap-s wrap" style={{ marginTop: 8 }}>
             <button className="btn sm" onClick={() => setPhoto(mutView ? { v: mutView[2], mut: mutView[3], salt: mutView[6], cut: -1 } : { v: canView(v) ? v : 0, mut: -1, salt, cut: -1 })}><Icon name="camera" size={13} /> Photo mode</button>
             {owned && <button className="btn sm" onClick={() => { setPet(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1, mutView ? mutView[6] : salt); store.toast({ kind: "good", title: "New pet", body: `${crystal(id).name} will follow you around.` }); }}>{s.x.pet?.id === id ? <><Icon name="heart" size={12} /> Your pet</> : "Make my pet"}</button>}
-            {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => { onClose(); ui.nav("lab", "cutting"); }}>Cut into a gem</button>}
+            {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => { ui.nav("lab", "cutting"); }}>Cut into a gem</button>}
           </div>
           {gems.length > 0 && (
             <div className="thumb-row" style={{ marginTop: 8 }}>
@@ -133,7 +134,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           )}
           {mutView && <p className="small muted" style={{ marginTop: 12 }}>{MUTATIONS[mutView[3]].blurb} Grown {dateStr(mutView[0])} · {carats(mutView[5])} · clarity {mutView[4]}.</p>}
           <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
-            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
+            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
           </div>
           <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
         </div>

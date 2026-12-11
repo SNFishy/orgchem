@@ -3,7 +3,7 @@
 import { hash32 } from "../gen/rng";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, newAgg, store, startSession, tickPlay, ensureCommissions, checkAchievements, catchUp, HALL_SIZE } from "./store";
-import { migrateExtras } from "./extras";
+import { backfillFound, migrateExtras } from "./extras";
 
 const DB_NAME = "crystalforge";
 const STORE = "kv";
@@ -170,6 +170,7 @@ export function migrate(raw: unknown): SaveData {
   const g = out.gallery ?? [];
   while (g.length < out.halls * HALL_SIZE) g.push(null);
   out.gallery = g;
+  backfillFound(out);
   return out;
 }
 

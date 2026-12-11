@@ -1,4 +1,4 @@
-// The Stats screen: everything the forge has recorded, in fourteen tabs.
+// The Stats screen: everything the forge has recorded, in fifteen tabs.
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -17,8 +17,9 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 import { Discoveries } from "./Discoveries";
+import { Totals } from "./Totals";
 
-type Tab = "discoveries" | "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
+type Tab = "discoveries" | "totals" | "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
@@ -36,7 +37,7 @@ export function Stats() {
       </div>
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[
-          { id: "discoveries", label: "Discoveries" }, { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
+          { id: "discoveries", label: "Discoveries" }, { id: "totals", label: "Total found" }, { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
           { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
           { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
           { id: "mutations", label: "Mutations" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Museum" }, { id: "adventures", label: "Adventures" },
@@ -44,6 +45,7 @@ export function Stats() {
         ]} />
       </div>
       {tab === "discoveries" && <Discoveries />}
+      {tab === "totals" && <Totals />}
       {tab === "overview" && <Overview />}
       {tab === "collection" && <Collection />}
       {tab === "records" && <Records />}

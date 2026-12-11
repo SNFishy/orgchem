@@ -4,6 +4,7 @@ import {
   type Backup, type ImportPreview, type SlotSummary,
 } from "../game/persist";
 import { CODEX_SIZE } from "../gen/catalog";
+import { MASTERY } from "../game/museum";
 import { store, updateSettings, useGame } from "../game/store";
 import { Modal, Seg, ago, dateTime, dur, fmt } from "./common";
 import { syncMusic } from "./music";
@@ -139,11 +140,11 @@ export function Settings() {
   );
 }
 
-function Row({ label, desc, children }: { label: string; desc?: string; children: ReactNode }) {
+function Row({ label, desc, children, stack }: { label: string; desc?: string; children: ReactNode; stack?: boolean }) {
   return (
-    <div className="toggle" style={{ cursor: "default" }}>
+    <div className={`toggle ${stack ? "stack" : ""}`} style={{ cursor: "default" }}>
       <div><div style={{ fontWeight: 600 }}>{label}</div>{desc && <div className="muted small">{desc}</div>}</div>
-      <div style={{ flex: "none" }}>{children}</div>
+      <div style={{ flex: stack ? "1 1 auto" : "none", minWidth: 0 }}>{children}</div>
     </div>
   );
 }
@@ -160,10 +161,10 @@ function Appearance() {
   const s = useGame();
   const need = (c: (typeof COSMETICS)[number]) => {
     const n = c.need;
-    return n.ach ? `${n.ach} achievements` : n.codex ? `${fmt(n.codex)} Codex entries` : n.prestige ? `Reforge ${n.prestige}×` : n.museum ? `Donate ${fmt(n.museum)} copies` : n.challenge ? `${n.challenge} challenge medal${n.challenge > 1 ? "s" : ""}` : "";
+    return n.ach ? `${n.ach} achievements` : n.codex ? `${fmt(n.codex)} Codex entries` : n.prestige ? `Reforge ${n.prestige}×` : n.museum ? `Museum mastery ${MASTERY[n.museum - 1].name}` : n.challenge ? `${n.challenge} challenge medal${n.challenge > 1 ? "s" : ""}` : "";
   };
   const group = (kind: "accent" | "pedestal" | "frame", label: string, desc: string) => (
-    <Row label={label} desc={desc}>
+    <Row label={label} desc={desc} stack>
       <div className="swatches">
         {COSMETICS.filter((c) => c.kind === kind).map((c) => {
           const ok = cosmeticUnlocked(s, c);

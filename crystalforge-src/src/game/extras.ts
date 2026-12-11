@@ -18,7 +18,7 @@ import {
   oddsCtx, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
-import { MASTERY, hallTiers } from "./museum";
+import { MASTERY, hallTiers, tierOf } from "./museum";
 
 export function newExtras(): Extras {
   return {
@@ -37,9 +37,33 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, sf: {}, mastery: FAMILIES.map(() => -1),
+    mf: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
   };
 }
+
+/** Count one more of a form. */
+export function bump(rec: Record<number, Record<number, number>>, key: number, code: number, n = 1) {
+  const r = rec[key] ?? (rec[key] = {});
+  r[code] = (r[code] ?? 0) + n;
+}
+/** Older saves didn't count finds per variant: rebuild a best guess from the find log and the totals. */
+export function backfillFound(s: SaveData) {
+  if (Object.keys(s.x.fc).length) return;
+  for (const e of s.log) {
+    const a = s.x.fc[e[1]] ?? (s.x.fc[e[1]] = [0, 0, 0, 0, 0, 0, 0, 0]);
+    a[e[2]]++;
+  }
+  for (const k in s.own) {
+    const id = +k, mk = s.own[id];
+    if (!mk) continue;
+    const a = s.x.fc[id] ?? (s.x.fc[id] = [0, 0, 0, 0, 0, 0, 0, 0]);
+    for (let v = 0; v < 8; v++) if (mk & (1 << v) && !a[v]) a[v] = 1;
+    const sum = a.reduce((x, y) => x + y, 0);
+    if ((s.cnt[id] ?? 0) > sum) a[0] += s.cnt[id] - sum;
+  }
+}
+/** Times a crystal (or one of its forms) has been found. */
+export const foundOf = (s: SaveData, id: number) => s.x.fc[id] ?? [0, 0, 0, 0, 0, 0, 0, 0];
 
 /** Remember one form (variant, mutation) of a crystal or seed. Returns true if it is new. */
 export function addForm(rec: Record<number, number[]>, key: number, code: number): boolean {
@@ -67,7 +91,10 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   while (out.chambers.length < 1) out.chambers.push(null);
   while (out.exps.length < out.crews) out.exps.push(null);
   if (!x?.mf) { out.mf = {}; for (const sp of out.mutSpecs) addForm(out.mf, sp[1], sp[3] * 8 + sp[2]); }
-  if (x && !x.mastery) out.mastery = []; // filled in quietly on the first check
+  if (x && !x.mastery) out.mastery = [];
+  if (!x?.mfc) { out.mfc = {}; for (const sp of out.mutSpecs) bump(out.mfc, sp[1], sp[3] * 8 + sp[2]); }
+  if (!x?.sfc) { out.sfc = {}; for (const h of out.harvests) bump(out.sfc, h[1], (h[4] + 1) * 8 + h[3]); }
+  if (!x?.fc) out.fc = {}; // filled from the save's own records in backfillFound() // filled in quietly on the first check
   if (!x?.sf) { out.sf = {}; for (const h of out.harvests) addForm(out.sf, h[1], (h[4] + 1) * 8 + h[3]); }
   return out;
 }
@@ -154,6 +181,7 @@ export function keepMutation(s: SaveData, mut: number, id: number, v: number, cl
   if (isNew) x.mutFirst[mut] = t;
   x.mutSpecs.push([t, id, v, mut, clarity, carats, salt]);
   addForm(x.mf, id, mut * 8 + v);
+  bump(x.mfc, id, mut * 8 + v);
   if (x.mutSpecs.length > 3000) x.mutSpecs.splice(0, x.mutSpecs.length - 3000);
   const m = MUTATIONS[mut];
   store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier });
@@ -284,6 +312,7 @@ export function harvest(chamber: number): Harvest | null {
   if (cracked) s.x.cracked++;
   s.x.harvests.push([now(), seed.id, id, v, mut, carats, clarity]);
   addForm(s.x.sf, seed.id, (mut + 1) * 8 + v);
+  bump(s.x.sfc, seed.id, (mut + 1) * 8 + v);
   if (s.x.harvests.length > 400) s.x.harvests.splice(0, s.x.harvests.length - 400);
   if (isNew) progress(s, "new", 1);
   petXp(s, 8);
@@ -789,7 +818,7 @@ export function cosmeticUnlocked(s: SaveData, c: Cosmetic) {
   if (n.ach && Object.keys(s.ach).length < n.ach) return false;
   if (n.codex && derived(s).codex < n.codex) return false;
   if (n.prestige && s.x.reforges < n.prestige) return false;
-  if (n.museum && s.x.donations < n.museum) return false;
+  if (n.museum && tierOf(derived(s).codex, CODEX_SIZE) + 1 < n.museum) return false;
   if (n.challenge && s.x.medals.reduce((a, b) => a + b, 0) < n.challenge) return false;
   return true;
 }

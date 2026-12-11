@@ -16,7 +16,9 @@ export function Codex({ initial }: { initial?: string }) {
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
   const [tab, setTab] = useState<Tab>(deep !== null ? "minerals" : ((initial as Tab) ?? "minerals"));
-  const [mineral, setMineral] = useState<number | null>(deep);
+  const ui = useUI();
+  const mineral = deep;
+  const setMineral = (m: number | null) => (m === null ? ui.back() : ui.nav("codex", `m:${m}`));
   return (
     <div className="page">
       <div className="page-head">
@@ -26,17 +28,17 @@ export function Codex({ initial }: { initial?: string }) {
         </div>
       </div>
       <div className="tabs-scroll">
-        <Seg value={tab} onChange={(t) => { setTab(t); setMineral(null); }} options={[
+        <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
           { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` },
           { id: "notebook", label: "Notebook" }, { id: "radar", label: "Radar" }, { id: "recipes", label: "Recipe book" }, { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
       {tab === "minerals" && (mineral === null ? <Minerals onOpen={setMineral} /> : <MineralPage id={mineral} onBack={() => setMineral(null)} onOpen={setMineral} />)}
       {tab === "all" && <AllCrystals />}
-      {tab === "recipes" && <Recipes onOpen={(m) => { setTab("minerals"); setMineral(m); }} />}
+      {tab === "recipes" && <Recipes onOpen={(m) => setMineral(m)} />}
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
-      {tab === "notebook" && <NotebookIndex onOpen={(m) => { setTab("minerals"); setMineral(m); }} />}
+      {tab === "notebook" && <NotebookIndex onOpen={(m) => setMineral(m)} />}
       {tab === "radar" && <Radar />}
     </div>
   );
@@ -110,6 +112,15 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
   const vcount = [0, 0, 0, 0, 0, 0, 0, 0];
   const perColour = new Array(COLOURS.length).fill(0);
   const perTone = new Array(TONES.length).fill(0);
+  const habitFound = new Array(HABITS.length).fill(0);
+  let found = 0;
+  for (const k in s.x.fc) {
+    const id = +k;
+    if (id < lo || id >= hi) continue;
+    const n = s.x.fc[id].reduce((a, b) => a + b, 0);
+    found += n;
+    habitFound[Math.floor((id - lo) / TINTS.length)] += n;
+  }
   for (const k in s.own) {
     const id = +k;
     const mk = s.own[id];
@@ -120,7 +131,7 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
-  return { perHabit, vcount, perColour, perTone };
+  return { perHabit, vcount, perColour, perTone, habitFound, found };
 }
 
 function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; onOpen: (m: number) => void }) {
@@ -138,7 +149,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   return (
     <div>
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
-        <button className="btn sm" onClick={onBack}><Icon name="arrows" size={12} style={{ transform: "scaleX(-1)" }} /> All minerals</button>
+        <button className="btn sm" onClick={onBack}><Icon name="arrow-left" size={12} /> Back</button>
         <span className="grow" />
         <button className="btn sm ghost" disabled={id === 0} onClick={() => onOpen(id - 1)}>Prev</button>
         <button className="btn sm ghost" disabled={id === MINERALS.length - 1} onClick={() => onOpen(id + 1)}>Next</button>
@@ -155,6 +166,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
         </div>
         <div className="stat-strip" style={{ marginTop: 12 }}>
           <div><b>{fmt(d.perMineral[id])}</b><span>of {fmt(PER_MINERAL)}</span></div>
+          <div><b>{fmt(o.found)}</b><span>found in total</span></div>
           <div><b>{o.perHabit.filter(Boolean).length}</b><span>of {HABITS.length} shapes</span></div>
           <div><b>{o.perColour.filter(Boolean).length}</b><span>of {COLOURS.length} colours</span></div>
           <div><b>{o.vcount[1]} · {o.vcount[2]} · {o.vcount[3]}</b><span>Silver · Gold · Rainbow</span></div>
@@ -175,7 +187,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
               <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"}`} onClick={() => setShape(hb.id)} title={hb.name}>
                 <HabitIcon habit={hb.id} size={20} />
                 <span className="sc-name">{hb.name}</span>
-                <span className="sc-n">{n}/{TINTS.length}</span>
+                <span className="sc-n">{n}/{TINTS.length}{o.habitFound[hb.id] ? ` · ×${fmt(o.habitFound[hb.id])}` : ""}</span>
                 <i className="sc-bar" style={{ width: `${(n / TINTS.length) * 100}%` }} />
               </button>
             );
@@ -184,7 +196,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
       </div>
       <div className="card">
         <div className="card-head">
-          <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length}</h3>
+          <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length} <span className="muted small" style={{ fontWeight: 500 }}>· found {fmt(o.habitFound[shape])}×</span></h3>
           <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
         <div className="tone-grid">
@@ -204,7 +216,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                           key={tn.id}
                           className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? "" : " · missing"}`}
+                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}`}
                           onClick={() => ui.inspect(cid)}
                         />
                       );
