@@ -36,8 +36,25 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
+    mf: {}, sf: {},
   };
 }
+
+/** Remember one form (variant, mutation) of a crystal or seed. Returns true if it is new. */
+export function addForm(rec: Record<number, number[]>, key: number, code: number): boolean {
+  const a = rec[key] ?? (rec[key] = []);
+  if (a.includes(code)) return false;
+  a.push(code);
+  return true;
+}
+export const FORMS_PER = 8 * 51; // 8 variants × (no mutation + 50 mutations)
+/** Forms found of one crystal: its plain variants plus every mutated form. */
+export const crystalForms = (s: SaveData, id: number) => {
+  const mk = s.own[id] ?? 0;
+  let n = 0;
+  for (let v = 0; v < 8; v++) if (mk & (1 << v)) n++;
+  return n + (s.x.mf[id]?.length ?? 0);
+};
 
 /** Fill any missing fields of an older save's extras. */
 export function migrateExtras(x: Partial<Extras> | undefined): Extras {
@@ -48,6 +65,8 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   out.look = { ...b.look, ...(x?.look ?? {}) };
   while (out.chambers.length < 1) out.chambers.push(null);
   while (out.exps.length < out.crews) out.exps.push(null);
+  if (!x?.mf) { out.mf = {}; for (const sp of out.mutSpecs) addForm(out.mf, sp[1], sp[3] * 8 + sp[2]); }
+  if (!x?.sf) { out.sf = {}; for (const h of out.harvests) addForm(out.sf, h[1], (h[4] + 1) * 8 + h[3]); }
   return out;
 }
 
@@ -141,6 +160,7 @@ export function keepMutation(s: SaveData, mut: number, id: number, v: number, cl
   x.mut[mut] = (x.mut[mut] ?? 0) + 1;
   if (isNew) x.mutFirst[mut] = t;
   x.mutSpecs.push([t, id, v, mut, clarity, carats, salt]);
+  addForm(x.mf, id, mut * 8 + v);
   if (x.mutSpecs.length > 3000) x.mutSpecs.splice(0, x.mutSpecs.length - 3000);
   const m = MUTATIONS[mut];
   store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier });
@@ -270,6 +290,7 @@ export function harvest(chamber: number): Harvest | null {
   s.x.chambers[chamber] = null;
   if (cracked) s.x.cracked++;
   s.x.harvests.push([now(), seed.id, id, v, mut, carats, clarity]);
+  addForm(s.x.sf, seed.id, (mut + 1) * 8 + v);
   if (s.x.harvests.length > 400) s.x.harvests.splice(0, s.x.harvests.length - 400);
   if (isNew) progress(s, "new", 1);
   petXp(s, 8);

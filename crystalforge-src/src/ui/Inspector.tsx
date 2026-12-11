@@ -10,8 +10,9 @@ import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
 import { useUI } from "../App";
 import { PhotoMode } from "./PhotoMode";
-import { CUTS, GRADES, MUTATIONS, PEDESTALS, pedestalOf } from "../game/extras-data";
-import { donate, donateMut, setPet } from "../game/extras";
+import { CUTS, GRADES, MUTATIONS } from "../game/extras-data";
+import { FORMS_PER, setPet } from "../game/extras";
+import { FormsMap } from "./Collection";
 import { store } from "../game/store";
 import { Thumb } from "./common";
 import type { MutSpec } from "../game/types";
@@ -24,8 +25,6 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const [mutView, setMutView] = useState<MutSpec | null>(null);
   const specs = s.x.mutSpecs.filter((x) => x[1] === id);
   const gems = s.x.gems.filter((g) => g[1] === id);
-  const donated = s.x.museum[id] ?? 0;
-  const ped = pedestalOf(donated);
   const d = crystal(id);
   const mask = s.own[id] ?? 0;
   const best = s.best[id];
@@ -65,7 +64,6 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <button className="btn sm" onClick={() => setPhoto(mutView ? { v: mutView[2], mut: mutView[3], salt: mutView[6], cut: -1 } : { v: canView(v) ? v : 0, mut: -1, salt, cut: -1 })}><Icon name="camera" size={13} /> Photo mode</button>
             {owned && <button className="btn sm" onClick={() => { setPet(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1, mutView ? mutView[6] : salt); store.toast({ kind: "good", title: "New pet", body: `${crystal(id).name} will follow you around.` }); }}>{s.x.pet?.id === id ? <><Icon name="heart" size={12} /> Your pet</> : "Make my pet"}</button>}
             {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => { onClose(); ui.nav("lab", "cutting"); }}>Cut into a gem</button>}
-            {mutView && <button className="btn sm" onClick={() => { if (donateMut(mutView)) { setMutView(null); sfx.coin(); } }}>Donate this specimen</button>}
           </div>
           {gems.length > 0 && (
             <div className="thumb-row" style={{ marginTop: 8 }}>
@@ -96,7 +94,6 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <span>Rarity points</span><span>{d.mineral.rar} + {d.habit.rar} + {d.tint.rar} = {d.points}</span>
             {best && <><span>First found</span><span>{dateStr(s.x.first[id] ?? best[4])}</span></>}
             {mutView && <><span>Mutation</span><span style={{ color: MUTATIONS[mutView[3]].color }}>{MUTATIONS[mutView[3]].name}</span></>}
-            {donated > 0 && <><span>Museum</span><span>{PEDESTALS[ped].name} pedestal · {donated} donated</span></>}
           </div>
           <div className="card tight" style={{ marginTop: 14, marginBottom: 12, background: "var(--surface-2)" }}>
             <div className="label">How to make it</div>
@@ -127,7 +124,6 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
                     <span className="row gap-s wrap">
                       {(x.id & 3) < 3 && <button className="btn sm" disabled={inv[x.id] < FUSE_NEED} onClick={() => { if (fuse(id, x.id)) { sfx.fuse(); setV(x.id + 1); } }} title={`${FUSE_NEED} ${x.name} → 1 ${VARIANTS[x.id + 1].name}`}>Fuse {FUSE_NEED} → {VARIANTS[x.id + 1].name}</button>}
                       {x.id < 4 && (s.items.t_star ?? 0) > 0 && <button className="btn sm" onClick={() => { if (starshine(id, x.id)) setV(x.id + 4); }} title={ITEM_BY_ID.t_star.blurb}><Icon name="shiny" size={13} /> Make shiny</button>}
-                      <button className="btn sm ghost" onClick={() => { if (donate(id, x.id, 1)) sfx.tap(); }} title="Donate one copy to the museum">Donate 1</button>
                       <button className="btn sm ghost" onClick={() => { melt(id, x.id, 1); sfx.coin(); }} title="Melt one copy into shards">Melt 1 (+{fmt(meltValue(s, id, x.id))})</button>
                     </span>
                   </div>
@@ -136,7 +132,10 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             </div>
           )}
           {mutView && <p className="small muted" style={{ marginTop: 12 }}>{MUTATIONS[mutView[3]].blurb} Grown {dateStr(mutView[0])} · {carats(mutView[5])} · clarity {mutView[4]}.</p>}
-          <div className="small faint" style={{ marginTop: 14 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}.</div>
+          <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
+            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
+          </div>
+          <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
         </div>
       </div>
       {photo && <PhotoMode id={id} variant={photo.v} salt={photo.salt} mut={photo.mut} cut={photo.cut} clarity={best?.[0]} onClose={() => setPhoto(null)} />}

@@ -194,6 +194,10 @@ export interface Extras {
   medals: number[]; // bronze, silver, gold counts
   // radar
   radarUses: number;
+  /** crystal id -> mutated forms found, each coded mutation×8 + variant */
+  mf: Record<number, number[]>;
+  /** seed id -> forms harvested, each coded (mutation+1)×8 + variant (mutation −1 = none) */
+  sf: Record<number, number[]>;
 }
 
 export interface SaveData {
