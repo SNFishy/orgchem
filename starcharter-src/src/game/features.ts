@@ -410,7 +410,15 @@ export function claimIndex(v: number, step: number): boolean {
   store.emit();
   return true;
 }
+// the nav badges ask for this on every refresh; it walks the whole codex, so reuse the last answer until game data changes
+let ccMemo: { s: SaveData; rev: number; v: { sets: number; index: number } } | null = null;
 export function claimableCounts(s: SaveData) {
+  if (ccMemo && ccMemo.s === s && ccMemo.rev === store.dataRev) return ccMemo.v;
+  const v = claimableCountsRaw(s);
+  ccMemo = { s, rev: store.dataRev, v };
+  return v;
+}
+function claimableCountsRaw(s: SaveData) {
   const sets = SETS.filter((x) => !s.sets[x.id] && setProgress(s, x) >= x.need).length;
   let index = 0;
   for (let v = 1; v < 8; v++) {

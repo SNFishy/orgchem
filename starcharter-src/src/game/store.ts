@@ -88,9 +88,12 @@ class Store {
     this.listeners.add(l);
     return () => this.listeners.delete(l);
   };
+  /** bumps only when game data changes (not for toasts or UI-only refreshes) */
+  dataRev = 0;
   emit(dirty = true) {
     this.rev++;
     if (dirty) {
+      this.dataRev++;
       this.dirty = true;
       this.save.updated = Date.now();
     }

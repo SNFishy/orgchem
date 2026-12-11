@@ -2857,3 +2857,27 @@ button.ts.dust { background: none; border: 0; color: inherit; font: inherit; cur
 .el-seg.done .el-name, .el-seg.cur .el-name { color: var(--c); font-weight: 700; }
 .el-n { font-size: 10px; color: var(--muted); }
 @media (max-width: 620px) { .el-row { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 8px; } }
+
+/* ================= v15 performance =================
+   Live blur behind every card and panel made the browser re-blur the screen each frame
+   (worst on the map, where the 3D view animates under the panels). The backgrounds are
+   already near-opaque, so drop the blur and keep the look. */
+*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.topbar, .nav { background: rgba(8, 11, 28, .92) !important; }
+.modal-back { background: rgba(3, 5, 14, .84) !important; }
+.map-panel, .map-panel-inner { background: rgba(14, 18, 36, .97) !important; }
+.map-hud > *, .crumbs { background: rgba(14, 18, 36, .92) !important; }
+.toast, .hud-pop, .tour-card { background: #121833 !important; }
+/* softer, cheaper card shadows */
+.card, .stat, .up-card, .crate-card, .set-card, .contract, .ach, .boost-card, .offer, .index-track, .forge-row, .rank-row, .exp, .hl, .codex-summary > div, .cs-ch, .vs-main, .vs-v, .kv-grid > div, .gl-item, .sys-card, .hint-card, .rcard, .record, .daily-day, .stack, .forge-box, .show-slot, .vault-card, .world-card, .codex-card, .vg-cell, .search-res, .unl,
+.op-card, .op-strip, .op-bonus-i, .crew-card, .paint-card, .terra-card, .sky-card, .sky-log-i, .rival-row, .pack, .worm-gate, .cl-tile, .po-card, .cat-cell, .lab-req, .bag-card, .lot, .mut-card { box-shadow: 0 3px 10px rgba(0, 0, 0, .22) !important; }
+.codex-card.flipper { box-shadow: none !important; }
+/* grid cards that are off screen skip layout and paint (and their animations) */
+.pgrid-cells > * { content-visibility: auto; contain-intrinsic-size: auto 240px; }
+/* the rainbow glow animated a filter every frame on every rainbow planet: keep it still */
+.portrait.vm3 img { animation: fadein .35s ease; filter: drop-shadow(0 0 7px #b27cffcc) drop-shadow(0 0 3px #5ec8ff88); }
+.portrait.sil img { filter: brightness(0) drop-shadow(0 0 1px #7f8fbf) !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-iteration-count: 1 !important; } }
+/* the rainbow card border redrew a masked gradient on every card every frame: hold it still */
+.var.vm3::before { animation: none; background: conic-gradient(from 30deg, #ff5c8a, #ffb84a, #fff36b, #5fd39a, #5ec8ff, #b27cff, #ff5c8a); }
+.sparkles i { filter: none; }

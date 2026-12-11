@@ -68,7 +68,7 @@ export class MapEngine {
     this.useed = useed;
     this.quality = quality;
     this.renderer = new THREE.WebGLRenderer({ antialias: quality === "high", alpha: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 2 : 1.25));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.5 : 1));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
@@ -197,14 +197,18 @@ export class MapEngine {
   private updateLabels() {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     const v = new THREE.Vector3();
+    // only touch the DOM when a label actually moves, so a still camera costs no style work
     for (const l of this.labelEls) {
+      const ll = l as typeof l & { _tf?: string };
       v.copy(l.pos).project(this.camera);
-      if (v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2) {
-        l.el.style.display = "none";
-        continue;
+      const tf = v.z > 1 || v.x < -1.2 || v.x > 1.2 || v.y < -1.2 || v.y > 1.2 ? "" : `translate(${Math.round(((v.x + 1) / 2) * w)}px, ${Math.round(((1 - v.y) / 2) * h)}px)`;
+      if (tf === ll._tf) continue;
+      if (!tf) l.el.style.display = "none";
+      else {
+        if (!ll._tf) l.el.style.display = "";
+        l.el.style.transform = tf;
       }
-      l.el.style.display = "";
-      l.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+      ll._tf = tf;
     }
   }
 
