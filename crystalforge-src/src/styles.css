@@ -1797,3 +1797,7 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .sw-slot .sw-block { align-self: flex-start; }
 .sw-slots + .label { margin-top: 16px; }
 .seed-row.mutseed { border-color: color-mix(in srgb, var(--c) 45%, var(--hair)); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%), var(--surface-2); }
+.sd-mseeds { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.sd-mseed { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; color: var(--m); background: color-mix(in srgb, var(--m) 13%, transparent); border: 1px solid color-mix(in srgb, var(--m) 40%, transparent); }
+.sd-mseed b { color: var(--text); margin-left: 2px; }
+.sd-held small { font-size: 10px; opacity: .75; font-weight: 600; }

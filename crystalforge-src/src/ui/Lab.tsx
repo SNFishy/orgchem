@@ -231,6 +231,16 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
           <p className="small muted" style={{ margin: 0 }}>{x.blurb}</p>
         </div>
       </div>
+      {Object.keys(s.x.mseeds[id] ?? {}).length > 0 && (
+        <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
+          <div className="label" style={{ marginTop: 0 }}>Mutated seeds in your bag · each always grows its mutation</div>
+          <div className="seedp-muts">
+            {Object.entries(s.x.mseeds[id]).filter(([, n]) => n > 0).map(([m, n]) => (
+              <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[+m].color }} title={MUTATIONS[+m].blurb}><MutIcon mut={+m} size={13} />{MUTATIONS[+m].name}<b>×{n}</b></span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="stat-strip" style={{ marginTop: 12 }}>
         <div><b>{seedsHeld(s, id)}</b><span>in your bag{Object.keys(s.x.mseeds[id] ?? {}).length ? ` (${seedsHeld(s, id) - (s.x.seeds[id] ?? 0)} mutated)` : ""}</span></div>
         <div><b>{fmt(grown)}</b><span>harvested</span></div>
@@ -255,7 +265,7 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
           </div>
         </div>
         <div className="card tight" style={{ background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Mutations · {mutGrown.size} / {MUTATIONS.length}</div>
+          <div className="label" style={{ marginTop: 0 }}>Mutations grown · {mutGrown.size} / {MUTATIONS.length}</div>
           {mutGrown.size ? (
             <div className="seedp-muts">
               {[...mutGrown.entries()].sort((a, b) => b[1] - a[1]).map(([m, n]) => (
