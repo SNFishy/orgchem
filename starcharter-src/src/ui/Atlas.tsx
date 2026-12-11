@@ -303,6 +303,30 @@ function EntryArt({ e, size, n, v = 0 }: { e: CodexEntry; size: number; n: numbe
 
 /** Tiers each codex entry climbs by how many you've found, Bronze to Prismatic. */
 export const ENTRY_STEPS = [1, 2, 3, 5, 8, 12, 15, 25, 40, 60];
+export const entryTier = (n: number) => ENTRY_STEPS.filter((x) => n >= x).length;
+
+/** All ten tiers in one row: each segment fills as you find more, with its name and how many finds it needs. */
+function EntryLadder({ n }: { n: number }) {
+  const t = entryTier(n);
+  return (
+    <div className="entry-ladder">
+      <div className="el-head"><span className="label" style={{ margin: 0 }}>Tiers</span><span className="muted small">{t < 10 ? <>Next: <b style={{ color: HALL_TIERS[t].color }}>{HALL_TIERS[t].name}</b> at {ENTRY_STEPS[t]} finds · {ENTRY_STEPS[t] - n} to go</> : "Prismatic: every tier reached"}</span></div>
+      <div className="el-row">
+        {HALL_TIERS.map((h, i) => {
+          const from = i ? ENTRY_STEPS[i - 1] : 0, to = ENTRY_STEPS[i];
+          const f = n >= to ? 1 : n <= from ? 0 : (n - from) / (to - from);
+          return (
+            <div key={h.name} className={`el-seg ${n >= to ? "done" : ""} ${i === t ? "cur" : ""}`} style={{ ["--c" as string]: h.color }} title={`${h.name}: ${to} finds`}>
+              <span className="el-bar"><i style={{ width: `${f * 100}%` }} /></span>
+              <span className="el-name">{h.name}</span>
+              <span className="el-n">{to}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void; flipped?: boolean }) {
   const s = useGame();
@@ -406,7 +430,7 @@ export function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onC
           {e.archetype && <p className="muted small">{ARCH_BY_ID[e.archetype].blurb}</p>}
           <div className="kv-grid three">
             <div><span>Found</span><b>{n}×</b></div>
-            <div><span>Mastery</span><b>{["None", "Bronze", "Silver", "Gold"][ml]}</b></div>
+            <div><span>Tier</span><b style={{ color: entryTier(n) ? HALL_TIERS[entryTier(n) - 1].color : undefined }}>{entryTier(n) ? `${HALL_TIERS[entryTier(n) - 1].name} · ${entryTier(n)}/10` : "None yet"}</b></div>
             <div><span>Best grade</span><b>{spec && spec.grade ? spec.grade : "—"}</b></div>
             <div><span>First found</span><b>{finds[0] ? dateStr(finds[0][0]) : spec ? dateStr(spec.at) : "—"}</b></div>
             <div><span>Average grade</span><b>{grades.length ? Math.round(grades.reduce((a, b) => a + b, 0) / grades.length) : "—"}</b></div>
@@ -414,7 +438,7 @@ export function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onC
             {census && exists && e.chapter !== "stars" && e.chapter !== "phenomena" && <div><span>Planet odds</span><b>1 in {fmt(census.planets / exists)}</b></div>}
             {census && exists && e.chapter === "stars" && <div><span>Star odds</span><b>1 in {fmt(census.systems / exists)}</b></div>}
           </div>
-          {ml < 3 && <div className="mastery-row"><span className="muted small">Next mastery at {MASTERY[ml]} finds</span><Progress value={n} max={MASTERY[ml]} /></div>}
+          <EntryLadder n={n} />
           <div className="row gap wrap">
             {spec && e.chapter !== "stars" && e.chapter !== "phenomena" && <button className="btn primary" onClick={() => onInspect(spec.pid, (mask & (1 << view)) ? view : spec.v)}>Inspect in 3D</button>}
             {e.chapter !== "stars" && (n > 0 || e.chapter === "planets" || e.chapter === "colossal" || e.chapter === "phenomena") && <button className="btn" onClick={() => onHunt(id)}><Glyph name="compass" size={14} /> Hunt for one</button>}
