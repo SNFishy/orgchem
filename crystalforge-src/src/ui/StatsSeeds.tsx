@@ -1,11 +1,11 @@
 // Stats → Seeds: every seed, how many you hold and have grown, and which variants and mutations each has given you.
 import { useMemo, useState } from "react";
-import { VARIANTS } from "../gen/catalog";
+import { TIERS, VARIANTS } from "../gen/catalog";
 import { MUTATIONS, SEEDS } from "../game/extras-data";
 import { FORMS_PER, seedMutChance } from "../game/extras";
 import { useGame } from "../game/store";
 import { useUI } from "../App";
-import { Stat, dateStr, fmt, pct } from "./common";
+import { dateStr, fmt } from "./common";
 import { SeedIcon } from "./xcommon";
 import { SortSelect } from "./Sorting";
 
@@ -33,47 +33,61 @@ export function SeedStats() {
   const found = rows.filter((r) => r.found).length;
   const forms = rows.reduce((a, r) => a + r.forms, 0);
   const allV = rows.filter((r) => r.vn === 8).length;
+  const harvested = rows.reduce((a, r) => a + r.grown, 0);
+  const held = rows.reduce((a, r) => a + r.held, 0);
   return (
     <>
-      <div className="stats-row">
-        <Stat label="Seed types found" value={`${found} / ${SEEDS.length}`} sub={pct(found, SEEDS.length, 0)} />
-        <Stat label="Seeds held" value={fmt(rows.reduce((a, r) => a + r.held, 0))} sub={`${rows.filter((r) => r.held).length} kinds`} />
-        <Stat label="Harvested" value={fmt(rows.reduce((a, r) => a + r.grown, 0))} sub={`${fmt(s.x.cracked)} chambers cracked`} />
-        <Stat label="Seed forms" value={fmt(forms)} sub={`of ${fmt(SEEDS.length * FORMS_PER)} (variant × mutation)`} />
-        <Stat label="All 8 variants" value={`${allV} / ${SEEDS.length}`} sub="seeds with every variant" />
-      </div>
-      <div className="card">
-        <div className="card-head">
-          <h3>Every seed</h3>
-          <div className="row gap-s wrap">
-            <SortSelect value={show} onChange={setShow} options={[["all", "All"], ["found", "Found"], ["missing", "Not found"]]} />
-            <SortSelect value={sort} onChange={setSort} options={[["id", "Catalogue order"], ["variants", "Most variants"], ["forms", "Most forms"], ["grown", "Most grown"], ["held", "Most held"]]} />
+      <div className="sd-hero">
+        <div className="sd-ring" style={{ ["--p" as string]: `${(found / SEEDS.length) * 360}deg` }}>
+          <div><b>{found}</b><span>of {SEEDS.length}</span></div>
+        </div>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="label" style={{ margin: 0 }}>Seed collection</div>
+          <h2 style={{ margin: "2px 0 10px" }}>{found} seed types found</h2>
+          <div className="sd-hero-stats">
+            <span><b>{fmt(held)}</b> held</span>
+            <span><b>{fmt(harvested)}</b> harvested</span>
+            <span><b>{fmt(forms)}</b> / {fmt(SEEDS.length * FORMS_PER)} forms</span>
+            <span><b>{allV}</b> with all 8 variants</span>
+            <span><b>{fmt(s.x.cracked)}</b> chambers cracked</span>
           </div>
         </div>
-        <div className="table-wrap">
-          <table className="table seed-table">
-            <thead><tr><th>Seed</th><th className="r">Held</th><th className="r">Grown</th><th>Variants</th><th className="r">Mutations</th><th className="r desk-only">Forms</th><th className="r desk-only">Mutation chance</th><th className="r desk-only">First found</th></tr></thead>
-            <tbody>
-              {list.map((r) => (
-                <tr key={r.sd.id} className={`click ${r.found ? "" : "faint"}`} onClick={() => ui.nav("lab", "seeds")}>
-                  <td><span className="row gap-s"><SeedIcon seed={r.sd.id} size={18} /><span>{r.sd.name}</span></span></td>
-                  <td className="r">{r.held || <span className="faint">0</span>}</td>
-                  <td className="r">{fmt(r.grown)}</td>
-                  <td>
-                    <span className="seed-vars" title={VARIANTS.map((v) => `${v.name}: ${r.vcount[v.id]}`).join("\n")}>
-                      {VARIANTS.map((v) => <i key={v.id} className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""} ${r.vmask & (1 << v.id) ? "on" : ""}`} title={`${v.name}: ${r.vcount[v.id]} grown`} />)}
-                      <b>{r.vn}/8</b>
-                    </span>
-                  </td>
-                  <td className="r">{r.muts}<span className="faint">/{MUTATIONS.length}</span></td>
-                  <td className="r desk-only">{r.forms}<span className="faint">/{FORMS_PER}</span></td>
-                  <td className="r desk-only">{Math.round(seedMutChance(s, r.sd, 1) * 100)}%</td>
-                  <td className="r desk-only muted">{r.first ? dateStr(r.first) : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      </div>
+      <div className="row between wrap gap-s" style={{ margin: "18px 0 10px" }}>
+        <h3 style={{ margin: 0 }}>Every seed</h3>
+        <div className="row gap-s wrap">
+          <SortSelect value={show} onChange={setShow} options={[["all", "All"], ["found", "Found"], ["missing", "Not found"]]} />
+          <SortSelect value={sort} onChange={setSort} options={[["id", "Catalogue order"], ["variants", "Most variants"], ["forms", "Most forms"], ["grown", "Most grown"], ["held", "Most held"]]} />
         </div>
+      </div>
+      <div className="sd-grid">
+        {list.map((r) => (
+          <button key={r.sd.id} className={`sd-card ${r.found ? "" : "locked"} ${r.vn === 8 ? "full" : ""}`} style={{ ["--c" as string]: r.sd.color }} onClick={() => ui.nav("lab", "seeds")}>
+            <div className="sd-top">
+              <span className="sd-icon"><SeedIcon seed={r.sd.id} size={30} /></span>
+              <span className="grow" style={{ minWidth: 0 }}>
+                <b className="sd-name">{r.found ? r.sd.name : "Undiscovered seed"}</b>
+                <span className="sd-sub"><i style={{ background: TIERS[Math.min(5, r.sd.tier)].color }} />{TIERS[Math.min(5, r.sd.tier)].name} · {Math.round(seedMutChance(s, r.sd, 1) * 100)}% mutation</span>
+              </span>
+              {r.held > 0 && <span className="sd-held" title="Seeds you hold">×{r.held}</span>}
+            </div>
+            <div className="sd-vars">
+              {VARIANTS.map((v) => (
+                <span key={v.id} className={`sd-var ${r.vmask & (1 << v.id) ? "on" : ""}`} title={`${v.name}: ${r.vcount[v.id]} grown`}>
+                  <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />
+                </span>
+              ))}
+              <b className="sd-vn">{r.vn}/8</b>
+            </div>
+            <div className="sd-meter"><span style={{ width: `${Math.max(r.forms ? 1.5 : 0, (r.forms / FORMS_PER) * 100)}%` }} /></div>
+            <div className="sd-foot">
+              <span><b>{r.grown}</b> grown</span>
+              <span><b>{r.muts}</b>/{MUTATIONS.length} mutations</span>
+              <span><b>{r.forms}</b>/{FORMS_PER} forms</span>
+            </div>
+            {r.first && <span className="sd-date">since {dateStr(r.first)}</span>}
+          </button>
+        ))}
       </div>
     </>
   );
