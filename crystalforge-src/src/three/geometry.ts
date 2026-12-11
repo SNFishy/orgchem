@@ -379,6 +379,181 @@ export function buildCrystal(kind: HabitKind, system: CrystalSystem, seed: numbe
       }
       break;
     }
+    case "column":
+      prism(c, rng, base(0.5, 0.9 + rng.next() * 0.3, { tip: 0.05, flat: 0.95 }), place(new THREE.Vector3(0, -0.5, 0), coneDir(rng, up, 0.06), spin()));
+      break;
+    case "pyramid":
+      prism(c, rng, { sides: 4, r: 0.85, h: 0.05, tip: 1.3 + rng.next() * 0.3, jitter: 0.05 }, place(new THREE.Vector3(0, -0.6, 0), up, spin()));
+      break;
+    case "spindle":
+      prism(c, rng, base(0.3, 0.6, { tip: 0.9, flat: 0, bottom: "point", bottomTip: 0.9, taper: 1 }), place(new THREE.Vector3(0, -0.3, 0), coneDir(rng, up, 0.35), spin()));
+      break;
+    case "plates": {
+      const n = 5 + rng.int(0, 3);
+      for (let i = 0; i < n; i++) {
+        const rr = 0.65 + rng.next() * 0.25;
+        prism(c, rng, { sides: sides === 4 ? 4 : 6, r: rr, h: 0.07, tip: 0.04, flat: 0.85, jitter: 0.06, bottom: "flat" }, place(new THREE.Vector3(rng.range(-0.15, 0.15), -0.5 + i * 0.15, rng.range(-0.15, 0.15)), coneDir(rng, up, 0.12), spin()));
+      }
+      break;
+    }
+    case "rhombo": {
+      // a cube sheared along its body diagonal
+      const ps: THREE.Vector3[] = [];
+      const sh = new THREE.Matrix4().makeShear(0.35, 0, 0.35, 0, 0, 0);
+      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) ps.push(new THREE.Vector3(x * 0.5, y * 0.5, z * 0.5).applyMatrix4(sh));
+      hull(c, ps, place(new THREE.Vector3(), coneDir(rng, up, 0.3), spin()));
+      break;
+    }
+    case "bipyramid":
+      prism(c, rng, { sides: sides === 6 ? 6 : 4, r: 0.6, h: 0.08, tip: 0.95, bottom: "point", bottomTip: 0.95, jitter: 0.05 }, place(new THREE.Vector3(0, -0.04, 0), coneDir(rng, up, 0.2), spin()));
+      break;
+    case "barrel": {
+      const sp = spin(), dir = coneDir(rng, up, 0.15);
+      const ps: THREE.Vector3[] = [];
+      const n = sides === 4 ? 8 : 12;
+      for (let j = 0; j <= 4; j++) {
+        const y = -0.55 + j * 0.275;
+        const rr = 0.42 + Math.sin((j / 4) * Math.PI) * 0.16;
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; ps.push(new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr)); }
+      }
+      hull(c, ps, place(new THREE.Vector3(), dir, sp));
+      break;
+    }
+    case "fan": {
+      rock(r, rng, 0.45, 0.22, 0.35, place(new THREE.Vector3(0, -0.6, 0), up));
+      const n = 9 + rng.int(0, 4);
+      for (let i = 0; i < n; i++) {
+        const a = (i / (n - 1) - 0.5) * 2.3;
+        const dir = new THREE.Vector3(Math.sin(a), Math.cos(a), rng.range(-0.05, 0.05));
+        prism(c, rng, { sides: 4, r: 0.08, h: 0.9 + rng.next() * 0.35, tip: 0.1, squash: 0.35, jitter: 0.04, bottom: "open" }, place(new THREE.Vector3(0, -0.5, 0), dir, spin()));
+      }
+      break;
+    }
+    case "radiating": {
+      const n = 26 + rng.int(0, 12);
+      for (let i = 0; i < n; i++) {
+        const dir = coneDir(rng, up, Math.PI);
+        prism(c, rng, { sides: 4, r: 0.04 + rng.next() * 0.02, h: 0.6 + rng.next() * 0.35, tip: 0.08, jitter: 0.06, bottom: "open" }, place(new THREE.Vector3(), dir, spin()));
+      }
+      const core: THREE.Vector3[] = [];
+      for (let i = 0; i < 12; i++) core.push(coneDir(rng, up, Math.PI).multiplyScalar(0.15));
+      hull(c, core, I);
+      break;
+    }
+    case "scaleno": {
+      // dogtooth: two steep six-sided pyramids with twisted, alternating radii
+      const ps: THREE.Vector3[] = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2, rr = i % 2 ? 0.32 : 0.42;
+        ps.push(new THREE.Vector3(Math.cos(a) * rr, (i % 2 ? 0.08 : -0.08), Math.sin(a) * rr));
+      }
+      ps.push(new THREE.Vector3(0, 1.1, 0), new THREE.Vector3(0, -0.45, 0));
+      hull(c, ps, place(new THREE.Vector3(0, -0.2, 0), coneDir(rng, up, 0.15), spin()));
+      break;
+    }
+    case "rosette": {
+      const n = 8 + rng.int(0, 4);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rng.range(-0.15, 0.15);
+        const tilt = 0.5 + rng.next() * 0.6;
+        const dir = new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt));
+        prism(c, rng, { sides: 6, r: 0.42, h: 0.05, tip: 0.04, flat: 0.8, squash: 1, jitter: 0.1, bottom: "flat" }, place(new THREE.Vector3(Math.cos(a) * 0.12, -0.1 + rng.range(-0.05, 0.1), Math.sin(a) * 0.12), new THREE.Vector3().crossVectors(dir, new THREE.Vector3(-Math.sin(a), 0, Math.cos(a))).normalize(), spin()));
+      }
+      break;
+    }
+    case "stalactite": {
+      rock(r, rng, 1.0, 0.22, 0.75, place(new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(0, -1, 0)), true);
+      const n = 6 + rng.int(0, 5);
+      const down = new THREE.Vector3(0, -1, 0);
+      for (let i = 0; i < n; i++) {
+        const a = rng.next() * Math.PI * 2, d = Math.sqrt(rng.next()) * 0.6;
+        prism(c, rng, base(0.08 + rng.next() * 0.08, 0.4 + rng.next() * 1.0, { taper: 0.45, tip: 0.25, flat: 0, bottom: "open" }), place(new THREE.Vector3(Math.cos(a) * d, 0.72, Math.sin(a) * d * 0.8), coneDir(rng, down, 0.1), spin()));
+      }
+      break;
+    }
+    case "trapezo": {
+      const g = new THREE.IcosahedronGeometry(0.75, 0);
+      const pts: THREE.Vector3[] = [];
+      const pos = g.getAttribute("position");
+      for (let i = 0; i < pos.count; i++) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i));
+      // add face centres pushed out a little to make kite faces
+      for (let i = 0; i < pos.count; i += 3) {
+        const cc = new THREE.Vector3().fromBufferAttribute(pos, i).add(new THREE.Vector3().fromBufferAttribute(pos, i + 1)).add(new THREE.Vector3().fromBufferAttribute(pos, i + 2)).multiplyScalar(1 / 3);
+        pts.push(cc.setLength(0.8 * (1 + rng.range(-0.02, 0.02))));
+      }
+      g.dispose();
+      hull(c, pts, place(new THREE.Vector3(), coneDir(rng, up, 0.5), spin()));
+      break;
+    }
+    case "fishtail": {
+      const sp = spin();
+      for (const sgn of [-1, 1]) prism(c, rng, { sides: 4, r: 0.3, h: 1.1, tip: 0.25, squash: 0.3, flat: 0.2, jitter: 0.05, bottom: "flat", skew: 0.3 * sgn }, place(new THREE.Vector3(0, -0.6, 0), new THREE.Vector3(sgn * 0.42, 1, 0), sp));
+      break;
+    }
+    case "tower": {
+      const sp = spin();
+      const tiers = 4 + rng.int(0, 2);
+      let y = -0.9;
+      for (let i = 0; i < tiers; i++) {
+        const rr = 0.5 * (1 - i / (tiers + 1));
+        const h = 0.32;
+        prism(c, rng, base(rr, h, { tip: rr * 0.5, flat: i === tiers - 1 ? 0 : 0.6, bottom: "flat" }), place(new THREE.Vector3(0, y, 0), up, sp + i * 0.3));
+        y += h + rr * 0.15;
+      }
+      break;
+    }
+    case "obelisk":
+      prism(c, rng, { sides: 4, r: 0.3, h: 1.6, tip: 0.3, taper: 0.62, jitter: 0.02 }, place(new THREE.Vector3(0, -1, 0), up, spin()));
+      break;
+    case "skeletal": {
+      // the edges of an octahedron, as thin glassy struts
+      const vs = [new THREE.Vector3(0.85, 0, 0), new THREE.Vector3(-0.85, 0, 0), new THREE.Vector3(0, 0.95, 0), new THREE.Vector3(0, -0.95, 0), new THREE.Vector3(0, 0, 0.85), new THREE.Vector3(0, 0, -0.85)];
+      const m = place(new THREE.Vector3(), coneDir(rng, up, 0.25), spin());
+      for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+        if (vs[i].distanceTo(vs[j]) > 1.5) continue;
+        const dir = vs[j].clone().sub(vs[i]);
+        prism(c, rng, { sides: 4, r: 0.05, h: dir.length(), tip: 0.001, flat: 1, jitter: 0, bottom: "flat" }, new THREE.Matrix4().multiplyMatrices(m, place(vs[i], dir)));
+      }
+      // a smaller inner frame
+      for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+        if (vs[i].distanceTo(vs[j]) > 1.5) continue;
+        const a = vs[i].clone().multiplyScalar(0.5), b = vs[j].clone().multiplyScalar(0.5);
+        prism(inner, rng, { sides: 4, r: 0.03, h: b.clone().sub(a).length(), tip: 0.001, flat: 1, jitter: 0, bottom: "flat" }, new THREE.Matrix4().multiplyMatrices(m, place(a, b.clone().sub(a))));
+      }
+      break;
+    }
+    case "japan": {
+      const sp = spin();
+      const ang = 0.735; // 84.5°
+      for (const sgn of [-1, 1]) prism(c, rng, { sides: 6, r: 0.3, h: 0.95, tip: 0.3, squash: 0.28, jitter: 0.04, bottom: "flat" }, place(new THREE.Vector3(0, -0.55, 0), new THREE.Vector3(Math.sin(ang) * sgn, Math.cos(ang), 0), sp));
+      break;
+    }
+    case "dendrite": {
+      const grow = (pos: THREE.Vector3, dir: THREE.Vector3, len: number, depth: number) => {
+        prism(c, rng, { sides: 4, r: 0.035 * (1 + depth * 0.4), h: len, tip: 0.05, jitter: 0.05, bottom: "open" }, place(pos, dir));
+        if (depth <= 0) return;
+        const steps = 3;
+        for (let k = 1; k <= steps; k++) {
+          const p = pos.clone().add(dir.clone().normalize().multiplyScalar((len * k) / (steps + 1)));
+          for (const sgn of [-1, 1]) {
+            const d2 = dir.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), sgn * (0.9 + rng.range(-0.15, 0.15)));
+            grow(p, d2, len * (0.45 - k * 0.06), depth - 1);
+          }
+        }
+      };
+      grow(new THREE.Vector3(0, -1, 0), new THREE.Vector3(rng.range(-0.1, 0.1), 1, 0), 1.9, 2);
+      break;
+    }
+    case "halo": {
+      const n = 14 + rng.int(0, 6);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const pos = new THREE.Vector3(Math.cos(a) * 0.65, rng.range(-0.06, 0.06), Math.sin(a) * 0.65);
+        const dir = new THREE.Vector3(Math.cos(a), 0.5 + rng.next() * 0.5, Math.sin(a));
+        prism(c, rng, base(0.08, 0.25 + rng.next() * 0.25, { bottom: "point", bottomTip: 0.1, flat: 0 }), place(pos, dir, spin()));
+      }
+      break;
+    }
   }
 
   const out: CrystalGeo = { crystal: c.build(), sparkles: [] };

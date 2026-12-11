@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
-  buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
+  FORMS_PER, buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
 import { store, useGame } from "../game/store";
 import type { MutSpec } from "../game/types";
@@ -13,6 +13,8 @@ import { useUI } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
 import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
+import { Shard } from "./icons";
+import { FormsMap } from "./Collection";
 
 type Tab = "chamber" | "seeds" | "cutting" | "alchemy";
 
@@ -90,7 +92,7 @@ function Chambers() {
             <div className="label">Chamber {next + 1}</div>
             <div className="col gap" style={{ alignItems: "center", padding: "18px 0" }}>
               <span className="small muted">Grow more than one crystal at a time.</span>
-              <button className="btn" disabled={s.shards < chamberCost(next)} onClick={() => { const e = buyChamber(); if (e) store.toast({ kind: "warn", title: "Can't build", body: e }); else sfx.coin(); }}>Build <span className="cost">◆ {fmt(chamberCost(next))}</span></button>
+              <button className="btn" disabled={s.shards < chamberCost(next)} onClick={() => { const e = buyChamber(); if (e) store.toast({ kind: "warn", title: "Can't build", body: e }); else sfx.coin(); }}>Build <span className="cost"><Shard size={11} /> {fmt(chamberCost(next))}</span></button>
             </div>
           </div>
         )}
@@ -152,10 +154,12 @@ function SeedBook() {
   const [kind, setKind] = useState<"all" | "family" | "trace" | "habit" | "fusion" | "special">("all");
   const list = SEEDS.filter((x) => kind === "all" || x.kind === kind);
   const found = SEEDS.filter((x) => s.x.seedFirst[x.id]).length;
+  const [open, setOpen] = useState<number | null>(null);
+  const forms = Object.values(s.x.sf).reduce((n, a) => n + a.length, 0);
   return (
     <>
       <div className="row between wrap gap" style={{ marginBottom: 12 }}>
-        <span className="muted">{found} of {SEEDS.length} seed types found</span>
+        <span className="muted">{found} of {SEEDS.length} seed types found · {fmt(forms)} of {fmt(SEEDS.length * FORMS_PER)} seed forms harvested</span>
         <Seg value={kind} onChange={setKind} options={[{ id: "all", label: "All" }, { id: "family", label: "Mineral" }, { id: "trace", label: "Colour" }, { id: "habit", label: "Shape" }, { id: "fusion", label: "Fusion" }, { id: "special", label: "Special" }]} />
       </div>
       <div className="seed-grid">
@@ -163,15 +167,50 @@ function SeedBook() {
           const have = s.x.seeds[x.id] ?? 0;
           const seen = !!s.x.seedFirst[x.id];
           return (
-            <div key={x.id} className={`seed-card ${seen ? "" : "unseen"}`}>
+            <button key={x.id} className={`seed-card ${seen ? "" : "unseen"}`} onClick={() => setOpen(x.id)}>
               <div className="row gap-s"><SeedIcon seed={x.id} /><div className="grow"><b>{x.name}</b><div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span></div></div>{have > 0 && <span className="pill">×{have}</span>}</div>
               <div className="small muted">{x.blurb}</div>
+              <div className="seed-forms"><Bar value={s.x.sf[x.id]?.length ?? 0} max={FORMS_PER} /><span className="small faint">{s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</span></div>
               <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? "Drops once Starfall Crater is open." : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
-            </div>
+            </button>
           );
         })}
       </div>
+      {open !== null && <SeedPage id={open} onClose={() => setOpen(null)} />}
     </>
+  );
+}
+
+function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
+  const s = useGame();
+  const ui = useUI();
+  const x = SEEDS[id];
+  const hs = s.x.harvests.filter((h) => h[1] === id);
+  const codes = s.x.sf[id] ?? [];
+  const best = hs.reduce<(typeof hs)[number] | null>((b, h) => (!b || h[5] > b[5] ? h : b), null);
+  const muts = hs.filter((h) => h[4] >= 0).length;
+  return (
+    <Modal onClose={onClose} title={<span className="row gap-s"><SeedIcon seed={id} size={22} />{x.name}</span>}>
+      <p className="small muted" style={{ marginTop: 0 }}>{x.blurb}</p>
+      <div className="stat-strip">
+        <div><b>{s.x.seeds[id] ?? 0}</b><span>in your bag</span></div>
+        <div><b>{hs.length}</b><span>harvested</span></div>
+        <div><b>{muts}</b><span>mutated</span></div>
+        <div><b>{best ? carats(best[5]) : "None"}</b><span>biggest</span></div>
+        <div><b>{dur(x.grow * 60_000)}</b><span>grow time</span></div>
+      </div>
+      <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
+        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
+      </div>
+      {hs.length > 0 && (
+        <>
+          <div className="label" style={{ marginTop: 12 }}>Recent harvests</div>
+          <div className="thumb-row">
+            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => { onClose(); ui.inspect(h[2], h[3]); }} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
+          </div>
+        </>
+      )}
+    </Modal>
   );
 }
 
@@ -244,7 +283,7 @@ function Cutting() {
               sfx.fuse();
               store.toast({ kind: "good", title: `${GRADES[g]} ${CUTS[cut].name}`, body: crystal(pick.id).name });
               setPick(null);
-            }}>Cut <span className="cost">◆ {fmt(cost)}</span></button>
+            }}>Cut <span className="cost"><Shard size={11} /> {fmt(cost)}</span></button>
           </div>
         </div>
         <div className="card">
@@ -258,7 +297,7 @@ function Cutting() {
                     <div className="ellipsis"><b>{crystal(g[1]).name}</b></div>
                     <div className="row gap-s wrap"><GemLabel cut={g[3]} grade={g[4]} /><span className="small muted">· {carats(g[5])}</span>{g[6] >= 0 && <MutTag mut={g[6]} />}</div>
                   </div>
-                  <button className="btn sm" onClick={() => { const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+◆ ${fmt(v)}` }); } }}>Sell ◆ {fmt(val)}</button>
+                  <button className="btn sm" onClick={() => { const v = sellGem(i); if (v) { sfx.coin(); store.toast({ kind: "good", title: "Sold", body: `+${fmt(v)} shards` }); } }}>Sell <Shard size={11} /> {fmt(val)}</button>
                 </div>
               ))}
             </div>

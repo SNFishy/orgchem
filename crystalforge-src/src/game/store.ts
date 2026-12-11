@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Rng, hash32, newUniverseSeed } from "../gen/rng";
 import {
-  CODEX_SIZE, FUSION_IDS, HABITS, HEATS, LAYERS, MINERALS, ORES, STARSTONE, TIERS, TINTS, TRACES, VARIANTS, VARIANT_VALUE,
+  CODEX_SIZE, COLOURS, FUSION_IDS, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, STARSTONE, TIERS, TINTS, TONES, TRACES, VARIANTS, VARIANT_VALUE, tintOf,
   crystal, crystalId, decode, pairKey, recipeOf, type Habit, type Mineral,
 } from "../gen/catalog";
 import {
@@ -12,7 +12,7 @@ import {
   type Luck, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
-import { COTD_PULL, afterForge, bonuses, donateRaw, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
+import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
 
@@ -36,10 +36,14 @@ export function variantProbs(L: Luck): number[] {
 export function tierProbs(s: SaveData, mid: number, trace: number, ctx: OddsCtx): number[] {
   const out = [0, 0, 0, 0, 0, 0];
   const hw = s.focus.habit >= 0 ? HABITS.map((h) => (h.id === s.focus.habit ? 1 : 0)) : norm(habitWeights(MINERALS[mid], ctx));
-  const tw = s.focus.tint >= 0 && Math.floor(s.focus.tint / 5) === trace ? [0, 1, 2, 3, 4].map((k) => (trace * 5 + k === s.focus.tint ? 1 : 0)) : norm(tintWeights(trace, ctx));
-  for (let h = 0; h < 20; h++) {
+  const tw = colourProbs(s, trace, ctx);
+  const nw = norm(toneWeights(ctx));
+  for (let h = 0; h < HABITS.length; h++) {
     if (!hw[h]) continue;
-    for (let k = 0; k < 5; k++) if (tw[k]) out[crystal(crystalId(mid, h, trace * 5 + k)).tier] += hw[h] * tw[k];
+    for (let k = 0; k < 5; k++) {
+      if (!tw[k]) continue;
+      for (let n = 0; n < 5; n++) out[crystal(crystalId(mid, h, tintOf(trace * 5 + k, n))).tier] += hw[h] * tw[k] * nw[n];
+    }
   }
   return out;
 }
@@ -47,7 +51,7 @@ export function tierProbs(s: SaveData, mid: number, trace: number, ctx: OddsCtx)
 function mark(s: SaveData, key: string, now = Date.now()) {
   if (!s.agg.ms[key]) s.agg.ms[key] = now;
 }
-export const CODEX_MILESTONES = [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 75000, 100000];
+export const CODEX_MILESTONES = [1, 10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2000000];
 export const MINERAL_MILESTONES = [1, 10, 25, 50, 75, 100, 125];
 export function recordMilestones(s: SaveData) {
   const d = derived(s);
@@ -61,7 +65,7 @@ export function recordMilestones(s: SaveData) {
 
 export function newAgg(): Agg {
   return {
-    tier: zeros(6), variant: zeros(8), heat: zeros(4), trace: zeros(8), habit: zeros(20), tint: zeros(40), family: zeros(11),
+    tier: zeros(6), variant: zeros(8), heat: zeros(4), trace: zeros(8), habit: zeros(HABITS.length), tint: zeros(TINTS.length), family: zeros(11),
     hourWeek: zeros(168), days: {}, temper: [0, 0, 0], shardsIn: {}, shardsOut: {}, fusions: 0, bestCarats: 0, bestClarity: 0,
     forgeVar: zeros(8), expVar: zeros(8), expTier: zeros(6), since: zeros(4), dry: zeros(4), clarity: zeros(10), carats: zeros(8),
     batch: {}, outcome: zeros(6), oreSrc: zeros(3), ms: {}, snap: {}, buys: [],
@@ -207,7 +211,7 @@ export function derived(s: SaveData = store.save): Derived {
     if (!mask) continue;
     codex++;
     tiers[crystal(id).tier]++;
-    pm[Math.floor(id / 800)]++;
+    pm[Math.floor(id / PER_MINERAL)]++;
     for (let v = 0; v < 8; v++) if (mask & (1 << v)) vo[v]++;
   }
   for (const k in s.inv) for (const n of s.inv[+k]) copies += n;
@@ -292,16 +296,17 @@ export function payRanks(s: SaveData) {
 // ---------- odds ----------
 const HABIT_W = [10, 4, 1.7, 0.6];
 const TINT_W = [10, 5, 2, 0.8];
+const TONE_W = [10, 6, 3, 2.2, 0.9];
 const HEAT_K = [0.7, 1, 1.4, 1.9];
 const SYS_BIAS: Record<string, Partial<Record<string, number>>> = {
-  cubic: { cube: 4, octa: 3, dodeca: 2.5, hopper: 3, prism: 0.4, point: 0.4, double: 0.5, needles: 0.4, blades: 0.4, phantom: 0.6, cathedral: 0.5 },
-  hexagonal: { prism: 1.8, point: 1.4, double: 1.4, sceptre: 1.6, phantom: 1.4, cathedral: 1.5, cube: 0.25, octa: 0.3, dodeca: 0.3, hopper: 0.4 },
-  trigonal: { prism: 1.8, point: 1.6, cluster: 1.4, double: 1.4, sceptre: 1.6, phantom: 1.5, cathedral: 1.5, cube: 0.25, octa: 0.3, dodeca: 0.3 },
-  tetragonal: { double: 1.8, prism: 1.4, octa: 1.6, twin: 1.4, cube: 0.6 },
-  orthorhombic: { blades: 2.5, tablet: 2.2, needles: 1.6, twin: 1.4, cube: 0.3, dodeca: 0.3 },
-  monoclinic: { blades: 2, tablet: 2, twin: 2, needles: 1.4, cube: 0.3, octa: 0.4 },
-  triclinic: { tablet: 2, blades: 2, twin: 1.5, cube: 0.3, octa: 0.4 },
-  amorphous: { botryoid: 5, geode: 2.5, druze: 1.5, cube: 0.15, octa: 0.15, dodeca: 0.15, hopper: 0.15, needles: 0.3, blades: 0.3 },
+  cubic: { trapezo: 3, skeletal: 2, column: 0.4, spindle: 0.4, obelisk: 0.5, cube: 4, octa: 3, dodeca: 2.5, hopper: 3, prism: 0.4, point: 0.4, double: 0.5, needles: 0.4, blades: 0.4, phantom: 0.6, cathedral: 0.5 },
+  hexagonal: { column: 1.8, barrel: 2, bipyramid: 1.5, tower: 1.5, prism: 1.8, point: 1.4, double: 1.4, sceptre: 1.6, phantom: 1.4, cathedral: 1.5, cube: 0.25, octa: 0.3, dodeca: 0.3, hopper: 0.4 },
+  trigonal: { rhombo: 3, scaleno: 2.5, spindle: 1.4, prism: 1.8, point: 1.6, cluster: 1.4, double: 1.4, sceptre: 1.6, phantom: 1.5, cathedral: 1.5, cube: 0.25, octa: 0.3, dodeca: 0.3 },
+  tetragonal: { bipyramid: 2.2, obelisk: 1.8, pyramid: 1.6, double: 1.8, prism: 1.4, octa: 1.6, twin: 1.4, cube: 0.6 },
+  orthorhombic: { plates: 2, fan: 1.8, rosette: 1.8, fishtail: 1.6, blades: 2.5, tablet: 2.2, needles: 1.6, twin: 1.4, cube: 0.3, dodeca: 0.3 },
+  monoclinic: { fishtail: 2.2, japan: 1.6, fan: 1.6, blades: 2, tablet: 2, twin: 2, needles: 1.4, cube: 0.3, octa: 0.4 },
+  triclinic: { plates: 1.8, rosette: 1.4, tablet: 2, blades: 2, twin: 1.5, cube: 0.3, octa: 0.4 },
+  amorphous: { stalactite: 3, radiating: 1.5, trapezo: 0.2, rhombo: 0.15, botryoid: 5, geode: 2.5, druze: 1.5, cube: 0.15, octa: 0.15, dodeca: 0.15, hopper: 0.15, needles: 0.3, blades: 0.3 },
 };
 export interface OddsCtx {
   heat: number;
@@ -315,9 +320,26 @@ export function habitWeights(m: Mineral, c: OddsCtx): number[] {
   const bias = SYS_BIAS[m.system] ?? {};
   return HABITS.map((h) => HABIT_W[h.rar] * Math.pow(k, h.rar) * (bias[h.kind] ?? 1));
 }
+/** Weights of the 5 colours of a trace element. */
 export function tintWeights(trace: number, c: OddsCtx): number[] {
   const k = rareK(c);
-  return TINTS.filter((t) => t.trace === trace).map((t) => TINT_W[t.rar] * Math.pow(k, t.rar));
+  return COLOURS.filter((t) => t.trace === trace).map((t) => TINT_W[t.rar] * Math.pow(k, t.rar));
+}
+/** Weights of the 5 tones (Pure, Pale, Dusky, Misty, Vivid). Heat makes the rarer tones likelier. */
+export function toneWeights(c: OddsCtx): number[] {
+  const k = rareK(c);
+  return TONES.map((t) => TONE_W[t.id] * Math.pow(k, t.rar));
+}
+/** Probability of each of the trace's 5 colours, with the Colour Lens applied. */
+export function colourProbs(s: SaveData, trace: number, ctx: OddsCtx): number[] {
+  if (s.focus.tint >= 0 && Math.floor(s.focus.tint / 5) === trace) return [0, 1, 2, 3, 4].map((k) => (trace * 5 + k === s.focus.tint ? 1 : 0));
+  return norm(tintWeights(trace, ctx));
+}
+/** Roll a tint (colour and tone) for a trace element. */
+export function rollTint(rng: Rng, trace: number, ctx: OddsCtx, focus = -1): number {
+  const colour = focus >= 0 && Math.floor(focus / 5) === trace ? focus : trace * 5 + rng.weighted([0, 1, 2, 3, 4], (k: number) => tintWeights(trace, ctx)[k]);
+  const tone = rng.weighted([0, 1, 2, 3, 4], (k: number) => toneWeights(ctx)[k]);
+  return tintOf(colour, tone);
 }
 const norm = (w: number[]) => {
   const t = w.reduce((a, b) => a + b, 0);
@@ -326,11 +348,11 @@ const norm = (w: number[]) => {
 /** Probability that one crystal from this recipe is exactly `id` (ignoring wild fusions). */
 export function crystalOdds(s: SaveData, r: Recipe, id: number): number {
   const { m, h, t } = decode(id);
-  if (recipeOf(r.a, r.b) !== m) return 0;
-  if (Math.floor(t / 5) !== r.trace) return 0;
+  if (recipeOf(r.a, r.b, !!r.deep) !== m) return 0;
+  if (Math.floor(t / 25) !== r.trace) return 0;
   const c = oddsCtx(s, r.heat);
   const ph = s.focus.habit >= 0 ? (s.focus.habit === h ? 1 : 0) : norm(habitWeights(MINERALS[m], c))[h];
-  const pt = s.focus.tint >= 0 ? (s.focus.tint === t ? 1 : 0) : norm(tintWeights(r.trace, c))[t % 5];
+  const pt = colourProbs(s, r.trace, c)[Math.floor(t / 5) % 5] * norm(toneWeights(c))[t % 5];
   return ph * pt;
 }
 export function luckOf(s: SaveData): Luck {
@@ -346,7 +368,7 @@ export const wildFusionChance = (s: SaveData, r: Recipe, temper: number) =>
 
 // ---------- recipe cost ----------
 export function recipeCost(r: Recipe): { ores: Record<number, number>; trace: number } {
-  const per = HEATS[r.heat].cost * r.batch;
+  const per = HEATS[r.heat].cost * r.batch * (r.deep ? 2 : 1);
   const ores: Record<number, number> = {};
   ores[r.a] = (ores[r.a] ?? 0) + per;
   ores[r.b] = (ores[r.b] ?? 0) + per;
@@ -356,15 +378,19 @@ export function canAfford(s: SaveData, r: Recipe): string | null {
   if (ORES[r.a].layer >= s.layers || ORES[r.b].layer >= s.layers) return "That ore's layer isn't open yet.";
   if (r.heat >= heatsOpen(s.up.bellows)) return "Upgrade the Bellows for that heat.";
   if (r.batch > BATCH[s.up.crucible]) return "Your crucible isn't that big yet.";
+  if (r.deep && !deepOpen(s)) return `The Deep Press opens at rank ${DEEP_RANK}.`;
   const c = recipeCost(r);
   for (const [o, n] of Object.entries(c.ores)) if (s.ores[+o] < n) return `Not enough ${ORES[+o].name}.`;
   if (c.trace && s.traces[r.trace] < c.trace) return `Not enough ${TRACES[r.trace].name}.`;
   return null;
 }
 /** Largest batch you can afford right now (at most the crucible size). */
+/** The Deep Press forges the high-pressure sister of each mineral, for twice the ore. */
+export const DEEP_RANK = 6;
+export const deepOpen = (s: SaveData) => rankOf(s.xp).rank >= DEEP_RANK || Object.keys(s.minerals).some((k) => +k >= 125);
 export function maxBatch(s: SaveData, r: Omit<Recipe, "batch">): number {
   const cap = BATCH[s.up.crucible];
-  const per = HEATS[r.heat].cost * (r.a === r.b ? 2 : 1);
+  const per = HEATS[r.heat].cost * (r.a === r.b ? 2 : 1) * (r.deep ? 2 : 1);
   let n = Math.min(cap, Math.floor(s.ores[r.a] / per), Math.floor(s.ores[r.b] / per));
   if (r.trace) n = Math.min(n, s.traces[r.trace]);
   return Math.max(0, n);
@@ -412,7 +438,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   const rng = new Rng(hash32(s.seed, "forge", s.counters.forges, now, Math.random() * 1e9));
   const ctx = oddsCtx(s, r.heat);
   const L = luckOf(s);
-  const baseMineral = recipeOf(r.a, r.b);
+  const baseMineral = recipeOf(r.a, r.b, !!r.deep);
   const n = r.batch + (s.boosts.b_twin ? 1 : 0);
   const batchId = ++forgeSeq + s.counters.forges;
   const finds: Find[] = [];
@@ -433,14 +459,13 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     let mid = baseMineral;
     let fusion = false;
     if (wild && rng.chance(wild)) {
-      mid = FUSION_IDS[rng.int(0, 3)];
+      mid = FUSION_IDS[rng.int(0, 3)] + (r.deep ? 125 : 0);
       fusion = true;
       s.agg.fusions++;
     }
     const m = MINERALS[mid];
     const habit = s.focus.habit >= 0 ? s.focus.habit : rng.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
-    const tw = tintWeights(r.trace, ctx);
-    const tint = s.focus.tint >= 0 && Math.floor(s.focus.tint / 5) === r.trace ? s.focus.tint : r.trace * 5 + rng.weighted([0, 1, 2, 3, 4], (k: number) => tw[k]);
+    const tint = rollTint(rng, r.trace, ctx, s.focus.tint);
     let id = crystalId(mid, habit, tint);
     // today's featured crystal pulls matching forges towards it
     if (cotd.id >= 0 && !fusion && crystal(cotd.id).mineral.id === mid && crystal(cotd.id).tint.trace === r.trace && rng.chance(COTD_PULL)) id = cotd.id;
@@ -456,7 +481,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
       s.x.cotdFound++;
       const bonus = 150 * (1 + crystal(id).tier) * (1 + crystal(id).tier);
       f.shards += bonus;
-      store.toast({ kind: "variant", title: "Crystal of the Day!", body: `${crystal(id).name} · +◆ ${bonus}`, tier: crystal(id).tier });
+      store.toast({ kind: "variant", title: "Crystal of the Day!", body: `${crystal(id).name} · +${bonus} shards`, tier: crystal(id).tier });
     }
     if (!s.minerals[mid]) {
       s.minerals[mid] = now;
@@ -543,15 +568,10 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
     keepMutation(s, mut, id, v, clarity, carats, salt);
     outcome = outcome === 2 ? 5 : outcome;
   } else if (v === 0 && held >= s.settings.keepCopies) {
-    if (s.settings.extras === "donate") {
-      outcome = outcome === 2 ? 4 : outcome;
-      donateRaw(s, id, 0, 1);
-    } else {
-      outcome = outcome === 2 ? 3 : outcome;
-      shards += meltValue(s, id, 0);
-      s.counters.melted++;
-      progress(s, "melt", 1);
-    }
+    outcome = outcome === 2 ? 3 : outcome;
+    shards += meltValue(s, id, 0);
+    s.counters.melted++;
+    progress(s, "melt", 1);
   } else addCopy(s, id, v, 1);
   const b = s.best[id];
   const score = (c: number, k: number, vv: number) => vv * 1000 + c + k / 100;
@@ -726,8 +746,7 @@ export function crackGeode(id: string): Loot[] | null {
       const habit = r.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
       const traces = TRACES.filter((t) => t.layer < s.layers);
       const tr = r.pick(traces).id;
-      const tw = tintWeights(tr, ctx);
-      const tint = tr * 5 + r.weighted([0, 1, 2, 3, 4], (k: number) => tw[k]);
+      const tint = rollTint(r, tr, ctx);
       const cid = crystalId(mid, habit, tint);
       const L = luckOf(s);
       let v = rollVariant(r, { variant: L.variant * [3, 6, 12][lvl], shiny: L.shiny * [2, 3, 5][lvl] });
@@ -737,20 +756,20 @@ export function crackGeode(id: string): Loot[] | null {
       addShards(s, f.shards, "geode");
       if (v >= 4) s.counters.shiny++;
       s.agg.variant[v]++;
-      out.push({ kind: "crystal", label: crystal(cid).name, amount: 1, id: cid, variant: v, isNew: f.outcome === 0, color: crystal(cid).tint.hex, icon: "◆" });
+      out.push({ kind: "crystal", label: crystal(cid).name, amount: 1, id: cid, variant: v, isNew: f.outcome === 0, color: crystal(cid).tint.hex, icon: "shard" });
       if (f.outcome === 0) progress(s, "new", 1);
     } else if (roll < 0.65) {
       const ores = ORES.filter((o) => o.layer < s.layers);
       const o = r.pick(ores);
       const amt = Math.round((40 + r.next() * 80) * (1 + lvl * 1.5));
       s.ores[o.id] = Math.min(oreCap(s.up.cart) * 2, s.ores[o.id] + amt);
-      out.push({ kind: "ore", label: o.name, amount: amt, color: o.color, icon: "◆" });
+      out.push({ kind: "ore", label: o.name, amount: amt, color: o.color, icon: "ore" });
     } else if (roll < 0.82) {
       const trs = TRACES.filter((t) => t.id > 0 && t.layer < s.layers);
       const t = r.pick(trs);
       const amt = Math.round((5 + r.next() * 10) * (1 + lvl));
       s.traces[t.id] += amt;
-      out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: t.symbol });
+      out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: "trace" });
     } else if (roll < 0.93) {
       const pool = lvl >= 1 ? ["b_lucky", "b_heat", "b_twin", "t_mould", "t_lens", "t_star", "b_drill"] : ["b_lucky", "t_mould", "t_lens", "b_drill"];
       const it = r.pick(pool);
@@ -759,7 +778,7 @@ export function crackGeode(id: string): Loot[] | null {
     } else {
       const amt = Math.round((100 + r.next() * 200) * Math.pow(4, lvl));
       addShards(s, amt, "geode");
-      out.push({ kind: "shards", label: "Shards", amount: amt, color: "#ffc451", icon: "◆" });
+      out.push({ kind: "shards", label: "Shards", amount: amt, color: "#ffc451", icon: "shard" });
     }
   }
   s.counters.geodes++;
@@ -1211,6 +1230,7 @@ export function afterChange(s: SaveData) {
     if (store.save !== s) return;
     recordMilestones(s);
     checkAchievements(s);
+    checkMastery(s);
     store.emit();
   }, 250);
 }

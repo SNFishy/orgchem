@@ -3,6 +3,7 @@ import {
   SLOTS, applyImport, deleteSlot, downloadSave, exportText, listBackups, newGameInSlot, parseImport, restoreBackup, saveNow, slotSummaries, switchSlot,
   type Backup, type ImportPreview, type SlotSummary,
 } from "../game/persist";
+import { CODEX_SIZE } from "../gen/catalog";
 import { store, updateSettings, useGame } from "../game/store";
 import { Modal, Seg, ago, dateTime, dur, fmt } from "./common";
 import { syncMusic } from "./music";
@@ -54,9 +55,6 @@ export function Settings() {
           {s.settings.sound && <Row label="Volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.volume} onChange={(e) => updateSettings({ volume: +e.target.value })} /></Row>}
           <Toggle label="Music" desc="Calm ambient music, generated as you play." value={s.settings.music} onChange={(v) => { updateSettings({ music: v }); syncMusic(); }} />
           {s.settings.music && <Row label="Music volume"><input type="range" min={0} max={1} step={0.05} value={s.settings.musicVolume} onChange={(e) => { updateSettings({ musicVolume: +e.target.value }); syncMusic(); }} /></Row>}
-          <Row label="Spare copies" desc="What happens to normal copies past your keep limit: melt them into shards, or donate them to the museum for pedestals.">
-            <Seg value={s.settings.extras} onChange={(v) => updateSettings({ extras: v })} options={[{ id: "melt", label: "Melt" }, { id: "donate", label: "Donate" }]} />
-          </Row>
           <Toggle label="Reduced motion" desc="Fewer animations." value={s.settings.reducedMotion} onChange={(v) => updateSettings({ reducedMotion: v })} />
           <Row label="3D quality" desc="High uses real glass refraction. Auto picks Low on small phones.">
             <Seg value={s.settings.quality} onChange={(v) => updateSettings({ quality: v })} options={[{ id: "auto", label: "Auto" }, { id: "high", label: "High" }, { id: "low", label: "Low" }]} />
@@ -110,7 +108,7 @@ export function Settings() {
           <p className="muted small" style={{ marginTop: -4 }}>Move your forge to another device, or keep your own copy.</p>
           <div className="row gap-s wrap">
             <button className="btn primary" onClick={downloadSave}>Download save file</button>
-            <button className="btn" onClick={async () => { await navigator.clipboard.writeText(exportText()); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied ✓" : "Copy save code"}</button>
+            <button className="btn" onClick={async () => { await navigator.clipboard.writeText(exportText()); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied" : "Copy save code"}</button>
             <button className="btn" onClick={() => fileRef.current?.click()}>Import file…</button>
             <input ref={fileRef} type="file" accept=".crystalforge,.json,application/json" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) tryParse(await f.text()); e.target.value = ""; }} />
           </div>
@@ -126,7 +124,7 @@ export function Settings() {
       </div>
       <section className="card">
         <h3>About</h3>
-        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · 100,000 crystals · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
+        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · {CODEX_SIZE.toLocaleString()} crystals · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
       </section>
       {confirm && (
         <Modal onClose={() => setConfirm(null)} title="Are you sure?">

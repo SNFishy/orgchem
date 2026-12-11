@@ -1,8 +1,9 @@
 import "fake-indexeddb/auto";
 import { CODEX_SIZE, crystal, crystalId } from "./gen/catalog";
-import { MUTATIONS, SEEDS, PEDESTALS, pedestalOf, DONATE_WEIGHT, CHALLENGE_SIZE, challengeMedal } from "./game/extras-data";
+import { MUTATIONS, SEEDS, CHALLENGE_SIZE, challengeMedal } from "./game/extras-data";
+import { MASTERY, hallTiers, thresholds, tierOf, toNext } from "./game/museum";
 import {
-  bonuses, challenge, chalForge, claimExpedition, donate, fits, harvest, invalidateBonuses, migrateExtras, museumPoints,
+  bonuses, challenge, chalForge, checkMastery, claimExpedition, fits, harvest, invalidateBonuses, migrateExtras,
   plantSeed, reforge, reforgePreview, startExpedition, grantSeed, newExtras,
 } from "./game/extras";
 import { addCopy, derived, forge, newSave, store } from "./game/store";
@@ -23,13 +24,23 @@ describe("data", () => {
     expect(new Set(SEEDS.map((s) => s.key)).size).toBe(50);
     SEEDS.forEach((s, i) => expect(s.id).toBe(i));
   });
-  test("pedestal tiers rise with copies", () => {
-    expect(pedestalOf(0)).toBe(-1);
-    expect(pedestalOf(1)).toBe(0);
-    expect(pedestalOf(PEDESTALS[5].need)).toBe(5);
-    expect(DONATE_WEIGHT(0)).toBe(1);
-    expect(DONATE_WEIGHT(3)).toBe(125);
-    expect(DONATE_WEIGHT(4)).toBe(2);
+  test("ten mastery tiers from Bronze to Prismatic", () => {
+    expect(MASTERY.length).toBe(10);
+    expect(MASTERY[0].name).toBe("Bronze");
+    expect(MASTERY[9].name).toBe("Prismatic");
+    for (const n of [200, 8000, 176000, CODEX_SIZE]) {
+      const th = thresholds(n);
+      expect(th.length).toBe(10);
+      expect(th[0]).toBe(1);
+      expect(th[9]).toBe(n);
+      for (let i = 1; i < 10; i++) expect(th[i]).toBeGreaterThan(th[i - 1]);
+    }
+    expect(tierOf(0, 8000)).toBe(-1);
+    expect(tierOf(1, 8000)).toBe(0);
+    expect(tierOf(8000, 8000)).toBe(9);
+    const n = toNext(1, 8000);
+    expect(n.next).toBe(1);
+    expect(n.need).toBe(thresholds(8000)[1] - 1);
   });
 });
 
@@ -53,22 +64,17 @@ describe("growth chamber", () => {
 });
 
 describe("museum", () => {
-  test("donating duplicates earns pedestals and wing points", () => {
+  test("mastery comes from crystals found, not donations", () => {
     const s = store.save;
-    const id = crystalId(0, 0, 0);
-    addCopy(s, id, 0, 12);
-    addCopy(s, id, 1, 1);
-    expect(donate(id, 0, 10)).toBe(true);
-    expect(s.x.museum[id]).toBe(10);
-    expect(pedestalOf(s.x.museum[id])).toBe(2); // Silver
-    expect(donate(id, 1, 1)).toBe(true); // a Silver variant counts 5
-    expect(s.x.museum[id]).toBe(15);
-    expect(s.inv[id][0]).toBe(2);
-    const pts = museumPoints(s);
-    expect(pts[crystal(id).mineral.family]).toBe(PEDESTALS[2].points);
-    expect(donate(id, 0, 99)).toBe(true); // capped at what you hold
-    expect(s.inv[id]?.[0] ?? 0).toBe(0);
-    expect(donate(id, 0, 1)).toBe(false);
+    expect(hallTiers(derived(s).perMineral).every((t) => t === -1)).toBe(true);
+    const before = bonuses(s).wingLevels[crystal(crystalId(0, 0, 0)).mineral.family];
+    s.ores[0] = s.ores[1] = 100000;
+    forge({ a: 0, b: 1, trace: 0, heat: 0, batch: 1 }, 0.6);
+    checkMastery(s);
+    const fam = crystal(Number(Object.keys(s.own)[0])).mineral.family;
+    expect(hallTiers(derived(s).perMineral)[fam]).toBe(0); // Bronze from the first crystal
+    expect(bonuses(s).wingLevels[fam]).toBe(1);
+    expect(before).toBe(0);
   });
 });
 
@@ -93,7 +99,8 @@ describe("customers", () => {
     const o = (kind: string, param: number): Order => ({ id: 1, who: "x", kind, param, label: "", reward: 1, rep: 1, at: 0 });
     expect(fits(s, o("habit", 5), id, 0)).toBe(true);
     expect(fits(s, o("habit", 4), id, 0)).toBe(false);
-    expect(fits(s, o("tint", 12), id, 0)).toBe(true);
+    expect(fits(s, o("tint", 2), id, 0)).toBe(true);
+    expect(fits(s, o("tint", 3), id, 0)).toBe(false);
     expect(fits(s, o("mineral", 3), id, 0)).toBe(true);
     expect(fits(s, o("variant", 1), id, 0)).toBe(false);
     expect(fits(s, o("variant", 1), id, 2)).toBe(true);

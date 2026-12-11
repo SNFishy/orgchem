@@ -5,6 +5,7 @@ import { FUSE_NEED, crackGeode, derived, fuse, meltSpares, meltValue, store, use
 import { useUI } from "../App";
 import { ItemChip, Modal, Seg, Thumb, TierBadge, VariantTag, VirtualGrid, fmt } from "./common";
 import { sfx } from "./sfx";
+import { Shard, Icon } from "./icons";
 
 export function Vault() {
   const s = useGame();
@@ -98,7 +99,7 @@ export function Vault() {
               <span className="cc-name">{c.name}</span>
               <span className="cc-meta">
                 <TierBadge tier={c.tier} />
-                {can && <button className="btn sm" style={{ padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); if (fuse(r.id, r.v)) sfx.fuse(); }}>Fuse → {VARIANTS[r.v + 1].name.replace("Shiny ", "✦")}</button>}
+                {can && <button className="btn sm" style={{ padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); if (fuse(r.id, r.v)) sfx.fuse(); }}>Fuse to {VARIANTS[r.v + 1].name}</button>}
               </span>
             </div>
           );
@@ -107,7 +108,7 @@ export function Vault() {
       {loot && <LootModal geode={loot.id} items={loot.items} onClose={() => setLoot(null)} onAgain={() => { const l = crackGeode(loot.id); if (l) { sfx.crack(1); setLoot({ id: loot.id, items: l }); } }} />}
       {confirmMelt && (
         <Modal onClose={() => setConfirmMelt(false)} title="Melt spare copies?">
-          <p style={{ marginTop: 0 }}>This keeps one normal copy of every crystal and melts the other {fmt(spare.n)} into about <b className="gold">◆ {fmt(spare.val)}</b> shards. Variants are never melted. Your Codex doesn't change.</p>
+          <p style={{ marginTop: 0 }}>This keeps one normal copy of every crystal and melts the other {fmt(spare.n)} into about <b className="gold"><Shard size={11} /> {fmt(spare.val)}</b> shards. Variants are never melted. Your Codex doesn't change.</p>
           <p className="small muted">Spare normal copies are what you fuse into Silver, so you may want to fuse first.</p>
           <div className="row gap" style={{ justifyContent: "flex-end" }}>
             <button className="btn" onClick={() => setConfirmMelt(false)}>Cancel</button>
@@ -127,7 +128,7 @@ export function LootModal({ geode, items, onClose, onAgain }: { geode: string; i
       <div className="loot">
         {items.map((l, i) => (
           <div key={i} className="loot-item" style={{ animationDelay: `${i * 110}ms`, cursor: l.kind === "crystal" ? "pointer" : "default" }} onClick={() => l.kind === "crystal" && ui.inspect(l.id!, l.variant)}>
-            {l.kind === "crystal" ? <Thumb id={l.id!} variant={l.variant} size={110} /> : <span className="big" style={{ color: l.color }}>{l.icon}</span>}
+            {l.kind === "crystal" ? <Thumb id={l.id!} variant={l.variant} size={110} /> : <span className="big" style={{ color: l.color }}><Icon name={l.icon} size={56} /></span>}
             <b className="small">{l.kind === "crystal" ? l.label : `${fmt(l.amount)} ${l.label}`}</b>
             <span className="row gap-s">{l.kind === "crystal" && <TierBadge tier={crystal(l.id!).tier} />}{l.variant ? <VariantTag v={l.variant} /> : null}{l.isNew && <span className="new-tag">New</span>}</span>
           </div>

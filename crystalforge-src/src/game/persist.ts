@@ -101,10 +101,44 @@ function wrap(s: SaveData): Wrapped {
   return { v: s.v, sum: checksum(json), json, at: Date.now() };
 }
 
+/** Version 1 saves numbered 100,000 crystals (800 per mineral, 40 colours). Version 2 numbers 2,000,000
+ *  (8,000 per mineral, 200 colours = 40 colours × 5 tones); old colours become the Pure tone. */
+export const remapV1 = (id: number) => {
+  const m = Math.floor(id / 800), h = Math.floor((id % 800) / 40), t = id % 40;
+  return m * 8000 + h * 200 + t * 5;
+};
+function remapKeys<T>(r: Record<number, T> | undefined): Record<number, T> {
+  const out: Record<number, T> = {};
+  for (const k in r ?? {}) out[remapV1(Number(k))] = (r as Record<number, T>)[k as unknown as number];
+  return out;
+}
+function upgradeV1(d: any) {
+  d.own = remapKeys(d.own); d.inv = remapKeys(d.inv); d.best = remapKeys(d.best); d.cnt = remapKeys(d.cnt);
+  if (Array.isArray(d.log)) for (const e of d.log) e[1] = remapV1(e[1]);
+  if (Array.isArray(d.wish)) d.wish = d.wish.map(remapV1);
+  if (Array.isArray(d.favs)) d.favs = d.favs.map(remapV1);
+  if (Array.isArray(d.showcase)) for (const e of d.showcase) e[0] = remapV1(e[0]);
+  if (Array.isArray(d.gallery)) for (const e of d.gallery) if (e) e[0] = remapV1(e[0]);
+  if (d.agg) {
+    if (Array.isArray(d.agg.tint)) { const t = new Array(200).fill(0); d.agg.tint.forEach((n: number, i: number) => (t[i * 5] = n)); d.agg.tint = t; }
+  }
+  const x = d.x;
+  if (x) {
+    x.first = remapKeys(x.first); x.museum = remapKeys(x.museum);
+    if (Array.isArray(x.mutSpecs)) for (const e of x.mutSpecs) e[1] = remapV1(e[1]);
+    if (Array.isArray(x.gems)) for (const e of x.gems) e[1] = remapV1(e[1]);
+    if (Array.isArray(x.harvests)) for (const e of x.harvests) e[2] = remapV1(e[2]);
+    if (x.cotd) x.cotd.id = remapV1(x.cotd.id);
+    if (x.pet) x.pet.id = remapV1(x.pet.id);
+    if (x.chal?.got) x.chal.got = x.chal.got.map(remapV1);
+  }
+}
+
 /** Bring any older or partial save up to the current shape. */
 export function migrate(raw: unknown): SaveData {
   const d = raw as Partial<SaveData> & { v?: number };
   if (!d || typeof d !== "object" || typeof d.seed !== "number" || typeof d.own !== "object") throw new Error("Not a Crystal Forge save");
+  if ((d.v ?? 1) < 2) upgradeV1(d);
   const base = newSave(d.slot ?? 0, d.name ?? "My Forge");
   const fit = (a: number[] | undefined, n: number) => (Array.isArray(a) ? [...a, ...new Array(Math.max(0, n - a.length)).fill(0)].slice(0, n) : new Array(n).fill(0));
   const out: SaveData = {
@@ -130,6 +164,9 @@ export function migrate(raw: unknown): SaveData {
     v: SAVE_VERSION,
   } as SaveData;
   out.agg.outcome = fit(out.agg.outcome, newAgg().outcome.length);
+  if ((out.settings.extras as string) === "donate") out.settings.extras = "melt";
+  out.agg.habit = fit(out.agg.habit, newAgg().habit.length);
+  out.agg.tint = fit(out.agg.tint, newAgg().tint.length);
   const g = out.gallery ?? [];
   while (g.length < out.halls * HALL_SIZE) g.push(null);
   out.gallery = g;

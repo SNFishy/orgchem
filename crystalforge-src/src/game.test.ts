@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { CODEX_SIZE, HABITS, MINERALS, PAIRS, RECIPE, TINTS, TIER_TOTALS, crystal, crystalId, decode, pairKey } from "./gen/catalog";
+import { BASE_COUNT, CODEX_SIZE, HABITS, MINERALS, PAIRS, RECIPE, TINTS, TIER_TOTALS, crystal, crystalId, decode, pairKey } from "./gen/catalog";
 import { SETS, setProgress } from "./game/defs";
 import { ACHIEVEMENTS } from "./game/achievements";
 import {
@@ -14,17 +14,26 @@ beforeEach(() => {
 });
 
 describe("catalogue", () => {
-  test("exactly 100,000 unique crystals", () => {
-    expect(MINERALS.length).toBe(125);
-    expect(HABITS.length * TINTS.length).toBe(800);
-    expect(CODEX_SIZE).toBe(100000);
+  test("exactly 2,000,000 unique crystals", () => {
+    expect(MINERALS.length).toBe(250);
+    expect(HABITS.length).toBe(40);
+    expect(TINTS.length).toBe(200);
+    expect(CODEX_SIZE).toBe(2_000_000);
+    expect(new Set(MINERALS.map((m) => m.name)).size).toBe(250);
+    expect(new Set(HABITS.map((h) => h.name)).size).toBe(40);
+    expect(new Set(TINTS.map((t) => t.name)).size).toBe(200);
+    // names are tint + mineral + habit; check no two parts can run together into the same string
     const names = new Set<string>();
-    for (let id = 0; id < CODEX_SIZE; id++) names.add(crystal(id).name);
-    expect(names.size).toBe(CODEX_SIZE);
+    for (const m of MINERALS) for (const h of HABITS) for (const t of [TINTS[0], TINTS[6], TINTS[199]]) names.add(crystal(crystalId(m.id, h.id, t.id)).name);
+    expect(names.size).toBe(250 * 40 * 3);
+    const words = (x: string) => x.split(" ");
+    const tintFirst = new Set(TINTS.map((t) => words(t.name)[0]));
+    for (const m of MINERALS) if (m.name !== "Turquoise") expect(tintFirst.has(words(m.name)[0])).toBe(false);
     expect(TIER_TOTALS.reduce((a, b) => a + b, 0)).toBe(CODEX_SIZE);
+    for (const t of TIER_TOTALS) expect(t).toBeGreaterThan(0);
   });
   test("ids round-trip", () => {
-    for (const id of [0, 1, 799, 800, 54321, 99999]) {
+    for (const id of [0, 1, 799, 800, 54321, 99999, 1_234_567, 1_999_999]) {
       const { m, h, t } = decode(id);
       expect(crystalId(m, h, t)).toBe(id);
     }
@@ -32,7 +41,7 @@ describe("catalogue", () => {
   test("every ore pair makes a mineral and every mineral has a pair", () => {
     expect(Object.keys(RECIPE).length).toBe(PAIRS.length);
     const made = new Set(Object.values(RECIPE));
-    expect(made.size).toBe(MINERALS.length);
+    expect(made.size).toBe(BASE_COUNT);
     expect(RECIPE[pairKey(14, 14)]).toBe(MINERALS.find((m) => m.name === "Diamond")!.id);
   });
 });
@@ -49,7 +58,7 @@ describe("forging", () => {
     expect(derived(s).codex).toBe(1);
     expect(s.minerals[0]).toBeTruthy();
     const f = res.finds[0];
-    expect(Math.floor(f.id / 800)).toBe(0);
+    expect(Math.floor(f.id / 8000)).toBe(0);
     expect(crystal(f.id).tint.trace).toBe(0);
   });
   test("locked heats and layers are refused", () => {
@@ -62,7 +71,7 @@ describe("forging", () => {
     const r = { a: 0, b: 1, trace: 1, heat: 1, batch: 1 };
     const m = RECIPE[pairKey(0, 1)];
     let p = 0;
-    for (let h = 0; h < 20; h++) for (let k = 0; k < 5; k++) p += crystalOdds(s, r, crystalId(m, h, 5 + k));
+    for (let h = 0; h < HABITS.length; h++) for (let k = 0; k < 25; k++) p += crystalOdds(s, r, crystalId(m, h, 25 + k));
     expect(p).toBeCloseTo(1, 6);
     expect(habitWeights(MINERALS[m], oddsCtx(s, 1)).every((w) => w > 0)).toBe(true);
   });
@@ -167,6 +176,23 @@ describe("sets and achievements", () => {
 });
 
 describe("saving", () => {
+  test("version 1 saves move to the 2,000,000-crystal numbering", () => {
+    const old = JSON.parse(JSON.stringify(store.save));
+    old.v = 1;
+    old.own = { 845: 3 }; // mineral 1, shape 1, colour 5
+    old.inv = { 845: [1, 1, 0, 0, 0, 0, 0, 0] };
+    old.wish = [845];
+    old.agg.tint = new Array(40).fill(0); old.agg.tint[5] = 7;
+    const m = migrate(old);
+    const nid = 1 * 8000 + 1 * 200 + 25;
+    expect(m.own[nid]).toBe(3);
+    expect(m.own[845]).toBeUndefined();
+    expect(m.wish).toEqual([nid]);
+    expect(m.agg.tint.length).toBe(200);
+    expect(m.agg.tint[25]).toBe(7);
+    expect(crystal(nid).tint.colour).toBe(5);
+    expect(crystal(nid).tint.tone).toBe(0);
+  });
   test("export and import round-trip", () => {
     forge({ a: 0, b: 2, trace: 1, heat: 1, batch: 1 }, 1);
     const code = exportText();

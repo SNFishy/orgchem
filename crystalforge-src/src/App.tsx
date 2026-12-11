@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { CODEX_SIZE, TIERS, VARIANTS, crystal } from "./gen/catalog";
+import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
   claimDaily, codexCount, dailyState, derived, drillActive, kilnTick, store, tickMine, useGame, useStoreRev,
@@ -26,6 +26,7 @@ import { Museum } from "./ui/Museum";
 import { PetFloater } from "./ui/Pet";
 import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
+import { Shard, Icon } from "./ui/icons";
 
 export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
@@ -239,7 +240,7 @@ function TopBar({ onNav, onDaily }: { onNav: (t: Tab) => void; onDaily: () => vo
       <div className="top-stats">
         {daily.claimable && <button className="gift" onClick={onDaily} title="Daily reward ready">Daily</button>}
         <button className="ts" title="Crystals collected" onClick={() => onNav("codex")}><i>Codex</i><b>{fmt(codexCount(s))}<small> / {fmt(CODEX_SIZE)}</small></b></button>
-        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><span className="shard">◆</span> {fmt(s.shards)}</b></button>
+        <button className="ts" title="Shards" onClick={() => onNav("workshop")}><i>Shards</i><b><Shard size={13} /> {fmt(s.shards)}</b></button>
         <SaveDot />
       </div>
     </header>
@@ -289,7 +290,7 @@ function DailyModal({ onClose }: { onClose: () => void }) {
             <div key={i} className={`daily-day ${done ? "done" : ""} ${i === st.idx ? "today" : ""}`}>
               <b>Day {i + 1}</b>
               {d.label}
-              {done && <div className="muted">✓</div>}
+              {done && <div className="muted"><Icon name="check" size={14} /></div>}
             </div>
           );
         })}
@@ -333,7 +334,7 @@ function Welcome() {
   return (
     <Modal onClose={close} title="Welcome to Crystal Forge">
       <div className="col gap">
-        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: 125 minerals, each in 20 shapes and 40 colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
+        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: {MINERALS.length} minerals, each in {HABITS.length} shapes and {TINTS.length} colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
         <ol style={{ margin: 0, paddingLeft: 20 }} className="col gap-s">
           <li><b>Forge</b>: pick two ores and a trace element, then tap as the needle crosses the bright zone. The ores decide the mineral, the trace decides the colour.</li>
           <li><b>Mine</b>: tap the rock for ore. Drills keep digging, even while you're away.</li>

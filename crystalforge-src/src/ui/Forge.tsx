@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  FAMILIES, HABITS, HEATS, MINERALS, ORES, TIERS, TINTS, TRACES, crystal, crystalId, pairKey, recipeOf,
+  FAMILIES, HABITS, HEATS, MINERALS, ORES, TIERS, TINTS, TRACES, crystal, crystalId, COLOURS, TONES, tintOf, pairKey, recipeOf,
 } from "../gen/catalog";
 import { BATCH, ITEM_BY_ID, heatsOpen, kilnSeconds, temperZone } from "../game/defs";
 import {
-  canAfford, crystalOdds, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance,
+  canAfford, crystalOdds, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
 import { useUI } from "../App";
@@ -15,6 +15,7 @@ import { sfx } from "./sfx";
 import { MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
+import { HabitIcon, Icon } from "./icons";
 
 type Pick = "a" | "b" | "trace" | null;
 
@@ -26,7 +27,7 @@ export function Forge() {
   const [tempering, setTempering] = useState(false);
   const [reveal, setReveal] = useState<ForgeResult | null>(null);
   const [focusPicker, setFocusPicker] = useState<"habit" | "tint" | null>(null);
-  const mineral = recipeOf(r.a, r.b);
+  const mineral = recipeOf(r.a, r.b, !!r.deep && deepOpen(s));
   const m = MINERALS[mineral];
   const tried = s.recipes[pairKey(r.a, r.b)] ?? 0;
   const known = tried > 0 || !!s.minerals[mineral] && tried > 0;
@@ -44,13 +45,16 @@ export function Forge() {
   const wild = wildFusionChance(s, r, 0.8);
 
   const set = (p: Partial<Recipe>) => setR((x) => ({ ...x, ...p }));
-  const ownedTintShapes = (t: number) => HABITS.filter((h) => s.own[crystalId(mineral, h.id, t)]).length;
+  /** shapes of this mineral you own in a colour, in any tone */
+  const ownedTintShapes = (colour: number) => HABITS.filter((h) => TONES.some((tn) => s.own[crystalId(mineral, h.id, tintOf(colour, tn.id))])).length;
+  const nw = toneWeights(ctx);
+  const nsum = nw.reduce((a, b) => a + b, 0);
   const newChance = useMemo(() => {
     if (!showName) return null;
     let p = 0;
-    for (let h = 0; h < 20; h++) for (let k = 0; k < 5; k++) {
-      const id = crystalId(mineral, h, r.trace * 5 + k);
-      if (!s.own[id]) p += crystalOdds(s, r, id);
+    for (let h = 0; h < HABITS.length; h++) for (let t = 0; t < 25; t++) {
+      const id = crystalId(mineral, h, r.trace * 25 + t);
+      if (!s.own[id]) p += crystalOdds(s, { ...r, deep: !!r.deep && deepOpen(s) }, id);
     }
     return p;
   }, [mineral, r.trace, r.heat, s.up.attune, s.focus.habit, s.focus.tint, store.rev, showName]);
@@ -154,7 +158,7 @@ export function Forge() {
               </div>
             )}
             <div className="result-line">
-              {showName ? <Thumb id={crystalId(mineral, 0, r.trace * 5)} size={52} /> : <div className="thumb" style={{ width: 52, height: 52 }}><span className="thumb-ph" style={{ ["--c" as string]: "#8b92a3" }} /></div>}
+              {showName ? <Thumb id={crystalId(mineral, 0, r.trace * 25)} size={52} /> : <div className="thumb" style={{ width: 52, height: 52 }}><span className="thumb-ph" style={{ ["--c" as string]: "#8b92a3" }} /></div>}
               <div className="grow">
                 <div className="small muted">{tried ? `Makes · forged ${fmt(tried)} time${tried === 1 ? "" : "s"}` : "Untried pair"}</div>
                 <div className="rl-name">{showName ? m.name : showFamily ? `Something from the ${FAMILIES[m.family].name.toLowerCase()}` : "Unknown mineral"}</div>
@@ -162,6 +166,9 @@ export function Forge() {
               </div>
               {showName && <TierBadge tier={Math.min(5, m.rar) as 0} />}
             </div>
+            <div className="label">Press</div>
+            <Seg value={r.deep && deepOpen(s) ? 1 : 0} onChange={(v) => set({ deep: v === 1 })} options={[{ id: 0, label: "Normal" }, { id: 1, label: deepOpen(s) ? "Deep Press" : `Deep Press · rank ${DEEP_RANK}`, disabled: !deepOpen(s) }]} />
+            <div className="small muted" style={{ margin: "6px 0 12px" }}>{r.deep && deepOpen(s) ? "Crushes the ores under huge pressure to grow the mineral's high-pressure sister. Uses twice the ore." : "Every ore pair has a second, rarer mineral that only forms in the Deep Press."}</div>
             <div className="label">Heat</div>
             <Seg value={r.heat} onChange={(h) => set({ heat: h })} options={HEATS.map((h) => ({ id: h.id, label: h.name, disabled: h.id >= heats }))} />
             <div className="small muted" style={{ marginTop: 6 }}>{HEATS[r.heat].temp} · {HEATS[r.heat].blurb}{r.heat >= heats ? "" : ""}{heats < 4 ? ` Upgrade the Bellows to open ${HEATS[heats].name}.` : ""}</div>
@@ -174,7 +181,7 @@ export function Forge() {
                 <b className="num">{r.batch}</b>
                 <button className="btn sm ghost" onClick={() => set({ batch: Math.max(1, mb) })} disabled={mb < 1}>Max</button>
               </div>
-              <div className="grow small muted">
+              <div className="grow small muted forge-cost">
                 Uses {Object.entries(cost.ores).map(([o, n]) => `${n} ${ORES[+o].name}`).join(" + ")}{cost.trace ? ` + ${cost.trace} ${TRACES[r.trace].name}` : ""}
               </div>
               <button className="btn primary big" onClick={go} disabled={!!err || tempering}>Forge {r.batch > 1 ? `${r.batch} crystals` : ""} <span className="kbd" style={{ color: "#3a3f4c", borderColor: "#c8ccd6" }}>Space</span></button>
@@ -192,16 +199,27 @@ export function Forge() {
               </div>
             </div>
             <div className="chances">
-              {TINTS.filter((t) => t.trace === r.trace).map((t, k) => {
+              {COLOURS.filter((t) => t.trace === r.trace).map((t, k) => {
                 const p = s.focus.tint >= 0 ? (s.focus.tint === t.id ? 1 : 0) : tw[k] / tsum;
+                const n = showName ? ownedTintShapes(t.id) : 0;
                 return (
-                  <div key={t.id} className={`chance ${s.focus.tint === t.id ? "focus" : ""}`} title={`${t.name}: you own ${ownedTintShapes(t.id)} of 20 shapes${showName ? ` of ${m.name}` : ""}`}>
+                  <div key={t.id} className={`chance ${s.focus.tint === t.id ? "focus" : ""}`} title={`${t.name}: you own ${n} of ${HABITS.length} shapes${showName ? ` of ${m.name}` : ""}`}>
                     <div className="sw" style={{ background: t.hex }} />
                     <b>{t.name}</b>
-                    <small>{Math.round(p * 100)}% · {showName ? `${ownedTintShapes(t.id)}/20` : "?"}</small>
+                    <small>{Math.round(p * 100)}%</small>
+                    <small className="faint">{showName ? `${n}/${HABITS.length}` : "?"}</small>
                   </div>
                 );
               })}
+            </div>
+            <div className="tones">
+              <span className="small muted">Tone</span>
+              {TONES.map((tn) => (
+                <span key={tn.id} className="tone" title={`${tn.name}: ${Math.round((nw[tn.id] / nsum) * 100)}% at this heat`}>
+                  <i className="tone-sw" style={{ background: TINTS[tintOf(r.trace * 5 + 2, tn.id)].hex }} />
+                  {tn.name} <b>{Math.round((nw[tn.id] / nsum) * 100)}%</b>
+                </span>
+              ))}
             </div>
             <details style={{ marginTop: 14 }}>
               <summary className="small muted" style={{ cursor: "pointer" }}>Shape odds{showName ? ` for ${m.name}` : ""}</summary>
@@ -227,19 +245,19 @@ function FocusButton({ kind, active, onOpen }: { kind: "habit" | "tint"; active:
   const s = useGame();
   const item = kind === "habit" ? "t_mould" : "t_lens";
   const have = s.items[item] ?? 0;
-  if (active >= 0) return <button className="btn sm" onClick={() => setFocus(kind, -1)} title="Remove (refunds the item)">{kind === "habit" ? HABITS[active].name : TINTS[active].name} only ✕</button>;
-  return <button className="btn sm ghost" onClick={onOpen} disabled={!have} title={ITEM_BY_ID[item].blurb}>{ITEM_BY_ID[item].icon} {ITEM_BY_ID[item].name} ×{have}</button>;
+  if (active >= 0) return <button className="btn sm" onClick={() => setFocus(kind, -1)} title="Remove (refunds the item)">{kind === "habit" ? HABITS[active].name : COLOURS[active].name} only <Icon name="close" size={12} /></button>;
+  return <button className="btn sm ghost" onClick={onOpen} disabled={!have} title={ITEM_BY_ID[item].blurb}><Icon name={ITEM_BY_ID[item].icon} size={13} color={ITEM_BY_ID[item].color} /> {ITEM_BY_ID[item].name} ×{have}</button>;
 }
 
 function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: number; onClose: () => void }) {
-  const opts = kind === "habit" ? HABITS.map((h) => ({ id: h.id, name: h.name, sub: h.blurb, color: "#a7b0bf" })) : TINTS.filter((t) => t.trace === trace).map((t) => ({ id: t.id, name: t.name, sub: TRACES[t.trace].name, color: t.hex }));
+  const opts = kind === "habit" ? HABITS.map((h) => ({ id: h.id, name: h.name, sub: h.blurb, color: "#a7b0bf" })) : COLOURS.filter((t) => t.trace === trace).map((t) => ({ id: t.id, name: t.name, sub: `${TRACES[t.trace].name} · any tone`, color: t.hex }));
   return (
     <Modal onClose={onClose} title={kind === "habit" ? "Shape Mould: choose a shape" : "Colour Lens: choose a colour"}>
       <p className="muted small" style={{ marginTop: 0 }}>Your next forge will only grow this {kind === "habit" ? "shape" : "colour"}. You can take it off again for a refund until you forge.</p>
       <div className="picker">
         {opts.map((o) => (
           <button key={o.id} className="pick" onClick={() => { setFocus(kind, o.id); onClose(); }} title={o.sub}>
-            <i className="ore-dot" style={{ background: o.color }} />
+            {kind === "habit" ? <HabitIcon habit={o.id} size={18} /> : <i className="ore-dot" style={{ background: o.color }} />}
             <span><b>{o.name}</b><small>{kind === "habit" ? `Rarity +${HABITS[o.id].rar}` : o.sub}</small></span>
           </button>
         ))}
@@ -258,7 +276,7 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
   const wish = s.wish.slice(0, 6);
   return (
     <div className="col gap">
-      <div className="card tight" style={{ marginBottom: 0 }}>
+      <div className="card tight side-ores" style={{ marginBottom: 0 }}>
         <div className="label">Ore</div>
         <div className="side-list">
           {ORES.filter((o) => o.layer < s.layers).map((o) => (
@@ -276,13 +294,13 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
         <div className="card tight" style={{ marginBottom: 0 }}>
           <div className="label">Boosts</div>
           <div className="col gap-s">
-            {boosts.map(([k, n]) => <div key={k} className="res-row"><span className="grow">{ITEM_BY_ID[k].icon} {ITEM_BY_ID[k].name}</span><span className="muted small">{n} forges left</span></div>)}
+            {boosts.map(([k, n]) => <div key={k} className="res-row"><span className="grow row gap-s"><Icon name={ITEM_BY_ID[k].icon} size={13} color={ITEM_BY_ID[k].color} /> {ITEM_BY_ID[k].name}</span><span className="muted small">{n} forges left</span></div>)}
             {boostItems.map((k) => <button key={k} className="btn sm" onClick={() => useBoost(k)} title={ITEM_BY_ID[k].blurb}>Use {ITEM_BY_ID[k].name} (×{s.items[k]})</button>)}
-            {s.x.quintForges > 0 && <div className="res-row"><span className="grow">✷ Quintessence</span><span className="muted small">{s.x.quintForges} forges left</span></div>}
+            {s.x.quintForges > 0 && <div className="res-row"><span className="grow row gap-s"><Icon name="alchemy" size={13} /> Quintessence</span><span className="muted small">{s.x.quintForges} forges left</span></div>}
             {s.x.quint > 0 && <button className="btn sm" onClick={() => useQuint()} title="Ten forges with ten times the mutation odds">Use Quintessence (×{s.x.quint})</button>}
             {ksec > 0 && (
               <div className="res-row">
-                <span className="grow">♺ Auto-Kiln</span>
+                <span className="grow row gap-s"><Icon name="kiln" size={13} /> Auto-Kiln</span>
                 <span className="muted small">{s.settings.autoKiln ? (canAfford(s, s.last) ? "Out of ore" : `next in ${countdown(ksec * 1000 - s.kiln.acc)}`) : "Off"}</span>
               </div>
             )}
@@ -296,11 +314,11 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
           <div className="col gap-s">
             {wish.map((id) => {
               const d = crystal(id);
-              const pair = Object.keys(s.recipes).find((k) => { const [a, b] = k.split("+").map(Number); return recipeOf(a, b) === d.mineral.id; });
+              const pair = Object.keys(s.recipes).find((k) => { const [a, b] = k.split("+").map(Number); return recipeOf(a, b, d.mineral.deep) === d.mineral.id; });
               return (
                 <div key={id} className="res-row">
-                  <button className="link small" style={{ textAlign: "left", color: s.own[id] ? "var(--muted)" : "var(--text)", textDecoration: "none" }} onClick={() => onOpen(id)}>{s.own[id] ? "✓ " : ""}{d.name}</button>
-                  {pair && <button className="btn sm ghost" onClick={() => { const [a, b] = pair.split("+").map(Number); onRecipe({ a, b, trace: d.tint.trace }); }}>Load</button>}
+                  <button className="link small" style={{ textAlign: "left", color: s.own[id] ? "var(--muted)" : "var(--text)", textDecoration: "none" }} onClick={() => onOpen(id)}>{s.own[id] ? <Icon name="check" size={11} /> : null} {d.name}</button>
+                  {pair && <button className="btn sm ghost" onClick={() => { const [a, b] = pair.split("+").map(Number); onRecipe({ a, b, trace: d.tint.trace, deep: d.mineral.deep }); }}>Load</button>}
                 </div>
               );
             })}

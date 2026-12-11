@@ -1,7 +1,7 @@
-// The Stats screen: everything the forge has recorded, in thirteen tabs.
+// The Stats screen: everything the forge has recorded, in fourteen tabs.
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  CODEX_SIZE, FAMILIES, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
+  CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
 } from "../gen/catalog";
 import { DRILL_MAX, TITLES, UP_BY_ID, drillRate, layerOres, oreCap, rankOf, type UpId } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
@@ -15,15 +15,17 @@ import { MutTag } from "./xcommon";
 import { MUTATIONS } from "../game/extras-data";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
+import { Shard } from "./icons";
+import { Discoveries } from "./Discoveries";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
+type Tab = "discoveries" | "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "lab" | "museum" | "adventures" | "log";
 type Range = 7 | 30 | 90 | 0;
-const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated", "Kept as mutation"];
+const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
 const DAY = 86400_000;
 
 export function Stats() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("discoveries");
   return (
     <div className="page">
       <div className="page-head">
@@ -34,13 +36,14 @@ export function Stats() {
       </div>
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[
-          { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
+          { id: "discoveries", label: "Discoveries" }, { id: "overview", label: "Overview" }, { id: "collection", label: "Collection" }, { id: "records", label: "Records" },
           { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
           { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
           { id: "mutations", label: "Mutations" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Museum" }, { id: "adventures", label: "Adventures" },
           { id: "log", label: "Find log" },
         ]} />
       </div>
+      {tab === "discoveries" && <Discoveries />}
       {tab === "overview" && <Overview />}
       {tab === "collection" && <Collection />}
       {tab === "records" && <Records />}
@@ -162,7 +165,7 @@ function Overview() {
         <Stat label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
         <Stat label="Play time" value={dur(s.playMs)} sub={`${fmt(s.counters.crystals / hours)} crystals an hour`} />
         <Stat label="Rank" value={r.rank} sub={`${fmt(s.xp)} XP · ${TITLES.find((t) => t.id === s.title)?.name ?? "Apprentice"}`} />
-        <Stat label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ◆ ${fmt(s.shards)} now`} />
+        <Stat label="Shards earned" value={fmt(s.counters.shardsEarned)} sub={`${fmt(s.counters.shardsSpent)} spent · ${fmt(s.shards)} now`} />
         <Stat label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
         <Stat label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
         <Stat label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
@@ -224,7 +227,7 @@ function Collection() {
     return { fam, tint, habit, copies };
   }, [d.codex, store.rev]);
   const mins = MINERALS.map((m) => ({ m, n: d.perMineral[m.id] }));
-  const closest = mins.filter((x) => x.n > 0 && x.n < 800).sort((a, b) => b.n - a.n).slice(0, 10);
+  const closest = mins.filter((x) => x.n > 0 && x.n < PER_MINERAL).sort((a, b) => b.n - a.n).slice(0, 10);
   const exportCol = () => {
     const rows: unknown[][] = [["no", "name", "mineral", "shape", "colour", "rarity", "variants owned", "copies", "times grown", "best clarity", "best carats"]];
     for (const k of Object.keys(s.own).map(Number).sort((a, b) => a - b)) {
@@ -239,10 +242,10 @@ function Collection() {
       <div className="stats-row">
         <Stat label="Entries" value={fmt(d.codex)} sub={pct(d.codex, CODEX_SIZE, 3)} />
         <Stat label="Still out there" value={fmt(CODEX_SIZE - d.codex)} />
-        <Stat label="Minerals complete" value={`${mins.filter((x) => x.n >= 800).length} / ${MINERALS.length}`} sub="all 800 shapes and colours" />
+        <Stat label="Minerals complete" value={`${mins.filter((x) => x.n >= PER_MINERAL).length} / ${MINERALS.length}`} sub="all 8,000 shapes and colours" />
         <Stat label="Copies held" value={fmt(d.copies)} sub={VARIANTS.filter((v) => v.id && data.copies[v.id]).map((v) => `${fmt(data.copies[v.id])} ${v.name}`).slice(0, 3).join(" · ") || "no variants yet"} />
       </div>
-      <Card title="Completion map" right={<button className="btn sm" onClick={exportCol}>Export CSV</button>} note="One square per mineral, grouped by family. Brighter means more of its 800 crystals found; outlined ones are complete. Tap one to open it in the Codex.">
+      <Card title="Completion map" right={<button className="btn sm" onClick={exportCol}>Export CSV</button>} note="One square per mineral, grouped by family. Brighter means more of its 8,000 crystals found; outlined ones are complete. Tap one to open it in the Codex.">
         <div className="cmap">
           {FAMILIES.map((f) => (
             <div key={f.id} className="cmap-fam">
@@ -251,8 +254,8 @@ function Collection() {
                 {MINERALS.filter((m) => m.family === f.id).map((m) => {
                   const n = d.perMineral[m.id], known = !!s.minerals[m.id];
                   return (
-                    <button key={m.id} className={`cmap-c ${n >= 800 ? "full" : ""}`} title={`${known ? m.name : "Undiscovered"} · ${n} / 800`} onClick={() => known && ui.nav("codex", `m:${m.id}`)}
-                      style={{ background: n ? `color-mix(in srgb, ${f.color} ${Math.round(22 + Math.sqrt(n / 800) * 78)}%, var(--surface-2))` : undefined }} />
+                    <button key={m.id} className={`cmap-c ${n >= PER_MINERAL ? "full" : ""}`} title={`${known ? m.name : "Undiscovered"} · ${n} / ${fmt(PER_MINERAL)}`} onClick={() => known && ui.nav("codex", `m:${m.id}`)}
+                      style={{ background: n ? `color-mix(in srgb, ${f.color} ${Math.round(22 + Math.sqrt(n / PER_MINERAL) * 78)}%, var(--surface-2))` : undefined }} />
                   );
                 })}
               </div>
@@ -264,16 +267,16 @@ function Collection() {
         <Card title="By rarity" note="Found, and how many of each tier exist in the full Codex.">
           <HBars rows={TIERS.map((t) => ({ label: <TierBadge tier={t.id} />, value: d.tiers[t.id], color: t.color, right: `${fmt(d.tiers[t.id])} / ${fmt(TIER_TOTALS[t.id])}`, sub: pct(d.tiers[t.id], TIER_TOTALS[t.id], 2) }))} max={Math.max(...TIER_TOTALS)} />
         </Card>
-        <Card title="Variant coverage" note="Codex entries you own in each variant, out of 100,000.">
+        <Card title="Variant coverage" note="Codex entries you own in each variant, out of 2,000,000.">
           <HBars rows={VARIANTS.map((v) => ({ label: v.name, value: d.variantsOwned[v.id], color: v.color, right: `${fmt(d.variantsOwned[v.id])} · ${pct(d.variantsOwned[v.id], CODEX_SIZE, 3)}`, sub: `${fmt(data.copies[v.id])} copies held` }))} />
         </Card>
       </div>
       <div className="grid2">
         <Card title="By family">
-          <HBars rows={FAMILIES.map((f) => { const tot = MINERALS.filter((m) => m.family === f.id).length * 800; return { label: f.name, value: data.fam[f.id] / tot, color: f.color, right: `${fmt(data.fam[f.id])} / ${fmt(tot)}` }; })} max={1} fmtV={(v) => pct(v, 1, 1)} />
+          <HBars rows={FAMILIES.map((f) => { const tot = MINERALS.filter((m) => m.family === f.id).length * PER_MINERAL; return { label: f.name, value: data.fam[f.id] / tot, color: f.color, right: `${fmt(data.fam[f.id])} / ${fmt(tot)}` }; })} max={1} fmtV={(v) => pct(v, 1, 1)} />
         </Card>
         <Card title="Closest to complete">
-          {closest.length ? <HBars rows={closest.map((x) => ({ label: x.m.name, value: x.n, color: FAMILIES[x.m.family].color, right: `${x.n} / 800`, sub: `${800 - x.n} to go` }))} max={800} /> : <div className="chart-empty">Nothing in progress yet.</div>}
+          {closest.length ? <HBars rows={closest.map((x) => ({ label: x.m.name, value: x.n, color: FAMILIES[x.m.family].color, right: `${x.n} / ${fmt(PER_MINERAL)}`, sub: `${fmt(PER_MINERAL - x.n)} to go` }))} max={PER_MINERAL} /> : <div className="chart-empty">Nothing in progress yet.</div>}
         </Card>
       </div>
       <div className="grid2">
@@ -519,7 +522,7 @@ function Economy() {
   return (
     <>
       <div className="stats-row">
-        <Stat label="Balance" value={`◆ ${fmt(s.shards)}`} />
+        <Stat label="Balance" value={fmt(s.shards)} />
         <Stat label="Earned" value={fmt(totIn)} />
         <Stat label="Spent" value={fmt(totOut)} sub={pct(totOut, totIn, 0) + " of earnings"} />
         <Stat label="Per hour played" value={fmt(totIn / Math.max(1 / 60, s.playMs / 3600_000))} />
@@ -543,7 +546,7 @@ function Economy() {
           <div className="table-wrap scroll-y">
             <table className="table">
               <thead><tr><th>When</th><th>Bought</th><th className="r">Level</th><th className="r">Cost</th></tr></thead>
-              <tbody>{buys.map((b, i) => <tr key={i}><td className="muted">{dateTime(b[0])}</td><td>{buyName(b[1])}</td><td className="r">{b[2]}</td><td className="r">◆ {fmt(b[3])}</td></tr>)}</tbody>
+              <tbody>{buys.map((b, i) => <tr key={i}><td className="muted">{dateTime(b[0])}</td><td>{buyName(b[1])}</td><td className="r">{b[2]}</td><td className="r"><Shard size={11} /> {fmt(b[3])}</td></tr>)}</tbody>
             </table>
           </div>
         ) : <div className="chart-empty">Nothing bought yet. Upgrades live in the Workshop.</div>}

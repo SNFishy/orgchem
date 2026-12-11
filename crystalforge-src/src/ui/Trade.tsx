@@ -1,6 +1,6 @@
 // Customers who place orders, and the trading post that swaps spare copies for missing crystals.
 import { useMemo, useState } from "react";
-import { MINERALS, TIERS, VARIANTS, crystal } from "../gen/catalog";
+import { MINERALS, PER_MINERAL, TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
 import {
   buySeedWithTokens, buyWithTokens, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
@@ -11,6 +11,7 @@ import type { Order } from "../game/types";
 import { Empty, Modal, Thumb, TierBadge, countdown, fmt, useNow } from "./common";
 import { Bar, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
+import { Shard, Icon } from "./icons";
 
 export function Customers() {
   const s = useGame();
@@ -35,10 +36,10 @@ export function Customers() {
               <div key={o.id} className="card order">
                 <div className="label">{o.who}</div>
                 <div className="order-ask">"Do you have {o.label}?"</div>
-                <div className="small muted">Pays ◆ {fmt(o.reward)} · +{o.rep} rep{o.seed !== undefined ? ` · ${SEEDS[o.seed].name}` : ""}{o.item ? ` · ${ITEM_BY_ID[o.item].name}` : ""}</div>
+                <div className="small muted">Pays <Shard size={11} /> {fmt(o.reward)} · +{o.rep} rep{o.seed !== undefined ? ` · ${SEEDS[o.seed].name}` : ""}{o.item ? ` · ${ITEM_BY_ID[o.item].name}` : ""}</div>
                 <div className="row gap-s" style={{ marginTop: 10 }}>
                   <button className="btn primary grow" disabled={!can} onClick={() => setServe(o)}>{can ? "Choose a crystal" : "You don't have one yet"}</button>
-                  <button className="btn ghost" onClick={() => dismissOrder(o.id)} title="Send them away">✕</button>
+                  <button className="btn ghost" onClick={() => dismissOrder(o.id)} title="Send them away"><Icon name="close" size={12} /></button>
                 </div>
               </div>
             );
@@ -99,7 +100,7 @@ export function TradingPost() {
         </div>
         {mineral === null ? <p className="small muted">Pick a mineral to see every crystal of it you're still missing, and what each costs. Prices: {TIERS.map((t, i) => `${t.name} ${TOKEN_OUT[i]}`).join(", ")}.</p> : (
           <div className="pick-grid">
-            {Array.from({ length: 800 }, (_, k) => mineral * 800 + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
+            {Array.from({ length: PER_MINERAL }, (_, k) => mineral * PER_MINERAL + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
               <button key={id} className="pick" disabled={s.x.tokens < tokenPrice(id)} onClick={() => { if (buyWithTokens(id)) sfx.coin(); }}>
                 <Thumb id={id} size={64} dim />
                 <span className="small">{crystal(id).habit.name}, {crystal(id).tint.name}</span>

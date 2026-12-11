@@ -5,6 +5,7 @@ import { reforge, reforgePreview } from "../game/extras";
 import { PRESTIGE_BADGES, REFORGE_RANK, emberBonus } from "../game/extras-data";
 import { Modal } from "./common";
 import { sfx } from "./sfx";
+import { Shard, Icon } from "./icons";
 
 export function Workshop() {
   const s = useGame();
@@ -25,7 +26,7 @@ export function Workshop() {
           return (
             <div key={u.id} className="up">
               <div className="up-head">
-                <span className="up-icon">{u.icon}</span>
+                <span className="up-icon"><Icon name={u.icon} size={22} /></span>
                 <b>{u.name}</b>
                 <span className="up-lvl">{lvl}/{u.max}</span>
               </div>
@@ -33,7 +34,7 @@ export function Workshop() {
               <div className="levels">{Array.from({ length: u.max }, (_, i) => <i key={i} className={i < lvl ? "on" : ""} />)}</div>
               <div className="up-eff">{u.effect(lvl)}{c !== null && <span className="next"> → {u.effect(lvl + 1)}</span>}</div>
               <button className="btn" disabled={c === null || locked || s.shards < c} onClick={() => { if (buyUpgrade(u.id)) sfx.coin(); }}>
-                {c === null ? "Maxed" : locked ? `Needs rank ${u.rank}` : <>Upgrade <span className="cost">◆ {fmtK(c)}</span></>}
+                {c === null ? "Maxed" : locked ? `Needs rank ${u.rank}` : <>Upgrade <span className="cost"><Shard size={11} /> {fmtK(c)}</span></>}
               </button>
             </div>
           );

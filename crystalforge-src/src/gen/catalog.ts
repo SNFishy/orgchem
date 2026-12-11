@@ -1,5 +1,5 @@
 // Static game data: rarity tiers, ores and mine layers, trace elements and tints, crystal habits,
-// minerals, the recipe table, variants, and the 100,000-entry Codex (decoded from an id, never stored).
+// minerals, the recipe table, variants, and the 2,000,000-entry Codex (decoded from an id, never stored).
 
 export const TIERS = [
   { id: 0, name: "Common", color: "#a7b0bf", shards: 2 },
@@ -92,9 +92,11 @@ export interface Tint {
   glow?: string; // emissive colour
   shift?: string; // colour-change partner (seen at grazing angles)
   opaque?: boolean;
+  colour: number; // base colour 0..39
+  tone: number; // 0..4
 }
 const T = (name: string, hex: string, rar: number, x: Partial<Tint> = {}) => ({ name, hex, rar, ...x });
-const TINT_GROUPS: Omit<Tint, "id" | "trace">[][] = [
+const TINT_GROUPS: Omit<Tint, "id" | "trace" | "colour" | "tone">[][] = [
   [T("Clear", "#eef5fb", 0), T("Milky", "#f1ece4", 0, { opaque: true }), T("Frosted", "#cfe3ef", 0), T("Smoky", "#7a6a5e", 1), T("Jet", "#25242c", 2, { opaque: true })],
   [T("Citrine", "#f2b632", 0), T("Olive", "#8f9e3c", 0), T("Amber", "#e3821c", 1), T("Amethyst", "#9b5cf0", 1), T("Sapphire", "#2f5fe0", 2)],
   [T("Viridian", "#2f8f78", 0), T("Crimson", "#d0203a", 1), T("Ruby", "#e0115f", 2), T("Emerald", "#16b06a", 2), T("Alexandrite", "#2f9f86", 3, { shift: "#b0306a" })],
@@ -104,12 +106,54 @@ const TINT_GROUPS: Omit<Tint, "id" | "trace">[][] = [
   [T("Lime", "#9ee03a", 0), T("Mint", "#8af0c0", 0), T("Chartreuse", "#c8f03a", 1), T("Jade", "#2fa36a", 1), T("Spring", "#3ff08a", 2)],
   [T("Ember", "#ff6a2a", 2, { glow: "#ff5a1a" }), T("Aurora", "#5cffc8", 3, { glow: "#3affb0", shift: "#6a8cff" }), T("Nebula", "#c85cff", 3, { glow: "#b04aff", shift: "#ff6ab0" }), T("Starlight", "#fff2c0", 3, { glow: "#fff0b0" }), T("Void", "#2a1450", 3, { glow: "#7a3aff" })],
 ];
-export const TINTS: Tint[] = TINT_GROUPS.flatMap((g, trace) => g.map((t, i) => ({ ...t, id: trace * 5 + i, trace })));
+/** The 40 base colours, 5 per trace element. */
+export const COLOURS: (Omit<Tint, "colour" | "tone">)[] = TINT_GROUPS.flatMap((g, trace) => g.map((t, i) => ({ ...t, id: trace * 5 + i, trace })));
+/** Every colour comes in 5 tones, so there are 200 tints: tint id = colour × 5 + tone. */
+export const TONES = [
+  { id: 0, key: "pure", name: "Pure", prefix: "", rar: 0, l: 0, s: 0 },
+  { id: 1, key: "pale", name: "Pale", prefix: "Pale ", rar: 0, l: 0.16, s: -0.12 },
+  { id: 2, key: "deep", name: "Dusky", prefix: "Dusky ", rar: 1, l: -0.14, s: 0.06 },
+  { id: 3, key: "misty", name: "Misty", prefix: "Misty ", rar: 1, l: 0.05, s: -0.35 },
+  { id: 4, key: "vivid", name: "Vivid", prefix: "Vivid ", rar: 2, l: 0.02, s: 0.3 },
+] as const;
+function shade(hex: string, dl: number, ds: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  let r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  let h = 0, sat = 0;
+  const l = (mx + mn) / 2;
+  if (mx !== mn) {
+    const d = mx - mn;
+    sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h /= 6;
+  }
+  const L = Math.max(0.04, Math.min(0.96, l + dl)), S = Math.max(0, Math.min(1, sat + ds));
+  const q = L < 0.5 ? L * (1 + S) : L + S - L * S, pp = 2 * L - q;
+  const f = (t: number) => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
+  [r, g, b] = mx === mn ? [L, L, L] : [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+  return "#" + [r, g, b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+}
+export const TINTS: Tint[] = COLOURS.flatMap((c) => TONES.map((tn) => ({
+  ...c,
+  id: c.id * 5 + tn.id,
+  colour: c.id,
+  tone: tn.id,
+  name: tn.prefix + c.name,
+  rar: c.rar + tn.rar,
+  hex: tn.id ? shade(c.hex, tn.l, tn.s) : c.hex,
+  glow: c.glow && tn.id ? shade(c.glow, tn.l * 0.5, tn.s) : c.glow,
+})));
+/** Tint id from a colour (0..39) and a tone (0..4). */
+export const tintOf = (colour: number, tone: number) => colour * 5 + tone;
+export const TINTS_PER_TRACE = TINTS.length / 8; // 25
 
 // ---------- Habits (crystal shapes) ----------
 export type HabitKind =
   | "prism" | "point" | "cluster" | "druze" | "geode" | "cube" | "octa" | "dodeca" | "tablet" | "needles"
-  | "blades" | "sceptre" | "double" | "hopper" | "twin" | "star" | "botryoid" | "phantom" | "cathedral" | "crown";
+  | "blades" | "sceptre" | "double" | "hopper" | "twin" | "star" | "botryoid" | "phantom" | "cathedral" | "crown"
+  | "column" | "pyramid" | "spindle" | "plates" | "rhombo" | "bipyramid" | "barrel" | "fan" | "radiating" | "scaleno"
+  | "rosette" | "stalactite" | "trapezo" | "fishtail" | "tower" | "obelisk" | "skeletal" | "japan" | "dendrite" | "halo";
 export interface Habit {
   id: number;
   kind: HabitKind;
@@ -138,6 +182,26 @@ export const HABITS: Habit[] = [
   { id: 17, kind: "star", name: "Star", rar: 3, blurb: "Six arms radiating from one heart." },
   { id: 18, kind: "cathedral", name: "Cathedral", rar: 3, blurb: "Terraced spires stacked like a gothic tower." },
   { id: 19, kind: "crown", name: "Crown", rar: 3, blurb: "A ring of points around a great central crystal." },
+  { id: 20, kind: "column", name: "Column", rar: 0, blurb: "A stout, flat-topped column like a stone pillar." },
+  { id: 21, kind: "pyramid", name: "Pyramid", rar: 0, blurb: "Four sloping faces meeting at a single peak." },
+  { id: 22, kind: "spindle", name: "Spindle", rar: 0, blurb: "Swollen in the middle and pointed at both ends." },
+  { id: 23, kind: "plates", name: "Plates", rar: 0, blurb: "A loose stack of thin, overlapping plates." },
+  { id: 24, kind: "rhombo", name: "Rhombohedron", rar: 1, blurb: "A cube pushed over at a slant, the calcite form." },
+  { id: 25, kind: "bipyramid", name: "Bipyramid", rar: 1, blurb: "Two pyramids joined at the base with no body between." },
+  { id: 26, kind: "barrel", name: "Barrel", rar: 1, blurb: "A short, bulging prism like a little cask." },
+  { id: 27, kind: "fan", name: "Fan", rar: 1, blurb: "Thin crystals spread out like an open fan." },
+  { id: 28, kind: "radiating", name: "Radiating Burst", rar: 1, blurb: "Slender rays bursting out in every direction." },
+  { id: 29, kind: "scaleno", name: "Dogtooth", rar: 1, blurb: "A sharp scalenohedron, pointed like a canine tooth." },
+  { id: 30, kind: "rosette", name: "Rosette", rar: 2, blurb: "Bladed plates opened like the petals of a rose." },
+  { id: 31, kind: "stalactite", name: "Stalactite", rar: 2, blurb: "Icicle crystals hanging from a cave ceiling." },
+  { id: 32, kind: "trapezo", name: "Trapezohedron", rar: 2, blurb: "Twenty-four kite-shaped faces, round as a ball." },
+  { id: 33, kind: "fishtail", name: "Fishtail", rar: 2, blurb: "Two flat crystals twinned into a swallowtail." },
+  { id: 34, kind: "tower", name: "Pagoda", rar: 2, blurb: "Tiers of shrinking crystals stacked into a tower." },
+  { id: 35, kind: "obelisk", name: "Obelisk", rar: 2, blurb: "A tall, square, tapering needle with a pointed cap." },
+  { id: 36, kind: "skeletal", name: "Skeletal", rar: 3, blurb: "Only the edges grew, leaving a glassy wireframe." },
+  { id: 37, kind: "japan", name: "Heart Twin", rar: 3, blurb: "Two flat crystals joined at a near right angle, like a heart." },
+  { id: 38, kind: "dendrite", name: "Dendrite", rar: 3, blurb: "Branching, fern-like growth in a single plane." },
+  { id: 39, kind: "halo", name: "Halo", rar: 3, blurb: "A ring of crystals circling an empty heart." },
 ];
 export const HABIT_BY_KIND = Object.fromEntries(HABITS.map((h) => [h.kind, h])) as Record<HabitKind, Habit>;
 
@@ -176,6 +240,10 @@ export interface Mineral {
   sg: number; // specific gravity
   rar: number; // rarity points
   blurb: string;
+  /** made in the Deep Press */
+  deep: boolean;
+  /** the normal-pressure mineral of the same ore pair */
+  base: number;
 }
 type MRow = [string, string, CrystalSystem, Lustre, number, number, string];
 // Each family lists its 12 minerals from most to least common.
@@ -328,16 +396,182 @@ const MINERAL_ROWS: MRow[][] = [
     ["Eternium", "★", "cubic", "adamantine", 10, 12, "Made only by fusing two Starstones. Nothing can scratch it."],
   ],
 ];
+
+// High-pressure sisters: forging any ore pair in the Deep Press makes the sister of its usual mineral.
+const DEEP_ROWS: MRow[][] = [
+  [
+    ["Chrysoprase", "SiO₂·Ni", "trigonal", "waxy", 7, 2.6, "Apple-green chalcedony coloured by nickel."],
+    ["Carnelian", "SiO₂·Fe", "trigonal", "waxy", 7, 2.6, "Glowing orange chalcedony, a favourite of signet rings."],
+    ["Onyx", "SiO₂", "trigonal", "waxy", 7, 2.6, "Straight black and white bands of chalcedony."],
+    ["Bloodstone", "SiO₂·Fe", "trigonal", "waxy", 7, 2.6, "Dark green jasper flecked with red iron spots."],
+    ["Aventurine", "SiO₂", "trigonal", "vitreous", 7, 2.65, "Quartz that glitters with tiny mica scales."],
+    ["Prase", "SiO₂", "trigonal", "vitreous", 7, 2.65, "Leek-green quartz full of fine fibres."],
+    ["Hyalite", "SiO₂·nH₂O", "amorphous", "vitreous", 6, 2.1, "Water-clear opal that glows green under UV."],
+    ["Keatite", "SiO₂", "tetragonal", "vitreous", 7, 2.5, "A silica made under steam and pressure."],
+    ["Melanophlogite", "SiO₂·gas", "cubic", "vitreous", 6.5, 2.0, "A silica cage that traps methane inside."],
+    ["Quartzine", "SiO₂", "trigonal", "silky", 7, 2.6, "Silky silica fibres that twist as they grow."],
+    ["Seifertite", "SiO₂", "orthorhombic", "vitreous", 8, 4.3, "Squeezed from silica in the hearts of Martian meteorites."],
+    ["Shocked Quartz", "SiO₂", "trigonal", "vitreous", 7, 2.7, "Quartz scarred with lamellae from a meteor strike."],
+  ],
+  [
+    ["Celsian", "BaAl₂Si₂O₈", "monoclinic", "vitreous", 6, 3.3, "A heavy barium feldspar from manganese deposits."],
+    ["Hyalophane", "(K,Ba)Al(Si,Al)₃O₈", "monoclinic", "vitreous", 6, 2.8, "Water-clear crystals rich in barium."],
+    ["Nepheline", "(Na,K)AlSiO₄", "hexagonal", "waxy", 6, 2.6, "A feldspathoid that forms where silica runs short."],
+    ["Leucite", "KAlSi₂O₆", "tetragonal", "vitreous", 5.75, 2.47, "White ball-like crystals from Vesuvius lava."],
+    ["Sodalite", "Na₈Al₆Si₆O₂₄Cl₂", "cubic", "vitreous", 5.75, 2.3, "Royal-blue stone veined with white."],
+    ["Hauyne", "Na₃Ca(Si₃Al₃)O₁₂(SO₄)", "cubic", "vitreous", 5.75, 2.45, "Tiny, intensely blue grains in volcanic rock."],
+    ["Nosean", "Na₈Al₆Si₆O₂₄(SO₄)", "cubic", "vitreous", 5.5, 2.3, "A grey-blue feldspathoid of the Eifel volcanoes."],
+    ["Lazurite", "Na₇Ca(Al₆Si₆O₂₄)(SO₄)S", "cubic", "vitreous", 5.5, 2.4, "The blue heart of lapis lazuli and ultramarine paint."],
+    ["Cancrinite", "Na₆Ca₂Al₆Si₆O₂₄(CO₃)₂", "hexagonal", "pearly", 5.5, 2.45, "Yellow feldspathoid with a carbonate core."],
+    ["Banalsite", "Na₂BaAl₄Si₄O₁₆", "orthorhombic", "vitreous", 6, 3.06, "A rare barium-sodium feldspar from Wales."],
+    ["Buddingtonite", "NH₄AlSi₃O₈", "monoclinic", "vitreous", 5.5, 2.32, "The only feldspar built around ammonium."],
+    ["Reedmergnerite", "NaBSi₃O₈", "triclinic", "vitreous", 6, 2.78, "A feldspar where boron takes aluminium's place."],
+  ],
+  [
+    ["Malachite", "Cu₂CO₃(OH)₂", "monoclinic", "silky", 3.75, 4.0, "Swirling green bands of copper carbonate."],
+    ["Azurite", "Cu₃(CO₃)₂(OH)₂", "monoclinic", "vitreous", 3.75, 3.8, "Deep blue copper crystals, once ground for paint."],
+    ["Aurichalcite", "(Zn,Cu)₅(CO₃)₂(OH)₆", "orthorhombic", "silky", 1.5, 3.9, "Feathery sky-blue tufts of zinc and copper."],
+    ["Rosasite", "(Cu,Zn)₂CO₃(OH)₂", "monoclinic", "silky", 4, 4.1, "Blue-green velvet balls on desert rock."],
+    ["Hydrozincite", "Zn₅(CO₃)₂(OH)₆", "monoclinic", "silky", 2.25, 3.5, "Chalk-white crusts that glow blue under UV."],
+    ["Kutnohorite", "CaMn(CO₃)₂", "trigonal", "vitreous", 3.75, 3.1, "A pink manganese cousin of dolomite."],
+    ["Gaylussite", "Na₂Ca(CO₃)₂·5H₂O", "monoclinic", "vitreous", 2.75, 1.99, "Wedge-shaped crystals from soda lakes."],
+    ["Trona", "Na₃(CO₃)(HCO₃)·2H₂O", "monoclinic", "vitreous", 2.75, 2.13, "The soda ash of dried desert basins."],
+    ["Phosgenite", "Pb₂CO₃Cl₂", "tetragonal", "adamantine", 2.75, 6.1, "A heavy lead carbonate with diamond-like lustre."],
+    ["Natron", "Na₂CO₃·10H₂O", "monoclinic", "vitreous", 1.25, 1.44, "The salt Egyptians used to preserve mummies."],
+    ["Bastnasite", "(Ce,La)CO₃F", "hexagonal", "vitreous", 4.25, 4.9, "The world's main ore of rare-earth metals."],
+    ["Parisite", "CaCe₂(CO₃)₃F₂", "trigonal", "vitreous", 4.5, 4.36, "Brown rare-earth crystals from Colombian emerald mines."],
+  ],
+  [
+    ["Ilmenite", "FeTiO₃", "trigonal", "metallic", 5.5, 4.7, "Black titanium-iron ore found in beach sands."],
+    ["Chromite", "FeCr₂O₄", "cubic", "metallic", 5.5, 4.8, "The only ore of chromium."],
+    ["Franklinite", "ZnFe₂O₄", "cubic", "metallic", 6, 5.1, "Black octahedra from the zinc mines of New Jersey."],
+    ["Perovskite", "CaTiO₃", "orthorhombic", "adamantine", 5.5, 4.0, "A structure so useful it now names a family of solar cells."],
+    ["Anatase", "TiO₂", "tetragonal", "adamantine", 5.75, 3.9, "Sharp blue-black bipyramids of titanium oxide."],
+    ["Brookite", "TiO₂", "orthorhombic", "adamantine", 5.75, 4.1, "Thin red-brown plates, the rarest form of TiO₂."],
+    ["Pyrolusite", "MnO₂", "tetragonal", "metallic", 6, 5.0, "Black manganese that draws fern-like dendrites on rock."],
+    ["Tenorite", "CuO", "monoclinic", "metallic", 3.75, 6.5, "Black copper oxide from volcanic fumaroles."],
+    ["Bixbyite", "(Mn,Fe)₂O₃", "cubic", "metallic", 6.25, 4.95, "Glossy black cubes from Utah rhyolite."],
+    ["Periclase", "MgO", "cubic", "vitreous", 5.75, 3.6, "Clear magnesium oxide, common deep in the mantle."],
+    ["Bridgmanite", "MgSiO₃", "orthorhombic", "vitreous", 7, 4.1, "The most abundant mineral on Earth, never seen at the surface."],
+    ["Painite", "CaZrAl₉O₁₅(BO₃)", "hexagonal", "vitreous", 8, 4.0, "Once the rarest gem on Earth, with only three known crystals."],
+  ],
+  [
+    ["Calomel", "Hg₂Cl₂", "tetragonal", "adamantine", 1.75, 7.2, "A soft mercury chloride that glows red under UV."],
+    ["Iodargyrite", "AgI", "hexagonal", "resinous", 1.5, 5.7, "Yellow silver iodide from dry silver mines."],
+    ["Bromargyrite", "AgBr", "cubic", "resinous", 1.75, 6.5, "Silver bromide that darkens in sunlight."],
+    ["Neighborite", "NaMgF₃", "orthorhombic", "vitreous", 4.5, 3.0, "A pale fluoride from oil-shale beds."],
+    ["Elpasolite", "K₂NaAlF₆", "cubic", "vitreous", 2.75, 3.0, "A rare fluoride first found near Pikes Peak."],
+    ["Ralstonite", "NaₓMgₓAl₂₋ₓ(F,OH)₆·H₂O", "cubic", "vitreous", 4.5, 2.6, "Tiny white octahedra on cryolite."],
+    ["Prosopite", "CaAl₂(F,OH)₈", "monoclinic", "vitreous", 4.5, 2.89, "Pale blue fluoride that looks like turquoise."],
+    ["Pachnolite", "NaCaAlF₆·H₂O", "monoclinic", "vitreous", 3, 2.98, "Frosty prisms from Greenland's cryolite."],
+    ["Thomsenolite", "NaCaAlF₆·H₂O", "monoclinic", "vitreous", 2, 2.98, "Square-section crystals, twin of pachnolite."],
+    ["Gearksutite", "CaAl(OH)F₄·H₂O", "monoclinic", "waxy", 2, 2.77, "Chalky white fluoride crusts."],
+    ["Matlockite", "PbFCl", "tetragonal", "adamantine", 2.75, 7.1, "Square yellow plates from the lead mines of Matlock."],
+    ["Cotunnite", "PbCl₂", "orthorhombic", "adamantine", 2.25, 5.8, "Lead chloride born on the rim of Vesuvius."],
+  ],
+  [
+    ["Chalcopyrite", "CuFeS₂", "tetragonal", "metallic", 3.75, 4.2, "Brassy copper ore that tarnishes to peacock colours."],
+    ["Bornite", "Cu₅FeS₄", "orthorhombic", "metallic", 3, 5.1, "Peacock ore, iridescent purple and blue."],
+    ["Covellite", "CuS", "hexagonal", "metallic", 1.75, 4.7, "Indigo-blue plates that flash purple."],
+    ["Molybdenite", "MoS₂", "hexagonal", "metallic", 1.25, 5.0, "Soft, silvery hexagonal sheets, slippery as graphite."],
+    ["Arsenopyrite", "FeAsS", "monoclinic", "metallic", 5.75, 6.1, "Silver-white wedges that smell of garlic when struck."],
+    ["Orpiment", "As₂S₃", "monoclinic", "resinous", 1.75, 3.5, "Golden-yellow arsenic, a pigment of medieval painters."],
+    ["Anglesite", "PbSO₄", "orthorhombic", "adamantine", 2.75, 6.3, "Bright, heavy lead sulfate crystals."],
+    ["Brochantite", "Cu₄SO₄(OH)₆", "monoclinic", "vitreous", 3.75, 3.97, "Emerald-green needles in copper mines."],
+    ["Chalcanthite", "CuSO₄·5H₂O", "triclinic", "vitreous", 2.5, 2.28, "Vivid blue copper sulfate that dissolves in water."],
+    ["Acanthite", "Ag₂S", "monoclinic", "metallic", 2.25, 7.2, "The main ore of silver, black and soft."],
+    ["Proustite", "Ag₃AsS₃", "trigonal", "adamantine", 2.25, 5.6, "Ruby silver: blood-red crystals that darken in light."],
+    ["Pyrargyrite", "Ag₃SbS₃", "trigonal", "adamantine", 2.5, 5.85, "Dark ruby silver with a deep red glow."],
+  ],
+  [
+    ["Axinite", "Ca₂(Fe,Mn)Al₂BSi₄O₁₅(OH)", "triclinic", "vitreous", 6.75, 3.3, "Brown crystals with edges sharp as an axe."],
+    ["Milarite", "KCa₂AlBe₂Si₁₂O₃₀·H₂O", "hexagonal", "vitreous", 5.75, 2.5, "Pale green hexagons that glow under UV."],
+    ["Osumilite", "KMg₂Al₃(Al₂Si₁₀)O₃₀", "hexagonal", "vitreous", 5.5, 2.6, "Dark blue ring silicate from volcanic rock."],
+    ["Sekaninaite", "Fe₂Al₄Si₅O₁₈", "orthorhombic", "vitreous", 7.25, 2.77, "The iron twin of cordierite, deep violet."],
+    ["Schorl", "NaFe₃Al₆(BO₃)₃Si₆O₁₈(OH)₄", "trigonal", "vitreous", 7.25, 3.2, "Jet-black tourmaline with striated sides."],
+    ["Dravite", "NaMg₃Al₆(BO₃)₃Si₆O₁₈(OH)₄", "trigonal", "vitreous", 7.25, 3.1, "Brown tourmaline from the Drava river."],
+    ["Elbaite", "Na(Li,Al)₃Al₆(BO₃)₃Si₆O₁₈(OH)₄", "trigonal", "vitreous", 7.25, 3.05, "The gem tourmaline, pink to green in one crystal."],
+    ["Liddicoatite", "Ca(Li,Al)₃Al₆(BO₃)₃Si₆O₁₈(OH)₃F", "trigonal", "vitreous", 7.5, 3.05, "Tourmaline that shows triangles of colour when sliced."],
+    ["Aquamarine", "Be₃Al₂Si₆O₁₈", "hexagonal", "vitreous", 7.75, 2.7, "Sea-blue beryl, clear as seawater."],
+    ["Morganite", "Be₃Al₂Si₆O₁₈", "hexagonal", "vitreous", 7.75, 2.8, "Peach-pink beryl coloured by manganese."],
+    ["Heliodor", "Be₃Al₂Si₆O₁₈", "hexagonal", "vitreous", 7.75, 2.7, "Golden beryl, the gift of the sun."],
+    ["Goshenite", "Be₃Al₂Si₆O₁₈", "hexagonal", "vitreous", 7.75, 2.7, "Perfectly colourless beryl."],
+  ],
+  [
+    ["Forsterite", "Mg₂SiO₄", "orthorhombic", "vitreous", 7, 3.27, "Pure magnesium olivine, found even in comet dust."],
+    ["Fayalite", "Fe₂SiO₄", "orthorhombic", "vitreous", 6.5, 4.39, "Dark iron olivine from slags and lava."],
+    ["Spessartine", "Mn₃Al₂(SiO₄)₃", "cubic", "vitreous", 7, 4.19, "Mandarin-orange manganese garnet."],
+    ["Uvarovite", "Ca₃Cr₂(SiO₄)₃", "cubic", "vitreous", 7, 3.6, "Tiny emerald-green chromium garnets."],
+    ["Sillimanite", "Al₂SiO₅", "orthorhombic", "silky", 7, 3.24, "Silky fibres that form at the highest heat."],
+    ["Chondrodite", "(Mg,Fe)₅(SiO₄)₂(F,OH)₂", "monoclinic", "vitreous", 6.25, 3.16, "Orange-red grains in marble."],
+    ["Datolite", "CaBSiO₄(OH)", "monoclinic", "vitreous", 5.25, 2.95, "Glassy green crystals in old copper lodes."],
+    ["Epidote", "Ca₂(Al,Fe)₃(SiO₄)₃(OH)", "monoclinic", "vitreous", 6.5, 3.4, "Pistachio-green striated prisms."],
+    ["Zoisite", "Ca₂Al₃(SiO₄)₃(OH)", "orthorhombic", "vitreous", 6.25, 3.3, "Green zoisite often studded with ruby."],
+    ["Vesuvianite", "Ca₁₀(Mg,Fe)₂Al₄(SiO₄)₅(Si₂O₇)₂(OH)₄", "tetragonal", "vitreous", 6.5, 3.4, "Square green prisms from Vesuvius."],
+    ["Tanzanite", "Ca₂Al₃(SiO₄)₃(OH)", "orthorhombic", "vitreous", 6.5, 3.35, "Violet-blue zoisite found in one valley in Tanzania."],
+    ["Ringwoodite", "Mg₂SiO₄", "cubic", "vitreous", 7.5, 3.9, "Olivine crushed 500 km down, holding oceans of water."],
+  ],
+  [
+    ["Inyoite", "CaB₃O₃(OH)₅·4H₂O", "monoclinic", "vitreous", 2, 1.87, "Colourless desert borate from Inyo County."],
+    ["Hydroboracite", "CaMgB₆O₈(OH)₆·3H₂O", "monoclinic", "vitreous", 2.5, 2.17, "Fibrous white borate sprays."],
+    ["Kurnakovite", "MgB₃O₃(OH)₅·5H₂O", "triclinic", "vitreous", 3, 1.85, "Big glassy borate crystals from Boron, California."],
+    ["Wavellite", "Al₃(PO₄)₂(OH,F)₃·5H₂O", "orthorhombic", "vitreous", 3.5, 2.36, "Green starbursts that open like flowers on rock."],
+    ["Lazulite", "MgAl₂(PO₄)₂(OH)₂", "monoclinic", "vitreous", 5.75, 3.1, "Azure-blue phosphate, the national gem of Yukon."],
+    ["Pyromorphite", "Pb₅(PO₄)₃Cl", "hexagonal", "resinous", 3.75, 7.0, "Bright green barrel-shaped lead phosphate."],
+    ["Mimetite", "Pb₅(AsO₄)₃Cl", "hexagonal", "resinous", 3.75, 7.2, "Orange-yellow arsenate that mimics pyromorphite."],
+    ["Vanadinite", "Pb₅(VO₄)₃Cl", "hexagonal", "adamantine", 3, 6.9, "Blood-red hexagonal prisms from the Atlas mountains."],
+    ["Scorzalite", "FeAl₂(PO₄)₂(OH)₂", "monoclinic", "vitreous", 5.75, 3.38, "Deep blue iron phosphate."],
+    ["Sinhalite", "MgAlBO₄", "orthorhombic", "vitreous", 6.75, 3.48, "Honey-brown borate once mistaken for peridot."],
+    ["Rhodizite", "(K,Cs)Al₄Be₄(B,Be)₁₂O₂₈", "cubic", "adamantine", 8, 3.44, "Tiny, hard dodecahedra from Madagascar."],
+    ["Grandidierite", "MgAl₃(BO₃)(SiO₄)O₂", "orthorhombic", "vitreous", 7.25, 2.85, "Blue-green borosilicate, rarer than diamond."],
+  ],
+  [
+    ["Native Silver", "Ag", "cubic", "metallic", 2.75, 10.5, "Wiry silver curls, bright when fresh."],
+    ["Native Gold", "Au", "cubic", "metallic", 2.75, 19.3, "Nuggets, leaves and crystals of pure gold."],
+    ["Electrum", "(Au,Ag)", "cubic", "metallic", 2.75, 15, "A natural pale alloy of gold and silver."],
+    ["Native Arsenic", "As", "trigonal", "metallic", 3.5, 5.7, "Grey arsenic kidneys that tarnish black."],
+    ["Native Selenium", "Se", "trigonal", "metallic", 2, 4.8, "Fine grey needles from burning coal heaps."],
+    ["Kamacite", "(Fe,Ni)", "cubic", "metallic", 4, 7.9, "Meteoritic iron etched with crossing bands."],
+    ["Taenite", "(Ni,Fe)", "cubic", "metallic", 5.25, 8.1, "Nickel-rich meteoritic iron."],
+    ["Palladium", "Pd", "cubic", "metallic", 4.75, 12, "Silvery grains of a rare platinum metal."],
+    ["Native Iridium", "Ir", "cubic", "metallic", 6.5, 22.6, "The element of the dinosaur-ending impact layer."],
+    ["Hexaferrum", "(Fe,Os,Ru)", "hexagonal", "metallic", 6.5, 10, "Hexagonal iron alloy found in platinum placers."],
+    ["Chaoite", "C", "hexagonal", "adamantine", 1.75, 3.4, "White carbon from shock-melted graphite."],
+    ["Carbonado", "C", "amorphous", "adamantine", 10, 3.3, "Black diamond, a porous mass of tiny crystals."],
+  ],
+  [
+    ["Nebulite", "★SiO₂", "amorphous", "opalescent", 8, 2.6, "A cloud of colour that never settles."],
+    ["Chronoquartz", "Si★O₂", "trigonal", "vitreous", 8.5, 2.9, "Its growth rings run backwards in time."],
+    ["Solarine", "Au★", "cubic", "adamantine", 9, 8.8, "Holds a fragment of noon inside it."],
+    ["Abyssite", "∅★", "trigonal", "vitreous", 9.5, 0.05, "Light enters and does not come back."],
+    ["Paradoxium", "★★", "cubic", "adamantine", 10, 14, "A crystal that should not be able to exist."],
+  ],
+];
 const FAMILY_BONUS = [0, 0, 0, 1, 0, 0, 1, 1, 0, 1];
-export const MINERALS: Mineral[] = MINERAL_ROWS.flatMap((rows, fam) =>
+const BASE_MINERALS: Mineral[] = MINERAL_ROWS.flatMap((rows, fam) =>
   rows.map((r, i) => ({
-    id: 0,
+    id: 0, deep: false, base: 0,
     name: r[0], formula: r[1], system: r[2], lustre: r[3], hardness: r[4], sg: r[5], blurb: r[6], family: fam,
     rar: fam === 10 ? (i < 3 ? 5 : 6) : Math.min(4, Math.floor(i / 3) + FAMILY_BONUS[fam]),
   })),
-).map((m, i) => ({ ...m, id: i }));
-export const MINERAL_COUNT = MINERALS.length; // 125
-export const FUSION_IDS = MINERALS.filter((m) => m.family === 10).map((m) => m.id);
+).map((m, i) => ({ ...m, id: i, base: i }));
+/** How many minerals each ore pair can make at normal pressure. */
+export const BASE_COUNT = BASE_MINERALS.length; // 125
+const DEEP_MINERALS: Mineral[] = DEEP_ROWS.flatMap((rows, fam) =>
+  rows.map((r, i) => {
+    const sister = BASE_MINERALS.filter((m) => m.family === fam)[i];
+    return {
+      id: BASE_COUNT + sister.id, deep: true, base: sister.id,
+      name: r[0], formula: r[1], system: r[2], lustre: r[3], hardness: r[4], sg: r[5], blurb: r[6], family: fam,
+      rar: fam === 10 ? 6 : Math.min(5, sister.rar + 1),
+    };
+  }),
+).sort((a, b) => a.id - b.id);
+export const MINERALS: Mineral[] = [...BASE_MINERALS, ...DEEP_MINERALS];
+/** The other pressure form of a mineral. */
+export const sisterOf = (m: number) => (m < BASE_COUNT ? m + BASE_COUNT : m - BASE_COUNT);
+export const MINERAL_COUNT = MINERALS.length; // 250
+export const FUSION_IDS = BASE_MINERALS.filter((m) => m.family === 10).map((m) => m.id);
 export const mineralsOf = (fam: number) => MINERALS.filter((m) => m.family === fam);
 
 // ---------- Recipes: every unordered pair of ores makes exactly one mineral ----------
@@ -350,7 +584,7 @@ for (let a = 0; a < ORES.length; a++) for (let b = a; b < ORES.length; b++) PAIR
 export const RECIPE: Record<string, number> = (() => {
   const out: Record<string, number> = {};
   const normal = PAIRS.filter(([a, b]) => a !== STARSTONE && b !== STARSTONE);
-  const slots = MINERALS.filter((m) => m.family < 10);
+  const slots = BASE_MINERALS.filter((m) => m.family < 10);
   const fams = (p: [number, number]) => new Set([ORES[p[0]].family, ORES[p[1]].family]);
   const owner: number[] = slots.map(() => -1); // slot -> pair index
   const tryAssign = (pi: number, seen: Set<number>): boolean => {
@@ -387,9 +621,10 @@ export const RECIPE: Record<string, number> = (() => {
   }
   return out;
 })();
-export const recipeOf = (a: number, b: number) => RECIPE[pairKey(a, b)];
-/** All ore pairs that make a mineral. */
-export const pairsFor = (mineral: number) => PAIRS.filter(([a, b]) => RECIPE[pairKey(a, b)] === mineral);
+/** The mineral an ore pair makes; the Deep Press makes its high-pressure sister. */
+export const recipeOf = (a: number, b: number, deep = false) => RECIPE[pairKey(a, b)] + (deep ? BASE_COUNT : 0);
+/** All ore pairs that make a mineral (in its own press). */
+export const pairsFor = (mineral: number) => PAIRS.filter(([a, b]) => RECIPE[pairKey(a, b)] === MINERALS[mineral].base);
 
 // ---------- Variants (silver / gold / rainbow, each also shiny) ----------
 export const MATERIALS = [
@@ -421,11 +656,11 @@ export const variantName = (v: number) => VARIANTS[v].name;
 export const isShiny = (v: number) => v >= 4;
 export const VARIANT_VALUE = [1, 4, 15, 60, 20, 60, 200, 800];
 
-// ---------- The Codex: 125 minerals × 20 habits × 40 tints = 100,000 crystals ----------
+// ---------- The Codex: 250 minerals × 40 habits × 200 tints = 2,000,000 crystals ----------
 export const HABIT_COUNT = HABITS.length;
 export const TINT_COUNT = TINTS.length;
-export const PER_MINERAL = HABIT_COUNT * TINT_COUNT; // 800
-export const CODEX_SIZE = MINERAL_COUNT * PER_MINERAL; // 100,000
+export const PER_MINERAL = HABIT_COUNT * TINT_COUNT; // 8,000
+export const CODEX_SIZE = MINERAL_COUNT * PER_MINERAL; // 2,000,000
 
 export const crystalId = (mineral: number, habit: number, tint: number) => mineral * PER_MINERAL + habit * TINT_COUNT + tint;
 export interface CrystalDef {
@@ -455,8 +690,8 @@ export function crystal(id: number): CrystalDef {
   const habit = HABITS[Math.floor(rest / TINT_COUNT)];
   const tint = TINTS[rest % TINT_COUNT];
   const points = mineral.rar + habit.rar + tint.rar;
-  d = { id, mineral, habit, tint, name: `${tint.name} ${mineral.name} ${habit.name}`, tier: pointsToTier(points), points, no: `CF-${String(id).padStart(5, "0")}` };
-  if (defCache.size > 20000) defCache.clear();
+  d = { id, mineral, habit, tint, name: `${tint.name} ${mineral.name} ${habit.name}`, tier: pointsToTier(points), points, no: `CF-${String(id).padStart(7, "0")}` };
+  if (defCache.size > 40000) defCache.clear();
   defCache.set(id, d);
   return d;
 }
@@ -468,6 +703,13 @@ export const TIER_TOTALS: number[] = (() => {
   for (const m of MINERALS) for (const h of HABITS) for (const t of TINTS) out[pointsToTier(m.rar + h.rar + t.rar)]++;
   return out;
 })();
+/** Crystals per tier within one mineral. */
+export const tierTotalsOf = (m: number): number[] => {
+  const out = [0, 0, 0, 0, 0, 0];
+  const mr = MINERALS[m].rar;
+  for (const h of HABITS) for (const t of TINTS) out[pointsToTier(mr + h.rar + t.rar)]++;
+  return out;
+};
 
 // ---------- Heat ----------
 export const HEATS = [

@@ -8,6 +8,7 @@ import { useUI } from "../App";
 import { Empty, Seg, Thumb, TierBadge, fmt, odds } from "./common";
 import { Bar } from "./xcommon";
 import { sfx } from "./sfx";
+import { MutIcon } from "./icons";
 
 export function MutationBook() {
   const s = useGame();
@@ -28,7 +29,7 @@ export function MutationBook() {
           const sp = latest(m.id);
           return (
             <button key={m.id} className={`mut-card ${n ? "" : "unseen"}`} style={{ ["--c" as string]: m.color }} onClick={() => sp && ui.inspect(sp[1], sp[2])}>
-              {sp ? <Thumb id={sp[1]} variant={sp[2]} mut={m.id} salt={sp[6]} size={88} /> : <div className="mut-ph">✷</div>}
+              {sp ? <Thumb id={sp[1]} variant={sp[2]} mut={m.id} salt={sp[6]} size={88} /> : <div className="mut-ph"><MutIcon mut={m.id} size={30} /></div>}
               <div className="mut-name">{n ? m.name : "???"}</div>
               <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{n ? ` · found ${n}×` : ""}</div>
               <div className="small muted">{n ? m.blurb : m.only?.startsWith("season") ? `Only in ${m.only.split(":")[1]}.` : m.only === "expedition" ? "Only from expeditions." : m.only === "chamber" ? "Only from a cracked growth chamber." : m.only === "alchemy" ? "Only with Quintessence." : m.only === "boulder" ? "Only from boulders." : "Not found yet."}</div>
@@ -50,7 +51,7 @@ export function Notebook({ id }: { id: number }) {
   return (
     <div className="card notebook">
       <div className="card-head"><h3>Notebook</h3><span className="small muted">{open} of {LORE_STEPS.length} pages</span></div>
-      <div className="tabs-scroll"><Seg value={page} onChange={setPage} options={LORE_TITLES.map((t, i) => ({ id: i, label: i < open ? t : `🔒 ${LORE_STEPS[i]}`, disabled: i >= open }))} /></div>
+      <div className="tabs-scroll"><Seg value={page} onChange={setPage} options={LORE_TITLES.map((t, i) => ({ id: i, label: i < open ? t : `Locked · ${LORE_STEPS[i]}`, disabled: i >= open }))} /></div>
       <p className="nb-page">{page < open ? lorePage(m, page) : `Collect ${LORE_STEPS[page]} crystals of ${m.name} to unlock this page.`}</p>
     </div>
   );
@@ -87,7 +88,7 @@ export function Radar() {
   const [hits, setHits] = useState<RadarHit[] | null>(null);
   const have = s.items.t_radar ?? 0;
   const setForge = (h: RadarHit) => {
-    s.last = { ...s.last, a: h.a, b: h.b, trace: crystal(h.id).tint.trace, heat: h.heat };
+    s.last = { ...s.last, a: h.a, b: h.b, trace: crystal(h.id).tint.trace, heat: h.heat, deep: h.deep };
     store.emit();
     ui.nav("forge");
   };

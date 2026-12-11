@@ -104,11 +104,11 @@ export interface Seed {
   only?: "expedition";
 }
 const seedBase = { mutBoost: 4, sizeBoost: 1, clarityBoost: 0, variantBoost: 1 };
-const FUSIONS = MINERALS.filter((m) => m.family === 10);
+const FUSIONS = MINERALS.filter((m) => m.family === 10 && !m.deep);
 export const SEEDS: Seed[] = [
   ...FAMILIES.filter((f) => f.id !== 10).map((f, i) => ({ ...seedBase, key: `fam${f.id}`, name: `${f.short} Seed`, kind: "family" as SeedKind, color: f.color, grow: 20 + i * 6, tier: i < 5 ? 0 : 1, family: f.id, blurb: `Grows a crystal of a random ${f.name.toLowerCase()} mineral.` })),
   ...TRACES.map((t, i) => ({ ...seedBase, key: `tr${t.id}`, name: `${t.name} Seed`, kind: "trace" as SeedKind, color: t.color, grow: 30 + i * 10, tier: Math.min(3, Math.floor(i / 2)), trace: t.id, blurb: `Grows any mineral you know, always in a ${t.name.toLowerCase()} colour.` })),
-  ...HABITS.map((h) => ({ ...seedBase, key: `hb${h.id}`, name: `${h.name} Seed`, kind: "habit" as SeedKind, color: "#a7d8ff", grow: 25 + h.rar * 40 + (h.id % 5) * 8, tier: h.rar, habit: h.id, blurb: `Grows any mineral you know, always as a ${h.name.toLowerCase()}.` })),
+  ...HABITS.slice(0, 20).map((h) => ({ ...seedBase, key: `hb${h.id}`, name: `${h.name} Seed`, kind: "habit" as SeedKind, color: "#a7d8ff", grow: 25 + h.rar * 40 + (h.id % 5) * 8, tier: h.rar, habit: h.id, blurb: `Grows any mineral you know, always as a ${h.name.toLowerCase()}.` })),
   ...FUSIONS.map((m, i) => ({ ...seedBase, key: `fu${i}`, name: `${m.name} Seed`, kind: "fusion" as SeedKind, color: "#c9a8ff", grow: 360 + i * 60, tier: 4, mineral: m.id, mutBoost: 6, blurb: `A fragment of Starstone. Grows ${m.name}, one of the fusion minerals.` })),
   { ...seedBase, key: "mutagen", name: "Mutagen Seed", kind: "special" as SeedKind, color: "#7affc8", grow: 120, tier: 3, mutBoost: 25, blurb: "A strange, twitching seed. Whatever grows from it is very likely to mutate." },
   { ...seedBase, key: "giant", name: "Titan Seed", kind: "special" as SeedKind, color: "#ffc451", grow: 240, tier: 3, sizeBoost: 3, blurb: "Grows one enormous crystal." },
@@ -305,7 +305,7 @@ export const COSMETICS: Cosmetic[] = [
 ];
 
 // ---------- notebook ----------
-export const LORE_STEPS = [1, 40, 160, 400, 800];
+export const LORE_STEPS = [1, 100, 500, 2000, 8000];
 export const LORE_TITLES = ["First look", "Where it forms", "Under the lens", "Stories and uses", "Curator's note"];
 const SYS_DESC: Record<string, string> = {
   cubic: "Its atoms sit in a perfectly even cubic lattice, which is why it loves right angles and eight-sided forms.",
@@ -341,7 +341,7 @@ export function lorePage(m: Mineral, page: number): string {
     case 1: return `In nature, ${m.name.toLowerCase()} forms ${ORIGINS[h % ORIGINS.length]}. ${SYS_DESC[m.system] ?? ""}`;
     case 2: return `Under a hand lens it shows ${LUSTRE_DESC[m.lustre] ?? "a fine lustre"}. It weighs ${m.sg} grams for every cubic centimetre, ${m.sg >= 4 ? "so a specimen feels surprisingly heavy in the hand" : m.sg <= 2.5 ? "so specimens feel light for their size" : "about what you'd expect for its size"}.`;
     case 3: return `${STORIES[(h >> 4) % STORIES.length]} Today it is ${m.family === 9 ? "prized by industry as much as by collectors" : m.family === 10 ? "found nowhere on Earth except your forge" : "loved most by collectors, who hunt for its rarer colours"}.`;
-    default: return `You have now grown every one of its 800 forms. Your notes on ${m.name} are complete, and a copy has gone to the museum library. Few collectors ever finish a mineral. You have.`;
+    default: return `You have now grown every one of its 8,000 forms. Your notes on ${m.name} are complete, and a copy has gone to the museum library. Few collectors ever finish a mineral. You have.`;
   }
 }
 

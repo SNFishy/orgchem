@@ -4,6 +4,7 @@ import { ITEM_BY_ID } from "../game/defs";
 import { store } from "../game/store";
 import { pickQuality } from "../three/specimen";
 import { cancelThumb, thumb, thumbCached } from "../three/thumbs";
+import { Icon } from "./icons";
 
 const NUM_F = new Intl.NumberFormat();
 export const fmt = (n: number) => NUM_F.format(Math.floor(n));
@@ -93,7 +94,7 @@ export function Modal({ onClose, children, wide, title, className = "" }: { onCl
       <div className={`modal ${wide ? "wide" : ""} ${className}`} role="dialog" aria-modal="true">
         <div className="modal-head">
           <div className="modal-title">{title}</div>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" size={14} /></button>
         </div>
         <div className="modal-body">{children}</div>
       </div>
@@ -144,7 +145,7 @@ export function Empty({ title, body }: { title: string; body?: ReactNode }) {
 export function VariantTag({ v }: { v: number }) {
   if (!v) return null;
   const name = v === 4 ? "Shiny" : VARIANTS[v & 3].name;
-  return <span className={`vtag vm${v & 3} ${v >= 4 ? "shiny" : ""}`}>{v >= 4 && v !== 4 ? "✦ " : ""}{name}</span>;
+  return <span className={`vtag vm${v & 3} ${v >= 4 ? "shiny" : ""}`}>{v >= 4 && v !== 4 ? <Icon name="shiny" size={10} /> : null}{name}</span>;
 }
 
 /** Eight pips showing which variants of an entry you own. */
@@ -160,7 +161,7 @@ export function ItemChip({ id, n, onClick, active }: { id: string; n?: number; o
   const it = ITEM_BY_ID[id];
   const inner = (
     <>
-      <span className="ic-i" style={{ color: it.color }}>{it.icon}</span>
+      <span className="ic-i" style={{ color: it.color }}><Icon name={it.icon} size={20} /></span>
       <span className="ic-t"><b>{it.name}</b>{active ? <small>{active}</small> : null}</span>
       {n !== undefined && <span className="ic-n">×{n}</span>}
     </>
