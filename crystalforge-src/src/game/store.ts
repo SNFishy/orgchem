@@ -14,7 +14,7 @@ import {
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { questProgress } from "./quests";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
-import { MUT_COUNT, eventOf } from "./extras-data";
+import { MUT_BASE, MUT_COUNT, MUT_TIER_W, MUTATIONS, eventOf } from "./extras-data";
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
 import { checkRecords } from "./records";
@@ -434,6 +434,49 @@ export function newCrystalChance(s: SaveData, r: Recipe): number {
   }
   return p;
 }
+// ---------- rarity: "1 in N" ----------
+// Standard odds: a fresh forge with no upgrades, potions or focus tools, at Warm heat, growing the crystal's own recipe.
+let baseSave: SaveData | null = null;
+const baseOddsCache = new Map<number, { hp: number[]; cp: number[]; np: number[] }>();
+/** Chance that one crystal grown from this crystal's recipe is this exact crystal, at standard odds. */
+export function crystalBaseOdds(id: number): number {
+  const { m, h, t } = decode(id);
+  const trace = Math.floor(t / 25);
+  const key = m * 16 + trace;
+  let c = baseOddsCache.get(key);
+  if (!c) {
+    baseSave ??= newSave(0);
+    const ctx = oddsCtx(baseSave, 1);
+    c = { hp: norm(habitWeights(MINERALS[m], ctx)), cp: colourProbs(baseSave, trace, ctx), np: norm(toneWeights(ctx)) };
+    baseOddsCache.set(key, c);
+  }
+  return c.hp[h] * c.cp[Math.floor(t / 5) % 5] * c.np[t % 5];
+}
+const MUT_W_SUM = MUTATIONS.filter((m) => !m.only).reduce((a, m) => a + MUT_TIER_W[m.tier], 0);
+/** Chance a grown crystal carries this mutation (−1 = no mutation), at standard odds. */
+export function mutationBaseOdds(mut: number): number {
+  if (mut < 0) return 1 - MUT_BASE;
+  const m = MUTATIONS[mut];
+  const w = MUT_TIER_W[m.tier] * (m.only ? 6 : 1);
+  return MUT_BASE * (w / (MUT_W_SUM + (m.only ? w : 0)));
+}
+/** How rare a crystal form is: about 1 in this many crystals grown from its recipe. */
+export function oneIn(id: number, v = 0, mut = -1): number {
+  const p = crystalBaseOdds(id) * (1 / VARIANTS[v].odds) * (mut >= 0 ? mutationBaseOdds(mut) : 1);
+  return p > 0 ? Math.round(1 / p) : Infinity;
+}
+/** Named bands for "1 in N", so a number reads at a glance. */
+export const RARITY_BANDS = [
+  { name: "Everyday", max: 500, color: "#a7b0bf" },
+  { name: "Scarce", max: 5_000, color: "#6fd39c" },
+  { name: "Elusive", max: 50_000, color: "#5aa9ff" },
+  { name: "Very elusive", max: 1_000_000, color: "#b98cff" },
+  { name: "Exceptional", max: 50_000_000, color: "#ffc451" },
+  { name: "Fabled", max: 5_000_000_000, color: "#ff8a4a" },
+  { name: "Impossible", max: Infinity, color: "#ff4a7a" },
+];
+export const rarityBand = (n: number) => RARITY_BANDS.findIndex((b) => n <= b.max);
+
 export function luckOf(s: SaveData): Luck {
   const ev = eventOf().key;
   return {

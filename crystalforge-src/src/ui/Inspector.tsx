@@ -6,6 +6,7 @@ import {
   FUSE_NEED, crystalOdds, fuse, meltValue, melt, placeInGallery, starshine, toggleFav, toggleShowcase, toggleWish, useGame, HALL_SIZE,
 } from "../game/store";
 import { Modal, Seg, TierBadge, VariantPips, VariantTag, carats, dateStr, fmt, odds } from "./common";
+import { RarityPill, rarityBreakdown } from "./xcommon";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
@@ -83,7 +84,10 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <VariantTag v={v} />
             <VariantPips mask={mask} />
           </div>
-          <div className="ins-name" style={{ marginTop: 6 }}>{d.name}</div>
+          <div className="ins-name-row" style={{ marginTop: 6 }}>
+            <div className="ins-name">{d.name}</div>
+            <RarityPill id={id} v={mutView ? mutView[2] : v} mut={mutView ? mutView[3] : -1} />
+          </div>
           <div className="ins-sub">
             <span>{owned ? `Grown ${fmt(s.cnt[id] ?? 0)} time${(s.cnt[id] ?? 0) === 1 ? "" : "s"}` : "Not collected"}</span>
             {best && <span>· best {carats(best[1])}, clarity {best[0]}</span>}
@@ -100,6 +104,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <span>Colour</span><span className="row gap-s" style={{ justifyContent: "flex-end" }}><i className="swatch" style={{ background: d.tint.hex, width: 10, height: 10 }} />{d.tint.name}</span>
             <span>Trace element</span><span>{TRACES[d.tint.trace].name}</span>
             <span>Rarity points</span><span>{d.mineral.rar} + {d.habit.rar} + {d.tint.rar} = {d.points}</span>
+            <span title="Standard odds: no upgrades, potions or focus tools, Warm heat, its own recipe">How rare</span><span>{rarityBreakdown(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1)}</span>
             {best && <><span>First found</span><span>{dateStr(s.x.first[id] ?? best[4])}</span></>}
             {mutView && <><span>Mutation</span><span style={{ color: MUTATIONS[mutView[3]].color }}>{MUTATIONS[mutView[3]].name}</span></>}
           </div>

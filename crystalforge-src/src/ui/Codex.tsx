@@ -1,28 +1,29 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { PageHead } from "./PageHead";
 import {
-  BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
+  VARIANTS, BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
 import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame } from "../game/store";
-import { CardTags } from "./xcommon";
+import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
 import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
 import { MutationBook, Notebook } from "./CodexExtras";
+import { RarityTab } from "./Rarity";
 import { MUTATIONS } from "../game/extras-data";
 import { Empty, Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
-type Tab = "minerals" | "all" | "wish" | "mutations";
+type Tab = "minerals" | "all" | "wish" | "mutations" | "rarity";
 
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
-  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations"].includes(initial ?? "") ? "minerals" : (initial as Tab));
+  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations", "rarity"].includes(initial ?? "") ? "minerals" : (initial as Tab));
   const ui = useUI();
   const [help, setHelp] = useState(false);
   const mineral = deep;
@@ -35,7 +36,7 @@ export function Codex({ initial }: { initial?: string }) {
       {mineral === null && <CodexHero />}
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
-          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` },
+          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` }, { id: "rarity", label: "Rarity" },
           { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
@@ -43,6 +44,7 @@ export function Codex({ initial }: { initial?: string }) {
       {tab === "all" && <AllCrystals />}
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
+      {tab === "rarity" && <RarityTab />}
       {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
@@ -117,6 +119,9 @@ function CodexHero() {
     </div>
   );
 }
+
+/** Show per-variant pips when one dot can't tell the whole story: two or more special variants, or any shiny. */
+const showPips = (mk: number) => { let n = 0; for (let b = 1; b < 8; b++) if (mk & (1 << b)) n++; return n >= 2 || (mk & 0xf0) !== 0; };
 
 /** Every form a mineral can take: its 8,000 normal crystals plus each of them with each mutation (8,000 × 51 = 408,000). */
 const FORMS_PER_MINERAL = PER_MINERAL * FORM_MULT;
@@ -317,9 +322,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                           key={tn.id}
                           className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${!vmap && o.mutCells.has(cid) ? "mutd" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk & 0xf0 ? " · Shiny" : ""}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
+                          data-cid={cid}
                           onClick={() => ui.inspect(cid)}
-                        >{mk & 0xf0 ? <i className="shn" /> : null}</button>
+                        >{mk & 0xf0 ? <i className="shn" /> : null}{showPips(mk) ? <span className="vpips">{[1, 2, 3, 4, 5, 6, 7].filter((b) => mk & (1 << b)).map((b) => <i key={b} className={`vp m${b & 3} ${b >= 4 ? "sh" : ""}`} />)}</span> : null}</button>
                       );
                     })}
                   </div>
@@ -392,7 +397,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <h3><HabitIcon habit={shape} size={16} /> {vm ? <span style={{ color: vm.color }}>{vm.name} </span> : null}{h.name} · {shapeN >= TINTS.length ? "Complete" : `${shapeN} / ${TINTS.length}`}{!vm && <span className="muted small" style={{ fontWeight: 500 }}> · found {fmt(o.habitFound[shape])}×</span>}</h3>
           <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Dusky, Misty, Vivid). Tap any cell.</span>
         </div>
-        {toneGrid}
+        <CellHover mid={id} view={view}>{toneGrid}</CellHover>
         <div className="tg-legend small muted">
           <span><i className="cell own" style={{ ["--c" as string]: "#8aa" }} /> owned</span>
           <span><i className="cell" style={{ ["--c" as string]: "#8aa" }} /> missing</span>
