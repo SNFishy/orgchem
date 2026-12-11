@@ -62,16 +62,16 @@ function enqueue<T>(req: TexRequest, prio: number, portrait?: Job["portrait"]): 
   });
 }
 
-export function texRequestFor(p: PlanetDef, w: number, traits?: string[]): TexRequest {
-  return { seed: p.seed, archetype: p.archetype, subtype: p.subtype, prismatic: p.prismatic, aurora: (traits ?? p.traits.map((t) => t.id)).includes("aurora"), w, h: w / 2 };
+export function texRequestFor(p: PlanetDef, w: number, traits?: string[], variant = 0): TexRequest {
+  return { seed: p.seed, archetype: p.archetype, subtype: p.subtype, morph: p.morph, variant, aurora: (traits ?? p.traits.map((t) => t.id)).includes("aurora"), w, h: w / 2 };
 }
 
 const texCache = new Map<string, Promise<TexResult>>();
-export function planetTextures(p: PlanetDef, w = 512, showAurora = true): Promise<TexResult> {
-  const key = `${p.seed}:${w}:${p.prismatic}:${showAurora}`;
+export function planetTextures(p: PlanetDef, w = 512, showAurora = true, variant = 0): Promise<TexResult> {
+  const key = `${p.seed}:${p.morph}:${w}:${variant}:${showAurora}`;
   let hit = texCache.get(key);
   if (!hit) {
-    hit = enqueue<TexResult>(texRequestFor(p, w, showAurora ? undefined : []), w >= 512 ? 10 : 5);
+    hit = enqueue<TexResult>(texRequestFor(p, w, showAurora ? undefined : [], variant), w >= 512 ? 10 : 5);
     texCache.set(key, hit);
     if (texCache.size > 80) texCache.delete(texCache.keys().next().value!);
   }
@@ -79,12 +79,12 @@ export function planetTextures(p: PlanetDef, w = 512, showAurora = true): Promis
 }
 
 const portraitCache = new Map<string, Promise<string>>();
-export function planetPortrait(p: PlanetDef, size = 96, showPrismatic = true): Promise<string> {
-  const key = `${p.seed}:${size}:${showPrismatic && p.prismatic}`;
+export function planetPortrait(p: PlanetDef, size = 96, variant = 0): Promise<string> {
+  const key = `${p.seed}:${p.morph}:${size}:${variant}`;
   let hit = portraitCache.get(key);
   if (!hit) {
-    const look = lookFor(p.archetype, p.subtype);
-    const req = texRequestFor({ ...p, prismatic: showPrismatic && p.prismatic }, size >= 128 ? 256 : 192, []);
+    const look = lookFor(p.archetype, p.subtype, p.morph);
+    const req = texRequestFor(p, size >= 128 ? 256 : 192, [], variant);
     const ps = Math.round(size * 1.0);
     hit = enqueue<Uint8ClampedArray>(req, 1, { size: ps, atmo: look.atmo, spin: (p.seed % 628) / 100 }).then((px) => {
       const c = document.createElement("canvas");
@@ -128,7 +128,7 @@ export function planetPortrait(p: PlanetDef, size = 96, showPrismatic = true): P
       return c.toDataURL("image/png");
     });
     portraitCache.set(key, hit);
-    if (portraitCache.size > 400) portraitCache.delete(portraitCache.keys().next().value!);
+    if (portraitCache.size > 700) portraitCache.delete(portraitCache.keys().next().value!);
   }
   return hit;
 }

@@ -1,33 +1,43 @@
 import { useEffect, useState } from "react";
-import { CODEX, TIERS } from "./gen/catalog";
+import { CODEX, TIERS, VARIANTS } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import { codexCount, store, useGame, useStoreRev } from "./game/store";
+import { DAILY, EVENT_DEFS, ITEM_BY_ID, THEMES, TITLES, eventAt, rankOf } from "./game/defs";
+import { claimDaily, claimableCounts, dailyState } from "./game/features";
 import { MapScreen } from "./ui/MapScreen";
 import { Atlas } from "./ui/Atlas";
-import { Exchange, Goals, Settings, Shipyard } from "./ui/Screens";
+import { Settings, Shipyard, Goals } from "./ui/Screens";
+import { Market } from "./ui/Market";
+import { Vault } from "./ui/Vault";
+import { Profile } from "./ui/Profile";
 import { Stats } from "./ui/Stats";
 import { Inspector } from "./ui/Inspector";
-import { Modal, fmt } from "./ui/common";
+import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
 import { ACHIEVEMENTS } from "./game/economy";
+import { sfx, wireToastSounds } from "./ui/sfx";
 import * as actions from "./game/store";
+import * as features from "./game/features";
 import * as universe from "./gen/universe";
 
-type Tab = "map" | "atlas" | "exchange" | "shipyard" | "goals" | "stats" | "settings";
+type Tab = "map" | "atlas" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
-  { id: "atlas", label: "Atlas", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
-  { id: "exchange", label: "Exchange", icon: "M7 7h11l-3-3 1.4-1.4L21.8 8l-5.4 5.4L15 12l3-3H7V7Zm10 10H6l3 3-1.4 1.4L2.2 16l5.4-5.4L9 12l-3 3h11v2Z" },
-  { id: "shipyard", label: "Shipyard", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
+  { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
+  { id: "vault", label: "Vault", icon: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" },
+  { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
+  { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
   { id: "goals", label: "Goals", icon: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z" },
   { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
+  { id: "profile", label: "Profile", icon: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z" },
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
 
-(window as unknown as { __sc?: unknown }).__sc = { store, actions, universe };
+(window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe };
 
 export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    wireToastSounds();
     boot().then(() => setReady(true));
   }, []);
   if (!ready) return <Splash />;
@@ -44,20 +54,49 @@ function Splash() {
   );
 }
 
+export type Nav = (tab: Tab, sub?: string) => void;
+
 function Game() {
   const s = useGame();
   useStoreRev();
   const [tab, setTab] = useState<Tab>("map");
-  const [inspect, setInspect] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | undefined>();
+  const [inspect, setInspect] = useState<{ pid: string; v?: number } | null>(null);
   const [goto, setGoto] = useState<{ g: number; s: number; n: number } | null>(null);
   const [huntFor, setHuntFor] = useState<string | null>(null);
-  const done = s.contracts.items.filter((c) => c.done && !c.claimed).length + (s.contracts.bounty?.done && !s.contracts.bounty.claimed ? 1 : 0);
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const cc = claimableCounts(s);
+  const contractsDone = s.contracts.items.filter((c) => c.done && !c.claimed).length + (s.contracts.bounty?.done && !s.contracts.bounty.claimed ? 1 : 0);
+  const daily = dailyState(s);
+  const goalsBadge = contractsDone + cc.sets + (daily.claimable ? 1 : 0);
+  const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
 
+  const nav: Nav = (t, sb) => {
+    if (t !== tab) sfx.tab();
+    setTab(t);
+    setSub(sb);
+  };
   const gotoSystem = (g: number, si: number) => {
     setInspect(null);
     setTab("map");
     setGoto({ g, s: si, n: Date.now() });
   };
+  const onInspect = (pid: string, v?: number) => setInspect({ pid, v });
+
+  // results waiting (e.g. an expedition came home): show them on the map
+  useEffect(() => {
+    if (s.pending && tab !== "map") {
+      setInspect(null);
+      setTab("map");
+    }
+  }, [s.pending?.id]);
+
+  useEffect(() => {
+    if (s.tutorial >= 1 && daily.claimable && !store.readOnly) {
+      const t = setTimeout(() => setDailyOpen(true), 900);
+      return () => clearTimeout(t);
+    }
+  }, [s.tutorial]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -65,28 +104,15 @@ function Game() {
       if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
       if (s.pending || document.querySelector(".modal-back") || document.querySelector(".scan-game")) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= NAV.length) setTab(NAV[n - 1].id);
+      if (n >= 1 && n <= NAV.length) nav(NAV[n - 1].id);
     };
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   });
 
   return (
-    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`}>
-      <header className="topbar">
-        <div className="brand">
-          <div className="logo-mark" />
-          <div>
-            <div className="brand-t">Star Charter</div>
-            <div className="brand-s">{s.name}</div>
-          </div>
-        </div>
-        <div className="top-stats">
-          <span className="ts" title="Codex entries"><b>{codexCount(s)}</b><small>/{CODEX.length}</small><i>Codex</i></span>
-          <span className="ts dust" title="Stardust"><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></span>
-          <SaveDot />
-        </div>
-      </header>
+    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id}>
+      <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
       {store.readOnly && (
         <div className="banner warn sticky">
           Star Charter is open in another tab, so this one is read-only.
@@ -94,29 +120,74 @@ function Game() {
         </div>
       )}
       <nav className="nav">
-        {NAV.map((n, i) => (
-          <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""}`} onClick={() => setTab(n.id)} title={`${n.label} (${i + 1})`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
-            <span>{n.label}</span>
-            {n.id === "goals" && done > 0 && <em className="badge">{done}</em>}
-          </button>
-        ))}
+        {NAV.map((n, i) => {
+          const badge = n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          return (
+            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
+              <span>{n.label}</span>
+              {badge > 0 && <em className="badge">{badge}</em>}
+            </button>
+          );
+        })}
       </nav>
       <main className="main">
         <div className={`screen ${tab === "map" ? "" : "hidden"}`}>
-          <MapScreen active={tab === "map" && !inspect} onInspect={setInspect} goto={goto} />
+          <MapScreen active={tab === "map" && !inspect} onInspect={onInspect} goto={goto} />
         </div>
-        {tab === "atlas" && <Atlas onInspect={setInspect} onHunt={(id) => { setHuntFor(id); setTab("exchange"); }} />}
-        {tab === "exchange" && <Exchange huntFor={huntFor} onGoto={gotoSystem} />}
-        {tab === "shipyard" && <Shipyard />}
-        {tab === "goals" && <Goals />}
-        {tab === "stats" && <Stats onInspect={setInspect} />}
+        {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
+        {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
+        {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
+        {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
+        {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
+        {tab === "stats" && <Stats onInspect={onInspect} />}
+        {tab === "profile" && <Profile onInspect={onInspect} />}
         {tab === "settings" && <Settings />}
       </main>
-      {inspect && <Inspector pid={inspect} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
+      {inspect && <Inspector pid={inspect.pid} variant={inspect.v} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
+      {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
     </div>
+  );
+}
+
+function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
+  const s = useGame();
+  const now = useNow(1000);
+  const r = rankOf(s.xp);
+  const ev = eventAt(s, now);
+  const evd = EVENT_DEFS[ev.kind];
+  const gname = universe.getGalaxies(s.seed)[ev.g].name;
+  const title = TITLES.filter((t) => t.id === s.title)[0]?.name ?? "Survey Cadet";
+  const daily = dailyState(s);
+  const boosts = Object.entries(s.boosts);
+  return (
+    <header className="topbar">
+      <button className="brand" onClick={() => onNav("profile")} title="Your profile">
+        <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
+        <div className="brand-txt">
+          <div className="brand-t">{s.name}</div>
+          <div className="brand-s">{title} · {r.need ? `${fmt(r.into)}/${fmt(r.need)} XP` : "Max rank"}</div>
+        </div>
+      </button>
+      <button className="event-pill" style={{ ["--c" as string]: evd.color }} onClick={() => onNav("map")} title={`${evd.blurb} in ${gname}`}>
+        <span className="ev-i">{evd.icon}</span>
+        <span className="ev-t"><b>{evd.name}</b><small>{gname} · {countdown(ev.end - now)}</small></span>
+      </button>
+      <div className="top-stats">
+        {boosts.length > 0 && (
+          <span className="boost-strip" title="Active boosts">
+            {boosts.map(([k, n]) => <span key={k} className="boost-chip" style={{ ["--c" as string]: ITEM_BY_ID[k].color }} title={`${ITEM_BY_ID[k].name}: ${n} scans left`}>{ITEM_BY_ID[k].icon}<b>{n}</b></span>)}
+          </span>
+        )}
+        {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready">🎁<i /></button>}
+        <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}</b><small>/{CODEX.length}</small><i>Codex</i></button>
+        <button className="ts shard" title="Shine Shards" onClick={() => onNav("vault", "forge")}><b>💠 {fmt(s.items.shard ?? 0)}</b><i>Shards</i></button>
+        <span className="ts dust" title="Stardust"><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></span>
+        <SaveDot />
+      </div>
+    </header>
   );
 }
 
@@ -134,13 +205,51 @@ function Toasts() {
   useStoreRev();
   return (
     <div className="toasts" aria-live="polite">
-      {store.toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.kind}`} style={t.tier !== undefined ? { ["--c" as string]: TIERS[t.tier].color } : undefined} onClick={() => store.dismiss(t.id)}>
-          <b>{t.title}</b>
-          {t.body && <span>{t.body}</span>}
-        </div>
-      ))}
+      {store.toasts.map((t) => {
+        const c = t.variant !== undefined ? VARIANTS[t.variant].color : t.tier !== undefined ? TIERS[t.tier].color : undefined;
+        return (
+          <div key={t.id} className={`toast ${t.kind} ${t.variant !== undefined ? `vm${t.variant & 3} ${t.variant >= 4 ? "shiny" : ""}` : ""}`} style={c ? { ["--c" as string]: c } : undefined} onClick={() => store.dismiss(t.id)}>
+            <b>{t.title}</b>
+            {t.body && <span>{t.body}</span>}
+          </div>
+        );
+      })}
     </div>
+  );
+}
+
+function DailyModal({ onClose }: { onClose: () => void }) {
+  const s = useGame();
+  const st = dailyState(s);
+  const [claimed, setClaimed] = useState(false);
+  const claim = () => {
+    if (claimDaily()) {
+      sfx.crateOpen(2);
+      setClaimed(true);
+    }
+  };
+  return (
+    <Modal onClose={onClose} title="Daily reward" className="daily-modal">
+      <p className="muted">Come back every day to keep your streak. Miss a day and it starts again from day one.</p>
+      <div className="daily-track">
+        {DAILY.map((d, i) => {
+          const done = claimed ? i <= st.idx : i < st.idx;
+          const today = i === st.idx;
+          return (
+            <div key={i} className={`daily-day ${done ? "done" : ""} ${today ? "today" : ""}`}>
+              <div className="dd-n">Day {i + 1}</div>
+              <div className="dd-i">{d.items ? ITEM_BY_ID[Object.keys(d.items)[0]].icon : "✦"}</div>
+              <div className="dd-l">{d.label}</div>
+              {done && <div className="dd-check">✓</div>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="row between wrap gap">
+        <span className="muted small">Streak: <b>{st.streak}</b> day{st.streak === 1 ? "" : "s"} · {s.daily.total} claimed in total</span>
+        {st.claimable && !claimed ? <button className="btn primary big" onClick={claim}>Claim day {st.idx + 1}</button> : <button className="btn" onClick={onClose}>{claimed ? "Nice!" : "Come back tomorrow"}</button>}
+      </div>
+    </Modal>
   );
 }
 
@@ -152,14 +261,15 @@ function Welcome() {
   return (
     <Modal onClose={close} title="Welcome aboard, surveyor">
       <div className="welcome">
-        <p>Your ship has arrived in a home galaxy of four hundred stars. Beyond it lie eleven more galaxies, and somewhere out there are planets nobody has ever charted.</p>
+        <p>Your ship has arrived in a home galaxy of four hundred stars. Beyond it lie eleven more galaxies holding {CODEX.length} kinds of world, star and phenomenon, and every planet can turn up in Silver, Gold, Rainbow or Shiny.</p>
         <ol>
-          <li><b>Tap a star</b> on the map to select it, then <b>Scan</b>. Tap as the radar sweep crosses each signal for a better specimen grade.</li>
-          <li>New planet types fill your <b>Codex</b>. Repeats are duplicates: keep the better one, or convert it into <b>Stardust</b>.</li>
-          <li>Spend Stardust in the <b>Shipyard</b>. Better scanners find rarer worlds, and the warp drive opens new galaxies.</li>
+          <li><b>Tap a star</b> on the map, then <b>Scan</b>. Tap as the radar sweep crosses each signal for a better grade.</li>
+          <li>New kinds of planet fill your <b>Codex</b>. Every copy goes to your <b>Vault</b>, where the <b>Forge</b> turns five copies into a Silver, Silver into Gold, and Gold into Rainbow.</li>
+          <li>Spend Stardust in the <b>Ship</b> tab. Better scanners find rarer worlds, the resonator finds more variants, and the warp drive opens new galaxies.</li>
+          <li>Open caches in the <b>Market</b>, claim your daily reward, and level up your <b>Charter Rank</b> for more.</li>
         </ol>
-        <p className="muted small">Your progress saves automatically on this device. There are {ACHIEVEMENTS.length} achievements, daily contracts, and a very detailed Stats page to track everything.</p>
-        <button className="btn primary block" onClick={close}>Start charting</button>
+        <p className="muted small">Your progress saves automatically on this device. There are {ACHIEVEMENTS.length} achievements, 78 collection sets and a very detailed Stats page. A Signal Cache and a Lucky Star are waiting in your Market.</p>
+        <button className="btn primary block big" onClick={close}>Start charting</button>
       </div>
     </Modal>
   );

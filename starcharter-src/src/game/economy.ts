@@ -2,7 +2,7 @@
 import { Rng, hash32 } from "../gen/rng";
 import { ARCHETYPES, CODEX, STARS, TIERS, type ArchetypeId, type StarClassId, type TraitId } from "../gen/catalog";
 
-export type UpId = "scanner" | "lens" | "deep" | "warp" | "telescope" | "probes" | "cargo";
+export type UpId = "scanner" | "lens" | "deep" | "warp" | "telescope" | "probes" | "cargo" | "luck" | "autopilot";
 export interface Upgrade {
   id: UpId;
   name: string;
@@ -18,15 +18,17 @@ export const UPGRADES: Upgrade[] = [
   { id: "warp", name: "Warp drive", icon: "🌀", costs: [200, 600, 1400, 2800, 5000, 8500], blurb: "Each level reaches one tier further along the warp routes.", levelText: (l) => `Reaches tier ${l} galaxies` },
   { id: "telescope", name: "Long-range telescope", icon: "🔍", costs: [120, 400, 1100, 2500], blurb: "Read a system before you scan it.", levelText: (l) => ["Nothing before scanning", "Shows planet count", "Shows best rarity", "Flags new Codex entries", "Marks rarity on the map"][l] },
   { id: "probes", name: "Survey probes", icon: "🚀", costs: [300, 800, 1800, 3600, 6500], blurb: "Quick-scan nearby systems at the same time as your target.", levelText: (l) => (l === 0 ? "No probes" : `${l} extra system${l > 1 ? "s" : ""} per probe launch`) },
-  { id: "cargo", name: "Cargo hold", icon: "📦", costs: [200, 650, 1600, 3500], blurb: "More Stardust from every converted duplicate.", levelText: (l) => `+${l * 15}% Stardust from duplicates` },
+  { id: "cargo", name: "Cargo hold", icon: "📦", costs: [200, 650, 1600, 3500], blurb: "More Stardust from every recycled copy.", levelText: (l) => `+${l * 15}% Stardust from recycling` },
+  { id: "luck", name: "Quantum resonator", icon: "🍀", costs: [400, 1000, 2200, 4200, 7500, 12000], blurb: "Tunes your scanner to rare variants: Silver, Gold, Rainbow and Shiny.", levelText: (l) => `+${l * 10}% variant luck` },
+  { id: "autopilot", name: "Autopilot", icon: "🤖", costs: [800, 2500, 6000], blurb: "Quick-scans the nearest uncharted system on its own while the map is open.", levelText: (l) => (l === 0 ? "Not installed" : `One system every ${[0, 30, 18, 10][l]} seconds`) },
 ];
 export const UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<UpId, Upgrade>;
 
 export const CHART_REQ = [0, 20, 30, 40, 50, 60, 80];
-export const CODEX_REQ = [0, 6, 12, 18, 26, 34, 42];
+export const CODEX_REQ = [0, 12, 30, 55, 85, 120, 170];
 
 export const dupDust = (tier: number, cargo: number) => Math.round(TIERS[tier].dust * (1 + 0.15 * cargo));
-export const newDust = (tier: number) => 10 * (tier + 1) + (tier >= 3 ? 40 * (tier - 2) : 0);
+export const newDust = (tier: number) => [3, 6, 12, 35, 70, 110][tier] ?? 110;
 export const MASTERY = [1, 5, 15];
 export const masteryLevel = (n: number) => (n >= 15 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0);
 export const masteryReward = (lvl: number, tier: number) => (lvl === 2 ? 25 : lvl === 3 ? 80 : 0) * (tier + 1);
@@ -128,7 +130,6 @@ export interface AchCtx {
   systems: number;
   planets: number;
   tiersFound: boolean[];
-  prismatics: number;
   gold: number;
   silver: number;
   unlocked: number;
@@ -142,6 +143,18 @@ export interface AchCtx {
   leadsUsed: number;
   contracts: number;
   bestGrade: number;
+  vSilver: number;
+  vGold: number;
+  vRainbow: number;
+  vShiny: number;
+  colossal: number;
+  phenomena: number;
+  forged: number;
+  crates: number;
+  rank: number;
+  sets: number;
+  expeditions: number;
+  dailies: number;
 }
 export interface Achievement {
   id: string;
@@ -159,11 +172,22 @@ const ladder = (key: keyof AchCtx, steps: number[], name: (n: number) => string,
 };
 ladder("systems", [1, 10, 50, 100, 250, 500, 1000, 2500], (n) => (n === 1 ? "First Light" : `Surveyor ${n}`), (n) => `Scan ${n} star system${n > 1 ? "s" : ""}`, "📡");
 ladder("planets", [10, 100, 500, 1000, 2500, 5000], (n) => `Cartographer ${n}`, (n) => `Catalogue ${n} planets`, "🪐");
-ladder("codex", [5, 15, 30, 45, 60, CODEX.length], (n) => (n === CODEX.length ? "The Complete Atlas" : `Codex ${n}`), (n) => `Fill ${n} Codex entries`, "📖");
-ladder("anomalies", [1, 3, 6, 8], (n) => (n === 8 ? "Truth Is Out There" : `Anomalous ${n}`), (n) => `Find ${n} anomaly type${n > 1 ? "s" : ""}`, "❂");
-ladder("starsFound", [3, 7, 11], (n) => (n === 11 ? "Stellar Taxonomist" : `Star Spotter ${n}`), (n) => `Catalogue ${n} star classes`, "⭐");
+ladder("codex", [10, 50, 100, 200, 350, 500, CODEX.length], (n) => (n === CODEX.length ? "The Complete Atlas" : `Codex ${n}`), (n) => `Fill ${n} Codex entries`, "📖");
+ladder("anomalies", [1, 4, 8, 12, 16], (n) => (n === 16 ? "Truth Is Out There" : `Anomalous ${n}`), (n) => `Find ${n} anomaly type${n > 1 ? "s" : ""}`, "❂");
+ladder("starsFound", [3, 8, 12, 16], (n) => (n === 16 ? "Stellar Taxonomist" : `Star Spotter ${n}`), (n) => `Catalogue ${n} star classes`, "⭐");
+ladder("vSilver", [1, 10, 50, 200], (n) => (n === 1 ? "Sterling" : `Silver Hoard ${n}`), (n) => `Own ${n} Codex entr${n > 1 ? "ies" : "y"} in Silver`, "🥈");
+ladder("vGold", [1, 10, 50, 150], (n) => (n === 1 ? "Struck Gold" : `Gold Hoard ${n}`), (n) => `Own ${n} Codex entr${n > 1 ? "ies" : "y"} in Gold`, "🥇");
+ladder("vRainbow", [1, 5, 25, 100], (n) => (n === 1 ? "Somewhere Over" : `Rainbow Hoard ${n}`), (n) => `Own ${n} Codex entr${n > 1 ? "ies" : "y"} in Rainbow`, "🌈");
+ladder("vShiny", [1, 5, 25, 100], (n) => (n === 1 ? "Ooh, Shiny" : `Shiny Hoard ${n}`), (n) => `Own ${n} Shiny Codex entr${n > 1 ? "ies" : "y"}`, "✨");
+ladder("colossal", [1, 5, 18], (n) => (n === 18 ? "Land of Giants" : `Colossus ${n}`), (n) => `Find ${n} kind${n > 1 ? "s" : ""} of Colossal world`, "🗿");
+ladder("phenomena", [1, 5, 10, 20], (n) => (n === 20 ? "Seen It All" : `Stargazer ${n}`), (n) => `Catalogue ${n} kind${n > 1 ? "s" : ""} of phenomenon`, "🌠");
+ladder("forged", [1, 10, 50, 200], (n) => `Forgemaster ${n}`, (n) => `Forge or infuse ${n} variant${n > 1 ? "s" : ""}`, "⚒️");
+ladder("crates", [1, 10, 50, 200], (n) => `Unboxer ${n}`, (n) => `Open ${n} cache${n > 1 ? "s" : ""}`, "📦");
+ladder("rank", [5, 10, 25, 50, 75, 100], (n) => (n === 100 ? "The Endless Charter" : `Rank ${n}`), (n) => `Reach Charter Rank ${n}`, "🎖️");
+ladder("sets", [1, 5, 15, 40, 78], (n) => (n === 78 ? "Completionist" : `Set Collector ${n}`), (n) => `Complete ${n} collection set${n > 1 ? "s" : ""}`, "🧩");
+ladder("expeditions", [1, 10, 50], (n) => `Expedition Leader ${n}`, (n) => `Bring home ${n} expedition${n > 1 ? "s" : ""}`, "🧭");
+ladder("dailies", [3, 7, 30, 100], (n) => `Regular ${n}`, (n) => `Claim ${n} daily rewards`, "📅");
 ladder("unlocked", [2, 4, 7, 10, 12], (n) => (n === 12 ? "Edge of Everything" : `Galaxy Hopper ${n}`), (n) => `Unlock ${n} galaxies`, "🌌");
-ladder("prismatics", [1, 3, 10], (n) => (n === 1 ? "Prismatic!" : `Rainbow Hoard ${n}`), (n) => `Find ${n} Prismatic planet${n > 1 ? "s" : ""}`, "🌈");
 ladder("gold", [1, 10, 25], (n) => `Gold Standard ${n}`, (n) => `Reach gold mastery on ${n} Codex entr${n > 1 ? "ies" : "y"}`, "🥇");
 ladder("silver", [5, 20], (n) => `Silver Lining ${n}`, (n) => `Reach silver mastery on ${n} Codex entries`, "🥈");
 ladder("perfectTotal", [10, 100, 500, 2000], (n) => `Steady Hand ${n}`, (n) => `Land ${n} perfect signal locks`, "🎯");
@@ -171,7 +195,7 @@ ladder("bestStreak", [5, 15, 30], (n) => `In the Zone ${n}`, (n) => `Land ${n} p
 ladder("dustEarned", [1000, 10000, 50000], (n) => `Stardust ${n >= 1000 ? n / 1000 + "k" : n}`, (n) => `Earn ${n.toLocaleString()} Stardust in total`, "✨");
 ladder("maxedUpgrades", [1, 4, 7], (n) => (n === 7 ? "Fully Fitted" : `Overclocked ${n}`), (n) => `Max out ${n} upgrade${n > 1 ? "s" : ""}`, "🛠️");
 ladder("galaxiesComplete", [1, 3], (n) => `Every Star ${n}`, (n) => `Scan every system in ${n} galax${n > 1 ? "ies" : "y"}`, "🗺️");
-ladder("archetypesComplete", [1, 5, 18], (n) => (n === 18 ? "Planet Encyclopaedia" : `Set Collector ${n}`), (n) => `Find every subtype of ${n} archetype${n > 1 ? "s" : ""}`, "🧩");
+ladder("archetypesComplete", [1, 5, 18], (n) => (n === 18 ? "Planet Encyclopaedia" : `Archetype Expert ${n}`), (n) => `Find every subtype of ${n} archetype${n > 1 ? "s" : ""}`, "🧬");
 ladder("probes", [1, 25, 100], (n) => `Probe Swarm ${n}`, (n) => `Launch ${n} probe volley${n > 1 ? "s" : ""}`, "🚀");
 ladder("leadsUsed", [1, 10], (n) => `Following Leads ${n}`, (n) => `Scan ${n} lead${n > 1 ? "s" : ""} from the Exchange`, "🧭");
 ladder("contracts", [1, 10, 50, 150], (n) => `Contractor ${n}`, (n) => `Complete ${n} contract${n > 1 ? "s" : ""}`, "📜");

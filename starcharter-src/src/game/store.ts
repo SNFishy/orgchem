@@ -3,22 +3,23 @@
 import { useSyncExternalStore } from "react";
 import { hash32, newUniverseSeed } from "../gen/rng";
 import {
-  ARCHETYPES, CODEX, CODEX_BY_ID, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, pointsToTier,
+  ARCHETYPES, CODEX, CODEX_BY_ID, PHEN_BY_ID, STAR_BY_ID, TIERS, TRAITS, TRAIT_BY_ID, VARIANTS, VARIANT_ENTRIES, VARIANT_VALUE, pointsToTier,
   type ArchetypeId, type Tier, type TraitId,
 } from "../gen/catalog";
 import {
-  GALAXY_COUNT, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
+  GALAXY_COUNT, detectPhenomena, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
   gradeOf, rarityOf, type Gear, type PlanetDef, type SystemDef,
 } from "../gen/universe";
+import { ITEM_BY_ID, SETS, XP, indexCount, luckOf, rankOf, rankReward, recycleValue, rollVariant, setProgress, type Luck } from "./defs";
 import {
   ACHIEVEMENTS, CHART_REQ, CODEX_REQ, UPGRADES, UP_BY_ID, dayKey, dupDust, makeBounty, makeContracts,
   masteryLevel, masteryReward, newDust, weekKey, type AchCtx, type UpId,
 } from "./economy";
 import { SAVE_VERSION, type PendingFind, type PendingScan, type SaveData, type Spec } from "./types";
 
-// Converted duplicates sometimes leave a fragment; rarer ones more often.
+// Recycled copies sometimes leave a fragment; rarer ones more often.
 const FRAG_CHANCE = [0.15, 0.25, 0.4, 0.6, 1, 1];
-const fragDrop = (tier: number, pid: string, salt: number) => (hash32(pid, "frag", salt) % 1000) / 1000 < FRAG_CHANCE[tier];
+export const fragDrop = (tier: number, pid: string, salt: number) => (hash32(pid, "frag", salt) % 1000) / 1000 < FRAG_CHANCE[tier];
 
 // ---------- trait masks ----------
 const TRAIT_IDX = Object.fromEntries(TRAITS.map((t, i) => [t.id, i])) as Record<TraitId, number>;
@@ -30,12 +31,18 @@ export function newSave(slot: number, name = "Survey Ship", seed = newUniverseSe
   return {
     v: SAVE_VERSION, seed, slot, name, created: now, updated: now, playMs: 0,
     stardust: 0, fragments: [0, 0, 0, 0, 0, 0],
-    up: { scanner: 0, lens: 0, deep: 0, warp: 0, telescope: 0, probes: 0, cargo: 0 },
-    unlocked: [0], galaxy: 0, scanned: {}, specimens: {}, found: {}, prismatic: {}, worlds: {}, leads: [],
+    up: { scanner: 0, lens: 0, deep: 0, warp: 0, telescope: 0, probes: 0, cargo: 0, luck: 0, autopilot: 0 },
+    unlocked: [0], galaxy: 0, scanned: {}, specimens: {}, found: {}, worlds: {}, leads: [],
+    vars: {}, inv: {}, pv: {}, items: { c_basic: 1, b_lucky: 1 }, boosts: {}, xp: 0, rankPaid: 1,
+    daily: { last: "", streak: 0, total: 0 }, trader: { day: "", bought: [] }, expeditions: [],
+    sets: {}, index: {}, wish: [], showcase: [], title: "cadet", theme: "nebula",
     contracts: { day: "", items: [], week: "", bounty: null },
     ach: {}, log: { finds: [], scans: [], dust: [] }, sessions: [],
-    settings: { autoKeep: false, sound: false, reducedMotion: false, quality: "auto", showOrbits: true, scanMode: "minigame" },
-    counters: { perfect: 0, good: 0, miss: 0, streak: 0, bestStreak: 0, probes: 0, leadsUsed: 0, contracts: 0, scanId: 0, rescans: 0, warps: 0 },
+    settings: { autoKeep: false, sound: true, reducedMotion: false, quality: "auto", showOrbits: true, scanMode: "minigame", keepCopies: 6, autopilot: false, volume: 0.6 },
+    counters: {
+      perfect: 0, good: 0, miss: 0, streak: 0, bestStreak: 0, probes: 0, leadsUsed: 0, contracts: 0, scanId: 0, rescans: 0, warps: 0,
+      forged: 0, infused: 0, recycled: 0, crates: 0, expeditions: 0, autoScans: 0, traderBuys: 0, boostsUsed: 0, vfinds: [0, 0, 0, 0, 0, 0, 0, 0],
+    },
     pending: null, tutorial: 0,
   };
 }
@@ -43,10 +50,11 @@ export function newSave(slot: number, name = "Survey Ship", seed = newUniverseSe
 // ---------- store ----------
 export interface Toast {
   id: number;
-  kind: "info" | "good" | "ach" | "warn" | "mastery";
+  kind: "info" | "good" | "ach" | "warn" | "mastery" | "rank" | "variant";
   title: string;
   body?: string;
   tier?: number;
+  variant?: number;
 }
 
 type Listener = () => void;
@@ -59,6 +67,7 @@ class Store {
   dirty = false;
   toasts: Toast[] = [];
   private listeners = new Set<Listener>();
+  toastListeners = new Set<(t: Omit<Toast, "id">) => void>();
   private toastId = 0;
   subscribe = (l: Listener) => {
     this.listeners.add(l);
@@ -79,7 +88,8 @@ class Store {
     setTimeout(() => {
       this.toasts = this.toasts.filter((x) => x.id !== id);
       this.emit(false);
-    }, t.kind === "ach" || t.kind === "mastery" ? 5200 : 3600);
+    }, t.kind === "ach" || t.kind === "mastery" || t.kind === "rank" || t.kind === "variant" ? 5600 : 3600);
+    for (const l of this.toastListeners) l(t);
   }
   dismiss(id: number) {
     this.toasts = this.toasts.filter((x) => x.id !== id);
@@ -96,7 +106,7 @@ export function useStoreRev(): number {
   return useSyncExternalStore(store.subscribe, () => store.rev);
 }
 
-function guard(): boolean {
+export function guard(): boolean {
   if (store.readOnly) {
     store.toast({ kind: "warn", title: "Read-only", body: "Star Charter is open in another tab. Use it there, or take over here." });
     return false;
@@ -105,7 +115,10 @@ function guard(): boolean {
 }
 
 // ---------- helpers ----------
-export const gearOf = (s: SaveData): Gear => ({ scanner: s.up.scanner, deepField: s.up.deep, lens: s.up.lens });
+export const gearOf = (s: SaveData): Gear => {
+  const oc = s.boosts.b_overclock ? 2 : 0;
+  return { scanner: s.up.scanner + oc, deepField: s.up.deep + oc, lens: s.up.lens };
+};
 export const sysKey = (g: number, s: number) => `${g}-${s}`;
 export const codexCount = (s: SaveData) => CODEX.filter((c) => (s.found[c.id] ?? 0) > 0).length;
 
@@ -116,7 +129,7 @@ export function galaxyScanned(s: SaveData, g: number): number {
   return n;
 }
 
-function addDust(s: SaveData, amount: number, source: string) {
+export function addDust(s: SaveData, amount: number, source: string) {
   if (!amount) return;
   s.stardust += amount;
   s.log.dust.push([Date.now(), amount, source]);
@@ -135,7 +148,7 @@ export function ensureContracts(s: SaveData) {
   let changed = false;
   if (s.contracts.day !== day) {
     const gals = getGalaxies(s.seed);
-    const seenArch = ARCHETYPES.filter((a) => a.subtypes.some((st) => s.found[`${a.id}.${st.key}`])).map((a) => a.id);
+    const seenArch = ARCHETYPES.filter((a) => CODEX.some((c) => c.archetype === a.id && c.chapter === "planets" && s.found[c.id])).map((a) => a.id);
     s.contracts.day = day;
     s.contracts.items = makeContracts(s.seed, day, s.unlocked.map((i) => ({ index: i, name: gals[i].name })), contractMult(s), seenArch);
     changed = true;
@@ -153,6 +166,7 @@ export interface Preview {
   count: number | null;
   best: number | null;
   hasNew: boolean | null;
+  wish?: boolean;
 }
 export function systemPreview(s: SaveData, sys: SystemDef): Preview {
   const t = s.up.telescope;
@@ -164,7 +178,8 @@ export function systemPreview(s: SaveData, sys: SystemDef): Preview {
   let hasNew: boolean | null = null;
   if (t >= 2) best = ps.reduce((b, p) => Math.max(b, rarityOf(p, detectTraits(p, gear, 0.5))), -1);
   if (t >= 3) hasNew = ps.some((p) => !s.found[p.codexId]) || !s.found[`star.${sys.star}`];
-  return { count, best, hasNew };
+  const wish = t >= 3 && s.wish.length > 0 ? ps.some((p) => s.wish.includes(p.codexId) || (p.colossal && s.wish.includes(`colossal.${p.archetype}`))) : false;
+  return { count, best, hasNew, wish };
 }
 
 export function canRescan(s: SaveData, g: number, sIdx: number): boolean {
@@ -192,7 +207,7 @@ const dist2 = (a: number[], b: number[]) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) *
 
 export interface ScanInput {
   target: SystemDef;
-  mode: 0 | 1 | 2 | 3; // minigame, quick, probe volley, rescan
+  mode: number; // 0 minigame, 1 quick, 2 probe volley, 3 rescan, 4 expedition, 5 autopilot
   qualities?: Record<string, number>; // pid -> 0..1 from the minigame
   perfect?: number;
   good?: number;
@@ -207,10 +222,10 @@ export function runScan(inp: ScanInput): PendingScan | null {
   const gear = gearOf(s);
   const systems = [inp.target, ...(inp.probes ?? [])];
   const finds: PendingFind[] = [];
-  const seenCodexThisScan = new Set<string>();
   for (const sys of systems) {
     const rec = s.scanned[sysKey(sys.g, sys.s)];
     const det = detectPlanets(getPlanets(s.seed, sys), gear);
+    const L = luckOf(s, sys.g);
     for (const p of det) {
       const q = sys === inp.target && inp.qualities ? inp.qualities[p.id] ?? 0.3 : 0.5;
       const traits = detectTraits(p, gear, q);
@@ -220,44 +235,58 @@ export function runScan(inp: ScanInput): PendingScan | null {
         const added = traits.filter((t) => !prev.includes(t) && TRAIT_BY_ID[t].anomaly);
         const merged = Array.from(new Set([...prev, ...traits]));
         if (added.length)
-          finds.push({ pid: p.id, quality: q, grade: gradeOf(p, gear, q), traits: merged, tier: rarityOf(p, merged), isNew: false, newTraits: added, keep: false, prevGrade: null, rescanOnly: true });
+          finds.push({ pid: p.id, quality: q, grade: gradeOf(p, gear, q), traits: merged, tier: rarityOf(p, merged), isNew: false, newTraits: added, keep: false, prevGrade: null, rescanOnly: true, variant: s.pv[p.id] ?? 0, newVariant: false, colossal: p.colossal });
         continue;
       }
-      const grade = gradeOf(p, gear, q);
-      const tier = rarityOf(p, traits);
-      const spec = s.specimens[p.codexId];
-      const isNew = !s.found[p.codexId] && !seenCodexThisScan.has(p.codexId);
-      seenCodexThisScan.add(p.codexId);
-      const prevGrade = spec ? spec.grade : null;
-      finds.push({
-        pid: p.id, quality: q, grade, traits, tier, isNew, newTraits: [], rescanOnly: false,
-        keep: isNew || (prevGrade !== null && grade > prevGrade) || (prevGrade === null && !isNew),
-        prevGrade,
-      });
+      finds.push(makeFind(s, p, q, traits, L));
     }
   }
-  // duplicates of the same entry inside one scan: only the best keeps
+  return stagePending(finds, systems.map((x) => ({ g: x.g, s: x.s })), inp);
+}
+
+/** Build a pending find for a planet that hasn't been catalogued from this scan before. */
+export function makeFind(s: SaveData, p: PlanetDef, q: number, traits: TraitId[], L: Luck): PendingFind {
+  const gear = gearOf(s);
+  const grade = gradeOf(p, gear, q);
+  const tier = rarityOf(p, traits);
+  const variant = s.pv[p.id] ?? rollVariant(s.seed, p.id, L, tier);
+  const spec = s.specimens[p.codexId];
+  return {
+    pid: p.id, quality: q, grade, traits, tier, isNew: !s.found[p.codexId], newTraits: [], rescanOnly: false,
+    keep: !spec || grade > spec.grade, prevGrade: spec ? spec.grade : null,
+    variant, newVariant: !((s.vars[p.codexId] ?? 0) & (1 << variant)), colossal: p.colossal,
+  };
+}
+
+export function stagePending(finds: PendingFind[], systems: { g: number; s: number }[], inp: Partial<ScanInput> & { mode: number }): PendingScan {
+  const s = store.save;
+  // several copies of one entry in a single scan: only the first counts as new, only the best becomes the specimen
   const bestBy = new Map<string, PendingFind>();
+  const firstVar = new Set<string>();
   for (const f of finds) {
     if (f.rescanOnly) continue;
     const c = getPlanet(s.seed, f.pid)!.codexId;
     const cur = bestBy.get(c);
     if (!cur || f.grade > cur.grade) bestBy.set(c, f);
   }
-  for (const f of finds) {
+  const sorted = [...finds].sort((a, b) => b.grade - a.grade);
+  for (const f of sorted) {
     if (f.rescanOnly) continue;
     const c = getPlanet(s.seed, f.pid)!.codexId;
-    if (!s.found[c]) {
-      f.isNew = bestBy.get(c) === f;
-      f.keep = f.isNew;
-    } else if (bestBy.get(c) !== f) f.keep = false;
-    else f.keep = f.prevGrade === null || f.grade > f.prevGrade;
+    const best = bestBy.get(c) === f;
+    if (!s.found[c]) f.isNew = best;
+    f.keep = best && (f.prevGrade === null || f.grade > f.prevGrade);
+    const vk = `${c}:${f.variant}`;
+    if (f.newVariant) {
+      if (firstVar.has(vk)) f.newVariant = false;
+      firstVar.add(vk);
+    }
   }
-  finds.sort((a, b) => a.tier - b.tier || Number(a.isNew) - Number(b.isNew) || a.grade - b.grade);
+  finds.sort((a, b) => a.tier - b.tier || (a.variant & 3) - (b.variant & 3) || a.variant - b.variant || Number(a.isNew) - Number(b.isNew) || a.grade - b.grade);
   const pending: PendingScan = {
     id: ++s.counters.scanId,
     at: Date.now(),
-    systems: systems.map((x) => ({ g: x.g, s: x.s })),
+    systems,
     mode: inp.mode,
     perfect: inp.perfect ?? 0,
     good: inp.good ?? 0,
@@ -277,18 +306,61 @@ export function setDecision(idx: number, keep: boolean) {
   store.emit();
 }
 
+export function addXp(s: SaveData, n: number, mult = 1) {
+  if (n <= 0) return;
+  const before = rankOf(s.xp).rank;
+  s.xp += Math.round(n * mult);
+  const after = rankOf(s.xp).rank;
+  if (after > before) payRanks(s);
+}
+/** Pay out rank-up rewards for every rank reached and not yet paid. */
+export function payRanks(s: SaveData) {
+  const r = rankOf(s.xp).rank;
+  while (s.rankPaid < r) {
+    s.rankPaid++;
+    const rw = rankReward(s.rankPaid);
+    addDust(s, rw.dust, "rank");
+    for (const [k, n] of Object.entries(rw.items)) s.items[k] = (s.items[k] ?? 0) + n;
+    if (s.rankPaid > 1)
+      store.toast({ kind: "rank", title: `Charter Rank ${s.rankPaid}`, body: [`+${rw.dust} Stardust`, ...Object.entries(rw.items).map(([k, n]) => `${n}× ${ITEM_BY_ID[k].name}`), rw.unlock ? `Unlocked: ${rw.unlock}` : ""].filter(Boolean).join(" · ") });
+  }
+}
+
+export function addCopy(s: SaveData, cid: string, v: number, n = 1) {
+  const inv = s.inv[cid] ?? (s.inv[cid] = [0, 0, 0, 0, 0, 0, 0, 0]);
+  inv[v] += n;
+  s.vars[cid] = (s.vars[cid] ?? 0) | (1 << v);
+}
+
+/** Recycle normal copies above the keep limit. Returns dust paid. */
+function autoRecycle(s: SaveData, cid: string, tier: number): number {
+  const inv = s.inv[cid];
+  const keep = s.settings.keepCopies;
+  if (!inv || keep < 0 || inv[0] <= keep) return 0;
+  const extra = inv[0] - keep;
+  inv[0] = keep;
+  const d = recycleValue(tier, 0, s.up.cargo) * extra;
+  s.counters.recycled += extra;
+  return d;
+}
+
 /** Apply a finished scan to the collection. Returns a short summary. */
-export function commitPending(): { dust: number; newEntries: number } {
+export function commitPending(): { dust: number; newEntries: number; xp: number } {
   const s = store.save;
   const pend = s.pending;
-  if (!pend) return { dust: 0, newEntries: 0 };
+  if (!pend) return { dust: 0, newEntries: 0, xp: 0 };
   const gear = gearOf(s);
   const now = Date.now();
+  const L = luckOf(s, pend.systems[0]?.g ?? null);
+  const xpBefore = s.xp;
   let dustTotal = 0;
   let newEntries = 0;
+  let xp = 0;
   const dust = (n: number, src: string) => {
-    addDust(s, n, src);
-    dustTotal += n;
+    if (!n) return;
+    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust : 1));
+    addDust(s, amt, src);
+    dustTotal += amt;
   };
   const sess = s.sessions[s.sessions.length - 1];
   const bump = (codexId: string, tier: number) => {
@@ -300,10 +372,13 @@ export function commitPending(): { dust: number; newEntries: number } {
       dust(r, "mastery");
       store.toast({ kind: "mastery", title: `${la === 3 ? "Gold" : "Silver"} mastery`, body: `${CODEX_BY_ID[codexId]?.name ?? codexId} · +${r} Stardust`, tier });
     }
-    if (before === 0) newEntries++;
+    if (before === 0) {
+      newEntries++;
+      xp += XP.newEntry(tier);
+    }
   };
 
-  // stars
+  // stars and phenomena
   for (const { g, s: si } of pend.systems) {
     const key = sysKey(g, si);
     if (s.scanned[key]) continue;
@@ -314,8 +389,24 @@ export function commitPending(): { dust: number; newEntries: number } {
       const isNew = !s.found[cid];
       bump(cid, t);
       if (isNew) {
-        s.specimens[cid] = { pid: key, grade: 0, traits: [], tier: t, at: now, prismatic: false };
+        s.specimens[cid] = { pid: key, grade: 0, traits: [], tier: t, at: now, v: 0 };
         dust(newDust(t), "new");
+      }
+    }
+  }
+  for (const { g, s: si } of pend.systems) {
+    const sys = getSystem(s.seed, g, si)!;
+    const rec = s.scanned[sysKey(g, si)];
+    for (const ph of detectPhenomena(s.seed, sys, gear)) {
+      if (rec && (rec.ph ?? []).includes(ph)) continue;
+      const cid = `phen.${ph}`;
+      const t = PHEN_BY_ID[ph].tier;
+      const isNew = !s.found[cid];
+      bump(cid, t);
+      if (isNew) {
+        s.specimens[cid] = { pid: sysKey(g, si), grade: 0, traits: [], tier: t, at: now, v: 0 };
+        dust(newDust(t), "new");
+        store.toast({ kind: "good", title: `New phenomenon: ${PHEN_BY_ID[ph].name}`, body: `${PHEN_BY_ID[ph].icon} ${sys.name}`, tier: t });
       }
     }
   }
@@ -335,7 +426,7 @@ export function commitPending(): { dust: number; newEntries: number } {
       bump(cid, tier);
       const sp = s.specimens[cid];
       if (!was) dust(newDust(tier), "new");
-      if (!sp || f.grade > sp.grade) s.specimens[cid] = { pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, prismatic: p.prismatic };
+      if (!sp || f.grade > sp.grade) s.specimens[cid] = { pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, v: f.variant };
     }
     if (f.rescanOnly) {
       const sp = s.specimens[p.codexId];
@@ -343,38 +434,42 @@ export function commitPending(): { dust: number; newEntries: number } {
         sp.traits = f.traits;
         sp.tier = f.tier;
       }
-      s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, 3, 0, mask, Math.round(f.quality * 100), pend.id]);
+      s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, 3, 0, mask, Math.round(f.quality * 100), pend.id, f.variant]);
       continue;
     }
-    bump(p.codexId, f.tier);
-    if (sess) sess.finds++;
-    if (p.prismatic && !s.prismatic[p.codexId]) {
-      s.prismatic[p.codexId] = f.pid;
-      store.toast({ kind: "good", title: "Prismatic planet!", body: `${p.name} shimmers in every colour.`, tier: 5 });
-    }
-    const spec = s.specimens[p.codexId];
-    const make = (): Spec => ({ pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, prismatic: p.prismatic });
-    let outcome = 0;
+    const v = f.variant;
+    if (v) s.pv[f.pid] = v;
+    const cids = p.colossal ? [p.codexId, `colossal.${p.archetype}`] : [p.codexId];
     let d = 0;
-    if (!spec) {
-      s.specimens[p.codexId] = make();
-      d = newDust(f.tier);
-      dust(d, "new");
-      outcome = 0;
-    } else if (f.keep) {
-      // old specimen is converted
-      d = dupDust(spec.tier, s.up.cargo);
-      dust(d, "dup");
-      if (fragDrop(spec.tier, spec.pid, pend.id)) s.fragments[spec.tier]++;
-      s.specimens[p.codexId] = make();
-      outcome = 1;
-    } else {
-      d = dupDust(f.tier, s.up.cargo);
-      dust(d, "dup");
-      if (fragDrop(f.tier, f.pid, pend.id)) s.fragments[f.tier]++;
-      outcome = 2;
+    let outcome = 2;
+    for (const cid of cids) {
+      const hadVar = ((s.vars[cid] ?? 0) & (1 << v)) !== 0;
+      const isNewEntry = !s.found[cid];
+      bump(cid, f.tier);
+      addCopy(s, cid, v);
+      const spec = s.specimens[cid];
+      const make = (): Spec => ({ pid: f.pid, grade: f.grade, traits: f.traits, tier: f.tier, at: now, v });
+      if (!spec) {
+        s.specimens[cid] = make();
+        d += newDust(f.tier);
+        if (cid === p.codexId) outcome = 0;
+      } else if (f.grade > spec.grade || (v & 3) > (spec.v & 3) || (v > spec.v && f.grade >= spec.grade - 5)) {
+        s.specimens[cid] = make();
+        if (cid === p.codexId) outcome = 1;
+      }
+      if (!hadVar && v > 0) {
+        const bonus = 10 * VARIANT_VALUE[v] * (f.tier + 1);
+        d += bonus;
+        xp += XP.newVariant(v);
+        if (!isNewEntry || v) store.toast({ kind: "variant", title: `New ${VARIANTS[v].name} variant!`, body: `${CODEX_BY_ID[cid].name} · +${bonus} Stardust`, variant: v });
+      }
+      d += autoRecycle(s, cid, f.tier);
     }
-    s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, outcome, d, mask, Math.round(f.quality * 100), pend.id]);
+    s.counters.vfinds[v] = (s.counters.vfinds[v] ?? 0) + 1;
+    xp += XP.find(f.tier) * (v ? 2 : 1);
+    if (sess) sess.finds++;
+    dust(d, outcome === 0 ? "new" : "find");
+    s.log.finds.push([now, f.pid, p.codexId, f.tier, f.grade, outcome, d, mask, Math.round(f.quality * 100), pend.id, v]);
   }
 
   // system records + survey dust
@@ -386,9 +481,10 @@ export function commitPending(): { dust: number; newEntries: number } {
     const rec = s.scanned[key] ?? { t: now, last: now, sc: 0, df: 0, best: -1, seen: {}, scans: 0 };
     const first = !s.scanned[key];
     rec.last = now;
-    rec.sc = gear.scanner;
-    rec.df = gear.deepField;
+    rec.sc = s.up.scanner;
+    rec.df = s.up.deep;
     rec.scans++;
+    rec.ph = Array.from(new Set([...(rec.ph ?? []), ...detectPhenomena(s.seed, sys, gear)]));
     for (const p of det) {
       const f = pend.finds.find((x) => x.pid === p.id);
       const prev = rec.seen[p.p] ?? 0;
@@ -399,6 +495,7 @@ export function commitPending(): { dust: number; newEntries: number } {
     bestOverall = Math.max(bestOverall, rec.best);
     s.scanned[key] = rec;
     if (first) dust(2 + det.length, "survey");
+    xp += XP.scan;
     // leads
     const li = s.leads.findIndex((l) => l.g === g && l.s === si);
     if (li >= 0) {
@@ -410,13 +507,24 @@ export function commitPending(): { dust: number; newEntries: number } {
 
   // scan log & counters
   const mainKey = pend.systems[0];
-  s.log.scans.push([pend.at, mainKey.g, mainKey.s, pend.finds.length, pend.perfect, pend.good, pend.miss, pend.mode, pend.duration, bestOverall, newEntries]);
+  if (mainKey) s.log.scans.push([pend.at, mainKey.g, mainKey.s, pend.finds.length, pend.perfect, pend.good, pend.miss, pend.mode, pend.duration, bestOverall, newEntries]);
   for (let i = 1; i < pend.systems.length; i++) {
     const x = pend.systems[i];
     s.log.scans.push([pend.at, x.g, x.s, 0, 0, 0, 0, 2, 0, s.scanned[sysKey(x.g, x.s)]?.best ?? -1, 0]);
   }
   if (pend.mode === 3) s.counters.rescans++;
   if (pend.systems.length > 1) s.counters.probes++;
+
+  // boosts tick down once per scan
+  if (pend.systems.length) {
+    for (const k of Object.keys(s.boosts)) {
+      s.boosts[k]--;
+      if (s.boosts[k] <= 0) {
+        delete s.boosts[k];
+        store.toast({ kind: "info", title: `${ITEM_BY_ID[k].name} ran out`, body: s.items[k] ? `You have ${s.items[k]} more.` : undefined });
+      }
+    }
+  }
 
   // contracts
   ensureContracts(s);
@@ -444,9 +552,10 @@ export function commitPending(): { dust: number; newEntries: number } {
   }
 
   s.pending = null;
+  addXp(s, xp, L.xp);
   checkAchievements();
   store.emit();
-  return { dust: dustTotal, newEntries };
+  return { dust: dustTotal, newEntries, xp: s.xp - xpBefore };
 }
 
 export function recordLocks(perfect: number, good: number, miss: number, streakSeq: ("p" | "g" | "m")[]) {
@@ -546,6 +655,17 @@ function findLead(s: SaveData, pred: (p: PlanetDef, tier: number) => boolean, pr
   return null;
 }
 
+function findPhenLead(s: SaveData, ph: string): SystemDef | null {
+  const gals = getGalaxies(s.seed);
+  for (const gi of [s.galaxy, ...s.unlocked.filter((x) => x !== s.galaxy)]) {
+    for (const sys of getSystems(s.seed, gals[gi])) {
+      if (s.scanned[sysKey(sys.g, sys.s)] || s.leads.some((l) => l.g === sys.g && l.s === sys.s)) continue;
+      if (detectPhenomena(s.seed, sys, gearOf(s)).includes(ph)) return sys;
+    }
+  }
+  return null;
+}
+
 export function tradeUp(tier: number): string | null {
   if (!guard()) return null;
   const s = store.save;
@@ -569,11 +689,13 @@ export function codexHunt(codexId: string): string | null {
   const cost = Math.round(huntCost(codexId));
   if (s.stardust < cost) return "Not enough Stardust.";
   const e = CODEX_BY_ID[codexId];
-  const sys = findLead(
-    s,
-    (p) => (e.chapter === "planets" ? p.codexId === codexId : e.trait ? detectTraits(p, gearOf(s), 0.6).includes(e.trait) : false),
-    s.galaxy,
-  );
+  const sys = e.chapter === "phenomena"
+    ? findPhenLead(s, e.phen!)
+    : findLead(
+        s,
+        (p) => (e.chapter === "planets" ? p.codexId === codexId : e.chapter === "colossal" ? p.colossal && p.archetype === e.archetype : e.trait ? detectTraits(p, gearOf(s), 0.6).includes(e.trait) : false),
+        s.galaxy,
+      );
   if (!sys) return `No ${e.name} is detectable in your galaxies yet. A better scanner, deep-field sensor or a new galaxy may help.`;
   addDust(s, -cost, `hunt:${codexId}`);
   s.leads.push({ g: sys.g, s: sys.s, kind: "codex", label: e.name, at: Date.now() });
@@ -610,6 +732,7 @@ export function claimContract(id: string) {
   c.claimed = true;
   s.counters.contracts++;
   addDust(s, c.reward, c.id.startsWith("bounty") ? "bounty" : "contract");
+  addXp(s, XP.contract * (c.id.startsWith("bounty") ? 3 : 1));
   checkAchievements();
   store.emit();
 }
@@ -646,12 +769,23 @@ export function achContext(s: SaveData): AchCtx {
   return {
     codex: vals.filter((v) => v > 0).length,
     planetCodex: CODEX.filter((c) => c.chapter === "planets" && s.found[c.id]).length,
+    vSilver: indexCount(s, 1) + indexCount(s, 5),
+    vGold: indexCount(s, 2) + indexCount(s, 6),
+    vRainbow: indexCount(s, 3) + indexCount(s, 7),
+    vShiny: VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & 0xf0).length,
+    colossal: CODEX.filter((c) => c.chapter === "colossal" && s.found[c.id]).length,
+    phenomena: CODEX.filter((c) => c.chapter === "phenomena" && s.found[c.id]).length,
+    forged: s.counters.forged + s.counters.infused,
+    crates: s.counters.crates,
+    rank: rankOf(s.xp).rank,
+    sets: SETS.filter((x) => s.sets[x.id]).length,
+    expeditions: s.counters.expeditions,
+    dailies: s.daily.total,
     anomalies: CODEX.filter((c) => c.chapter === "anomalies" && s.found[c.id]).length,
     starsFound: CODEX.filter((c) => c.chapter === "stars" && s.found[c.id]).length,
     systems: Object.keys(s.scanned).length,
     planets,
     tiersFound,
-    prismatics: Object.keys(s.prismatic).length,
     gold: vals.filter((v) => v >= 15).length,
     silver: vals.filter((v) => v >= 5).length,
     unlocked: s.unlocked.length,
@@ -660,7 +794,7 @@ export function achContext(s: SaveData): AchCtx {
     dustEarned: s.log.dust.reduce((a, d) => a + (d[1] > 0 ? d[1] : 0), 0),
     maxedUpgrades: UPGRADES.filter((u) => s.up[u.id] >= u.costs.length).length,
     galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.systemCount).length,
-    archetypesComplete: ARCHETYPES.filter((a) => a.subtypes.every((st) => s.found[`${a.id}.${st.key}`])).length,
+    archetypesComplete: ARCHETYPES.filter((a) => a.subtypes.every((st) => CODEX.some((c) => c.archetype === a.id && c.subtype === st.key && s.found[c.id]))).length,
     probes: s.counters.probes,
     leadsUsed: s.counters.leadsUsed,
     contracts: s.counters.contracts,

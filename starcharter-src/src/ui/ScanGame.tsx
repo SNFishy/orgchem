@@ -1,4 +1,5 @@
 // The signal-lock minigame: a radar sweep turns; tap as it crosses each blip.
+import { sfx } from "./sfx";
 import { useEffect, useRef, useState } from "react";
 import { TIERS } from "../gen/catalog";
 import { hash32 } from "../gen/rng";
@@ -95,6 +96,7 @@ export function ScanGame({ blips, tierOf, onDone, onCancel, reduced }: { blips: 
     if (!best) {
       st.miss++;
       st.seq.push("m");
+      sfx.lockMiss();
       st.feedback.push({ text: "Miss", t: now, color: "#ff6b81" });
       navigator.vibrate?.(20);
       return;
@@ -103,12 +105,14 @@ export function ScanGame({ blips, tierOf, onDone, onCancel, reduced }: { blips: 
       best.q = 1;
       st.perfect++;
       st.seq.push("p");
+      sfx.lockPerfect();
       st.feedback.push({ text: "Perfect!", t: now, color: "#7cf7c8" });
       navigator.vibrate?.([10, 30, 10]);
     } else {
       best.q = 0.55 + 0.35 * (1 - (bd - PERFECT) / (GOOD - PERFECT));
       st.good++;
       st.seq.push("g");
+      sfx.lockGood();
       st.feedback.push({ text: "Good", t: now, color: "#9fd0ff" });
       navigator.vibrate?.(12);
     }

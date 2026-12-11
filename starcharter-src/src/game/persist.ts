@@ -2,6 +2,7 @@
 // and a guard so two open tabs can't overwrite each other.
 import { hash32 } from "../gen/rng";
 import { CODEX } from "../gen/catalog";
+import { getPlanet } from "../gen/universe";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, store, startSession, tickPlay, ensureContracts, checkAchievements } from "./store";
 
@@ -106,7 +107,7 @@ export function migrate(raw: unknown): SaveData {
   const d = raw as Partial<SaveData> & { v?: number };
   if (!d || typeof d !== "object" || typeof d.seed !== "number") throw new Error("Not a Star Charter save");
   const base = newSave(d.slot ?? 0, d.name ?? "Survey Ship", d.seed);
-  // v1 is the first version. Future migrations go here: if (d.v < 2) { ... }
+  if ((d.v ?? 1) < 2) migrateV1(d as unknown as Record<string, unknown>);
   const out: SaveData = {
     ...base,
     ...d,
@@ -116,11 +117,67 @@ export function migrate(raw: unknown): SaveData {
     log: { ...base.log, ...(d.log ?? {}) },
     contracts: { ...base.contracts, ...(d.contracts ?? {}) },
     fragments: d.fragments && d.fragments.length === 6 ? d.fragments : base.fragments,
+    daily: { ...base.daily, ...(d.daily ?? {}) },
+    trader: { ...base.trader, ...(d.trader ?? {}) },
     v: SAVE_VERSION,
   } as SaveData;
+  if (!Array.isArray(out.counters.vfinds) || out.counters.vfinds.length !== 8) out.counters.vfinds = [0, 0, 0, 0, 0, 0, 0, 0];
   if (!out.unlocked?.length) out.unlocked = [0];
   if (!out.unlocked.includes(out.galaxy)) out.galaxy = out.unlocked[0];
   return out;
+}
+
+/** v1 -> v2: Codex planet ids gained a morph ("ocean.reef" -> "ocean.reef.stormy"), prismatic became rainbow. */
+function migrateV1(d: Record<string, unknown>) {
+  const seed = d.seed as number;
+  const found = (d.found ?? {}) as Record<string, number>;
+  const specs = (d.specimens ?? {}) as Record<string, Record<string, unknown>>;
+  const log = (d.log ?? {}) as { finds?: unknown[][] };
+  const prism = (d.prismatic ?? {}) as Record<string, string>;
+  const isOld = (id: string) => !/^(star|anom|phen|colossal)\./.test(id) && id.split(".").length === 2;
+  const nf: Record<string, number> = {};
+  for (const [k, n] of Object.entries(found)) if (!isOld(k)) nf[k] = n;
+  const vars: Record<string, number> = {};
+  const inv: Record<string, number[]> = {};
+  const pv: Record<string, number> = {};
+  for (const f of log.finds ?? []) {
+    const p = getPlanet(seed, f[1] as string);
+    if (!p) continue;
+    if (isOld(f[2] as string)) f[2] = p.codexId;
+    if (f[5] !== 3) {
+      nf[p.codexId] = (nf[p.codexId] ?? 0) + 1;
+      vars[p.codexId] = (vars[p.codexId] ?? 0) | 1;
+      (inv[p.codexId] ??= [0, 0, 0, 0, 0, 0, 0, 0])[0]++;
+    }
+    f[10] = 0;
+  }
+  const ns: Record<string, unknown> = {};
+  for (const [k, sp] of Object.entries(specs)) {
+    const { prismatic: _x, ...rest } = sp;
+    void _x;
+    if (!isOld(k)) { ns[k] = { ...rest, v: 0 }; continue; }
+    const p = getPlanet(seed, sp.pid as string);
+    if (!p) continue;
+    if (!nf[p.codexId]) nf[p.codexId] = found[k] ?? 1;
+    vars[p.codexId] = (vars[p.codexId] ?? 0) | 1;
+    ns[p.codexId] = { ...rest, v: 0 };
+  }
+  for (const pid of Object.values(prism)) {
+    const p = getPlanet(seed, pid);
+    if (!p) continue;
+    pv[pid] = 3;
+    vars[p.codexId] = (vars[p.codexId] ?? 0) | 8;
+    (inv[p.codexId] ??= [0, 0, 0, 0, 0, 0, 0, 0])[3]++;
+  }
+  for (const inv8 of Object.values(inv)) if (inv8[0] > 6) inv8[0] = 6;
+  d.found = nf;
+  d.specimens = ns;
+  d.vars = vars;
+  d.inv = inv;
+  d.pv = pv;
+  delete d.prismatic;
+  // reward existing players for the update
+  d.items = { c_basic: 2, b_lucky: 1, shard: 3 };
 }
 
 function unwrap(w: Wrapped | undefined): SaveData | null {

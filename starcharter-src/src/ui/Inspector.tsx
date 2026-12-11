@@ -1,14 +1,18 @@
 import { useMemo, useState } from "react";
-import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS } from "../gen/catalog";
+import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANTS, morphOf } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
 import { gearOf, maskTraits, setWorldMeta, sysKey, useGame } from "../game/store";
 import { PlanetViewer } from "../three/PlanetViewer";
-import { GradeMeter, Modal, TierBadge, TraitChip, dateTime, fmt1 } from "./common";
+import { GradeMeter, Modal, TierBadge, TraitChip, VariantTag, dateTime, fmt1 } from "./common";
+import { toggleShowcase, toggleWish } from "../game/features";
+import { downloadCard } from "./card";
 import { pickQuality } from "../three/common";
 
-export function Inspector({ pid, onClose, onGoto }: { pid: string; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
+export function Inspector({ pid, variant, onClose, onGoto }: { pid: string; variant?: number; onClose: () => void; onGoto?: (g: number, s: number) => void }) {
   const s = useGame();
   const p = getPlanet(s.seed, pid)!;
+  const ownedMask = s.vars[p.codexId] ?? 0;
+  const [v, setV] = useState<number>(variant ?? s.pv[pid] ?? 0);
   const sys = getSystem(s.seed, p.g, p.s)!;
   const gal = getGalaxies(s.seed)[p.g];
   const rec = s.scanned[sysKey(p.g, p.s)];
@@ -29,18 +33,28 @@ export function Inspector({ pid, onClose, onGoto }: { pid: string; onClose: () =
   const quality = pickQuality(s.settings.quality);
   const gravity = p.mass / (p.radius * p.radius);
   const hidden = p.traits.length - traits.length;
+  const morph = morphOf(arch.giant ? "gas" : "terrain", p.morph);
+  const showKey = `${p.codexId}:${v}`;
+  const glow = v ? VARIANTS[v].color : TIERS[tier].glow;
 
   return (
-    <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <span>{meta.name || p.name}</span>{p.prismatic && <span className="prism-tag inline">Prismatic</span>}</>}>
+    <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <VariantTag v={v} /> <span>{meta.name || p.name}</span>{p.colossal && <span className="new-tag colossal">COLOSSAL</span>}</>}>
       <div className="insp-grid">
-        <div className="insp-view" style={{ ["--c" as string]: TIERS[tier].glow }}>
-          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} />
+        <div className={`insp-view vm${v & 3} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: glow }}>
+          <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} />
           <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
+          {ownedMask > 1 && (
+            <div className="insp-variants">
+              {VARIANTS.filter((x) => ownedMask & (1 << x.id)).map((x) => (
+                <button key={x.id} className={`vsw vm${x.id & 3} ${x.id >= 4 ? "shiny" : ""} ${v === x.id ? "on" : ""}`} onClick={() => setV(x.id)} title={`View as ${x.name}`}>{x.short || "N"}</button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="insp-side">
           <div className="insp-entry">
-            <div className="eyebrow">{arch.name} · {sub.name}</div>
-            <div className="insp-blurb">{sub.blurb}</div>
+            <div className="eyebrow">{arch.name} · {sub.name} · {morph.name}</div>
+            <div className="insp-blurb">{sub.blurb} {morph.key !== "pristine" && morph.blurb}</div>
           </div>
           {isSpecimen ? (
             <div className="spec-note good">★ Your Codex specimen for {CODEX_BY_ID[p.codexId].name}</div>
@@ -95,6 +109,9 @@ export function Inspector({ pid, onClose, onGoto }: { pid: string; onClose: () =
                   <button className="btn sm" onClick={() => setEditing(true)}>✎ Name &amp; notes</button>
                   <button className={`btn sm ${meta.fav ? "fav" : ""}`} onClick={() => setWorldMeta(pid, { fav: !meta.fav })}>{meta.fav ? "★ Favourite" : "☆ Favourite"}</button>
                   {onGoto && <button className="btn sm" onClick={() => onGoto(p.g, p.s)}>Go to system</button>}
+                  <button className={`btn sm ${s.showcase.includes(showKey) ? "fav" : ""}`} onClick={() => toggleShowcase(showKey)} disabled={!(ownedMask & (1 << v))} title="Pin to the showcase on your profile">{s.showcase.includes(showKey) ? "📌 In showcase" : "📌 Showcase"}</button>
+                  <button className={`btn sm ${s.wish.includes(p.codexId) ? "fav" : ""}`} onClick={() => toggleWish(p.codexId)}>{s.wish.includes(p.codexId) ? "★ Wishlisted" : "☆ Wishlist"}</button>
+                  <button className="btn sm" onClick={() => downloadCard(s, p, v, tier, traits)}>🃏 Trading card</button>
                 </div>
               </>
             )}

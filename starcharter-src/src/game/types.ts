@@ -1,7 +1,7 @@
 import type { Tier, TraitId } from "../gen/catalog";
 import type { Contract, UpId } from "./economy";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface Spec {
   pid: string;
@@ -9,7 +9,8 @@ export interface Spec {
   traits: TraitId[];
   tier: Tier;
   at: number;
-  prismatic: boolean;
+  /** variant of the specimen planet (0 normal … 7 shiny rainbow) */
+  v: number;
 }
 
 export interface SysRecord {
@@ -20,6 +21,7 @@ export interface SysRecord {
   best: number; // best tier found (-1 none)
   seen: Record<number, number>; // planet index -> trait bitmask detected
   scans: number;
+  ph?: string[]; // phenomena seen
 }
 
 export interface WorldMeta {
@@ -36,8 +38,8 @@ export interface Lead {
   at: number;
 }
 
-/** [time, pid, codexId, tier, grade, outcome(0 new, 1 replaced specimen, 2 converted, 3 kept-lower(no-op)), dust, traitMask, quality%, scanId] */
-export type FindEv = [number, string, string, number, number, number, number, number, number, number];
+/** [time, pid, codexId, tier, grade, outcome(0 new entry, 1 new specimen, 2 to vault, 3 trait update), dust, traitMask, quality%, scanId, variant] */
+export type FindEv = [number, string, string, number, number, number, number, number, number, number, number?];
 /** [time, galaxy, system, detected, perfect, good, miss, mode(0 minigame,1 quick,2 probe,3 rescan), durationMs, bestTier, newEntries] */
 export type ScanEv = [number, number, number, number, number, number, number, number, number, number, number];
 /** [time, amount (signed), source] */
@@ -59,7 +61,10 @@ export interface PendingFind {
   tier: Tier;
   isNew: boolean;
   newTraits: TraitId[]; // anomalies newly found on a rescan of a known planet
-  keep: boolean; // decision for duplicates
+  keep: boolean; // becomes the specimen
+  variant: number;
+  newVariant: boolean;
+  colossal: boolean;
   prevGrade: number | null;
   rescanOnly: boolean; // planet already catalogued, only new traits
 }
@@ -83,6 +88,18 @@ export interface Settings {
   quality: "auto" | "high" | "low";
   showOrbits: boolean;
   scanMode: "minigame" | "quick";
+  /** normal copies kept per entry before extras are recycled automatically */
+  keepCopies: number;
+  autopilot: boolean;
+  volume: number;
+}
+
+export interface Expedition {
+  id: number;
+  g: number;
+  start: number;
+  end: number;
+  dur: number; // index into EXPEDITIONS
 }
 
 export interface SaveData {
@@ -101,7 +118,27 @@ export interface SaveData {
   scanned: Record<string, SysRecord>;
   specimens: Record<string, Spec>;
   found: Record<string, number>;
-  prismatic: Record<string, string>;
+  /** codexId -> bitmask of variants ever owned */
+  vars: Record<string, number>;
+  /** codexId -> copies held per variant (length 8) */
+  inv: Record<string, number[]>;
+  /** pid -> variant, for planets that rolled anything but normal */
+  pv: Record<string, number>;
+  /** consumables: boosts, crates, shards */
+  items: Record<string, number>;
+  /** active boosts -> scans left */
+  boosts: Record<string, number>;
+  xp: number;
+  rankPaid: number;
+  daily: { last: string; streak: number; total: number };
+  trader: { day: string; bought: number[] };
+  expeditions: Expedition[];
+  sets: Record<string, number>;
+  index: Record<string, number>;
+  wish: string[];
+  showcase: string[];
+  title: string;
+  theme: string;
   worlds: Record<string, WorldMeta>;
   leads: Lead[];
   contracts: { day: string; items: Contract[]; week: string; bounty: Contract | null };
@@ -121,6 +158,15 @@ export interface SaveData {
     scanId: number;
     rescans: number;
     warps: number;
+    forged: number;
+    infused: number;
+    recycled: number;
+    crates: number;
+    expeditions: number;
+    autoScans: number;
+    traderBuys: number;
+    boostsUsed: number;
+    vfinds: number[];
   };
   pending: PendingScan | null;
   tutorial: number;

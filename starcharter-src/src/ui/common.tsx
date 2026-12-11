@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { TIERS, TRAIT_BY_ID, type TraitId } from "../gen/catalog";
+import { TIERS, TRAIT_BY_ID, VARIANTS, type TraitId } from "../gen/catalog";
+import { ITEM_BY_ID } from "../game/defs";
 import { planetPortrait } from "../gen/texClient";
 import type { PlanetDef } from "../gen/universe";
 
@@ -52,8 +53,8 @@ export function GradeMeter({ grade, prev }: { grade: number; prev?: number | nul
   );
 }
 
-/** Lazily rendered planet portrait. */
-export function Portrait({ planet, size = 96, silhouette, className = "", prismatic = true }: { planet: PlanetDef | null; size?: number; silhouette?: boolean; className?: string; prismatic?: boolean }) {
+/** Lazily rendered planet portrait, in any variant. */
+export function Portrait({ planet, size = 96, silhouette, className = "", variant = 0 }: { planet: PlanetDef | null; size?: number; silhouette?: boolean; className?: string; variant?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
@@ -67,14 +68,16 @@ export function Portrait({ planet, size = 96, silhouette, className = "", prisma
   useEffect(() => {
     if (!visible || !planet) return;
     let live = true;
-    planetPortrait(planet, size, prismatic).then((u) => live && setSrc(u));
+    planetPortrait(planet, size, silhouette ? 0 : variant).then((u) => live && setSrc(u));
     return () => {
       live = false;
     };
-  }, [visible, planet?.id, size, prismatic]);
+  }, [visible, planet?.id, planet?.morph, size, variant, silhouette]);
+  const v = silhouette ? 0 : variant;
   return (
-    <div ref={ref} className={`portrait ${silhouette ? "sil" : ""} ${src ? "ready" : ""} ${className}`} style={{ ["--s" as string]: `${size}px` }}>
+    <div ref={ref} className={`portrait ${silhouette ? "sil" : ""} ${src ? "ready" : ""} vm${v & 3} ${v >= 4 ? "shiny" : ""} ${className}`} style={{ ["--s" as string]: `${size}px` }}>
       {src && <img src={src} alt="" draggable={false} />}
+      {v >= 4 && <span className="sparkles" aria-hidden="true"><i /><i /><i /><i /></span>}
     </div>
   );
 }
@@ -135,5 +138,65 @@ export function Empty({ icon, title, body }: { icon: string; title: string; body
       <div className="empty-t">{title}</div>
       {body && <div className="empty-b">{body}</div>}
     </div>
+  );
+}
+
+/** Small label for a variant: Silver, Gold, Rainbow, with a sparkle for shiny. */
+export function VariantTag({ v, small }: { v: number; small?: boolean }) {
+  if (!v) return null;
+  return <span className={`vtag vm${v & 3} ${v >= 4 ? "shiny" : ""} ${small ? "sm" : ""}`}>{v >= 4 && "✦ "}{VARIANTS[v].name.replace("Shiny ", "")}{v === 4 ? "" : ""}</span>;
+}
+
+/** Eight pips showing which variants of an entry you own. */
+export function VariantPips({ mask, size = 7 }: { mask: number; size?: number }) {
+  return (
+    <span className="vpips" style={{ ["--ps" as string]: `${size}px` }} title={VARIANTS.filter((_, i) => mask & (1 << i)).map((v) => v.name).join(", ") || "None"}>
+      {VARIANTS.map((v) => <i key={v.id} className={`vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""} ${mask & (1 << v.id) ? "on" : ""}`} />)}
+    </span>
+  );
+}
+
+export function ItemIcon({ id, n, onClick, active }: { id: string; n?: number; onClick?: () => void; active?: number }) {
+  const it = ITEM_BY_ID[id];
+  const inner = (
+    <>
+      <span className="ii-i">{it.icon}</span>
+      {n !== undefined && <b className="ii-n">{n}</b>}
+      {active ? <em className="ii-a">{active}</em> : null}
+    </>
+  );
+  return onClick ? (
+    <button className="item-icon" style={{ ["--c" as string]: it.color }} title={`${it.name}: ${it.blurb}`} onClick={onClick}>{inner}</button>
+  ) : (
+    <span className="item-icon" style={{ ["--c" as string]: it.color }} title={`${it.name}: ${it.blurb}`}>{inner}</span>
+  );
+}
+
+/** Ticks every `ms` so countdowns stay live. */
+export function useNow(ms = 1000) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
+}
+export function countdown(msLeft: number) {
+  const s = Math.max(0, Math.floor(msLeft / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}:${String(sec).padStart(2, "0")}`;
+}
+
+/** Circular XP ring with the rank number inside. */
+export function RankRing({ rank, frac, size = 40 }: { rank: number; frac: number; size?: number }) {
+  const r = size / 2 - 3, c = 2 * Math.PI * r;
+  return (
+    <span className="rank-ring" style={{ width: size, height: size }}>
+      <svg width={size} height={size}>
+        <circle cx={size / 2} cy={size / 2} r={r} className="rr-bg" />
+        <circle cx={size / 2} cy={size / 2} r={r} className="rr-fg" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} />
+      </svg>
+      <b>{rank}</b>
+    </span>
   );
 }

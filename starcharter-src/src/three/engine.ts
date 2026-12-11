@@ -14,6 +14,7 @@ export interface SystemMark {
   s: number;
   tier: number; // best tier, -1 none
   lead?: boolean;
+  wish?: boolean;
   previewTier?: number | null;
 }
 
@@ -29,6 +30,7 @@ export interface SystemPlanetState {
   revealed: boolean;
   tier: number;
   name: string;
+  variant?: number;
 }
 
 const STAR_COLOR: Record<string, THREE.Color> = {};
@@ -450,6 +452,8 @@ export class MapEngine {
     build(marks.filter((m) => m.tier === -1 && !m.lead && m.previewTier === undefined), () => "#5a6c94", 8, false);
     build(marks.filter((m) => m.previewTier !== undefined && m.previewTier !== null && m.previewTier >= 2 && !m.lead), (m) => TIERS[m.previewTier!].color + "", 5, false);
     build(marks.filter((m) => m.lead), () => "#ffffff", 12, true);
+    build(marks.filter((m) => m.wish && !m.lead), () => "#ff7ae0", 12, true);
+    for (const m of marks.filter((x) => x.wish && !x.lead)) this.addLabel("★ Wishlist", new THREE.Vector3(...systems[m.s].pos), "lead", true);
     for (const m of marks.filter((x) => x.lead)) this.addLabel("Lead", new THREE.Vector3(...systems[m.s].pos), "lead", true);
     this.root.add(grp);
   }
@@ -482,7 +486,7 @@ export class MapEngine {
   }
 
   // ---------- system ----------
-  showSystem(gi: number, si: number, planets: SystemPlanetState[], showOrbits: boolean) {
+  showSystem(gi: number, si: number, planets: SystemPlanetState[], showOrbits: boolean, phenomena: string[] = []) {
     this.clearLayer();
     this.layer = { kind: "system", g: gi, s: si };
     const sys = getSystems(this.useed, getGalaxies(this.useed)[gi])[si];
@@ -523,7 +527,7 @@ export class MapEngine {
       this.root.add(ball);
       this.root.add(glowSprite(star.color, sr * 5, 0.95));
       this.root.add(glowSprite(star.color, sr * 12, 0.35));
-      if (sys.star === "PSR" || sys.star === "NS") {
+      if (sys.star === "PSR" || sys.star === "NS" || sys.star === "MAG") {
         const beamGeo = new THREE.ConeGeometry(sr * 0.8, 40, 24, 1, true);
         const bm = new THREE.MeshBasicMaterial({ color: star.color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
         const beams = new THREE.Group();
@@ -535,7 +539,7 @@ export class MapEngine {
         beams.add(b1, b2);
         beams.rotation.z = 0.5;
         this.root.add(beams);
-        const sp = sys.star === "PSR" ? 3 : 0.6;
+        const sp = sys.star === "PSR" ? 3 : sys.star === "MAG" ? 1.6 : 0.6;
         this.tickers.push((dt) => (beams.rotation.y += dt * sp));
       }
     }
@@ -576,7 +580,7 @@ export class MapEngine {
       const vr = visualRadius(p);
       holder.userData.radius = vr;
       if (st.revealed) {
-        this.attachPlanet(p, holder, vr);
+        this.attachPlanet(p, holder, vr, st.variant ?? 0);
         this.addLabel(st.name, new THREE.Vector3(), "planet", true, TIERS[st.tier].color);
         const lbl = this.labelEls[this.labelEls.length - 1];
         this.tickers.push(() => {
@@ -593,6 +597,7 @@ export class MapEngine {
         pivot.rotation.y += speed * dt * 0.35;
       });
     });
+    this.addPhenomena(phenomena, sr, maxR, star.color);
     this.controls.enablePan = false;
     this.controls.minDistance = 4;
     this.controls.maxDistance = Math.max(60, maxR * 3.5);
@@ -602,16 +607,92 @@ export class MapEngine {
     this.flyTo(new THREE.Vector3(0, d * 0.6, d * 1.15), new THREE.Vector3(0, 0, 0), 1.3);
   }
 
-  private attachPlanet(p: PlanetDef, holder: THREE.Group, vr: number) {
+  private addPhenomena(list: string[], sr: number, maxR: number, starColor: string) {
+    const ring = (r0: number, r1: number, n: number, color: string, size: number, thick: number) => {
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, r = r0 + Math.random() * (r1 - r0);
+        pos.set([Math.cos(a) * r, (Math.random() - 0.5) * thick, Math.sin(a) * r], i * 3);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size, sizeAttenuation: true, transparent: true, opacity: 0.75, depthWrite: false }));
+      this.root.add(pts);
+      this.tickers.push((dt) => (pts.rotation.y += dt * 0.02));
+      return pts;
+    };
+    const has = (id: string) => list.includes(id);
+    if (has("belt")) ring(maxR * 0.45, maxR * 0.55, 1400, "#a89a88", 0.18, 0.6);
+    if (has("debris")) ring(sr * 1.6, sr * 2.3, 900, "#c8b8a0", 0.1, 0.15);
+    if (has("kuiper")) ring(maxR * 1.15, maxR * 1.5, 1600, "#9fb8d8", 0.16, 3);
+    if (has("trojans")) ring(maxR * 0.7, maxR * 0.74, 500, "#b8a890", 0.14, 0.4);
+    if (has("proto")) {
+      const d = ring(sr * 1.5, maxR * 0.9, 3500, "#ffc89a", 0.22, 0.5);
+      (d.material as THREE.PointsMaterial).opacity = 0.5;
+    }
+    if (has("icefall")) ring(maxR * 0.2, maxR * 1.2, 160, "#dff4ff", 0.35, 8);
+    const haze = (color: string, size: number, op: number, y = 0) => {
+      const sp = glowSprite(color, size, op);
+      sp.position.y = y;
+      this.root.add(sp);
+      return sp;
+    };
+    if (has("nebula")) { haze("#6a5cff", maxR * 5, 0.22, -maxR * 0.4); haze("#ff5ca8", maxR * 3.4, 0.16, maxR * 0.3); }
+    if (has("pneb")) { haze("#5cffd0", sr * 14, 0.35); haze("#ff6a9a", sr * 9, 0.3); }
+    if (has("remnant")) { haze("#ff9a5c", maxR * 2.6, 0.2); haze("#7ab8ff", maxR * 1.8, 0.18); }
+    if (has("cluster")) {
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2, r = maxR * (1.8 + (i % 3) * 0.3);
+        const sp = glowSprite(["#bcd4ff", "#fff1c8", "#ffd2a8"][i % 3], 5, 0.9);
+        sp.position.set(Math.cos(a) * r, (i % 4) * 2 - 3, Math.sin(a) * r);
+        this.root.add(sp);
+      }
+    }
+    if (has("comet")) {
+      const piv = new THREE.Object3D();
+      const head = glowSprite("#e8f6ff", 2.4, 1);
+      head.position.x = maxR * 0.9;
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.9, maxR * 0.5, 16, 1, true), new THREE.MeshBasicMaterial({ color: "#9fd8ff", transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+      tail.rotation.z = Math.PI / 2;
+      tail.position.x = maxR * 0.9 + maxR * 0.25;
+      piv.add(head, tail);
+      piv.rotation.z = 0.25;
+      this.root.add(piv);
+      this.tickers.push((dt) => (piv.rotation.y += dt * 0.08));
+    }
+    if (has("jets")) {
+      const g = new THREE.Group();
+      for (const sgn of [1, -1]) {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.2, sr * 0.9, maxR * 1.2, 16, 1, true), new THREE.MeshBasicMaterial({ color: starColor, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        m.position.y = (sgn * maxR * 1.2) / 2;
+        if (sgn < 0) m.rotation.x = Math.PI;
+        g.add(m);
+      }
+      this.root.add(g);
+    }
+    if (has("lens")) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(maxR * 1.6, maxR * 1.64, 128), new THREE.MeshBasicMaterial({ color: "#bcd8ff", transparent: true, opacity: 0.35, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.lookAt(this.camera.position);
+      this.root.add(m);
+    }
+    if (has("dswarm")) ring(sr * 1.25, sr * 1.45, 2200, "#ffd88a", 0.08, sr * 2.4);
+    if (has("halo")) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(sr * 2.1, 0.08, 8, 160), new THREE.MeshStandardMaterial({ color: "#b8c4d8", metalness: 0.7, roughness: 0.3, emissive: "#3a4a6a" }));
+      m.rotation.x = Math.PI / 2 + 0.2;
+      this.root.add(m);
+    }
+  }
+
+  private attachPlanet(p: PlanetDef, holder: THREE.Group, vr: number, variant = 0) {
     const placeholder = buildPlanet(p, null, vr, { moons: false, detail: 24 });
     holder.add(placeholder.group);
     this.systemPlanets.set(p.id, placeholder);
     const size = this.quality === "high" ? 256 : 128;
-    planetTextures(p, size).then((tex) => {
+    planetTextures(p, size, true, variant).then((tex) => {
       if (this.disposed || !holder.parent || placeholder.group.parent !== holder) return;
       holder.remove(placeholder.group);
       disposeObject(placeholder.group);
-      const real = buildPlanet(p, tex, vr, { moons: true, detail: 40 });
+      const real = buildPlanet(p, tex, vr, { moons: true, detail: 40, variant });
       holder.add(real.group);
       this.systemPlanets.set(p.id, real);
       this.tickers.push((dt) => real.update(dt));
@@ -619,7 +700,7 @@ export class MapEngine {
   }
 
   /** Reveal a planet in the current system view (after a scan). */
-  revealPlanet(pid: string, tier: number, name: string) {
+  revealPlanet(pid: string, tier: number, name: string, variant = 0) {
     if (this.layer.kind !== "system") return;
     const pick = this.planetPicks.find((p) => p.pid === pid);
     if (!pick) return;
@@ -631,7 +712,7 @@ export class MapEngine {
     const sys = getSystems(this.useed, getGalaxies(this.useed)[this.layer.g])[this.layer.s];
     const p = getPlanets(this.useed, sys).find((x) => x.id === pid)!;
     const vr = visualRadius(p);
-    this.attachPlanet(p, holder, vr);
+    this.attachPlanet(p, holder, vr, variant);
     const flare = glowSprite(TIERS[tier].glow, vr * 10, 1);
     holder.add(flare);
     let life = 0;

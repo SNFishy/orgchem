@@ -9,12 +9,17 @@ import {
 } from "../game/store";
 import { ScanGame, type ScanResult } from "./ScanGame";
 import { Reveal } from "./Reveal";
-import { Portrait, Progress, TierBadge, ago, fmt, pct } from "./common";
+import { ItemIcon, Portrait, Progress, TierBadge, VariantTag, ago, countdown, fmt, pct, useNow } from "./common";
+import { BOOSTS, EVENT_DEFS, ITEM_BY_ID, eventAt, luckOf, variantChances } from "../game/defs";
+import { activateBoost, autopilotInterval, autopilotStep } from "../game/features";
+import { detectPhenomena } from "../gen/universe";
+import { PHEN_BY_ID, VARIANTS } from "../gen/catalog";
+import { sfx } from "./sfx";
 
 let lastLayer: Layer | null = null;
 let lastSelected: number | null = null;
 
-export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string) => void; goto: { g: number; s: number; n: number } | null; active: boolean }) {
+export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string, v?: number) => void; goto: { g: number; s: number; n: number } | null; active: boolean }) {
   const s = useGame();
   const rev = useStoreRev();
   const host = useRef<HTMLDivElement>(null);
@@ -112,6 +117,13 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     const pre = `${gi}-`;
     for (const k in s.scanned) if (k.startsWith(pre)) out.push({ s: Number(k.slice(pre.length)), tier: s.scanned[k].best });
     for (const l of s.leads) if (l.g === gi) out.push({ s: l.s, tier: -2, lead: true });
+    if (s.up.telescope >= 3 && s.wish.length) {
+      const gear = gearOf(s);
+      for (const sys of getSystems(s.seed, gals[gi])) {
+        if (s.scanned[sysKey(gi, sys.s)]) continue;
+        if (detectPlanets(getPlanets(s.seed, sys), gear).some((p) => s.wish.includes(p.codexId) || (p.colossal && s.wish.includes(`colossal.${p.archetype}`)))) out.push({ s: sys.s, tier: -1, wish: true });
+      }
+    }
     if (s.up.telescope >= 4) {
       const systems = getSystems(s.seed, gals[gi]);
       const gear = gearOf(s);
@@ -123,7 +135,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       }
     }
     return out;
-  }, [gi, Object.keys(s.scanned).length, s.leads.length, s.up.telescope, s.up.scanner, s.up.deep, s.seed]);
+  }, [gi, Object.keys(s.scanned).length, s.leads.length, s.up.telescope, s.up.scanner, s.up.deep, s.seed, s.wish.join(",")]);
 
   const systemStates = (g: number, si: number): SystemPlanetState[] => {
     const sys = getSystems(s.seed, gals[g])[si];
@@ -131,13 +143,15 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     const ps = getPlanets(s.seed, sys);
     const out: SystemPlanetState[] = [];
     for (const p of ps) {
-      if (rec && rec.seen[p.p] !== undefined) out.push({ pid: p.id, revealed: true, tier: rarityOf(p, maskTraits(rec.seen[p.p])), name: worldName(s, p) });
+      if (rec && rec.seen[p.p] !== undefined) out.push({ pid: p.id, revealed: true, tier: rarityOf(p, maskTraits(rec.seen[p.p])), name: worldName(s, p), variant: s.pv[p.id] ?? 0 });
     }
     if (s.up.telescope >= 1 || s.pending || scanning) {
       for (const p of blipsFor(s, sys)) if (!out.some((o) => o.pid === p.id)) out.push({ pid: p.id, revealed: false, tier: 0, name: "" });
     }
     return out;
   };
+
+  const phenOf = (g: number, si: number) => s.scanned[sysKey(g, si)]?.ph ?? [];
 
   // drive the engine from the layer
   const layerKey = layer.kind === "universe" ? `u:${s.unlocked.join(",")}` : layer.kind === "galaxy" ? `g:${layer.g}` : `s:${layer.g}:${layer.s}`;
@@ -146,7 +160,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     if (!e) return;
     if (layer.kind === "universe") e.showUniverse(s.unlocked, uniSel);
     else if (layer.kind === "galaxy") e.showGalaxy(layer.g, marks, selected);
-    else e.showSystem(layer.g, layer.s, systemStates(layer.g, layer.s), s.settings.showOrbits);
+    else e.showSystem(layer.g, layer.s, systemStates(layer.g, layer.s), s.settings.showOrbits, phenOf(layer.g, layer.s));
   }, [layerKey, engine.current, s.seed]);
 
   useEffect(() => {
@@ -165,6 +179,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       if (quick || rescan || s.settings.scanMode === "quick") {
         runScan({ target: sys, mode: rescan ? 3 : 1 });
       } else setScanning({ sys, mode: 0 });
+      sfx.scanStart();
     };
     if (layer.kind !== "system" || layer.g !== sys.g || layer.s !== sys.s) {
       transition(() => {
@@ -186,9 +201,26 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     runScan({ target, mode: 2, probes: extra });
   };
   const closeReveal = (sum: { dust: number; newEntries: number }) => {
-    if (layer.kind === "system") engine.current?.showSystem(layer.g, layer.s, systemStates(layer.g, layer.s), s.settings.showOrbits);
+    if (layer.kind === "system") engine.current?.showSystem(layer.g, layer.s, systemStates(layer.g, layer.s), s.settings.showOrbits, phenOf(layer.g, layer.s));
     if (sum.newEntries > 0) store.toast({ kind: "good", title: `${sum.newEntries} new Codex entr${sum.newEntries === 1 ? "y" : "ies"}`, body: `+${fmt(sum.dust)} Stardust` });
   };
+
+  // autopilot: quick-scans the next system on a timer while the map is open
+  const apOn = s.settings.autopilot && s.up.autopilot > 0;
+  useEffect(() => {
+    if (!apOn || !active) return;
+    const t = setInterval(() => {
+      if (scanning || store.save.pending || document.querySelector(".modal-back") || document.hidden) return;
+      const r = autopilotStep();
+      if (r) {
+        if (layer.kind === "galaxy") engine.current?.setMarks(marksRef.current);
+        store.toast({ kind: "info", title: `🤖 Autopilot charted ${r.name}`, body: `${r.finds} planet${r.finds === 1 ? "" : "s"}${r.best >= 0 ? ` · best ${TIERS[r.best].name}` : ""} · +${fmt(r.dust)} ✦`, tier: r.best >= 0 ? r.best : undefined });
+      }
+    }, autopilotInterval(s.up.autopilot));
+    return () => clearInterval(t);
+  }, [apOn, active, s.up.autopilot, scanning, layer.kind]);
+  const marksRef = useRef(marks);
+  marksRef.current = marks;
 
   // keyboard
   useEffect(() => {
@@ -342,6 +374,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       <div className="map-top">
         {crumbs}
       </div>
+      <MapHud gi={layer.kind === "universe" ? null : layer.g} apOn={apOn} />
       <aside className={`map-panel ${sheetOpen ? "open" : "closed"} ${layer.kind === "galaxy" && selected !== null ? "has-sel" : ""}`}>
         <button className="sheet-grip" onClick={() => setSheetOpen((o) => !o)} aria-label="Toggle panel"><span /></button>
         <div className="map-panel-inner">{panel}</div>
@@ -360,7 +393,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       {s.pending && !scanning && (
         <div className="overlay reveal-overlay">
           <Reveal
-            onReveal={(pid, tier, name) => engine.current?.revealPlanet(pid, tier, name)}
+            onReveal={(pid, tier, name, v) => engine.current?.revealPlanet(pid, tier, name, v)}
             onClose={closeReveal}
             onInspect={onInspect}
           />
@@ -375,7 +408,56 @@ function Req({ ok, text }: { ok: boolean; text: string }) {
   return <div className={`req ${ok ? "ok" : ""}`}><span>{ok ? "✓" : "○"}</span>{text}</div>;
 }
 
-function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInspect }: { sys: SystemDef; inSystem?: boolean; onScan: (quick: boolean) => void; onRescan: () => void; onProbes: () => void; onEnter?: () => void; onInspect: (pid: string) => void }) {
+function MapHud({ gi, apOn }: { gi: number | null; apOn: boolean }) {
+  const s = useGame();
+  const now = useNow(1000);
+  const [open, setOpen] = useState(false);
+  const ev = eventAt(s, now);
+  const evd = EVENT_DEFS[ev.kind];
+  const here = gi !== null && ev.g === gi;
+  const L = luckOf(s, gi);
+  const ch = variantChances(L);
+  const owned = BOOSTS.filter((b) => s.items[b.id]);
+  const gals = getGalaxies(s.seed);
+  return (
+    <div className="map-hud">
+      <div className={`hud-event ${here ? "here" : ""}`} style={{ ["--c" as string]: evd.color }}>
+        <span className="he-i">{evd.icon}</span>
+        <span><b>{evd.name}</b> {here ? "here now" : `in ${gals[ev.g].name}`}<small>{evd.blurb} · {countdown(ev.end - now)} left</small></span>
+      </div>
+      <button className="hud-luck" onClick={() => setOpen((o) => !o)} title="Variant odds and boosts">
+        <span className="hl-row">
+          <i className="vm1" />1/{Math.round(1 / ch.silver)}
+          <i className="vm2" />1/{Math.round(1 / ch.gold)}
+          <i className="vm3" />1/{Math.round(1 / ch.rainbow)}
+          <i className="shiny" />1/{Math.round(1 / ch.shiny)}
+        </span>
+        <small>Your variant odds{Object.keys(s.boosts).length ? ` · ${Object.keys(s.boosts).length} boost${Object.keys(s.boosts).length > 1 ? "s" : ""} on` : ""} ▾</small>
+      </button>
+      {open && (
+        <div className="hud-pop">
+          <div className="label">Luck ×{L.all.toFixed(2)} (resonator, rank, index{s.boosts.b_lucky ? ", Lucky Star" : ""})</div>
+          {Object.entries(s.boosts).length > 0 && (
+            <div className="hud-active">{Object.entries(s.boosts).map(([k, n]) => <span key={k} className="boost-chip" style={{ ["--c" as string]: ITEM_BY_ID[k].color }}>{ITEM_BY_ID[k].icon} {ITEM_BY_ID[k].name} <b>{n}</b></span>)}</div>
+          )}
+          <div className="label">Use a boost</div>
+          {owned.length === 0 ? <div className="muted small">No boosts. Get them from caches, the trader, daily rewards and rank-ups.</div> : (
+            <div className="item-row">{owned.map((b) => <ItemIcon key={b.id} id={b.id} n={s.items[b.id]} active={s.boosts[b.id]} onClick={() => activateBoost(b.id)} />)}</div>
+          )}
+          {s.up.autopilot > 0 && (
+            <label className="ap-toggle">
+              <input type="checkbox" checked={s.settings.autopilot} onChange={(e) => { s.settings.autopilot = e.target.checked; store.emit(); }} />
+              🤖 Autopilot (every {autopilotInterval(s.up.autopilot) / 1000}s)
+            </label>
+          )}
+        </div>
+      )}
+      {apOn && <div className="hud-ap">🤖 Autopilot on</div>}
+    </div>
+  );
+}
+
+function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInspect }: { sys: SystemDef; inSystem?: boolean; onScan: (quick: boolean) => void; onRescan: () => void; onProbes: () => void; onEnter?: () => void; onInspect: (pid: string, v?: number) => void }) {
   const s = useGame();
   const star = STAR_BY_ID[sys.star];
   const rec = s.scanned[sysKey(sys.g, sys.s)];
@@ -400,14 +482,16 @@ function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInsp
       {rec ? (
         <>
           <div className="row between small muted"><span>Charted {ago(rec.t)}</span><span>{seen.length} planet{seen.length === 1 ? "" : "s"} catalogued</span></div>
+          {(rec.ph ?? []).length > 0 && <div className="chips">{rec.ph!.map((ph) => <span key={ph} className="trait-chip phen" title={PHEN_BY_ID[ph].blurb}><span className="ti">{PHEN_BY_ID[ph].icon}</span>{PHEN_BY_ID[ph].name}</span>)}</div>}
           {seen.length > 0 && (
             <div className="mini-planets">
               {seen.map((p) => {
                 const t = rarityOf(p, maskTraits(rec.seen[p.p]));
                 return (
-                  <button key={p.id} className="mini-planet" onClick={() => onInspect(p.id)} title={worldName(s, p)} style={{ ["--c" as string]: TIERS[t].color }}>
-                    <Portrait planet={p} size={52} />
+                  <button key={p.id} className="mini-planet" onClick={() => onInspect(p.id, s.pv[p.id] ?? 0)} title={worldName(s, p)} style={{ ["--c" as string]: TIERS[t].color }}>
+                    <Portrait planet={p} size={52} variant={s.pv[p.id] ?? 0} />
                     <span>{worldName(s, p).replace(sys.name + " ", "")}</span>
+                    {(s.pv[p.id] ?? 0) > 0 && <VariantTag v={s.pv[p.id]} small />}
                   </button>
                 );
               })}
@@ -426,6 +510,7 @@ function SystemCard({ sys, inSystem, onScan, onRescan, onProbes, onEnter, onInsp
               <span>📡 {pv.count} signal{pv.count === 1 ? "" : "s"}</span>
               {pv.best !== null && pv.best >= 0 && <span>Best: <TierBadge tier={pv.best} small /></span>}
               {pv.hasNew && <span className="new-tag">NEW ENTRY</span>}
+              {pv.wish && <span className="new-tag wish">★ WISHLIST</span>}
             </div>
           )}
           <div className="actions">

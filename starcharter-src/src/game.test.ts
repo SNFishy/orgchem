@@ -1,8 +1,10 @@
 import "fake-indexeddb/auto";
 import { getGalaxies, getSystems, getPlanets, getPlanet, detectPlanets, detectTraits, rarityOf, GALAXY_COUNT } from "./gen/universe";
 import { generateTextures } from "./gen/texture";
-import { CODEX } from "./gen/catalog";
-import { newSave, store, runScan, commitPending, buyUpgrade, unlockCheck, tradeUp, codexCount } from "./game/store";
+import { CODEX, VARIANT_ENTRIES } from "./gen/catalog";
+import { newSave, store, runScan, commitPending, buyUpgrade, unlockCheck, tradeUp, codexCount, addCopy, addXp } from "./game/store";
+import { rollVariant, luckOf, rankOf, SETS, EXPEDITIONS } from "./game/defs";
+import { forge, infuse, openCrate, claimDaily, claimSet, startExpedition, claimExpedition, autopilotStep, recycle, universeCensus } from "./game/features";
 import { migrate, parseImport, exportText } from "./game/persist";
 
 describe("universe generation", () => {
@@ -41,7 +43,7 @@ describe("universe generation", () => {
   });
   test("textures are generated with the right size", () => {
     const p = getPlanets(3, getSystems(3, getGalaxies(3)[0])[0])[0];
-    const t = generateTextures({ seed: p.seed, archetype: p.archetype, subtype: p.subtype, prismatic: false, w: 64, h: 32 });
+    const t = generateTextures({ seed: p.seed, archetype: p.archetype, subtype: p.subtype, variant: 7, morph: "luminous", w: 64, h: 32 });
     expect(t.color.length).toBe(64 * 32 * 4);
   });
 });
@@ -68,17 +70,22 @@ describe("game loop", () => {
     expect(again.finds.length).toBe(0);
     commitPending();
   });
-  test("duplicates convert into stardust and fragments", () => {
+  test("duplicates go to the vault and recycle into stardust and fragments", () => {
     const s = store.save;
+    s.settings.keepCopies = -1;
     const systems = getSystems(s.seed, getGalaxies(s.seed)[0]);
     for (const sys of systems.slice(0, 60)) {
       runScan({ target: sys, mode: 1 });
       commitPending();
     }
-    const frags = s.fragments.reduce((a, b) => a + b, 0);
-    expect(frags).toBeGreaterThan(0);
     expect(s.log.finds.some((f) => f[5] === 2 || f[5] === 1)).toBe(true);
     expect(Object.keys(s.scanned).length).toBe(60);
+    const copies = Object.values(s.inv).reduce((a, inv) => a + inv.reduce((x, y) => x + y, 0), 0);
+    expect(copies).toBe(s.log.finds.filter((f) => f[5] !== 3).length + s.log.finds.filter((f) => f[5] !== 3 && getPlanet(s.seed, f[1])!.colossal).length);
+    const dust0 = s.stardust;
+    for (const [cid, inv] of Object.entries(s.inv)) if (inv[0] > 1) recycle(cid, 0, inv[0] - 1);
+    expect(s.stardust).toBeGreaterThan(dust0);
+    expect(s.fragments.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
     // trade-up with 5 commons
     s.fragments[0] = 6;
     expect(tradeUp(0)).toBeNull();
@@ -93,6 +100,93 @@ describe("game loop", () => {
     expect(s.stardust).toBe(10000 - 200);
     const g1 = getGalaxies(s.seed).find((g) => g.tier === 1)!;
     expect(unlockCheck(s, g1.index).ok).toBe(false); // needs charting + codex
+  });
+});
+
+describe("collection layer", () => {
+  beforeEach(() => {
+    store.save = newSave(0, "Test", 4321);
+    store.readOnly = false;
+  });
+  test("the codex is over ten times the original 74 entries", () => {
+    expect(CODEX.length).toBeGreaterThanOrEqual(740);
+    expect(new Set(CODEX.map((c) => c.id)).size).toBe(CODEX.length);
+    expect(VARIANT_ENTRIES.length).toBe(733);
+  });
+  test("every codex planet and colossal entry exists in a universe", async () => {
+    const c = await universeCensus(4321);
+    const missing = CODEX.filter((e) => (e.chapter === "planets" || e.chapter === "colossal" || e.chapter === "stars") && !c.by[e.id]);
+    expect(missing.map((m) => m.id)).toEqual([]);
+  });
+  test("variant rolls are deterministic and luck raises the odds", () => {
+    const s = store.save;
+    const L = luckOf(s, null);
+    expect(rollVariant(1, "0-1-2", L, 0)).toBe(rollVariant(1, "0-1-2", L, 0));
+    let base = 0, lucky = 0;
+    const big = { ...L, all: 40 };
+    for (let i = 0; i < 3000; i++) {
+      if (rollVariant(1, `0-${i}-0`, L, 0)) base++;
+      if (rollVariant(1, `0-${i}-0`, big, 0)) lucky++;
+    }
+    expect(base).toBeGreaterThan(50);
+    expect(base).toBeLessThan(400);
+    expect(lucky).toBeGreaterThan(base * 4);
+  });
+  test("the forge turns 5 normal copies into a silver, and shards make it shiny", () => {
+    const s = store.save;
+    const cid = VARIANT_ENTRIES[0].id;
+    s.found[cid] = 1;
+    s.stardust = 5000;
+    addCopy(s, cid, 0, 7);
+    expect(forge(cid, 0, 1)).toBe(1);
+    expect(s.inv[cid][0]).toBe(2);
+    expect(s.inv[cid][1]).toBe(1);
+    expect(s.vars[cid] & 2).toBe(2);
+    expect(forge(cid, 0, 1)).toBe(0);
+    s.items.shard = 10;
+    expect(infuse(cid, 1)).toBe(true);
+    expect(s.inv[cid][5]).toBe(1);
+    expect(s.vars[cid] & (1 << 5)).toBeTruthy();
+  });
+  test("caches give loot, rank-ups pay out and dailies claim once", () => {
+    const s = store.save;
+    s.items.c_basic = 1;
+    const loot = openCrate("c_basic")!;
+    expect(loot.length).toBe(3);
+    expect(s.items.c_basic).toBeUndefined();
+    const d0 = s.stardust;
+    addXp(s, 5000);
+    expect(rankOf(s.xp).rank).toBeGreaterThan(5);
+    expect(s.rankPaid).toBe(rankOf(s.xp).rank);
+    expect(s.stardust).toBeGreaterThan(d0);
+    expect(claimDaily()).toBe(true);
+    expect(claimDaily()).toBe(false);
+    expect(s.daily.streak).toBe(1);
+  });
+  test("sets can be claimed once complete", () => {
+    const s = store.save;
+    const set = SETS.find((x) => x.id === "grave")!;
+    for (const st of ["WD", "NS", "PSR", "MAG", "BH"]) s.found[`star.${st}`] = 1;
+    expect(claimSet("grave")).toBe(true);
+    expect(claimSet("grave")).toBe(false);
+    expect(s.stardust).toBeGreaterThanOrEqual(set.reward.dust);
+  });
+  test("expeditions come home with planets to reveal, and the autopilot charts systems", () => {
+    const s = store.save;
+    s.xp = 2000;
+    expect(startExpedition(0, 0)).toBeNull();
+    s.expeditions[0].end = Date.now() - 1;
+    expect(claimExpedition(s.expeditions[0].id)).toBe(true);
+    expect(s.pending?.mode).toBe(4);
+    expect(s.pending!.finds.length).toBeGreaterThan(0);
+    expect(s.pending!.finds.length).toBeLessThanOrEqual(EXPEDITIONS[0].finds);
+    commitPending();
+    expect(s.counters.expeditions).toBe(1);
+    expect(codexCount(s)).toBeGreaterThan(0);
+    s.up.autopilot = 1;
+    const r = autopilotStep();
+    expect(r).not.toBeNull();
+    expect(Object.keys(s.scanned).length).toBe(1);
   });
 });
 
@@ -116,5 +210,27 @@ describe("saves", () => {
     expect(m.up.warp).toBe(0);
     expect(m.settings.scanMode).toBe("minigame");
     expect(m.unlocked).toEqual([0]);
+    expect(m.counters.vfinds.length).toBe(8);
+    expect(m.inv).toEqual({});
+  });
+  test("v1 saves move to morph codex ids and prismatics become rainbow", () => {
+    const seed = 99;
+    const sys = getSystems(seed, getGalaxies(seed)[0]).find((x) => getPlanets(seed, x).length > 0)!;
+    const p = getPlanets(seed, sys)[0];
+    const oldId = `${p.archetype}.${p.subtype}`;
+    const v1 = {
+      v: 1, seed, found: { [oldId]: 2, [`star.${sys.star}`]: 1 },
+      specimens: { [oldId]: { pid: p.id, grade: 50, traits: [], tier: 0, at: 1, prismatic: true } },
+      prismatic: { [oldId]: p.id },
+      log: { finds: [[1, p.id, oldId, 0, 50, 0, 10, 0, 50, 1]], scans: [], dust: [] },
+    };
+    const m = migrate(v1);
+    expect(m.v).toBe(2);
+    expect(m.found[p.codexId]).toBeGreaterThan(0);
+    expect(m.found[oldId]).toBeUndefined();
+    expect(m.specimens[p.codexId].v).toBe(0);
+    expect(m.pv[p.id]).toBe(3);
+    expect(m.vars[p.codexId] & 8).toBe(8);
+    expect(m.log.finds[0][2]).toBe(p.codexId);
   });
 });

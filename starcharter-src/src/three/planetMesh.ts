@@ -96,12 +96,67 @@ export interface PlanetObject {
   update: (dt: number) => void;
 }
 
-export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number, opts: { moons?: boolean; detail?: number; traits?: string[] } = {}): PlanetObject {
-  const look = lookFor(p.archetype, p.subtype);
+/** Thin additive shell whose colour sweeps through the spectrum (rainbow variants). */
+function iridescentShell(radius: number) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform float uTime; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+      vec3 hue(float h){ return clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0); }
+      void main(){ float f = pow(1.0-max(dot(vN,vV),0.0),1.6);
+        float h = fract(vP.y*0.35 + vP.x*0.2 + uTime*0.12 + f*0.6);
+        gl_FragColor = vec4(hue(h), 0.18 + f*0.55); }`,
+  });
+  return new THREE.Mesh(new THREE.SphereGeometry(radius * 1.02, 64, 48), mat);
+}
+
+/** Twinkling sparkles around a shiny planet. */
+function sparkleField(radius: number, seed: number, color = "#fff6d0") {
+  const n = 70;
+  const pos = new Float32Array(n * 3);
+  const ph = new Float32Array(n);
+  let x = seed || 1;
+  const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < n; i++) {
+    const u = rnd() * 2 - 1, t = rnd() * Math.PI * 2, r = radius * (1.08 + rnd() * 0.9);
+    const s = Math.sqrt(1 - u * u);
+    pos.set([s * Math.cos(t) * r, u * r, s * Math.sin(t) * r], i * 3);
+    ph[i] = rnd() * 6.28;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aPh", new THREE.BufferAttribute(ph, 1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(color) }, uSize: { value: radius * 60 } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aPh; uniform float uTime; uniform float uSize; varying float vA;
+      void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vA = pow(max(0.0, sin(uTime*2.2+aPh*3.0)),6.0);
+        gl_PointSize = uSize*(0.3+vA)/(-mv.z); gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `uniform vec3 uColor; varying float vA;
+      void main(){ vec2 d = gl_PointCoord-0.5; float a = max(0.0, 1.0-length(d)*2.0);
+        float star = max(0.0, 1.0-abs(d.x)*14.0)*max(0.0,1.0-abs(d.y)*2.0) + max(0.0, 1.0-abs(d.y)*14.0)*max(0.0,1.0-abs(d.x)*2.0);
+        gl_FragColor = vec4(uColor, (a*a*0.6+star)*vA); }`,
+  });
+  return new THREE.Points(geo, mat);
+}
+
+export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number, opts: { moons?: boolean; detail?: number; traits?: string[]; variant?: number } = {}): PlanetObject {
+  const look = lookFor(p.archetype, p.subtype, p.morph);
+  const variant = opts.variant ?? 0;
+  const metal = (variant & 3) === 1 || (variant & 3) === 2;
   const group = new THREE.Group();
   const seg = opts.detail ?? 96;
   const geo = new THREE.SphereGeometry(radius, seg, Math.round(seg * 0.75));
-  const mat = new THREE.MeshStandardMaterial({ roughness: look.kind === "gas" ? 0.9 : 0.85, metalness: p.archetype === "iron" || p.archetype === "crystal" ? 0.35 : 0.02 });
+  const mat = new THREE.MeshStandardMaterial({
+    roughness: metal ? 0.38 : look.kind === "gas" ? 0.9 : 0.85,
+    metalness: metal ? 0.6 : p.archetype === "iron" || p.archetype === "crystal" ? 0.35 : 0.02,
+  });
   if (tex) {
     mat.map = dataTex(tex.color, tex.w, tex.h, true);
     if (look.kind !== "gas") {
@@ -134,6 +189,18 @@ export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number,
   }
   const ring = ringMesh(p, radius);
   if (ring) tiltGroup.add(ring);
+  const timed: THREE.ShaderMaterial[] = [];
+  if ((variant & 3) === 3) {
+    const sh = iridescentShell(radius);
+    group.add(sh);
+    timed.push(sh.material as THREE.ShaderMaterial);
+  }
+  if (variant >= 4) {
+    const sp = sparkleField(radius, p.seed, (variant & 3) === 2 ? "#ffe9a0" : (variant & 3) === 1 ? "#eaf2ff" : "#fff6d0");
+    group.add(sp);
+    timed.push(sp.material as THREE.ShaderMaterial);
+  }
+  let time = 0;
 
   const moons: PlanetObject["moons"] = [];
   if (opts.moons !== false) {
@@ -152,6 +219,8 @@ export function buildPlanet(p: PlanetDef, tex: TexResult | null, radius: number,
   return {
     group, body, clouds, moons, spin,
     update(dt) {
+      time += dt;
+      for (const m of timed) m.uniforms.uTime.value = time;
       body.rotation.y += spin * dt * 0.25;
       if (clouds) clouds.rotation.y += spin * dt * 0.32;
       for (const m of moons) m.pivot.rotation.y += m.speed * dt;

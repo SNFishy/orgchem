@@ -2,13 +2,15 @@
 // lit-sphere portraits for cards. Pure functions so they can run in a worker or in tests.
 import { Noise3 } from "./noise";
 import { Rng, hash32 } from "./rng";
-import { ARCH_BY_ID, type Look, type ArchetypeId } from "./catalog";
+import { ARCH_BY_ID, morphOf, type Look, type ArchetypeId } from "./catalog";
 
 export interface TexRequest {
   seed: number;
   archetype: ArchetypeId;
   subtype: string;
-  prismatic: boolean;
+  morph?: string;
+  /** 0 normal, 1 silver, 2 gold, 3 rainbow; +4 shiny */
+  variant?: number;
   aurora?: boolean;
   w: number;
   h: number;
@@ -49,22 +51,38 @@ function hsl2rgb(h: number, s: number, l: number): RGB {
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
 
-export function lookFor(archetype: ArchetypeId, subtype: string): Look {
-  const a = ARCH_BY_ID[archetype];
-  return (a.subtypes.find((s) => s.key === subtype) ?? a.subtypes[0]).look;
+const lookCache = new Map<string, Look>();
+export function lookFor(archetype: ArchetypeId, subtype: string, morph = "pristine"): Look {
+  const key = `${archetype}.${subtype}.${morph}`;
+  let l = lookCache.get(key);
+  if (!l) {
+    const a = ARCH_BY_ID[archetype];
+    const base = (a.subtypes.find((s) => s.key === subtype) ?? a.subtypes[0]).look;
+    l = morphOf(a.giant ? "gas" : "terrain", morph).apply(base);
+    lookCache.set(key, l);
+  }
+  return l;
 }
+
+const SILVER: RGB[] = [[46, 52, 64], [120, 130, 146], [196, 204, 216], [246, 250, 255]];
+const GOLD: RGB[] = [[70, 38, 6], [168, 108, 18], [242, 194, 64], [255, 244, 180]];
 
 export function generateTextures(req: TexRequest): TexResult {
   const { w, h } = req;
-  const look = lookFor(req.archetype, req.subtype);
+  const look = lookFor(req.archetype, req.subtype, req.morph);
+  const mat = (req.variant ?? 0) & 3;
+  const shiny = (req.variant ?? 0) >= 4;
   const noise = new Noise3(hash32(req.seed, "surface"));
   const warpN = new Noise3(hash32(req.seed, "warp"));
   const moistN = new Noise3(hash32(req.seed, "moist"));
   const detailN = new Noise3(hash32(req.seed, "detail"));
   const rng = new Rng(hash32(req.seed, "tex"));
+  const metal = mat === 1 || mat === 2;
+  const lumBuf = metal ? new Float32Array(w * h) : null;
+  const sparkBuf = metal && shiny ? new Float32Array(w * h) : null;
   const color = new Uint8ClampedArray(w * h * 4);
   const height = new Uint8ClampedArray(w * h * 4);
-  const needEm = !!(look.cracks || look.lights || look.glow || req.aurora);
+  const needEm = !!(look.cracks || look.lights || look.glow || req.aurora || shiny);
   const emissive = needEm ? new Uint8ClampedArray(w * h * 4) : null;
   const clouds = look.clouds ? new Uint8ClampedArray(w * h * 4) : null;
   const freq = look.freq ?? 1.8;
@@ -257,10 +275,24 @@ export function generateTextures(req: TexRequest): TexResult {
         }
       }
 
-      if (req.prismatic) {
-        const hue = (lon / (Math.PI * 2) + y * 0.6 + hgt * 0.8) % 1;
-        const rc = hsl2rgb(hue, 0.85, 0.62);
-        c = mix(c, rc, 0.42);
+      if (lumBuf) {
+        // metals are toned in a second pass, after the luminance range is known
+        const sheen = 0.5 + 0.5 * Math.sin(lon * 3 + y * 5 + hgt * 6);
+        lumBuf[o >> 2] = (c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15) / 255 + (sheen - 0.5) * 0.06;
+      } else if (mat === 3) {
+        const hue = (((lon / (Math.PI * 2) + y * 0.6 + hgt * 0.8) % 1) + 1) % 1;
+        const rc = hsl2rgb(hue, 0.9, 0.6);
+        c = mix(c, rc, 0.58);
+      }
+      if (shiny) {
+        const sp = detailN.noise(x * 95 + 3, y * 95, z * 95);
+        if (sp > 0.52) {
+          const k = clamp01((sp - 0.52) * 7);
+          if (sparkBuf) sparkBuf[o >> 2] = k;
+          c = mix(c, [255, 255, 255], k * 0.8);
+          em = [255, 250, 230];
+          emA = Math.max(emA, k);
+        }
       }
 
       color[o] = c[0];
@@ -290,6 +322,21 @@ export function generateTextures(req: TexRequest): TexResult {
         clouds[o + 2] = cloudC[2];
         clouds[o + 3] = a * 255;
       }
+    }
+  }
+  if (lumBuf) {
+    // stretch this world's own light and dark so Silver and Gold keep its bands, craters and coasts
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < lumBuf.length; i++) hist[Math.max(0, Math.min(255, (lumBuf[i] * 255) | 0))]++;
+    const pick = (q: number) => { let acc = 0; for (let b = 0; b < 256; b++) { acc += hist[b]; if (acc >= q * lumBuf.length) return b / 255; } return 1; };
+    const lo = pick(0.03), hi = Math.max(lo + 0.08, pick(0.97));
+    const ramp = mat === 1 ? SILVER : GOLD;
+    for (let i = 0; i < lumBuf.length; i++) {
+      const o = i * 4;
+      const t = clamp01((lumBuf[i] - lo) / (hi - lo)) * 0.82 + 0.12;
+      let c: RGB = mix([color[o], color[o + 1], color[o + 2]], grad(ramp, t), 0.88);
+      if (sparkBuf && sparkBuf[i] > 0) c = mix(c, [255, 255, 255], sparkBuf[i] * 0.8);
+      color[o] = c[0]; color[o + 1] = c[1]; color[o + 2] = c[2];
     }
   }
   return { w, h, color, height, emissive, clouds };

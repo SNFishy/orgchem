@@ -13,7 +13,7 @@ export const tierName = (t: number) => TIERS[t].name;
 export const tierColor = (t: number) => TIERS[t].color;
 
 // ---------- Stars ----------
-export type StarClassId = "M" | "K" | "G" | "F" | "A" | "B" | "O" | "WD" | "NS" | "PSR" | "BH";
+export type StarClassId = "M" | "K" | "G" | "F" | "A" | "B" | "O" | "WD" | "NS" | "PSR" | "BH" | "L" | "RG" | "C" | "WR" | "MAG";
 export interface StarClass {
   id: StarClassId;
   name: string;
@@ -35,6 +35,11 @@ export const STARS: StarClass[] = [
   { id: "WD", name: "White dwarf", color: "#dff3ff", lum: 0.01, radius: 0.35, bonus: 1, exotic: true, blurb: "The cooling ember of a dead star. Whatever orbits it survived something." },
   { id: "NS", name: "Neutron star", color: "#b8e9ff", lum: 0.02, radius: 0.28, bonus: 2, exotic: true, blurb: "A city-sized stellar core denser than anything else that shines." },
   { id: "PSR", name: "Pulsar", color: "#8ff7ff", lum: 0.05, radius: 0.3, bonus: 2, exotic: true, blurb: "A spinning neutron star sweeping beams of radiation across its planets." },
+  { id: "L", name: "Brown dwarf", color: "#c2563a", lum: 0.004, radius: 0.45, bonus: 1, exotic: false, blurb: "A failed star, too small to fuse hydrogen. It glows a dull magenta-red." },
+  { id: "RG", name: "Red giant", color: "#ff6b3d", lum: 120, radius: 2.3, bonus: 1, exotic: true, blurb: "A dying sun swollen to enormous size. Its inner planets are long gone." },
+  { id: "C", name: "Carbon star", color: "#ff4a2a", lum: 60, radius: 1.9, bonus: 2, exotic: true, blurb: "A sooty red giant that blows carbon dust into its system." },
+  { id: "WR", name: "Wolf-Rayet star", color: "#b7a6ff", lum: 9000, radius: 1.7, bonus: 3, exotic: true, blurb: "A stripped stellar core shedding its outer layers in a violent wind." },
+  { id: "MAG", name: "Magnetar", color: "#ff9cf0", lum: 0.03, radius: 0.3, bonus: 3, exotic: true, blurb: "A neutron star with the strongest magnetic field in the universe." },
   { id: "BH", name: "Black hole", color: "#ffb36b", lum: 0.5, radius: 0.6, bonus: 3, exotic: true, blurb: "A stellar black hole wrapped in a glowing accretion disc." },
 ];
 export const STAR_BY_ID = Object.fromEntries(STARS.map((s) => [s.id, s])) as Record<StarClassId, StarClass>;
@@ -260,7 +265,8 @@ export const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a])) a
 // ---------- Traits ----------
 export type TraitId =
   | "rings" | "moons" | "aurora" | "supercell" | "diamondrain" | "twin" | "ruins" | "lights" | "livingocean"
-  | "rogue" | "hollow" | "beacon" | "frozen_time" | "singing";
+  | "rogue" | "hollow" | "beacon" | "frozen_time" | "singing"
+  | "dyson" | "wormhole" | "derelict" | "fossil" | "monolith" | "garden" | "mirror" | "echo";
 export interface Trait {
   id: TraitId;
   name: string;
@@ -284,11 +290,183 @@ export const TRAITS: Trait[] = [
   { id: "beacon", name: "Beacon Signal", points: 5, anomaly: true, icon: "⊛", blurb: "A repeating signal on a prime-numbered frequency." },
   { id: "frozen_time", name: "Time-dilated", points: 5, anomaly: true, icon: "⧗", blurb: "Clocks on its surface run measurably slower than they should." },
   { id: "singing", name: "Resonant Crust", points: 4, anomaly: true, icon: "♪", blurb: "Its crust rings like a bell at a frequency you can hear in the scanner." },
+  { id: "dyson", name: "Dyson Lattice", points: 6, anomaly: true, icon: "⬡", blurb: "A half-built lattice of mirrors encloses the planet's orbit." },
+  { id: "wormhole", name: "Wormhole Mouth", points: 6, anomaly: true, icon: "◎", blurb: "Light bends around a stable throat in high orbit. Something comes through now and then." },
+  { id: "derelict", name: "Derelict Ark", points: 4, anomaly: true, icon: "⛴", blurb: "A colony ship the size of a moon sits silent in orbit." },
+  { id: "fossil", name: "Fossil Sea", points: 3, anomaly: true, icon: "🐚", blurb: "Dry basins full of the shells of creatures that died out a billion years ago." },
+  { id: "monolith", name: "Monolith", points: 5, anomaly: true, icon: "▮", blurb: "A perfectly black slab, exactly 1:4:9, stands on the surface." },
+  { id: "garden", name: "Impossible Garden", points: 4, anomaly: true, icon: "✿", blurb: "Plants grow here in conditions that should kill anything alive." },
+  { id: "mirror", name: "Mirror Twin", points: 5, anomaly: true, icon: "⧉", blurb: "Another planet, identical down to the coastlines, orbits on the far side of the star." },
+  { id: "echo", name: "Signal Echo", points: 3, anomaly: true, icon: "〰", blurb: "Your own scanner ping comes back years late, from a ship that isn't yours." },
 ];
 export const TRAIT_BY_ID = Object.fromEntries(TRAITS.map((t) => [t.id, t])) as Record<TraitId, Trait>;
 
+// ---------- Colour helpers (used by morphs) ----------
+type RGB3 = [number, number, number];
+const h2r = (c: string): RGB3 => {
+  const n = parseInt(c.slice(1, 7), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const r2h = (c: RGB3) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+function rgb2hsl([r, g, b]: RGB3): RGB3 {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hsl2rgb3([h, s, l]: RGB3): RGB3 {
+  const k = (n: number) => (n + h * 12) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+export type ColorFn = (c: string) => string;
+export const tint = (to: string, k: number): ColorFn => (c) => {
+  const a = h2r(c), b = h2r(to);
+  return r2h([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]);
+};
+export const shade = (k: number): ColorFn => (c) => r2h(h2r(c).map((v) => v * k) as RGB3);
+export const lighten = (k: number): ColorFn => (c) => r2h(h2r(c).map((v) => v + (255 - v) * k) as RGB3);
+export const saturate = (k: number): ColorFn => (c) => {
+  const [h, s, l] = rgb2hsl(h2r(c));
+  return r2h(hsl2rgb3([h, Math.max(0, Math.min(1, s * k)), l]));
+};
+export const hueShift = (d: number): ColorFn => (c) => {
+  const [h, s, l] = rgb2hsl(h2r(c));
+  return r2h(hsl2rgb3([(h + d + 1) % 1, s, l]));
+};
+const chain = (...fs: ColorFn[]): ColorFn => (c) => fs.reduce((x, f) => f(x), c);
+/** Apply a colour function to every colour in a look. */
+export function recolor(l: Look, f: ColorFn): Look {
+  const o: Look = { ...l };
+  if (o.deep) o.deep = f(o.deep);
+  if (o.shallow) o.shallow = f(o.shallow);
+  if (o.land) o.land = o.land.map(f);
+  if (o.wet) o.wet = o.wet.map(f);
+  if (o.bands) o.bands = o.bands.map(f);
+  if (o.storm) o.storm = f(o.storm);
+  if (o.iceColor) o.iceColor = f(o.iceColor);
+  if (o.atmo) o.atmo = f(o.atmo);
+  return o;
+}
+
+// ---------- Morphs: every subtype comes in 13 forms ----------
+export interface Morph {
+  key: string;
+  name: string;
+  kind: "terrain" | "gas";
+  bonus: number;
+  weight: number;
+  blurb: string;
+  apply: (l: Look) => Look;
+}
+const M = (key: string, name: string, kind: "terrain" | "gas", bonus: number, weight: number, blurb: string, apply: (l: Look) => Look): Morph => ({ key, name, kind, bonus, weight, blurb, apply });
+export const MORPHS: Morph[] = [
+  M("pristine", "Pristine", "terrain", 0, 40, "The textbook example of its kind.", (l) => l),
+  M("cratered", "Cratered", "terrain", 0, 12, "Battered by an unusually heavy bombardment.", (l) => ({ ...l, craters: Math.max(l.craters ?? 0, 0.9) })),
+  M("rifted", "Rifted", "terrain", 0, 10, "Torn by rift valleys and jagged mountain chains.", (l) => ({ ...l, ridges: 0.95, freq: (l.freq ?? 1.8) * 1.35 })),
+  M("stormy", "Stormy", "terrain", 0, 9, "Wrapped in thick, restless cloud.", (l) => ({ ...l, clouds: Math.max(l.clouds ?? 0, 0.72), cloudColor: "#d6dbe4", atmoStrength: (l.atmoStrength ?? 0.4) + 0.2, atmo: l.atmo ?? "#c8d4e8" })),
+  M("ashen", "Ashen", "terrain", 0, 8, "Grey ash from old eruptions has dulled every colour.", (l) => recolor(l, chain(saturate(0.25), shade(0.85)))),
+  M("ancient", "Ancient", "terrain", 1, 6, "Eroded smooth over billions of years.", (l) => ({ ...recolor(l, tint("#b89a6a", 0.25)), freq: (l.freq ?? 1.8) * 0.6, ridges: (l.ridges ?? 0) * 0.3 })),
+  M("glacial", "Glacial", "terrain", 1, 6, "Locked in an ice age, with caps reaching the tropics.", (l) => ({ ...recolor(l, tint("#bfe2ff", 0.22)), ice: 0.62, iceColor: "#eef6ff" })),
+  M("scorched", "Scorched", "terrain", 1, 6, "A recent stellar flare blackened the surface.", (l) => ({ ...recolor(l, shade(0.55)), cracks: "#ff6a1f" })),
+  M("twilight", "Twilight", "terrain", 1, 4, "Bathed in deep violet light, as if forever at dusk.", (l) => recolor(l, chain(tint("#6a4cff", 0.38), shade(0.82)))),
+  M("crystalline", "Crystalline", "terrain", 1, 3.5, "Crystal seams split the surface and catch the light.", (l) => ({ ...recolor(l, tint("#9fe8ff", 0.14)), veins: "#8ff6ff" })),
+  M("obsidian", "Obsidian", "terrain", 2, 2, "Volcanic glass, black as night, laced with violet seams.", (l) => ({ ...recolor(l, shade(0.32)), veins: "#c39cff", glow: "#8a5cff" })),
+  M("irradiated", "Irradiated", "terrain", 2, 1.8, "Bathed in radiation that makes the ground faintly glow.", (l) => ({ ...recolor(l, tint("#9dff5c", 0.3)), glow: "#b6ff4a" })),
+  M("luminous", "Luminous", "terrain", 2, 1.2, "Glows softly from within, even on the night side.", (l) => ({ ...recolor(l, lighten(0.18)), glow: "#7fe0ff", atmo: "#9fe6ff", atmoStrength: Math.max(l.atmoStrength ?? 0, 0.8) })),
+
+  M("pristine", "Pristine", "gas", 0, 40, "The textbook example of its kind.", (l) => l),
+  M("banded", "Banded", "gas", 0, 12, "Its cloud belts are unusually crisp and vivid.", (l) => recolor(l, saturate(1.5))),
+  M("tempest", "Tempest", "gas", 0, 10, "Wild winds tear its belts into eddies.", (l) => ({ ...l, turb: Math.max(l.turb ?? 0.4, 0.95), storm: l.storm ?? "#f4eedc" })),
+  M("pale", "Pale", "gas", 0, 9, "Washed out by high haze.", (l) => recolor(l, chain(saturate(0.5), lighten(0.3)))),
+  M("dusky", "Dusky", "gas", 0, 8, "Deep, dark cloud decks.", (l) => recolor(l, shade(0.6))),
+  M("hazy", "Hazy", "gas", 1, 6, "Hidden under a glowing photochemical haze.", (l) => ({ ...recolor(l, saturate(0.7)), atmoStrength: 1.25 })),
+  M("vortex", "Vortex", "gas", 1, 5, "One colossal storm dominates its face.", (l) => ({ ...l, turb: 1.25, storm: l.storm ?? "#ffffff" })),
+  M("glacial", "Glacial", "gas", 1, 5, "Frozen methane clouds give it an icy sheen.", (l) => recolor(l, tint("#9fd8ff", 0.45))),
+  M("ember", "Ember", "gas", 1, 4, "Heated from within, it glows like a dying coal.", (l) => ({ ...recolor(l, tint("#ff7a3a", 0.45)), glow: "#ff8a3a" })),
+  M("auroral", "Auroral", "gas", 1, 3, "Aurorae ripple across the entire disc.", (l) => ({ ...l, glow: "#7dffb5" })),
+  M("inverted", "Inverted", "gas", 2, 2, "Its chemistry runs backwards, and so do its colours.", (l) => recolor(l, hueShift(0.5))),
+  M("abyssal", "Abyssal", "gas", 2, 1.5, "Almost black, with deep blue lightning far below.", (l) => ({ ...recolor(l, chain(shade(0.35), tint("#2a1a6a", 0.35))), glow: "#6a8cff" })),
+  M("radiant", "Radiant", "gas", 2, 1.2, "So bright it is easy to mistake for a small star.", (l) => ({ ...recolor(l, chain(saturate(1.3), lighten(0.3))), glow: "#fff0a0" })),
+];
+export const morphsFor = (kind: "terrain" | "gas") => MORPHS.filter((m) => m.kind === kind);
+export function morphOf(kind: "terrain" | "gas", key: string): Morph {
+  return MORPHS.find((m) => m.kind === kind && m.key === key) ?? morphsFor(kind)[0];
+}
+
+// ---------- Phenomena (system-level discoveries) ----------
+export interface Phenomenon {
+  id: string;
+  name: string;
+  tier: Tier;
+  icon: string;
+  blurb: string;
+}
+export const PHENOMENA: Phenomenon[] = [
+  { id: "belt", name: "Asteroid Belt", tier: 0, icon: "∴", blurb: "A broad belt of rubble left over from planet formation." },
+  { id: "debris", name: "Debris Disc", tier: 0, icon: "◍", blurb: "A thin, dusty disc catching the starlight." },
+  { id: "kuiper", name: "Kuiper Glow", tier: 0, icon: "◌", blurb: "A faint halo of icy bodies far beyond the last planet." },
+  { id: "flare", name: "Flare Activity", tier: 0, icon: "✺", blurb: "The star lashes its system with frequent flares." },
+  { id: "comet", name: "Great Comet", tier: 1, icon: "☄", blurb: "A bright comet with a tail millions of kilometres long." },
+  { id: "nebula", name: "Nebula Veil", tier: 1, icon: "☁", blurb: "The system sits inside a glowing cloud of gas." },
+  { id: "trojans", name: "Trojan Swarm", tier: 1, icon: "⁂", blurb: "Thousands of asteroids share a giant planet's orbit." },
+  { id: "proto", name: "Protoplanetary Disc", tier: 2, icon: "◉", blurb: "New planets are still forming in a disc of gas and dust." },
+  { id: "pneb", name: "Planetary Nebula", tier: 2, icon: "❀", blurb: "The glowing shell a dying star threw off." },
+  { id: "cluster", name: "Open Cluster", tier: 2, icon: "✧", blurb: "The system was born in a tight family of sibling stars." },
+  { id: "icefall", name: "Comet Storm", tier: 2, icon: "❄", blurb: "A swarm of comets is falling inward all at once." },
+  { id: "rmoon", name: "Rogue Moon", tier: 2, icon: "◐", blurb: "A moon with no planet, drifting between the orbits." },
+  { id: "lens", name: "Gravitational Lens", tier: 3, icon: "◎", blurb: "Background galaxies are bent into arcs around the system." },
+  { id: "jets", name: "Relativistic Jets", tier: 3, icon: "⇕", blurb: "Twin jets of plasma shoot out from the poles at nearly light speed." },
+  { id: "remnant", name: "Supernova Remnant", tier: 3, icon: "✹", blurb: "The expanding wreckage of the explosion that made this star." },
+  { id: "maser", name: "Cosmic Maser", tier: 3, icon: "≋", blurb: "Water clouds here amplify microwaves into a natural laser." },
+  { id: "wreck", name: "Ancient Wreckage", tier: 3, icon: "⚓", blurb: "Debris from a battle, or an accident, millions of years old." },
+  { id: "runaway", name: "Runaway Star", tier: 3, icon: "➶", blurb: "The whole system is racing through the galaxy at enormous speed." },
+  { id: "dswarm", name: "Dyson Swarm", tier: 4, icon: "⬢", blurb: "Billions of collectors orbit the star, dimming it from outside." },
+  { id: "halo", name: "Halo Ring", tier: 4, icon: "⭘", blurb: "An artificial ring encircles the star, wide enough to hold oceans." },
+];
+export const PHEN_BY_ID = Object.fromEntries(PHENOMENA.map((p) => [p.id, p])) as Record<string, Phenomenon>;
+
+// ---------- Variants (silver / gold / rainbow, each also shiny) ----------
+export interface Variant {
+  id: number; // bit 0-1 material (0 normal, 1 silver, 2 gold, 3 rainbow), bit 2 shiny
+  key: string;
+  name: string;
+  short: string;
+  color: string;
+  odds: number; // base 1-in-N chance
+}
+export const MATERIALS = [
+  { key: "normal", name: "Normal", color: "#9fb3c8", odds: 1 },
+  { key: "silver", name: "Silver", color: "#dfe6f0", odds: 25 },
+  { key: "gold", name: "Gold", color: "#ffcf4a", odds: 150 },
+  { key: "rainbow", name: "Rainbow", color: "#ff7ae0", odds: 900 },
+] as const;
+export const SHINY_ODDS = 250;
+export const VARIANTS: Variant[] = [0, 1, 2, 3, 4, 5, 6, 7].map((id) => {
+  const m = MATERIALS[id & 3];
+  const shiny = id >= 4;
+  return {
+    id,
+    key: (shiny ? "shiny-" : "") + m.key,
+    name: shiny ? (id === 4 ? "Shiny" : `Shiny ${m.name}`) : m.name,
+    short: shiny ? (id === 4 ? "✦" : `✦${m.name[0]}`) : id === 0 ? "" : m.name[0],
+    color: m.color,
+    odds: (id & 3 ? m.odds : 1) * (shiny ? SHINY_ODDS : 1),
+  };
+});
+export const variantName = (v: number) => VARIANTS[v].name;
+export const isShiny = (v: number) => v >= 4;
+export const material = (v: number) => v & 3;
+/** Dust and rarity multiplier of a variant. */
+export const VARIANT_VALUE = [1, 3, 10, 40, 12, 36, 120, 480];
+
 // ---------- Codex ----------
-export type CodexChapter = "planets" | "anomalies" | "stars";
+export type CodexChapter = "planets" | "colossal" | "anomalies" | "stars" | "phenomena";
 export interface CodexEntry {
   id: string; // e.g. "terran.garden", "anom.ruins", "star.G"
   chapter: CodexChapter;
@@ -299,6 +477,12 @@ export interface CodexEntry {
   archetype?: ArchetypeId;
   trait?: TraitId;
   star?: StarClassId;
+  subtype?: string;
+  subName?: string;
+  morph?: string;
+  phen?: string;
+  /** can be collected in silver / gold / rainbow / shiny */
+  variants?: boolean;
 }
 
 export function pointsToTier(points: number): Tier {
@@ -310,18 +494,35 @@ export function pointsToTier(points: number): Tier {
   return 0;
 }
 
+const archShort = (a: Archetype) => a.name.replace(" World", "").replace("Gas Giant", "Giant");
 export const CODEX: CodexEntry[] = [
   ...ARCHETYPES.flatMap((a) =>
-    a.subtypes.map<CodexEntry>((s) => ({
-      id: `${a.id}.${s.key}`,
-      chapter: "planets",
-      name: `${s.name} ${a.name.replace(" World", "")}`.replace("Gas Giant", "Giant").replace("Ice Giant", "Ice Giant"),
-      group: a.name,
-      tier: pointsToTier(a.base + s.bonus + 1),
-      blurb: s.blurb,
-      archetype: a.id,
-    })),
+    a.subtypes.flatMap((st) =>
+      morphsFor(a.id === "gas" || a.id === "icegiant" ? "gas" : "terrain").map<CodexEntry>((m) => ({
+        id: `${a.id}.${st.key}.${m.key}`,
+        chapter: "planets",
+        name: `${m.key === "pristine" ? "" : m.name + " "}${st.name} ${archShort(a)}`,
+        group: a.name,
+        tier: pointsToTier(a.base + st.bonus + m.bonus + 1),
+        blurb: `${st.blurb} ${m.key === "pristine" ? "" : m.blurb}`.trim(),
+        archetype: a.id,
+        subtype: st.key,
+        subName: st.name,
+        morph: m.key,
+        variants: true,
+      })),
+    ),
   ),
+  ...ARCHETYPES.map<CodexEntry>((a) => ({
+    id: `colossal.${a.id}`,
+    chapter: "colossal",
+    name: `Colossal ${archShort(a)}`,
+    group: "Colossal worlds",
+    tier: 4,
+    blurb: `A ${a.name.toLowerCase()} more than twice the size it has any right to be. Roughly one planet in six hundred is a colossus.`,
+    archetype: a.id,
+    variants: true,
+  })),
   ...TRAITS.filter((t) => t.anomaly).map<CodexEntry>((t) => ({
     id: `anom.${t.id}`,
     chapter: "anomalies",
@@ -340,7 +541,17 @@ export const CODEX: CodexEntry[] = [
     blurb: s.blurb,
     star: s.id,
   })),
+  ...PHENOMENA.map<CodexEntry>((p) => ({
+    id: `phen.${p.id}`,
+    chapter: "phenomena",
+    name: p.name,
+    group: "Phenomena",
+    tier: p.tier,
+    blurb: p.blurb,
+    phen: p.id,
+  })),
 ];
+export const VARIANT_ENTRIES = CODEX.filter((c) => c.variants);
 export const CODEX_BY_ID = Object.fromEntries(CODEX.map((c) => [c.id, c])) as Record<string, CodexEntry>;
 
 export function codexName(id: string): string {

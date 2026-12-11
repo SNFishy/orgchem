@@ -2,7 +2,7 @@
 // universe seed and an address, so nothing generated needs to be saved.
 import { Rng, hash32 } from "./rng";
 import {
-  ARCHETYPES, ARCH_BY_ID, STARS, STAR_BY_ID, TRAITS, TRAIT_BY_ID, pointsToTier,
+  ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
   type Archetype, type ArchetypeId, type StarClassId, type Subtype, type Tier, type TraitId,
 } from "./catalog";
 
@@ -79,7 +79,8 @@ export interface PlanetDef {
   traits: PlanetTrait[];
   faint: number; // detection difficulty 0..~1.05
   quality: number; // natural specimen quality 0..1
-  prismatic: boolean;
+  morph: string;
+  colossal: boolean;
   basePoints: number; // archetype + subtype + star
 }
 
@@ -284,7 +285,7 @@ const systemCache = new Map<string, SystemDef[]>();
 
 function starWeights(g: GalaxyDef): Record<StarClassId, number> {
   const ex = 1 + 0.45 * g.tier;
-  const w: Record<StarClassId, number> = { M: 40, K: 22, G: 15, F: 8, A: 5, B: 2 * ex, O: 0.6 * ex, WD: 4 * ex, NS: 1 * ex, PSR: 0.7 * ex, BH: 0.5 * ex };
+  const w: Record<StarClassId, number> = { L: 0, RG: 0, C: 0, WR: 0, MAG: 0, M: 40, K: 22, G: 15, F: 8, A: 5, B: 2 * ex, O: 0.6 * ex, WD: 4 * ex, NS: 1 * ex, PSR: 0.7 * ex, BH: 0.5 * ex };
   if (g.shape === "elliptical") { w.M *= 1.4; w.K *= 1.3; w.O *= 0.2; w.B *= 0.3; w.WD *= 2; }
   if (g.shape === "irregular") { w.O *= 2.5; w.B *= 2.5; w.A *= 1.5; }
   if (g.shape === "dwarf") { w.PSR *= 2.5; w.NS *= 2.5; }
@@ -304,12 +305,19 @@ export function getSystems(useed: number, g: GalaxyDef): SystemDef[] {
     const seed = hash32(useed, g.index, "sys", s);
     const r = new Rng(seed);
     const pos = shapePoint(g, r, 1);
-    const star = r.weighted(ids, (id) => w[id]);
+    let star = r.weighted(ids.filter((id) => w[id] > 0), (id) => w[id]);
+    // rarer star classes are carved out of the common ones with their own random stream
+    const xr = new Rng(hash32(seed, "xstar"));
+    const ex = 1 + 0.45 * g.tier;
+    if (star === "M" && xr.chance(0.08)) star = "L";
+    else if ((star === "K" || star === "G") && xr.chance(0.04 * ex)) star = xr.chance(0.3) ? "C" : "RG";
+    else if ((star === "O" || star === "B") && xr.chance(0.14 * ex)) star = "WR";
+    else if ((star === "NS" || star === "PSR") && xr.chance(0.3)) star = "MAG";
     let name = makeName(r);
     if (usedNames.has(name)) name = `${name}-${r.int(2, 99)}`;
     usedNames.add(name);
     const companion = r.chance(0.12) && star !== "BH" ? r.weighted(["M", "K", "WD", "G"] as StarClassId[], (x) => (x === "M" ? 5 : x === "K" ? 3 : 1)) : null;
-    const planetCount = star === "PSR" || star === "NS" ? r.int(1, 4) : star === "BH" ? r.int(1, 5) : r.weighted([1, 2, 3, 4, 5, 6, 7, 8, 9], (n) => [3, 7, 10, 12, 12, 10, 7, 4, 2][n - 1]);
+    const planetCount = star === "PSR" || star === "NS" || star === "MAG" ? r.int(1, 4) : star === "BH" ? r.int(1, 5) : r.weighted([1, 2, 3, 4, 5, 6, 7, 8, 9], (n) => [3, 7, 10, 12, 12, 10, 7, 4, 2][n - 1]);
     out.push({ g: g.index, s, seed, name, pos, star, companion, planetCount });
   }
   systemCache.set(key, out);
@@ -321,7 +329,7 @@ function archWeight(a: Archetype, T: number, giant: boolean, star: StarClassId, 
   if (a.giant !== giant) return 0;
   const tierBoost = 1 + 0.3 * g.tier;
   const exotic = STAR_BY_ID[star].exotic;
-  const deadStar = star === "NS" || star === "PSR" || star === "WD";
+  const deadStar = star === "NS" || star === "PSR" || star === "WD" || star === "MAG";
   switch (a.id) {
     case "gas": return T > 110 ? 8 : 2;
     case "icegiant": return T < 170 ? 6 : 0.3;
@@ -343,8 +351,8 @@ function archWeight(a: Archetype, T: number, giant: boolean, star: StarClassId, 
     }
     case "carbon": return T > 220 && T < 1300 ? 0.45 * tierBoost * (exotic ? 2 : 1) : 0;
     case "iron": return deadStar ? 5 : T > 600 ? 0.25 : 0.06;
-    case "living": return T > 245 && T < 335 && !deadStar ? 0.16 * tierBoost : 0;
-    case "city": return g.tier >= 2 && T > 255 && T < 325 && !deadStar ? 0.05 * tierBoost : 0;
+    case "living": return T > 245 && T < 335 && !deadStar ? 0.36 * tierBoost : 0;
+    case "city": return g.tier >= 2 && T > 255 && T < 325 && !deadStar ? 0.2 * tierBoost : 0;
     case "shattered": return g.shape === "shattered" ? 3 : star === "BH" ? 1.5 : 0;
   }
 }
@@ -363,7 +371,101 @@ function pickSubtype(a: Archetype, r: Rng, T: number): Subtype {
 const MOON_COLORS = ["#9a9590", "#c8c2b8", "#bcd0e0", "#a88a6a", "#e8e4dc", "#8a7a6a", "#d0b890"];
 const RING_COLORS = ["#d8c8a8", "#c8d8e8", "#e0d0c0", "#b8a890", "#a8c8d8", "#e8d8f0"];
 
+const planetCache = new Map<string, PlanetDef[]>();
+/** Planets of a system, with the universe-wide coverage patch applied (see universePatch). */
 export function getPlanets(useed: number, sys: SystemDef): PlanetDef[] {
+  const key = `${useed}:${sys.g}:${sys.s}`;
+  let hit = planetCache.get(key);
+  if (!hit) {
+    const patch = universePatch(useed);
+    hit = genPlanets(useed, sys).map((p) => {
+      const o = patch.get(p.id);
+      return o ? applyPatch(p, o) : p;
+    });
+    if (planetCache.size > 60000) planetCache.clear();
+    planetCache.set(key, hit);
+  }
+  return hit;
+}
+
+interface PatchOp {
+  morph?: string;
+  colossal?: boolean;
+}
+function applyPatch(p: PlanetDef, o: PatchOp): PlanetDef {
+  const arch = ARCH_BY_ID[p.archetype];
+  const kind = arch.giant ? "gas" : "terrain";
+  const out = { ...p };
+  if (o.morph) {
+    out.basePoints += morphOf(kind, o.morph).bonus - morphOf(kind, p.morph).bonus;
+    out.morph = o.morph;
+    out.codexId = `${p.archetype}.${p.subtype}.${o.morph}`;
+  }
+  if (o.colossal && !p.colossal) {
+    out.colossal = true;
+    out.radius *= arch.giant ? 1.8 : 2.5;
+    out.mass *= arch.giant ? 5.8 : 15;
+    out.basePoints += 3;
+    out.faint -= 0.08;
+  }
+  return out;
+}
+
+const patchCache = new Map<number, Map<string, PatchOp>>();
+/**
+ * Every Codex entry must exist somewhere in every universe. Planets are generated independently, so
+ * a rare subtype can miss a rare morph by chance. This pass looks at the whole universe once and
+ * turns a few spare "Pristine" planets into the missing forms (at least two of each), and makes sure
+ * each archetype has at least one colossal world. It is deterministic, so it never changes.
+ */
+export function universePatch(useed: number): Map<string, PatchOp> {
+  const hit = patchCache.get(useed);
+  if (hit) return hit;
+  const patch = new Map<string, PatchOp>();
+  patchCache.set(useed, patch);
+  const count = new Map<string, number>();
+  const pristine = new Map<string, PlanetDef[]>();
+  const colossal = new Set<string>();
+  const byArch = new Map<string, PlanetDef[]>();
+  for (const g of getGalaxies(useed)) {
+    for (const sys of getSystems(useed, g)) {
+      for (const p of genPlanets(useed, sys)) {
+        count.set(p.codexId, (count.get(p.codexId) ?? 0) + 1);
+        const sk = `${p.archetype}.${p.subtype}`;
+        if (p.morph === "pristine") pristine.set(sk, [...(pristine.get(sk) ?? []), p]);
+        if (p.colossal) colossal.add(p.archetype);
+        else byArch.set(p.archetype, [...(byArch.get(p.archetype) ?? []), p]);
+      }
+    }
+  }
+  const order = (l: PlanetDef[]) => [...l].sort((a, b) => hash32(useed, a.id, "patch") - hash32(useed, b.id, "patch"));
+  for (const a of ARCHETYPES) {
+    const kind = a.giant ? "gas" : "terrain";
+    for (const st of a.subtypes) {
+      const sk = `${a.id}.${st.key}`;
+      const donors = order(pristine.get(sk) ?? []);
+      let pc = donors.length;
+      for (const need of [1, 2]) {
+        for (const m of morphsFor(kind)) {
+          if (m.key === "pristine") continue;
+          const id = `${sk}.${m.key}`;
+          if ((count.get(id) ?? 0) >= need || pc <= 2) continue;
+          const d = donors.shift()!;
+          pc--;
+          patch.set(d.id, { morph: m.key });
+          count.set(id, (count.get(id) ?? 0) + 1);
+        }
+      }
+    }
+    if (!colossal.has(a.id)) {
+      const l = order(byArch.get(a.id) ?? []).filter((p) => !patch.has(p.id));
+      if (l[0]) patch.set(l[0].id, { colossal: true });
+    }
+  }
+  return patch;
+}
+
+function genPlanets(useed: number, sys: SystemDef): PlanetDef[] {
   const g = getGalaxies(useed)[sys.g];
   const star = STAR_BY_ID[sys.star];
   const lum = star.lum * (sys.companion ? 1 + STAR_BY_ID[sys.companion].lum * 0.6 : 1);
@@ -430,10 +532,28 @@ export function getPlanets(useed: number, sys: SystemDef): PlanetDef[] {
     an("frozen_time", sys.star === "BH" ? 0.06 : 0.002);
     an("singing", arch.id === "crystal" ? 0.08 : arch.id === "barren" ? 0.01 : 0.003);
 
+    // extra anomalies use their own stream so older planets keep their other properties
+    const xr = new Rng(hash32(seed, "xanom"));
+    const an2 = (id: TraitId, p: number) => {
+      if (xr.chance(Math.min(0.9, p * anomalyBoost))) traits.push({ id, signal: xr.range(0.3, 1.0) });
+    };
+    if (g.tier >= 3) an2("dyson", 0.004);
+    an2("wormhole", sys.star === "BH" ? 0.03 : 0.0018);
+    an2("derelict", 0.005);
+    if (["desert", "barren", "tundra"].includes(arch.id)) an2("fossil", 0.015);
+    if (!giant) an2("monolith", 0.0028);
+    if (["lava", "toxic", "ice", "barren", "iron"].includes(arch.id)) an2("garden", 0.006);
+    an2("mirror", 0.0022);
+    an2("echo", 0.007);
+
+    const mr = new Rng(hash32(seed, "morph"));
+    const morph = mr.weighted(morphsFor(giant ? "gas" : "terrain"), (m) => m.weight * (m.bonus >= 2 ? 1 + 0.25 * g.tier : 1))!;
+    const colossal = mr.chance((1 / 600) * (1 + 0.15 * g.tier));
+
     const fr = arch.faint;
     const faint = r.range(fr[0], fr[1]) + (radius < 0.6 ? 0.08 : 0) - (giant ? 0.05 : 0);
     const quality = (r.next() + r.next() + r.next()) / 3;
-    const prismatic = r.chance(1 / 500);
+    r.next(); // (was the old prismatic roll; kept so later values stay the same)
     const rings = hasRings
       ? {
           inner: giant ? r.range(1.25, 1.5) : r.range(1.4, 1.7),
@@ -449,11 +569,12 @@ export function getPlanets(useed: number, sys: SystemDef): PlanetDef[] {
       name: `${sys.name} ${ROMAN[p]}`,
       archetype: arch.id,
       subtype: sub.key,
-      codexId: `${arch.id}.${sub.key}`,
-      radius, mass, orbit, period, day, temp: T,
+      codexId: `${arch.id}.${sub.key}.${morph.key}`,
+      radius: colossal ? radius * (giant ? 1.8 : 2.5) : radius,
+      mass: colossal ? mass * (giant ? 5.8 : 15) : mass, orbit, period, day, temp: T,
       atmosphere: r.pick(arch.atmos),
-      tilt, rings, moons, traits, faint, quality, prismatic,
-      basePoints: arch.base + sub.bonus + star.bonus,
+      tilt, rings, moons, traits, faint: colossal ? faint - 0.08 : faint, quality, morph: morph.key, colossal,
+      basePoints: arch.base + sub.bonus + star.bonus + morph.bonus + (colossal ? 3 : 0),
     });
   }
   return out;
@@ -515,3 +636,52 @@ export function getSystem(useed: number, g: number, s: number): SystemDef | null
 }
 
 export { TRAITS, ARCHETYPES };
+
+// ---------- phenomena ----------
+export interface SysPhenomenon {
+  id: string;
+  faint: number;
+}
+const phenCache = new Map<string, SysPhenomenon[]>();
+export function getPhenomena(useed: number, sys: SystemDef): SysPhenomenon[] {
+  const key = `${useed}:${sys.g}:${sys.s}`;
+  const hit = phenCache.get(key);
+  if (hit) return hit;
+  const g = getGalaxies(useed)[sys.g];
+  const r = new Rng(hash32(sys.seed, "phen"));
+  const st = sys.star;
+  const out: SysPhenomenon[] = [];
+  const hasGiant = () => genPlanets(useed, sys).some((p) => ARCH_BY_ID[p.archetype].giant);
+  const add = (id: string, p: number) => {
+    if (r.chance(Math.min(0.95, p))) out.push({ id, faint: Math.min(1.02, 0.12 * PHEN_BY_ID[id].tier + r.range(0, 0.45)) });
+  };
+  const young = st === "O" || st === "B" || st === "A";
+  const remnant = st === "NS" || st === "PSR" || st === "MAG";
+  const tb = 1 + 0.35 * g.tier;
+  add("belt", 0.32);
+  add("debris", 0.12);
+  add("kuiper", 0.15);
+  add("flare", st === "M" || st === "L" ? 0.3 : st === "MAG" ? 0.6 : 0.03);
+  add("comet", 0.07);
+  add("nebula", (g.shape === "irregular" ? 0.15 : 0.05) * (young ? 2 : 1));
+  if (hasGiant()) add("trojans", 0.1);
+  add("proto", young ? 0.12 : 0.008);
+  add("pneb", st === "WD" ? 0.4 : st === "RG" || st === "C" ? 0.12 : 0);
+  add("cluster", 0.025 * (young ? 2 : 1));
+  add("icefall", 0.02);
+  add("rmoon", 0.015 * tb);
+  add("lens", st === "BH" ? 0.5 : remnant ? 0.08 : 0.002);
+  add("jets", st === "BH" ? 0.35 : st === "PSR" ? 0.25 : st === "MAG" ? 0.3 : st === "WR" ? 0.12 : 0);
+  add("remnant", remnant ? 0.3 : st === "BH" ? 0.15 : 0);
+  add("maser", 0.01 * tb);
+  add("wreck", 0.007 * tb);
+  add("runaway", 0.006);
+  add("dswarm", g.tier >= 2 ? 0.004 * tb : 0);
+  add("halo", g.tier >= 3 ? 0.003 * tb : 0);
+  phenCache.set(key, out);
+  return out;
+}
+export function detectPhenomena(useed: number, sys: SystemDef, gear: Gear): string[] {
+  const pw = planetDetectPower(gear);
+  return getPhenomena(useed, sys).filter((p) => p.faint <= pw).map((p) => p.id);
+}
