@@ -1,6 +1,6 @@
 // The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
 import { useMemo, useState } from "react";
-import { TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
+import { LAYERS, TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
   FORMS_PER, buyChamber, chamberState, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
@@ -174,7 +174,7 @@ function SeedBook() {
               <div className="row gap-s"><SeedIcon seed={x.id} /><div className="grow"><b>{x.name}</b><div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span></div></div>{have > 0 && <span className="pill">×{have}</span>}</div>
               <div className="small muted">{x.blurb}</div>
               <div className="seed-forms"><Bar value={s.x.sf[x.id]?.length ?? 0} max={FORMS_PER} /><span className="small faint">{s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</span></div>
-              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? "Drops once Starfall Crater is open." : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
+              <div className="small faint">{x.only === "expedition" ? "Only from long expeditions." : x.kind === "fusion" ? `Drops once ${LAYERS[5].name} is open.` : seen ? `First found ${new Date(s.x.seedFirst[x.id]).toLocaleDateString()}` : "Not found yet."}{x.mutBoost > 4 && ` · ${x.mutBoost}× mutation odds`}{x.variantBoost > 1 && ` · ${x.variantBoost}× variant odds`}{x.sizeBoost > 1 && ` · ${x.sizeBoost}× size`}</div>
             </button>
           );
         })}

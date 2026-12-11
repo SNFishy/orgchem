@@ -151,11 +151,36 @@ const HABIT_SHAPES: Record<HabitKind, ReactNode> = {
   dendrite: <>{S("M12 22V3M12 8l-5-4M12 8l5-4M12 13l-6-4M12 13l6-4M12 18l-7-4M12 18l7-4", 1.6)}</>,
   halo: <>{ngon(12, 12, 8, 10).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.9" />)}</>,
 };
-export function HabitIcon({ habit, size = 18, color }: { habit: number; size?: number; color?: string }) {
+/** A habit's outline, with the newer mines' bends and repeats drawn as SVG transforms. */
+export function habitShape(habit: number): ReactNode {
   const h = HABITS[habit];
+  const base = HABIT_SHAPES[h.kind];
+  const w = h.warp;
+  if (!w) return base;
+  const [sx, sy] = w.sc ?? [1, 1, 1];
+  const lean = (w.sh ?? 0) * 40 + (w.bd ?? 0) * 30;
+  const turn = (w.tw ?? 0) * 8;
+  const body = (
+    <g transform={`translate(12 12) rotate(${turn}) skewX(${-lean}) scale(${Math.min(1.25, sx)} ${Math.min(1.25, sy)}) translate(-12 -12)`}>{base}</g>
+  );
+  if (!w.arr) return body;
+  const n = w.n ?? ({ ring: 6, spiral: 5, stack: 3, mirror: 2, pair: 2, cross: 2 } as const)[w.arr];
+  const copies: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * 360;
+    if (w.arr === "ring") copies.push(`rotate(${a} 12 12) translate(12 5.5) scale(.38) translate(-12 -12)`);
+    else if (w.arr === "spiral") copies.push(`rotate(${a * 1.3} 12 12) translate(12 ${5.5 + k * 0.8}) scale(${0.4 - k * 0.03}) translate(-12 -12)`);
+    else if (w.arr === "stack") copies.push(`translate(12 ${18 - k * 6.5}) scale(${0.5 * Math.pow(0.8, k)}) translate(-12 -12)`);
+    else if (w.arr === "mirror") copies.push(k ? "translate(12 18) scale(.5 -.5) translate(-12 -12)" : "translate(12 6) scale(.5) translate(-12 -12)");
+    else if (w.arr === "pair") copies.push(`translate(${k ? 15 : 9} 12) rotate(${k ? 20 : -20}) scale(.72) translate(-12 -12)`);
+    else copies.push(`translate(12 12) rotate(${k ? 35 : -35}) scale(.85) translate(-12 -12)`);
+  }
+  return <>{copies.map((t, i) => <g key={i} transform={t}>{body}</g>)}</>;
+}
+export function HabitIcon({ habit, size = 18, color }: { habit: number; size?: number; color?: string }) {
   return (
     <svg className="ico" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }} aria-hidden="true">
-      {HABIT_SHAPES[h.kind]}
+      {habitShape(habit)}
     </svg>
   );
 }
@@ -216,7 +241,7 @@ export function SeedGlyph({ seed, size = 28 }: { seed: number; size?: number }) 
     : sd.kind === "trace"
       ? <><circle cx="12" cy="13" r="7.5" fill={c} /><circle cx="12" cy="13" r="3" fill="rgba(255,255,255,.55)" /></>
       : sd.kind === "habit"
-        ? <><rect x="4" y="4" width="16" height="16" rx="5" fill={c} opacity=".9" /><g transform="translate(6.5 6.5) scale(.46)" fill="#0b0d12">{HABIT_SHAPES[HABITS[sd.habit ?? 0].kind]}</g></>
+        ? <><rect x="4" y="4" width="16" height="16" rx="5" fill={c} opacity=".9" /><g transform="translate(6.5 6.5) scale(.46)" fill="#0b0d12">{habitShape(sd.habit ?? 0)}</g></>
         : sd.kind === "special"
           ? <><path d="M12 2c5 4 7 8 7 12a7 7 0 0 1-14 0c0-4 2-8 7-12Z" fill={c} /><path d="M12 8.5l1.3 3 3.2.4-2.4 2.1.7 3.1L12 15.5l-2.8 1.6.7-3.1-2.4-2.1 3.2-.4Z" fill="rgba(11,13,18,.65)" /></>
           : <><path d="M12 3c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 2-7 6-10Z" fill={c} /><g transform="translate(8 9) scale(.34)" fill="rgba(11,13,18,.6)">{FAMILY_SHAPES[sd.family ?? 0]}</g></>;

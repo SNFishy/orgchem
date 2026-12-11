@@ -1,6 +1,13 @@
 // Static game data: rarity tiers, ores and mine layers, trace elements and tints, crystal habits,
 // minerals, the recipe table, variants, and the 2,000,000-entry Codex (decoded from an id, never stored).
 
+import { activeWorld, WORLD_DATA, WORLDS, type Warp, type FamilyGen } from "./worlds";
+import { Rng, hash32 } from "./rng";
+
+/** The mine this page was loaded for (0 = Greystone). */
+export const WORLD = activeWorld();
+const WD = WORLD_DATA[WORLD];
+
 export const TIERS = [
   { id: 0, name: "Common", color: "#a7b0bf", shards: 2 },
   { id: 1, name: "Uncommon", color: "#6fd39c", shards: 5 },
@@ -23,7 +30,7 @@ export interface Layer {
   color: string;
   blurb: string;
 }
-export const LAYERS: Layer[] = [
+const HOME_LAYERS: Layer[] = [
   { id: 0, name: "Surface Quarry", depth: "0 m", cost: 0, rank: 1, color: "#b9a58a", blurb: "Sun-bleached rock and river gravel. Everyone starts here." },
   { id: 1, name: "Iron Gallery", depth: "120 m", cost: 250, rank: 2, color: "#a8604a", blurb: "Rust-red tunnels cut through banded iron and old salt beds." },
   { id: 2, name: "Echo Caverns", depth: "480 m", cost: 1500, rank: 4, color: "#4fa3a0", blurb: "Cathedral-sized caves dripping with copper-green and sulfur-yellow." },
@@ -42,7 +49,7 @@ export interface Ore {
   family: number; // home mineral family (-1 for Starstone)
   blurb: string;
 }
-export const ORES: Ore[] = [
+const HOME_ORES: Ore[] = [
   { id: 0, key: "silica", name: "Silica", formula: "SiO₂", layer: 0, color: "#d9d4c7", family: 0, blurb: "Quartz sand and chert. The backbone of most crystals." },
   { id: 1, key: "calcite", name: "Limestone", formula: "CaCO₃", layer: 0, color: "#e8dcc0", family: 2, blurb: "Pale sedimentary rock made of ancient shells." },
   { id: 2, key: "feldspar", name: "Feldspar", formula: "KAlSi₃O₈", layer: 0, color: "#e6b8a0", family: 1, blurb: "Pink and cream blocks from weathered granite." },
@@ -61,6 +68,8 @@ export const ORES: Ore[] = [
   { id: 15, key: "starstone", name: "Starstone", formula: "?", layer: 5, color: "#c9a8ff", family: -1, blurb: "Meteoric glass that hums faintly. Fuses with anything." },
 ];
 export const STARSTONE = 15;
+export const LAYERS: Layer[] = WD ? HOME_LAYERS.map((l, i) => ({ ...l, name: WD.layers[i][0], depth: WD.layers[i][1], color: WD.layers[i][2], blurb: WD.layers[i][3] })) : HOME_LAYERS;
+export const ORES: Ore[] = WD ? HOME_ORES.map((o, i) => ({ ...o, key: WD.ores[i][0], name: WD.ores[i][1], formula: WD.ores[i][2], color: WD.ores[i][3], blurb: WD.ores[i][4] })) : HOME_ORES;
 
 // ---------- Trace elements and tints ----------
 export interface Trace {
@@ -72,7 +81,7 @@ export interface Trace {
   color: string;
   blurb: string;
 }
-export const TRACES: Trace[] = [
+const HOME_TRACES: Trace[] = [
   { id: 0, key: "pure", name: "Pure", symbol: "—", layer: 0, color: "#e8eef5", blurb: "No trace element. Clear, milky and smoky crystals. Free." },
   { id: 1, key: "fe", name: "Iron", symbol: "Fe", layer: 0, color: "#c9853a", blurb: "Iron gives yellows, ambers, purples and the blue of sapphire." },
   { id: 2, key: "cr", name: "Chromium", symbol: "Cr", layer: 1, color: "#e0315a", blurb: "Chromium makes rubies red and emeralds green." },
@@ -95,8 +104,10 @@ export interface Tint {
   colour: number; // base colour 0..39
   tone: number; // 0..4
 }
+export const TRACES: Trace[] = WD ? HOME_TRACES.map((t, i) => ({ ...t, key: WD.traces[i][0], name: WD.traces[i][1], symbol: WD.traces[i][2], color: WD.traces[i][3], blurb: WD.traces[i][4] })) : HOME_TRACES;
+
 const T = (name: string, hex: string, rar: number, x: Partial<Tint> = {}) => ({ name, hex, rar, ...x });
-const TINT_GROUPS: Omit<Tint, "id" | "trace" | "colour" | "tone">[][] = [
+const HOME_TINT_GROUPS: Omit<Tint, "id" | "trace" | "colour" | "tone">[][] = [
   [T("Clear", "#eef5fb", 0), T("Milky", "#f1ece4", 0, { opaque: true }), T("Frosted", "#cfe3ef", 0), T("Smoky", "#7a6a5e", 1), T("Jet", "#25242c", 2, { opaque: true })],
   [T("Citrine", "#f2b632", 0), T("Olive", "#8f9e3c", 0), T("Amber", "#e3821c", 1), T("Amethyst", "#9b5cf0", 1), T("Sapphire", "#2f5fe0", 2)],
   [T("Viridian", "#2f8f78", 0), T("Crimson", "#d0203a", 1), T("Ruby", "#e0115f", 2), T("Emerald", "#16b06a", 2), T("Alexandrite", "#2f9f86", 3, { shift: "#b0306a" })],
@@ -106,6 +117,7 @@ const TINT_GROUPS: Omit<Tint, "id" | "trace" | "colour" | "tone">[][] = [
   [T("Lime", "#9ee03a", 0), T("Mint", "#8af0c0", 0), T("Chartreuse", "#c8f03a", 1), T("Jade", "#2fa36a", 1), T("Spring", "#3ff08a", 2)],
   [T("Ember", "#ff6a2a", 2, { glow: "#ff5a1a" }), T("Aurora", "#5cffc8", 3, { glow: "#3affb0", shift: "#6a8cff" }), T("Nebula", "#c85cff", 3, { glow: "#b04aff", shift: "#ff6ab0" }), T("Starlight", "#fff2c0", 3, { glow: "#fff0b0" }), T("Void", "#2a1450", 3, { glow: "#7a3aff" })],
 ];
+const TINT_GROUPS = WD ? HOME_TINT_GROUPS.map((g, gi) => g.map((t, i) => { const w = WD.tints[gi][i]; return { name: w[0], hex: w[1], rar: t.rar, ...(w[2] ?? {}) }; })) : HOME_TINT_GROUPS;
 /** The 40 base colours, 5 per trace element. */
 export const COLOURS: (Omit<Tint, "colour" | "tone">)[] = TINT_GROUPS.flatMap((g, trace) => g.map((t, i) => ({ ...t, id: trace * 5 + i, trace })));
 /** Every colour comes in 5 tones, so there are 200 tints: tint id = colour × 5 + tone. */
@@ -160,8 +172,10 @@ export interface Habit {
   name: string;
   rar: number;
   blurb: string;
+  /** how a newer mine bends, twists or repeats the base shape */
+  warp?: Warp;
 }
-export const HABITS: Habit[] = [
+const HOME_HABITS: Habit[] = [
   { id: 0, kind: "prism", name: "Prism", rar: 0, blurb: "A single six-sided column ending in a point." },
   { id: 1, kind: "point", name: "Point", rar: 0, blurb: "A tall, tapering tower crystal." },
   { id: 2, kind: "cluster", name: "Cluster", rar: 0, blurb: "A family of points grown together on a rock." },
@@ -203,7 +217,7 @@ export const HABITS: Habit[] = [
   { id: 38, kind: "dendrite", name: "Dendrite", rar: 3, blurb: "Branching, fern-like growth in a single plane." },
   { id: 39, kind: "halo", name: "Halo", rar: 3, blurb: "A ring of crystals circling an empty heart." },
 ];
-export const HABIT_BY_KIND = Object.fromEntries(HABITS.map((h) => [h.kind, h])) as Record<HabitKind, Habit>;
+export const HABITS: Habit[] = WD ? HOME_HABITS.map((h, i) => ({ id: h.id, rar: h.rar, kind: WD.habits[i].base, name: WD.habits[i].name, blurb: WD.habits[i].blurb, warp: WD.habits[i].warp })) : HOME_HABITS;
 
 // ---------- Minerals ----------
 export type CrystalSystem = "cubic" | "hexagonal" | "trigonal" | "tetragonal" | "orthorhombic" | "monoclinic" | "triclinic" | "amorphous";
@@ -215,7 +229,7 @@ export interface Family {
   color: string;
   blurb: string;
 }
-export const FAMILIES: Family[] = [
+const HOME_FAMILIES: Family[] = [
   { id: 0, name: "Silica minerals", short: "Silica", color: "#d9d4c7", blurb: "Quartz and its many relatives, all SiO₂ at heart." },
   { id: 1, name: "Feldspars", short: "Feldspar", color: "#e6b8a0", blurb: "The most common minerals in Earth's crust, some with a lovely sheen." },
   { id: 2, name: "Carbonates", short: "Carbonate", color: "#e8dcc0", blurb: "Soft minerals built from the carbonate ion, often pastel." },
@@ -228,6 +242,8 @@ export const FAMILIES: Family[] = [
   { id: 9, name: "Native elements", short: "Native", color: "#9aa4b8", blurb: "Pure elements and carbon, including the hardest of all." },
   { id: 10, name: "Fusions", short: "Fusion", color: "#c9a8ff", blurb: "Minerals that do not exist anywhere else. Starstone forces them into being." },
 ];
+
+export const FAMILIES: Family[] = WD ? WD.families.map((f, id) => ({ id, name: f.name, short: f.short, color: f.color, blurb: f.blurb })) : HOME_FAMILIES;
 
 export interface Mineral {
   id: number;
@@ -548,7 +564,73 @@ const DEEP_ROWS: MRow[][] = [
   ],
 ];
 const FAMILY_BONUS = [0, 0, 0, 1, 0, 0, 1, 1, 0, 1];
-const BASE_MINERALS: Mineral[] = MINERAL_ROWS.flatMap((rows, fam) =>
+// ---------- minerals for the newer mines: built from each family's name parts with a fixed seed ----------
+const SUBS = ["", "₂", "₃", "₄", "₅", "₆"];
+function makeRows(): { base: MRow[][]; deep: MRow[][] } {
+  const w = WD!;
+  const r = new Rng(hash32("minerals", WORLD));
+  const used = new Set<string>([...MINERAL_ROWS.flat(), ...DEEP_ROWS.flat()].map((x) => x[0]));
+  const cap = (x: string) => x[0].toUpperCase() + x.slice(1);
+  const nameOf = (stem: string, ends: string[], alt: string[]) => {
+    const tries = [...ends.map((e) => [r.next(), e] as [number, string]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), ...alt];
+    for (const e of tries) {
+      const n = cap(stem.endsWith(e[0]) && "aeiou".includes(e[0]) ? stem + e.slice(1) : stem + e);
+      if (!used.has(n)) { used.add(n); return n; }
+    }
+    let k = 2;
+    while (used.has(`${cap(stem)}ite ${k}`)) k++;
+    used.add(`${cap(stem)}ite ${k}`);
+    return `${cap(stem)}ite ${k}`;
+  };
+  const formula = (f: FamilyGen) => {
+    const n = r.int(2, Math.min(3, f.els.length));
+    const els = [...f.els].sort(() => r.next() - 0.5).slice(0, n);
+    const water = els.filter((e) => e.includes("H₂O"));
+    const body = els.filter((e) => !e.includes("H₂O")).map((e) => e + (/[₀-₉]/.test(e) ? "" : SUBS[r.int(0, 4)])).join("");
+    return (body || "O") + (water.length ? `·${r.int(1, 8)}H₂O` : "");
+  };
+  const blurbs = [
+    (f: FamilyGen, look: string) => `${"aeiou".includes(f.short[0].toLowerCase()) ? "An" : "A"} ${f.short.toLowerCase()} mineral, ${look}.`,
+    (_f: FamilyGen, look: string, deep: boolean) => (deep ? `Pressed hard in the Deep Press, ${look}.` : `Common in its layer, ${look}.`),
+    (_f: FamilyGen, look: string) => `Collectors like it ${look}.`,
+    (f: FamilyGen, look: string) => `One of the ${f.name.toLowerCase()}, ${look}.`,
+  ];
+  const row = (f: FamilyGen, name: string, i: number, deep: boolean): MRow => [
+    name, formula(f), f.systems[r.int(0, f.systems.length - 1)], f.lustres[r.int(0, f.lustres.length - 1)],
+    Math.round((2 + i * 0.55 + (deep ? 1.2 : 0) + r.next()) * 4) / 4, Math.round((2 + r.next() * 3 + (deep ? 1 : 0)) * 100) / 100,
+    blurbs[r.int(0, blurbs.length - 1)](f, f.looks[r.int(0, f.looks.length - 1)], deep),
+  ];
+  const base: MRow[][] = [], deep: MRow[][] = [];
+  w.families.forEach((f, fi) => {
+    if (fi === 10) {
+      const fu = w.fusions;
+      base.push(fu.names.map((n, i): MRow => { used.add(n); return [n, `${w.words.fuser.split(" ")[0][0]}★${i ? SUBS[i + 1] : ""}`, f.systems[i % f.systems.length], f.lustres[i % f.lustres.length], 8 + i * 0.5, 2.5 + i * 2, fu.blurbs[i]]; }));
+      deep.push(fu.deep.map((n, i): MRow => { used.add(n); return [n, `★★${SUBS[i + 1]}`, f.systems[(i + 1) % f.systems.length], f.lustres[(i + 1) % f.lustres.length], 9 + i * 0.25, 4 + i * 2, `The Deep Press form of ${fu.names[i]}. ${fu.blurbs[i]}`]; }));
+      return;
+    }
+    base.push(f.stems.map((st, i) => row(f, nameOf(st, f.ends, f.deepEnds), i, false)));
+    deep.push(f.stems.map((st, i) => row(f, nameOf(st, f.deepEnds, f.ends), i, true)));
+  });
+  return { base, deep };
+}
+const WROWS = WD ? makeRows() : null;
+/** Where a mine-0 mineral, shape or colour sits, so the curated sets have a twin in every mine. */
+const HOME_MINERAL_NAMES = [...MINERAL_ROWS.flat(), ...DEEP_ROWS.flat()].map((r) => r[0]);
+export const homeSlot = {
+  mineral: (name: string): number => {
+    let i = 0;
+    for (let f = 0; f < MINERAL_ROWS.length; f++) for (const r of MINERAL_ROWS[f]) { if (r[0] === name) return i; i++; }
+    const base = i;
+    for (let f = 0; f < DEEP_ROWS.length; f++) {
+      const k = DEEP_ROWS[f].findIndex((r) => r[0] === name);
+      if (k >= 0) { let before = 0; for (let g = 0; g < f; g++) before += MINERAL_ROWS[g].length; return base + before + k; }
+    }
+    throw new Error("no mineral " + name + HOME_MINERAL_NAMES.length);
+  },
+  habit: (kind: string) => HOME_HABITS.findIndex((h) => h.kind === kind),
+  colour: (name: string) => HOME_TINT_GROUPS.flat().findIndex((t) => t.name === name),
+};
+const BASE_MINERALS: Mineral[] = (WROWS ? WROWS.base : MINERAL_ROWS).flatMap((rows, fam) =>
   rows.map((r, i) => ({
     id: 0, deep: false, base: 0,
     name: r[0], formula: r[1], system: r[2], lustre: r[3], hardness: r[4], sg: r[5], blurb: r[6], family: fam,
@@ -557,7 +639,7 @@ const BASE_MINERALS: Mineral[] = MINERAL_ROWS.flatMap((rows, fam) =>
 ).map((m, i) => ({ ...m, id: i, base: i }));
 /** How many minerals each ore pair can make at normal pressure. */
 export const BASE_COUNT = BASE_MINERALS.length; // 125
-const DEEP_MINERALS: Mineral[] = DEEP_ROWS.flatMap((rows, fam) =>
+const DEEP_MINERALS: Mineral[] = (WROWS ? WROWS.deep : DEEP_ROWS).flatMap((rows, fam) =>
   rows.map((r, i) => {
     const sister = BASE_MINERALS.filter((m) => m.family === fam)[i];
     return {
@@ -681,6 +763,8 @@ export function pointsToTier(p: number): Tier {
   if (p >= 2) return 1;
   return 0;
 }
+const CAT_PREFIX = ["CF", "FD", "ER", "AT"][WORLD] ?? "CF";
+export const WORLD_META = WORLDS[WORLD];
 const defCache = new Map<number, CrystalDef>();
 export function crystal(id: number): CrystalDef {
   let d = defCache.get(id);
@@ -690,7 +774,7 @@ export function crystal(id: number): CrystalDef {
   const habit = HABITS[Math.floor(rest / TINT_COUNT)];
   const tint = TINTS[rest % TINT_COUNT];
   const points = mineral.rar + habit.rar + tint.rar;
-  d = { id, mineral, habit, tint, name: `${tint.name} ${mineral.name} ${habit.name}`, tier: pointsToTier(points), points, no: `CF-${String(id).padStart(7, "0")}` };
+  d = { id, mineral, habit, tint, name: `${tint.name} ${mineral.name} ${habit.name}`, tier: pointsToTier(points), points, no: `${CAT_PREFIX}-${String(id).padStart(7, "0")}` };
   if (defCache.size > 40000) defCache.clear();
   defCache.set(id, d);
   return d;

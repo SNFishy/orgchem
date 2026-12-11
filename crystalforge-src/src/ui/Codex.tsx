@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
+  BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
@@ -379,7 +379,7 @@ function AllCrystals() {
         <ViewChips where="codex" apply={applyView} />
       </div>
       <div className="filters">
-        <input className="input sm" placeholder="Search: ruby sceptre, diamond…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input sm" placeholder={`Search: ${COLOURS[12].name.toLowerCase()} ${HABITS[13].name.toLowerCase()}, ${MINERALS[homeSlot.mineral("Diamond")].name.toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)} />
         <Seg value={own} onChange={setOwn} options={[{ id: "owned", label: "Owned" }, { id: "missing", label: "Missing" }, { id: "all", label: "All" }]} />
       </div>
       <div className="filters">

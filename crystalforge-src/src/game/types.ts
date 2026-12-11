@@ -297,4 +297,10 @@ export interface SaveData {
   };
   tutorial: number;
   x: Extras;
+  /** the mine this save is playing in (0 = Greystone) */
+  world?: number;
+  /** mines that have been unlocked */
+  opened?: number[];
+  /** the per-mine progress of every mine that is not the current one */
+  worlds?: Record<number, Partial<SaveData>>;
 }

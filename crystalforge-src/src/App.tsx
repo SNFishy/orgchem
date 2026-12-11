@@ -14,6 +14,7 @@ import { PetFloater } from "./ui/Pet";
 import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
 import { Shard, Icon } from "./ui/icons";
+import { MineSwitch } from "./ui/MineSwitch";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
 const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
@@ -308,6 +309,7 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
+      <MineSwitch />
       </div>
       <PetFloater />
       <div className="top-stats">
@@ -377,7 +379,8 @@ function DailyModal({ onClose }: { onClose: () => void }) {
 }
 
 function AwayModal({ onClose }: { onClose: () => void }) {
-  const a = store.away!;
+  const a = store.away;
+  if (!a) return null;
   const ore = a.ores.reduce((x, y) => x + y, 0);
   return (
     <Modal onClose={onClose} title="While you were away">

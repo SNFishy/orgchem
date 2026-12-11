@@ -1,5 +1,8 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
 import { PotionStats } from "./Potions";
+import { WORLD_META } from "../gen/catalog";
+import { WORLDS } from "../gen/worlds";
+import { mineSummaries } from "../game/mines";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -18,7 +21,7 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
@@ -31,7 +34,7 @@ export function Stats() {
       <div className="page-head">
         <div>
           <h1>Stats</h1>
-          <p>Everything the forge has recorded since {dateStr(store.save.created)}.</p>
+          <p>Everything the forge has recorded in {WORLD_META.name} since {dateStr(store.save.created)}.</p>
         </div>
       </div>
       <div className="tabs-scroll">
@@ -40,7 +43,7 @@ export function Stats() {
           { id: "forging", label: "Forging" }, { id: "luck", label: "Luck" }, { id: "economy", label: "Shards" },
           { id: "mining", label: "Mining" }, { id: "time", label: "Time" },
           { id: "mutations", label: "Mutations" }, { id: "potions", label: "Potions" }, { id: "lab", label: "Lab" }, { id: "museum", label: "Mastery" }, { id: "adventures", label: "Adventures" },
-          { id: "log", label: "Find log" },
+          { id: "log", label: "Find log" }, { id: "mines", label: "All mines" },
         ]} />
       </div>
       {tab === "overview" && <Overview />}
@@ -57,6 +60,7 @@ export function Stats() {
       {tab === "museum" && <MuseumStats />}
       {tab === "adventures" && <AdventureStats />}
       {tab === "log" && <FindLog />}
+      {tab === "mines" && <AllMines />}
     </div>
   );
 }
@@ -738,5 +742,43 @@ function FindLog() {
       </div>
       {all.length > limit && <button className="btn block" style={{ marginTop: 12 }} onClick={() => setLimit(limit + 400)}>Show more ({fmt(all.length - limit)} left)</button>}
     </div>
+  );
+}
+
+function AllMines() {
+  const s = useGame();
+  const sums = mineSummaries(s);
+  const tot = sums.reduce((a, m) => ({ codex: a.codex + m.codex, minerals: a.minerals + m.minerals, crystals: a.crystals + m.crystals, ore: a.ore + m.ore }), { codex: 0, minerals: 0, crystals: 0, ore: 0 });
+  return (
+    <>
+      <div className="stats-row">
+        <Stat label="Crystals in all Codexes" value={fmt(tot.codex)} sub={`of ${fmt(CODEX_SIZE * WORLDS.length)}`} />
+        <Stat label="Minerals found" value={fmt(tot.minerals)} sub={`of ${fmt(250 * WORLDS.length)}`} />
+        <Stat label="Crystals grown" value={fmt(tot.crystals)} />
+        <Stat label="Mines open" value={`${sums.filter((m) => m.open).length} / ${WORLDS.length}`} />
+      </div>
+      <div className="all-mines" style={{ marginTop: 14 }}>
+        {sums.map((m) => {
+          const w = WORLDS[m.world];
+          return (
+            <div key={m.world} className="card" style={{ ["--c" as string]: w.color }}>
+              <div className="row between"><b>{w.name}</b>{m.world === WORLD_META.id && <span className="small faint">You are here</span>}</div>
+              {m.open ? (
+                <dl>
+                  <dt>Codex</dt><dd>{fmt(m.codex)} <span className="faint">({pct(m.codex, CODEX_SIZE, 3)})</span></dd>
+                  <dt>Minerals</dt><dd>{m.minerals} / 250</dd>
+                  <dt>Mutations found</dt><dd>{m.mutations} / 50</dd>
+                  <dt>Seeds found</dt><dd>{m.seeds} / 50</dd>
+                  <dt>Crystals grown</dt><dd>{fmt(m.crystals)}</dd>
+                  <dt>Forges</dt><dd>{fmt(m.forges)}</dd>
+                  <dt>Ore mined</dt><dd>{fmt(m.ore)}</dd>
+                  <dt>Layers open</dt><dd>{m.layers} / 6</dd>
+                </dl>
+              ) : <p className="small muted" style={{ marginBottom: 0 }}>Locked. Opens at rank {w.rank} for {fmt(w.cost)} shards, from the mine menu at the top.</p>}
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

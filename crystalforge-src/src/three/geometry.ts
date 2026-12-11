@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { Rng, hash32 } from "../gen/rng";
 import type { CrystalSystem, HabitKind } from "../gen/catalog";
+import type { Warp } from "../gen/worlds";
 
 export interface CrystalGeo {
   crystal: THREE.BufferGeometry;
@@ -146,7 +147,7 @@ function hull(t: Tris, ps: THREE.Vector3[], m: THREE.Matrix4) {
 
 const SIDES: Record<CrystalSystem, number> = { cubic: 4, hexagonal: 6, trigonal: 6, tetragonal: 4, orthorhombic: 4, monoclinic: 4, triclinic: 5, amorphous: 7 };
 
-export function buildCrystal(kind: HabitKind, system: CrystalSystem, seed: number): CrystalGeo {
+export function buildCrystal(kind: HabitKind, system: CrystalSystem, seed: number, warp?: Warp): CrystalGeo {
   const rng = new Rng(hash32(seed, kind));
   const c = new Tris();
   const r = new Tris();
@@ -556,6 +557,7 @@ export function buildCrystal(kind: HabitKind, system: CrystalSystem, seed: numbe
     }
   }
 
+  if (warp) applyWarp([c, r, inner], warp);
   const out: CrystalGeo = { crystal: c.build(), sparkles: [] };
   if (!r.empty) out.rock = r.build();
   if (!inner.empty) out.inner = inner.build();
@@ -565,6 +567,65 @@ export function buildCrystal(kind: HabitKind, system: CrystalSystem, seed: numbe
   const sr = new Rng(hash32(seed, "sp"));
   for (let i = 0; i < 14 && p.count; i++) out.sparkles.push(new THREE.Vector3().fromBufferAttribute(p, Math.floor(sr.next() * p.count)));
   return out;
+}
+
+/** Bends, twists, stretches or repeats a finished shape: how the newer mines get their own forms. */
+function applyWarp(sets: Tris[], w: Warp) {
+  const all = sets.filter((t) => !t.empty);
+  const box = new THREE.Box3();
+  const v = new THREE.Vector3();
+  for (const t of all) for (let i = 0; i < t.pos.length; i += 3) box.expandByPoint(v.set(t.pos[i], t.pos[i + 1], t.pos[i + 2]));
+  const ctr = box.getCenter(new THREE.Vector3());
+  const H = Math.max(0.01, box.max.y - box.min.y);
+  const W = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 0.01);
+  // move the shape so it stands on the origin
+  for (const t of all) for (let i = 0; i < t.pos.length; i += 3) { t.pos[i] -= ctr.x; t.pos[i + 1] -= box.min.y; t.pos[i + 2] -= ctr.z; }
+  if (w.arr) {
+    const mats: THREE.Matrix4[] = [];
+    const M = (pos: [number, number, number], rot: [number, number, number], k: number, flip = false) =>
+      new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(k, flip ? -k : k, k));
+    const n = w.n ?? ({ ring: 6, spiral: 5, stack: 3, mirror: 2, pair: 2, cross: 2 } as const)[w.arr];
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      if (w.arr === "ring") mats.push(M([Math.cos(a) * W * 0.7, 0, Math.sin(a) * W * 0.7], [0, -a, 0], 0.55));
+      else if (w.arr === "spiral") mats.push(M([Math.cos(a * 1.3) * W * 0.55, k * H * 0.3, Math.sin(a * 1.3) * W * 0.55], [0, -a * 1.3, 0], 0.55 * (1 - k * 0.07)));
+      else if (w.arr === "stack") mats.push(M([0, k * H * 0.62, 0], [0, k * 0.6, 0], Math.pow(0.78, k)));
+      else if (w.arr === "mirror") mats.push(M([0, 0, 0], [0, 0, 0], 1, k === 1));
+      else if (w.arr === "pair") mats.push(M([(k ? 1 : -1) * W * 0.22, 0, 0], [0, 0, (k ? -1 : 1) * 0.38], 0.85));
+      else mats.push(M([0, 0, 0], [0, k * Math.PI / 2, (k ? -1 : 1) * 0.55], 0.9));
+    }
+    for (const t of all) {
+      const src = t.pos;
+      const out: number[] = [];
+      for (const m of mats) {
+        const flip = m.determinant() < 0;
+        for (let i = 0; i < src.length; i += 9) {
+          const tri = [0, 3, 6].map((o) => v.set(src[i + o], src[i + o + 1], src[i + o + 2]).applyMatrix4(m).toArray());
+          if (flip) tri.reverse();
+          for (const p of tri) out.push(p[0], p[1], p[2]);
+        }
+      }
+      t.pos = out;
+    }
+  }
+  // per-vertex bends: height t runs 0 at the base to 1 at the top
+  let y0 = Infinity, y1 = -Infinity;
+  for (const t of all) for (let i = 1; i < t.pos.length; i += 3) { y0 = Math.min(y0, t.pos[i]); y1 = Math.max(y1, t.pos[i]); }
+  const h = Math.max(0.01, y1 - y0);
+  const [sx, sy, sz] = w.sc ?? [1, 1, 1];
+  for (const t of all) {
+    const p = t.pos;
+    for (let i = 0; i < p.length; i += 3) {
+      let x = p[i], y = p[i + 1], z = p[i + 2];
+      const f = (y - y0) / h;
+      if (w.tp !== undefined) { const k = 1 + (w.tp - 1) * f; x *= k; z *= k; }
+      if (w.wv) { const k = 1 + w.wv * Math.sin(f * Math.PI * 6); x *= k; z *= k; }
+      if (w.tw) { const a = w.tw * f, ca = Math.cos(a), sa = Math.sin(a); [x, z] = [x * ca - z * sa, x * sa + z * ca]; }
+      if (w.sh) x += w.sh * h * f;
+      if (w.bd) x += w.bd * h * f * f;
+      p[i] = x * sx; p[i + 1] = y * sy; p[i + 2] = z * sz;
+    }
+  }
 }
 
 /** Centre and scale so the whole specimen fits a radius-1.15 sphere around the origin, whatever its rotation. */

@@ -1,7 +1,7 @@
 // Game definitions: upgrades, items, ranks and titles, daily rewards, collection sets, achievements,
 // commission templates and the daily market.
 import {
-  CODEX_SIZE, COLOURS, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, decode, mineralsOf, tintOf,
+  CODEX_SIZE, COLOURS, WORLD, crystal, homeSlot, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, decode, mineralsOf, tintOf,
 } from "../gen/catalog";
 import { Rng, hash32 } from "../gen/rng";
 import { SEEDS } from "./extras-data";
@@ -207,10 +207,11 @@ export interface SetDef {
   test?: (own: Record<number, number>) => number; // returns progress
   reward: { shards: number; items?: Record<string, number> };
 }
-const H = (kind: string) => HABITS.find((h) => h.kind === kind)!.id;
-/** A base colour (0..39) by name. */
-const Tn = (name: string) => COLOURS.find((t) => t.name === name)!.id;
-const M = (name: string) => MINERALS.find((m) => m.name === name)!.id;
+// Curated sets name mine-0 slots; every other mine has a twin in the same slot.
+const H = (kind: string) => homeSlot.habit(kind);
+/** A base colour (0..39) by its mine-0 name. */
+const Tn = (name: string) => homeSlot.colour(name);
+const M = (name: string) => homeSlot.mineral(name);
 const cid = (m: string, h: string, t: string) => crystalId(M(m), H(h), tintOf(Tn(t), 0));
 
 /** What the collection holds, indexed once per change so set checks never scan all 2,000,000 crystals. */
@@ -242,6 +243,11 @@ function ownIndex(own: Record<number, number>): OwnIndex {
 const sz = (m: Map<number, Set<number>>, k: number) => m.get(k)?.size ?? 0;
 
 const tierShards = (k: number) => Math.round(150 * Math.pow(k, 1.4));
+const WORLD_SET_NAMES = [
+  ["The Frozen Four", "Winter Calendar", "Aurora Lights", "Ice Cubes", "Comet-born", "Cold Steel", "Seven Frosts", "Ice Regalia", "Under the Ice", "The Aurora Family"],
+  ["The Fire Four", "Volcano Calendar", "Lava Light", "Cinder Cubes", "Phoenix-born", "Molten Metal", "Seven Flames", "Fire Regalia", "Under the Magma", "The Ember Family"],
+  ["The Pearl Four", "Tide Calendar", "Deep Glow", "Coral Cubes", "Leviathan-born", "Sunken Metal", "Seven Seas", "Sea Regalia", "Under the Trench", "The Reef Family"],
+];
 export const SETS: SetDef[] = [
   ...MINERALS.map<SetDef>((m) => ({
     id: `shape.${m.id}`, name: `${m.name}: every shape`, group: "Mineral shapes", need: HABITS.length,
@@ -297,13 +303,23 @@ export const SETS: SetDef[] = [
     ["crowns", "Royal Regalia", "Crowns and sceptres of Corundum, Beryl and Diamond.", ["Corundum", "Beryl", "Diamond"].flatMap((m) => [H("crown"), H("sceptre")].map((h) => ({ m: M(m), h }))).map((x) => x.m * 1000 + x.h), 10, "mineral-habit-any"],
     ["deepfour", "Under Pressure", "Four deep-press sisters: Malachite, Azurite, Tanzanite and Native Gold.", ["Malachite", "Azurite", "Tanzanite", "Native Gold"].map(M), 8, "minerals"],
     ["beryls", "The Beryl Family", "Beryl, Aquamarine, Morganite, Heliodor and Goshenite.", ["Beryl", "Aquamarine", "Morganite", "Heliodor", "Goshenite"].map(M), 9, "minerals"],
-  ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode]) => ({
-    id: `c.${id}`, name, group: "Showpieces", blurb, need: ids.length,
+  ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode], i) => ({
+    id: `c.${id}`, name: WORLD ? WORLD_SET_NAMES[WORLD - 1][i] : name, group: "Showpieces", blurb: WORLD ? worldSetBlurb(ids, mode) : blurb, need: ids.length,
     ids: mode ? undefined : ids,
     test: mode ? curatedTest(ids, mode) : undefined,
     reward: { shards: tierShards(k), items: (k >= 9 ? { g_royal: 1 } : { g_fine: 1 }) as Record<string, number> },
   })),
 ];
+function worldSetBlurb(ids: number[], mode?: string): string {
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0]);
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  if (!mode) return `Collect ${list(uniq(ids.map((id) => crystal(id).name)).slice(0, 4))}${ids.length > 4 ? " and more" : ""}.`;
+  if (mode === "tints") return `One of each ${TRACES[7].name} colour, in any minerals.`;
+  if (mode === "minerals") return `${list(uniq(ids.map((m) => MINERALS[m].name)))}, in any form.`;
+  if (mode === "rainbow") return `${list(ids.map((c) => COLOURS[c].name))} in a single mineral.`;
+  if (mode === "mineral-habit-any") return `${list(uniq(ids.map((x) => `${MINERALS[Math.floor(x / 1000)].name} ${HABITS[x % 1000].name}`)).slice(0, 4))}${ids.length > 4 ? " and more" : ""}.`;
+  return "";
+}
 function curatedTest(ids: number[], mode: string): (own: Record<number, number>) => number {
   if (mode === "tints") return (own) => ids.filter((c) => sz(ownIndex(own).cm, c) > 0).length;
   if (mode === "minerals") return (own) => ids.filter((m) => ownIndex(own).mineral.has(m)).length;
