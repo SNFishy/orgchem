@@ -1,6 +1,6 @@
 // The Stats screen: everything the forge has recorded, in thirteen tabs.
 import { PotionStats } from "./Potions";
-import { EverythingStats } from "./StatsAll";
+import { EverythingStats, PossibleStats } from "./StatsAll";
 import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
 import { WORLD_META } from "../gen/catalog";
 import { WORLDS } from "../gen/worlds";
@@ -23,7 +23,7 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Progress, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { Shard } from "./icons";
 
-type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines" | "minerals" | "shapes" | "sessions" | "forecast" | "everything";
+type Tab = "overview" | "collection" | "records" | "forging" | "luck" | "economy" | "mining" | "time" | "mutations" | "potions" | "lab" | "museum" | "adventures" | "log" | "mines" | "minerals" | "shapes" | "sessions" | "forecast" | "everything" | "possible";
 type Range = 7 | 30 | 90 | 0;
 const OUTCOME = ["New entry", "New variant", "Copy kept", "Melted", "Donated (old saves)", "Kept as mutation"];
 const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "#ff6b93"];
@@ -72,13 +72,14 @@ export function Stats() {
       {tab === "sessions" && <SessionStats />}
       {tab === "forecast" && <ForecastStats />}
       {tab === "everything" && <EverythingStats />}
+      {tab === "possible" && <PossibleStats />}
         </div>
       </div>
     </div>
   );
 }
 const STAT_GROUPS: { name: string; tabs: [Tab, string][] }[] = [
-  { name: "Summary", tabs: [["everything", "Everything"], ["overview", "Overview"], ["forecast", "Forecast"], ["mines", "All mines"]] },
+  { name: "Summary", tabs: [["everything", "Everything"], ["possible", "Possible crystals"], ["overview", "Overview"], ["forecast", "Forecast"], ["mines", "All mines"]] },
   { name: "Collection", tabs: [["collection", "Collection"], ["minerals", "Every mineral"], ["shapes", "Shapes and colours"], ["mutations", "Mutations"], ["museum", "Mastery"]] },
   { name: "Play", tabs: [["forging", "Forging"], ["luck", "Luck"], ["records", "Records"], ["sessions", "Sessions"], ["time", "Time"]] },
   { name: "Economy", tabs: [["economy", "Shards"], ["mining", "Mining"], ["potions", "Potions"], ["lab", "Lab"], ["adventures", "Adventures"]] },
