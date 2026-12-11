@@ -1,5 +1,9 @@
 // Detail sheets: tap anything collectible anywhere in the game and a sheet opens with its art,
 // rarity, where it comes from, all 20 of its forms and every variant x mutation combo you own.
+import { PhotoMode } from "./PhotoMode";
+import { hasMini } from "../game/collect";
+import { setWorldMeta, store as gameStore } from "../game/store";
+import type { PlanetDef } from "../gen/universe";
 import type { CSSProperties } from "react";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, STRAIN_TOTAL_W, VARIANTS, type ArchetypeId } from "../gen/catalog";
@@ -47,7 +51,7 @@ function DetailTitle({ k, a }: { k: string; a: string }) {
   switch (k) {
     case "mut": return <>{mutationOf(n)?.name} mutation</>;
     case "seed": return <>{SEEDS[n]?.name}</>;
-    case "mini": { const [sd, idx] = a.split("-").map(Number); return <>{miniName(sd, idx)}</>; }
+    case "mini": { const [sd, idx] = a.split("-").map(Number); return <>{gameStore.save.worlds[`mini-${a}`]?.name || miniName(sd, idx)}</>; }
     case "moon": return <>{MOON_TYPES[n]?.name}</>;
     case "cr": return <>{CREATURES[n]?.name}</>;
     case "min": return <>{MINERALS[n]?.name}</>;
@@ -151,6 +155,7 @@ function DetailBody({ k, a }: { k: string; a: string }) {
             <RarityPill r={t} />
             <p>Mini #{idx + 1} of {MINIS_PER_SEED} grown from the <Tap r={`seed:${sd}`} className="link">{SEEDS[sd].name}</Tap>. A tiny <Tap r={`arch:${p.archetype}`} className="link">{ARCH_BY_ID[p.archetype].name.toLowerCase()}</Tap>.</p>
             <KV rows={[["Copies", copies], ["Combos found", `${c.combos[`m:${a}`]?.length ?? 0}/${fmt(VM_PER)}`], ["Rings", p.rings ? "Yes" : "No"]]} />
+            {hasMini(c, sd, idx) || copies ? <MiniTools id={a} planet={p} tier={Math.min(5, t)} fallback={miniName(sd, idx)} /> : null}
           </Head>
           <ComboPanel title="Mini combos" codes={c.combos[`m:${a}`] ?? []} perRow="vm" art={(v, mut) => <Portrait planet={p} size={44} variant={v} mut={mut} />} />
         </>
@@ -236,6 +241,31 @@ function DetailBody({ k, a }: { k: string; a: string }) {
 // ---------------------------------------------------------------- forms map (Crystal Forge style)
 /** Every variant x mutation form of one thing, compactly: a plain variant strip, then one tile per
  * base mutation (each covering its 20 forms x 8 variants). Planets also pick a colour form first. */
+function MiniTools({ id, planet, tier, fallback }: { id: string; planet: PlanetDef; tier: number; fallback: string }) {
+  const s = useGame();
+  const key = `mini-${id}`;
+  const cur = s.worlds[key]?.name ?? "";
+  const [edit, setEdit] = useState(false);
+  const [name, setName] = useState(cur);
+  const [photo, setPhoto] = useState(false);
+  return (
+    <>
+      {edit ? (
+        <div className="row gap-s" style={{ marginTop: 8 }}>
+          <input className="input" value={name} maxLength={28} placeholder={fallback} onChange={(e) => setName(e.target.value)} autoFocus />
+          <button className="btn sm primary" onClick={() => { setWorldMeta(key, { name: name.trim() || undefined }); setEdit(false); }}>Save</button>
+        </div>
+      ) : (
+        <div className="row gap-s" style={{ marginTop: 8 }}>
+          <button className="btn sm" onClick={() => setEdit(true)}>✎ {cur ? "Rename" : "Name it"}</button>
+          <button className="btn sm" onClick={() => setPhoto(true)}>📷 Photo mode</button>
+        </div>
+      )}
+      {photo && <PhotoMode planet={planet} tier={tier} title={cur || fallback} sub="Mini planet" onClose={() => setPhoto(false)} />}
+    </>
+  );
+}
+
 export function ComboPanel({ title, codes, perRow, art }: { title: string; codes: number[]; perRow: "planet" | "vm"; art?: (v: number, mut: number, strain: number) => ReactNode }) {
   const [strain, setStrain] = useState(0);
   const [open, setOpen] = useState<number | null>(null);

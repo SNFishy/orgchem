@@ -1,8 +1,9 @@
 // Procedural universe: galaxies -> star systems -> planets. Everything is a pure function of the
 // universe seed and an address, so nothing generated needs to be saved.
 import { Rng, hash32 } from "./rng";
+import { PALETTES, REALM } from "./realms";
 import {
-  ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STRAINS, STRAIN_TOTAL_W, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
+  tint, ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STRAINS, STRAIN_TOTAL_W, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
   type Archetype, type ArchetypeId, type StarClassId, type Subtype, type Tier, type TraitId,
 } from "./catalog";
 
@@ -169,6 +170,7 @@ export function getGalaxies(useed: number): GalaxyDef[] {
       if (shape === "elliptical") pal = { core: "#ffd4a0", arm: "#ffb88a", dust: "#ff9a7a" };
       if (shape === "ring") pal = { core: "#fff2d8", arm: "#9fe8ff", dust: "#d8a8ff" };
       if (shape === "shattered") pal = { core: "#ff8ac8", arm: "#b48aff", dust: "#ff5c8a" };
+      if (REALM) { const P = PALETTES[REALM]; const f = (c: string) => tint(P.tint, Math.min(0.6, P.amount * 1.6))(c); pal = { core: f(pal.core), arm: f(pal.arm), dust: f(pal.dust) }; }
       const systemCount =
         tier === 0 ? 420 :
         shape === "dwarf" ? gr.int(260, 340) :

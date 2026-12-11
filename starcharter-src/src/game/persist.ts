@@ -1,5 +1,6 @@
 // Saving: IndexedDB (localStorage fallback), checksums, migrations, rolling backups, export/import,
 // and a guard so two open tabs can't overwrite each other.
+import { clearRealmReloadFlag, syncRealmOnLoad } from "./multiverse";
 import { ensureCollect } from "./collect";
 import { hash32 } from "../gen/rng";
 import { CODEX } from "../gen/catalog";
@@ -303,6 +304,8 @@ export async function loadSlot(slot: number, newSession = true): Promise<{ resto
   s.slot = slot;
   store.save = s;
   await kvSet("active", slot);
+  if (syncRealmOnLoad(s)) return new Promise(() => {}); // reloading into the save's universe
+  clearRealmReloadFlag();
   if (newSession) {
     // one snapshot per play session, taken from the state as loaded
     const list = await listBackups(slot);

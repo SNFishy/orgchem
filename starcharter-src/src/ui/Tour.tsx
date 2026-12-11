@@ -4,7 +4,7 @@ import { guard, store, useGame } from "../game/store";
 import { Glyph } from "./icons";
 
 export interface TourStep { t: string; b: string }
-export const TOUR_PAGES = ["codex", "workshop", "lab", "bag", "museum"];
+export const TOUR_PAGES = ["codex", "workshop", "lab", "bag", "museum", "multiverse"];
 
 export function markTour(id: string) {
   if (!guard()) return;

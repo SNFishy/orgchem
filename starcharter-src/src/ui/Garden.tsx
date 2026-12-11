@@ -1,5 +1,6 @@
 // The Garden: plant seeds in plots, water and fertilise them, harvest mini planets,
 // and browse the 1,000,000-planet mini collection seed by seed.
+import { Companions } from "./Multiverse";
 import { useMemo, useState } from "react";
 import { MINIS_PER_SEED, MINI_TOTAL, SEEDS, SIZES, miniBand, miniName, miniPlanet, miniTier, mutationOf, rarityColor, rarityName } from "../gen/collect";
 import { VARIANTS } from "../gen/catalog";
@@ -11,7 +12,7 @@ import { Empty, Modal, Portrait, Progress, Seg, VariantTag, countdown, fmt, useN
 import { Glyph, Ico } from "./icons";
 import { sfx } from "./sfx";
 
-type Tab = "plots" | "seeds" | "minis";
+type Tab = "plots" | "seeds" | "minis" | "pets";
 
 export function MiniArt({ seed, idx, size = 72, v = 0, mut = 0, known = true, scale = 1 }: { seed: number; idx: number; size?: number; v?: number; mut?: number; known?: boolean; scale?: number }) {
   const p = useMemo(() => miniPlanet(seed, idx), [seed, idx]);
@@ -20,15 +21,16 @@ export function MiniArt({ seed, idx, size = 72, v = 0, mut = 0, known = true, sc
 
 export function Garden({ initial }: { initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>(initial === "seeds" ? "seeds" : "plots");
+  const [tab, setTab] = useState<Tab>(initial === "seeds" ? "seeds" : initial === "pets" ? "pets" : "plots");
   return (
     <div className="page garden-page">
       <div className="page-head">
         <h1>Garden</h1>
-        <Seg value={tab} onChange={setTab} options={[{ id: "plots", label: "Plots" }, { id: "seeds", label: <>Seed bag <small>{seedsHeld(s.col)}</small></> }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "plots", label: "Plots" }, { id: "seeds", label: <>Seed bag <small>{seedsHeld(s.col)}</small></> }, { id: "pets", label: <>Companions <small>{Object.keys(s.mv?.pets ?? {}).length}</small></> }]} />
       </div>
       {tab === "plots" && <Plots />}
       {tab === "seeds" && <SeedBag />}
+      {tab === "pets" && <Companions />}
       <p className="small faint" style={{ marginTop: 14 }}>Every seed and mini planet you've found is listed in the Codex, under Seeds and minis.</p>
     </div>
   );

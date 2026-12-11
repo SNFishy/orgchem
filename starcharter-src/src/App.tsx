@@ -1,4 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
+import { RealmPicker } from "./ui/Multiverse";
+import { mvClaimable } from "./game/multiverse";
+import { REALM_META } from "./gen/realms";
 import { Ico, Glyph } from "./ui/icons";
 import { CODEX, TIERS, VARIANTS } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
@@ -33,10 +36,11 @@ const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.
 const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
 const Bag = lazy(() => import("./ui/Bag").then((m) => ({ default: m.Bag })));
 const Garden = lazy(() => import("./ui/Garden").then((m) => ({ default: m.Garden })));
+const Multiverse = lazy(() => import("./ui/Multiverse").then((m) => ({ default: m.Multiverse })));
 const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
 const PageLoading = () => <div className="page page-loading"><div className="logo-mark" /><span className="muted small">Loading…</span></div>;
 
-type Tab = "map" | "atlas" | "workshop" | "bag" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
+type Tab = "multiverse" | "map" | "atlas" | "workshop" | "bag" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
   { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
@@ -48,6 +52,7 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
   { id: "goals", label: "Goals", icon: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z" },
+  { id: "multiverse", label: "Multiverse", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2c1.7 0 3.3.5 4.6 1.4C15 6.5 13.6 8 12 8s-3-1.5-4.6-2.6A8 8 0 0 1 12 4Zm-6.1 2.9C7.3 8.3 9.5 10 12 10s4.7-1.7 6.1-3.1A8 8 0 0 1 20 12c0 .9-.2 1.8-.5 2.6-1.6-1-3.6-1.6-5.5-1.6h-4c-1.9 0-3.9.6-5.5 1.6A8 8 0 0 1 4 12c0-1.9.7-3.7 1.9-5.1ZM10 15h4c1.6 0 3.2.5 4.5 1.4A8 8 0 0 1 12 20a8 8 0 0 1-6.5-3.6C6.8 15.5 8.4 15 10 15Z" },
   { id: "profile", label: "Profile", icon: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z" },
   { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
@@ -133,7 +138,7 @@ function Game() {
   });
 
   return (
-    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id}>
+    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id} data-realm={REALM_META.key}>
       <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
       {store.readOnly && (
         <div className="banner warn sticky">
@@ -144,8 +149,8 @@ function Game() {
       <nav className="nav">
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
-          const phoneHide = n.id === "shipyard" || n.id === "goals" || n.id === "vault";
-          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "workshop" ? labReady : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const phoneHide = n.id === "shipyard" || n.id === "goals" || n.id === "vault" || n.id === "multiverse";
+          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "workshop" ? labReady : n.id === "multiverse" ? mvClaimable(s) : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
           return (
             <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
@@ -172,6 +177,7 @@ function Game() {
         {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "profile" && <Profile key={sub ?? ""} initial={sub} onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
+        {tab === "multiverse" && <Multiverse key={sub ?? ""} initial={sub} />}
         </Suspense>
       </main>
       <Suspense fallback={null}>
@@ -207,6 +213,7 @@ function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
+      <RealmPicker onGo={(t, sb) => onNav(t as Tab, sb)} />
       <div className="top-stats">
         <ActiveEffects compact onGo={() => onNav("bag")} />
         <FeedBell />

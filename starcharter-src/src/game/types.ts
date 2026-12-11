@@ -254,4 +254,14 @@ export interface SaveData {
   tours?: string[];
   /** when the save was last exported, and when the backup reminder may show again */
   backup?: { last: number; snooze: number };
+  /** the universe this save is in right now (0 Prime, 1 Verdant, 2 Ember, 3 Abyss) */
+  realm?: number;
+  /** universes you're not in right now, packed away until you return */
+  realms?: Record<number, Partial<SaveData>>;
+  /** universes ever entered */
+  visited?: number[];
+  /** shared across universes: multiverse milestones claimed, rift worlds, weekly limited mutations, companions */
+  mv?: { claimed: string[]; rifts: Record<number, number>; limited: Record<number, number>; pets: Record<number, number>; pet?: number; petsFound: number };
+  /** Ember: heat from scanning (0..100) */
+  heat?: number;
 }

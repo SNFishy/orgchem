@@ -387,3 +387,63 @@ describe("potions", () => {
     expect(P.lowPotions(s)).toEqual([]);
   });
 });
+
+describe("multiverse content", () => {
+  test("every universe has a full, unique set of names", async () => {
+    const R = await import("./gen/realms");
+    const { MUT_BASE_COUNT, SEED_BASE_COUNT } = await import("./gen/collect");
+    const { ARCHETYPES, MORPHS } = await import("./gen/catalog");
+    for (const r of [1, 2, 3]) {
+      expect(R.MUT_NAMES[r]).toHaveLength(MUT_BASE_COUNT);
+      expect(R.SEED_NAMES[r]).toHaveLength(SEED_BASE_COUNT);
+      expect(R.MUT_MOD_NAMES[r]).toHaveLength(19);
+      expect(R.SEED_MOD_NAMES[r]).toHaveLength(19);
+      expect(R.MORPH_NAMES[r]).toHaveLength(MORPHS.length);
+      expect(R.ARCH_NAMES[r]).toHaveLength(ARCHETYPES.length);
+      R.ARCH_NAMES[r].forEach((row, i) => expect(row.length - 2).toBe(ARCHETYPES[i].subtypes.length));
+      expect(new Set(R.MUT_NAMES[r].map((x) => x[0])).size).toBe(MUT_BASE_COUNT);
+      expect(new Set(R.SEED_NAMES[r].map((x) => x[0])).size).toBe(SEED_BASE_COUNT);
+    }
+  });
+});
+
+describe("multiverse saves", () => {
+  test("universes keep their own progress and share the wallet", async () => {
+    const M = await import("./game/multiverse");
+    store.save = newSave(4);
+    const s = store.save;
+    s.found = { "terran.garden.pristine": 1 };
+    s.stardust = 1234;
+    const prime = s.seed;
+    expect(M.realmLock(s, 1)).toMatch(/Rank 15/);
+    expect(M.realmLock(s, 2)).toMatch(/Verdant first/);
+    s.xp = 1e9;
+    expect(M.realmLock(s, 1)).toBeNull();
+    M.swapRealm(s, 1);
+    expect(s.realm).toBe(1);
+    expect(s.found).toEqual({});
+    expect(s.seed).not.toBe(prime);
+    expect(s.stardust).toBe(1234);
+    expect(M.realmSummary(s, 0).codex).toBe(1);
+    expect(M.realmLock(s, 2)).toBeNull();
+    M.swapRealm(s, 0);
+    expect(s.seed).toBe(prime);
+    expect(s.found["terran.garden.pristine"]).toBe(1);
+    expect(M.realmSummary(s, 1).visited).toBe(true);
+    expect(M.MV_GOALS.find((g) => g.id === "visit1")!.progress(s, M.allSummaries(s))).toBe(1);
+    expect(M.claimMv("visit1")).toBe(true);
+    expect(M.claimMv("visit1")).toBe(false);
+  });
+  test("companions boost through the potion multiplier", async () => {
+    const { pm, ensurePot } = await import("./game/potions");
+    const M = await import("./game/multiverse");
+    store.save = newSave(5);
+    const s = store.save;
+    ensurePot(s);
+    M.ensureMv(s).pets[2] = 1; // Comet Kit: shiny, rare
+    expect(pm(s, "shiny")).toBe(1);
+    M.setPet(2);
+    expect(pm(s, "shiny")).toBeCloseTo(1.2);
+    expect(pm(s, "gold")).toBe(1);
+  });
+});

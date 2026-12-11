@@ -2,6 +2,7 @@
 // mutations, seed drops, garden growth, mini variants, special sizes and Stardust, plus an Elixir
 // that nudges everything. Brewed in the Potion Lab from ingredients that drop while you scan and
 // harvest; Minor potions are also sold in the Market. Pure: nothing here touches the store.
+import { PETS, PET_MULT } from "../gen/multi";
 import type { SaveData } from "./types";
 
 export type PotionType = "silver" | "gold" | "rainbow" | "shiny" | "mutation" | "raremut" | "seeds" | "growth" | "mini" | "size" | "dust" | "elixir";
@@ -165,7 +166,9 @@ export function pm(s: SaveData, type: Exclude<PotionType, "elixir">): number {
   const p = ensurePot(s);
   const own = p.active[type]?.m ?? 1;
   const el = p.active.elixir?.m ?? 1;
-  return own * el;
+  // the companion travelling with you
+  const pet = s.mv?.pet !== undefined && s.mv.pets[s.mv.pet] ? PETS[s.mv.pet] : null;
+  return own * el * (pet && pet.boost === type ? PET_MULT[pet.rarity] : 1);
 }
 export const potKey = (type: PotionType, str: number) => `${type}:${str}`;
 export const parsePotKey = (k: string) => { const [t, st] = k.split(":"); return { type: t as PotionType, str: Number(st) }; };

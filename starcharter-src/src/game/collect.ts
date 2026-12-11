@@ -1,6 +1,8 @@
 // The collection layer: specials (mutations, sizes, Void, first editions, mint), seeds and the
 // garden, moons, creatures, minerals, rings, constellations, myths, seasonal worlds, fusion,
 // lore, card frames, the museum, collectors and auctions.
+import { realmGrowth, realmVoid, rollLimited, rollPet, rollRift } from "./multiverse";
+import { LIMITED, RIFTS } from "../gen/multi";
 import { hash32, Rng } from "../gen/rng";
 import { ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, VARIANTS, VARIANT_VALUE, type ArchetypeId } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystems, type PlanetDef } from "../gen/universe";
@@ -185,7 +187,10 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
     if (sz < LS / SIZES[3].odds) size = 3;
     else if (sz < LS / SIZES[2].odds) size = 2;
     else if (sz < LS / SIZES[1].odds) size = 1;
-    const isVoid = r.next() < LS / VOID_ODDS;
+    const isVoid = r.next() < (LS * realmVoid()) / VOID_ODDS;
+    // weekly event: a limited mutation on this find
+    const lim = rollLimited(s, new Rng(hash32(f.pid, "limited", pend.id)), L);
+    if (lim !== null) toast({ kind: "variant", title: `Limited mutation: ${LIMITED[lim].name}!`, body: `${CODEX_BY_ID[p.codexId]?.name ?? "A planet"} · this week only`, variant: 3 });
     // potion ingredients
     if (f.tier >= 3) addMat(s, "stardrop", f.tier >= 5 ? 2 : 1);
     if (f.tier >= 5 || isVoid || size === 3) addMat(s, "voidink");
@@ -252,6 +257,10 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
       toast({ kind: SEEDS[sd].rarity >= 3 || sv ? "variant" : "good", title: `${got.mut ? mutationOf(got.mut)!.name + " " : ""}${sv ? VARIANTS[sv].name + " " : ""}${SEEDS[sd].name} found!`, icon: `seed:${sd}`, body: `${["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "SECRET"][SEEDS[sd].rarity]} seed · plant it in the Garden`, variant: SEEDS[sd].rarity >= 4 ? 3 : undefined });
     }
     if (first && r.chance(1 / 25)) givePage(s, toast);
+    if (first) {
+      const rift = rollRift(s, new Rng(hash32(s.seed, "rift", g, si, pend.id)), L);
+      if (rift !== null) toast({ kind: "variant", title: `RIFT WORLD: ${RIFTS[rift].name}!`, body: RIFTS[rift].blurb, variant: 7 });
+    }
     if (first && r.chance(1 / 30)) {
       const rt = unknownRecipe(s, r.next());
       if (rt && learn(s, rt)) toast({ kind: "variant", title: `Recipe scroll: ${POTION_BY_ID[rt].name}`, body: "A new recipe for the Potion Lab", icon: `pot:${rt}:0` });
@@ -363,7 +372,7 @@ export function plant(plot: number, key: string): string | null {
   c.sbag[key]--;
   if (!c.sbag[key]) delete c.sbag[key];
   const now = Date.now();
-  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000) / pot(s, "growth")), watered: false };
+  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / pot(s, "growth")), watered: false };
   c.plots[plot] = p;
   store.emit();
   return null;
@@ -423,6 +432,8 @@ export function harvest(plot: number): Harvest | null {
   const newCombo = addCombo(c, `m:${key}`, vmCombo(v, mut));
   c.plots[plot] = null;
   c.harvests++;
+  const pet = rollPet(s, new Rng(hash32(s.seed, "pet", p.start, c.harvests)), L);
+  if (pet) store.toast({ kind: "variant", title: `A companion found you: ${pet.name}!`, body: `${["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"][pet.rarity]} · ${pet.blurb}`, icon: `g:${pet.glyph}:${pet.color}` });
   const tier = miniTier(p.seed, idx);
   addDust(s, (isNew ? 6 : 2) * (Math.min(5, tier) + 1) * (tier === 6 ? 10 : 1), "garden");
   s.xp += isNew ? 3 + tier * 2 : 1;

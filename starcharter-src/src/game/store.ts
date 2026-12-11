@@ -1,5 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { addHeat, coolHeat, overheated } from "./multiverse";
 import { POTION_BY_ID, bumpLab, ensurePot, lowPotions, matHook, tickPotions } from "./potions";
 import { colStats, collectOnCommit, newCollect } from "./collect";
 import { useSyncExternalStore } from "react";
@@ -250,6 +251,11 @@ export interface ScanInput {
 export function runScan(inp: ScanInput): PendingScan | null {
   if (!guard()) return null;
   const s = store.save;
+  if (overheated(s)) {
+    store.toast({ kind: "warn", title: "Scanner overheated", body: "Wait for it to cool, or vent the heat on the map" });
+    return null;
+  }
+  addHeat(s, 1 + (inp.probes?.length ?? 0));
   const gear = gearOf(s);
   const systems = [inp.target, ...(inp.probes ?? [])];
   const finds: PendingFind[] = [];
@@ -877,6 +883,7 @@ export function tickPlay() {
   const dt = Math.min(now - lastTick, 60_000);
   lastTick = now;
   s.playMs += dt;
+  coolHeat(s, dt);
   for (const t of tickPotions(s, dt)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name} wore off`, body: "Brew or drink another from your Bag", icon: `pot:${t}:0` });
   for (const t of lowPotions(s)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name}: under a minute left`, body: "Drink another from your Bag to add time", icon: `pot:${t}:0` });
   // garden plots that finished since the last tick

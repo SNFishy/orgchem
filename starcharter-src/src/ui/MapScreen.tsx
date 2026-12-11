@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HeatGauge } from "./Multiverse";
+import { overheated } from "../game/multiverse";
 import { Ico, Glyph } from "./icons";
 import { CODEX, STAR_BY_ID, TIERS } from "../gen/catalog";
 import { getGalaxies, getPlanets, getSystems, detectPlanets, rarityOf, detectTraits, SHAPE_NAMES, type SystemDef } from "../gen/universe";
@@ -176,6 +178,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
   // ---------- scan flow ----------
   const startScan = (sys: SystemDef, quick: boolean, rescan = false) => {
     if (store.readOnly) return store.toast({ kind: "warn", title: "Read-only", body: "Open in another tab." });
+    if (overheated(s)) return store.toast({ kind: "warn", title: "Scanner overheated", body: "Wait for it to cool, or vent the heat" });
     const go = () => {
       if (quick || rescan || s.settings.scanMode === "quick") {
         runScan({ target: sys, mode: rescan ? 3 : 1 });
@@ -453,6 +456,7 @@ function MapHud({ gi, apOn }: { gi: number | null; apOn: boolean }) {
           )}
         </div>
       )}
+      <HeatGauge />
       {apOn && <div className="hud-ap"><Glyph name="robot" size={14} /> Autopilot on</div>}
     </div>
   );

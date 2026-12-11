@@ -34,13 +34,14 @@ function lifeSwarm(id: number, R: number, seed: number) {
   return { group: g, update: (dt: number) => { for (const x of pivots) x.p.rotation.y += x.v * dt; }, dispose: () => { tex.dispose(); mat.dispose(); } };
 }
 
-export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0, mut = 0, scale = 1, life = null }: { life?: number | null; planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number; mut?: number; scale?: number }) {
+export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced = false, variant = 0, mut = 0, scale = 1, life = null, photo, stars = true, spin = true }: { life?: number | null; planet: PlanetDef; tier: number; quality: "high" | "low"; showAurora?: boolean; reduced?: boolean; variant?: number; mut?: number; scale?: number; photo?: (c: HTMLCanvasElement) => void; stars?: boolean; spin?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const el = host.current!;
     let disposed = false;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!photo });
+    photo?.(renderer.domElement);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 2 : 1.25));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -50,7 +51,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     const controls = new OrbitControls(cam, renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
-    controls.autoRotate = !reduced;
+    controls.autoRotate = !reduced && spin;
     controls.autoRotateSpeed = 0.35;
     const R = (planet.colossal ? 2.3 : 2) * Math.min(1.15, Math.max(0.7, scale));
     const hasRings = !!planet.rings;
@@ -58,7 +59,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
     controls.minDistance = R * 1.6;
     controls.maxDistance = R * 14;
     cam.position.set(span * 0.6, span * 0.5, span * 2.6 + 3);
-    scene.add(starfield(1500, 1500));
+    if (stars) scene.add(starfield(1500, 1500));
     const sun = new THREE.DirectionalLight(0xffffff, 3.2);
     sun.position.set(-6, 3, 5);
     scene.add(sun);
@@ -106,7 +107,7 @@ export function PlanetViewer({ planet, tier, quality, showAurora = true, reduced
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [planet.id, variant, mut, scale, tier, quality, showAurora, reduced, life]);
+  }, [planet.id, variant, mut, scale, tier, quality, showAurora, reduced, life, stars, spin]);
   return (
     <div className="planet-viewer" ref={host}>
       {loading && <div className="pv-loading"><span className="spinner" /> Rendering surface…</div>}

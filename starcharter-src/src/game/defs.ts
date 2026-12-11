@@ -1,6 +1,7 @@
 // Pure definitions and formulas for the collection layer: variant odds, luck, items, crates,
 // charter rank, daily rewards, stellar events, expeditions, the forge, sets and the variant index.
 // Nothing here touches the store, so it is safe to import from anywhere (and from tests).
+import { REALM } from "../gen/realms";
 import { hash32, Rng } from "../gen/rng";
 import { CODEX, MATERIALS, SHINY_ODDS, VARIANT_ENTRIES, type CodexEntry } from "../gen/catalog";
 import type { SaveData } from "./types";
@@ -169,8 +170,8 @@ export function luckOf(s: SaveData, g: number | null, t = Date.now()): Luck {
   const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1);
   const L: Luck = {
     all,
-    m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold"), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],
-    shiny: (b.b_shiny ? 2 : 1) * pm(s, "shiny"), dust: (b.b_dust ? 2 : 1) * pm(s, "dust"), xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0,
+    m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold") * (REALM === 2 ? 2 : 1), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],
+    shiny: (b.b_shiny ? 2 : 1) * pm(s, "shiny") * (REALM === 3 ? 2 : 1), dust: (b.b_dust ? 2 : 1) * pm(s, "dust"), xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0,
   };
   if (g !== null) {
     const ev = eventAt(s, t);
