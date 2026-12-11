@@ -3,7 +3,7 @@ import { PageHead } from "./PageHead";
 import {
   BASE_COUNT, CODEX_SIZE, COLOURS, TIER_TOTALS, WORLD_META, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, homeSlot, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
-import { FamilyIcon, HabitIcon, Icon } from "./icons";
+import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
@@ -228,6 +228,17 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
   const perTone = new Array(TONES.length).fill(0);
   const habitFound = new Array(HABITS.length).fill(0);
   let found = 0;
+  // mutations seen on this mineral: mutation id -> distinct crystals carrying it, and cells with any mutated form
+  const mutN = new Array(MUTATIONS.length).fill(0);
+  const mutCells = new Set<number>();
+  for (const k in s.x.mf) {
+    const id = +k;
+    if (id < lo || id >= hi) continue;
+    const seen = new Set<number>();
+    for (const code of s.x.mf[id]) seen.add(Math.floor(code / 8));
+    seen.forEach((m) => { if (m < mutN.length) mutN[m]++; });
+    if (seen.size) mutCells.add(id);
+  }
   for (const k in s.x.fc) {
     const id = +k;
     if (id < lo || id >= hi) continue;
@@ -245,7 +256,7 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
-  return { perHabit, vcount, perColour, perTone, habitFound, found };
+  return { perHabit, vcount, perColour, perTone, habitFound, found, mutN, mutCells };
 }
 
 function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; onOpen: (m: number) => void }) {
@@ -256,7 +267,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const found = !!s.minerals[id];
   const [shape, setShape] = useState(0);
   const pairs = pairsFor(id).filter(([a, b]) => s.recipes[pairKey(a, b)]);
-  const o = useMemo(() => mineralOwn(s, id), [id, d.codex]);
+  const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals]);
   const sis = sisterOf(id);
   const shapeN = o.perHabit[shape];
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,9 +287,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
                       return (
                         <button
                           key={tn.id}
-                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
+                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""} ${o.mutCells.has(cid) ? "mutd" : ""}`}
                           style={{ ["--c" as string]: TINTS[t].hex }}
-                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}`}
+                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? ` · found ${(s.x.fc[cid] ?? []).reduce((a, b) => a + b, 0)}×` : " · missing"}${s.x.mf[cid]?.length ? ` · mutations: ${[...new Set(s.x.mf[cid].map((c) => Math.floor(c / 8)))].map((m) => MUTATIONS[m]?.name).join(", ")}` : ""}`}
                           onClick={() => ui.inspect(cid)}
                         />
                       );
@@ -289,7 +300,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
             </div>
           ))}
         </div>
-  ), [id, shape, d.codex, s.wish.length]);
+  ), [id, shape, d.codex, s.wish.length, o]);
   const h = HABITS[shape];
   return (
     <div>
@@ -324,6 +335,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
         <div className="small muted" style={{ marginTop: 8 }}>Recipe: {pairs.length ? pairs.map(([a, b]) => `${ORES[a].name} + ${ORES[b].name}${m.deep ? " (Deep Press)" : ""}`).join(", ") : "not found yet"}</div>
       </div>
       {found && <Notebook id={id} />}
+      {found && <MineralMutations n={o.mutN} name={m.name} />}
       <div className="card">
         <div className="card-head">
           <h3>Shapes</h3>
@@ -356,7 +368,34 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <span><i className="cell own v1" style={{ ["--c" as string]: "#8aa" }} /> Silver</span>
           <span><i className="cell own v2" style={{ ["--c" as string]: "#8aa" }} /> Gold</span>
           <span><i className="cell own v3" style={{ ["--c" as string]: "#8aa" }} /> Rainbow</span>
+          <span><i className="cell own mutd" style={{ ["--c" as string]: "#8aa" }} /> has a mutation</span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Every mutation, and whether you've found it on this mineral. */
+function MineralMutations({ n, name }: { n: number[]; name: string }) {
+  const s = useGame();
+  const got = n.filter(Boolean).length;
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h3><Icon name="mutation" size={14} /> Mutations · {got} / {MUTATIONS.length}</h3>
+        <span className="small muted">Every mutation can turn up on any {name} crystal. Lit ones you've found on this mineral.</span>
+      </div>
+      <div className="mm-grid">
+        {MUTATIONS.map((mt) => {
+          const k = n[mt.id];
+          const known = !!s.x.mutFirst[mt.id] || k > 0;
+          return (
+            <div key={mt.id} className={`mm ${k ? "on" : ""}`} style={{ ["--c" as string]: mt.color }} title={known ? `${mt.name}: ${mt.blurb}` : "Not found anywhere yet"}>
+              <span className="mm-i"><MutIcon mut={mt.id} size={18} /></span>
+              <span className="mm-t"><b>{known ? mt.name : "???"}</b><small>{k ? `${k} crystal${k === 1 ? "" : "s"}` : TIERS[mt.tier].name}</small></span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
