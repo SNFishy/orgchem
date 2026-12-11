@@ -376,11 +376,11 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
           <h3>Shapes{vm ? <> · <span style={{ color: vm.color }}>{vm.name}</span></> : null} <span className="muted small" style={{ fontWeight: 500 }}>· {perHabitV.filter((n) => n >= TINTS.length).length} of {HABITS.length} complete</span></h3>
           <span className="small muted">Pick a shape to see its {TINTS.length} colours.</span>
         </div>
-        <div className="shape-chips">
+        <CellHover><div className="shape-chips">
           {HABITS.map((hb) => {
             const n = perHabitV[hb.id];
             return (
-              <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"} ${n >= TINTS.length ? "done" : ""}`} onClick={() => setShape(hb.id)} title={hb.name}>
+              <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"} ${n >= TINTS.length ? "done" : ""}`} onClick={() => setShape(hb.id)} data-shape={`${id}:${hb.id}`}>
                 <HabitIcon habit={hb.id} size={20} />
                 <span className="sc-gem"><TierGem tier={tierOf(n, TINTS.length)} size={10} /></span>
                 <span className="sc-name">{hb.name}</span>
@@ -390,7 +390,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
               </button>
             );
           })}
-        </div>
+        </div></CellHover>
       </div>
       <div className="card">
         <div className="card-head">

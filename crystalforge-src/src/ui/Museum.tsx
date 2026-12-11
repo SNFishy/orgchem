@@ -11,6 +11,7 @@ import { useUI, useHist } from "../App";
 import { Seg, Thumb, fmt } from "./common";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
+import { CellHover } from "./xcommon";
 import { SortSelect } from "./Sorting";
 import { Discoveries } from "./Discoveries";
 import { Totals } from "./Totals";
@@ -178,16 +179,16 @@ function MineralDetail({ id }: { id: number }) {
         })}
       </div>
       <div className="label" style={{ marginTop: 10 }}>Shapes · {shapes.filter(Boolean).length} / {HABITS.length}</div>
-      <div className="mdet-shapes">
+      <CellHover><div className="mdet-shapes">
         {HABITS.map((h) => {
           const t = tierOf(shapes[h.id], SHAPE_SIZE);
           return (
-            <span key={h.id} className={`mds ${shapes[h.id] ? "" : "none"}`} title={`${h.name}: ${shapes[h.id]} / ${TINTS.length} · ${t >= 0 ? MASTERY[t].name : "none"}`} style={{ ["--c" as string]: t >= 0 ? MASTERY[t].color : "transparent" }}>
+            <span key={h.id} className={`mds ${shapes[h.id] ? "" : "none"}`} data-shape={`${id}:${h.id}`} style={{ ["--c" as string]: t >= 0 ? MASTERY[t].color : "transparent" }}>
               <HabitIcon habit={h.id} size={16} />
             </span>
           );
         })}
-      </div>
+      </div></CellHover>
       <button className="btn sm" style={{ marginTop: 12 }} onClick={() => ui.nav("codex", `m:${id}`)}>Open in Codex</button>
     </div>
   );
@@ -290,19 +291,19 @@ function HallMap({ hall, setHall, mineral, setMineral }: { hall: number; setHall
           <div className="hm-panel">
             <div className="row between"><b>{s.minerals[sel] ? MINERALS[sel].name : "Undiscovered"}</b><TierLabel tier={tierOf(d.perMineral[sel], PER_MINERAL)} /></div>
             <div className="small muted">{shapes.filter(Boolean).length} / {HABITS.length} shapes discovered · {fmt(d.perMineral[sel])} / {fmt(PER_MINERAL)} crystals</div>
-            <div className="hm-entries">
+            <CellHover><div className="hm-entries">
               {HABITS.map((h) => {
                 const n = shapes[h.id] ?? 0;
                 const t = tierOf(n, SHAPE_SIZE);
                 return (
-                  <button key={h.id} className={`hm-entry ${n ? "" : "none"}`} onClick={() => ui.nav("codex", `m:${sel}`)} title={`${n} / ${SHAPE_SIZE} colours`}>
+                  <button key={h.id} className={`hm-entry ${n ? "" : "none"}`} onClick={() => ui.nav("codex", `m:${sel}`)} data-shape={`${sel}:${h.id}`}>
                     <HabitIcon habit={h.id} size={16} />
                     <span className="grow ellipsis">{h.name}</span>
                     {t >= 0 ? <TierLabel tier={t} /> : <span className="small faint">{n ? `${n}/${SHAPE_SIZE}` : "Not found"}</span>}
                   </button>
                 );
               })}
-            </div>
+            </div></CellHover>
           </div>
         )}
       </div>
