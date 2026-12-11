@@ -11,7 +11,7 @@ import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
-import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { Bar, CardTags, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard } from "./icons";
 import { FormsMap } from "./Collection";
@@ -234,7 +234,7 @@ function Cutting() {
           {pick ? (
             <>
               <Viewer id={pick.id} variant={pick.v} salt={pick.spec?.[6] ?? s.best[pick.id]?.[2] ?? 1} mut={pick.spec?.[3] ?? -1} cut={cut} quality={pickQuality(s.settings.quality)} className="cut-viewer" />
-              <div className="row between gap-s wrap" style={{ margin: "8px 0" }}><b>{crystal(pick.id).name}</b><span className="row gap-s"><VariantTag v={pick.v} />{pick.spec && <MutTag mut={pick.spec[3]} />}</span></div>
+              <div className="col gap-s" style={{ margin: "8px 0" }}><div className="row between gap-s wrap"><b>{crystal(pick.id).name}</b><TierBadge tier={crystal(pick.id).tier} /></div><CardTags id={pick.id} v={pick.v} mut={pick.spec ? pick.spec[3] : -1} /></div>
             </>
           ) : <div className="cut-empty" onClick={() => setPicking(true)}>Choose a crystal to cut</div>}
           <div className="cuts">
