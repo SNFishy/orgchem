@@ -76,6 +76,9 @@ export function useHist<T>(key: string, init: T): [T, (v: T) => void] {
   return [v, (nv: T) => ui.setPs(key, nv, init)];
 }
 
+/** An open crystal popup; `at` is the history depth where the first popup in this run was opened. */
+type Insp = { id: number; v?: number; at?: number };
+
 export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -113,7 +116,7 @@ function Game() {
   const hashTab = location.hash.slice(1) as Tab; // app shortcuts open a tab, e.g. #codex
   const [tab, setTab] = useState<Tab>(invite ? "friends" : DESK.includes(hashTab) ? hashTab : "forge");
   const [sub, setSub] = useState<string | undefined>(invite ? `add:${invite}` : undefined);
-  const [inspect, setInspect] = useState<{ id: number; v?: number } | null>(null);
+  const [inspect, setInspect] = useState<Insp | null>(null);
   useEffect(() => {
     if (invite) history.replaceState(history.state, "", location.pathname + location.search);
     if (localStorage.getItem("cf:online") === "1") void import("./online/online").then((m) => m.startOnlineSync());
@@ -146,7 +149,7 @@ function Game() {
     setMore(false);
     document.querySelector(".main")?.scrollTo(0, 0);
   };
-  type HS = { cf: 1; tab: Tab; sub?: string; d: number; insp?: { id: number; v?: number }; ps?: Record<string, unknown>; by?: string; prev?: unknown };
+  type HS = { cf: 1; tab: Tab; sub?: string; d: number; insp?: Insp; ps?: Record<string, unknown>; by?: string; prev?: unknown };
   const nav = (t: Tab, sb?: string) => {
     if (t === tab && sb === sub) { if (inspect) closeInspect(); setMore(false); return; }
     if (t !== tab) sfx.tab();
@@ -174,14 +177,22 @@ function Game() {
     setPsState(next);
   };
   const openInspect = (id: number, v?: number) => {
-    if (inspect && inspect.id === id) { history.replaceState({ ...history.state, insp: { id, v } }, ""); setInspect({ id, v }); return; }
+    if (inspect && inspect.id === id) { const n = { ...inspect, v }; history.replaceState({ ...history.state, insp: n }, ""); setInspect(n); return; }
     const keep = Object.fromEntries(Object.entries(ps).filter(([k]) => !k.startsWith("insp.")));
-    history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: { id, v }, ps: keep } satisfies HS, "");
+    // remember the history depth where the popup first opened, so X can leave it in one go
+    const n: Insp = { id, v, at: inspect?.at ?? depth + 1 };
+    history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: n, ps: keep } satisfies HS, "");
     setDepth(depth + 1);
     setPsState(keep);
-    setInspect({ id, v });
+    setInspect(n);
   };
-  const closeInspect = () => (history.state?.insp ? history.back() : setInspect(null));
+  /** X closes the crystal popup entirely, skipping any tabs or crystals opened inside it (the back arrow steps back one). */
+  const closeInspect = () => {
+    const st = history.state as HS | null;
+    if (!st?.insp) { setInspect(null); return; }
+    const steps = Math.max(1, depth - (st.insp.at ?? depth) + 1);
+    history.go(-steps);
+  };
   useEffect(() => {
     if (!history.state?.cf) history.replaceState({ cf: 1, tab: "forge", d: 0 }, "");
     const onPop = (e: PopStateEvent) => {
