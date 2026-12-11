@@ -164,6 +164,7 @@ export function migrate(raw: unknown): SaveData {
     v: SAVE_VERSION,
   } as SaveData;
   out.agg.outcome = fit(out.agg.outcome, newAgg().outcome.length);
+  if ((out.settings.extras as string) === "donate") out.settings.extras = "melt";
   out.agg.habit = fit(out.agg.habit, newAgg().habit.length);
   out.agg.tint = fit(out.agg.tint, newAgg().tint.length);
   const g = out.gallery ?? [];

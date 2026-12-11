@@ -3,21 +3,22 @@
 // the radar and the weekly challenge. State lives in `save.x`.
 import { Rng, hash32 } from "../gen/rng";
 import {
-  CODEX_SIZE, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, COLOURS, TRACES, VARIANTS, crystal, crystalId, decode, pairKey, pairsFor, recipeOf,
+  CODEX_SIZE, FAMILIES, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, COLOURS, TRACES, VARIANTS, crystal, crystalId, decode, pairKey, pairsFor, recipeOf,
   type Habit,
 } from "../gen/catalog";
 import { ITEM_BY_ID, drillRate, layerOres, layerTraces, rankOf, rollVariant, tapPower } from "./defs";
 import {
-  ALCHEMY_TIER_POINTS, CHALLENGE_SIZE, CHAMBER_MAX, COSMETICS, CREW_MAX, CUSTOMER_NAMES, CUTS, DONATE_WEIGHT, EXPEDITIONS, MUTATIONS, MUT_BASE,
-  MUT_TIER_W, ORDER_EVERY_MIN, ORDER_SLOTS, OVERGROW, PEDESTALS, PET_MAX, REFORGE_RANK, REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT,
-  WINGS, boulderHp, challengeFor, challengeMedal, chamberCost, crewCost, emberBonus, embersFor, eventOf, pedestalOf, petBonus, petXpNeed,
-  seasonOf, wingLevel, type Cosmetic, type Seed,
+  ALCHEMY_TIER_POINTS, CHALLENGE_SIZE, CHAMBER_MAX, COSMETICS, CREW_MAX, CUSTOMER_NAMES, CUTS, EXPEDITIONS, MUTATIONS, MUT_BASE,
+  MUT_TIER_W, ORDER_EVERY_MIN, ORDER_SLOTS, OVERGROW, PET_MAX, REFORGE_RANK, REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT,
+  WINGS, boulderHp, challengeFor, challengeMedal, chamberCost, crewCost, emberBonus, embersFor, eventOf, petBonus, petXpNeed,
+  seasonOf, type Cosmetic, type Seed,
 } from "./extras-data";
 import {
   addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
   oddsCtx, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
+import { MASTERY, hallTiers } from "./museum";
 
 export function newExtras(): Extras {
   return {
@@ -36,7 +37,7 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, sf: {},
+    mf: {}, sf: {}, mastery: FAMILIES.map(() => -1),
   };
 }
 
@@ -66,6 +67,7 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   while (out.chambers.length < 1) out.chambers.push(null);
   while (out.exps.length < out.crews) out.exps.push(null);
   if (!x?.mf) { out.mf = {}; for (const sp of out.mutSpecs) addForm(out.mf, sp[1], sp[3] * 8 + sp[2]); }
+  if (x && !x.mastery) out.mastery = []; // filled in quietly on the first check
   if (!x?.sf) { out.sf = {}; for (const h of out.harvests) addForm(out.sf, h[1], (h[4] + 1) * 8 + h[3]); }
   return out;
 }
@@ -87,24 +89,16 @@ export interface Bonuses {
   exp: number;
   cust: number;
   boulder: number;
-  wingPoints: number[];
+  /** each hall's mastery tier + 1 (0 = not started, 10 = Prismatic) */
   wingLevels: number[];
 }
 let bCache: { key: string; b: Bonuses } | null = null;
-export function museumPoints(s: SaveData): number[] {
-  const pts = new Array(WINGS.length).fill(0);
-  for (const k in s.x.museum) {
-    const t = pedestalOf(s.x.museum[k]);
-    if (t >= 0) pts[crystal(+k).mineral.family] += PEDESTALS[t].points;
-  }
-  return pts;
-}
 export function bonuses(s: SaveData): Bonuses {
   const x = s.x;
-  const key = `${s.seed}:${x.donations}:${x.embers}:${x.pet?.lvl ?? 0}`;
+  if (!x.mastery?.length) x.mastery = hallTiers(derived(s).perMineral);
+  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}`;
   if (bCache && bCache.key === key) return bCache.b;
-  const wingPoints = museumPoints(s);
-  const wingLevels = wingPoints.map(wingLevel);
+  const wingLevels = FAMILIES.map((_, f) => (x.mastery[f] ?? -1) + 1);
   const e = emberBonus(x.embers);
   const p = petBonus(x.pet?.lvl ?? 0);
   const L = wingLevels;
@@ -120,7 +114,6 @@ export function bonuses(s: SaveData): Bonuses {
     exp: 1 + L[8] * 0.03,
     cust: 1 + L[9] * 0.02,
     boulder: 1 + L[10] * 0.03,
-    wingPoints,
     wingLevels,
   };
   bCache = { key, b };
@@ -349,57 +342,16 @@ export function sellGem(i: number): number {
   return val;
 }
 
-// ---------- museum ----------
-/** Donate copies of one crystal. Silver, Gold and Rainbow count for more. */
-export function donate(id: number, v: number, n = 1): boolean {
-  if (!guard()) return false;
-  const s = store.save;
-  const have = s.inv[id]?.[v] ?? 0;
-  n = Math.min(n, have);
-  if (n <= 0) return false;
-  addCopy(s, id, v, -n);
-  donateRaw(s, id, v, n);
-  afterChange(s);
-  store.emit();
-  return true;
-}
-export function donateRaw(s: SaveData, id: number, v: number, n: number) {
-  const before = pedestalOf(s.x.museum[id] ?? 0);
-  s.x.museum[id] = (s.x.museum[id] ?? 0) + DONATE_WEIGHT(v) * n;
-  s.x.donations += n;
+// ---------- museum mastery ----------
+/** Toast when a hall reaches a new mastery tier. Called after anything that adds crystals. */
+export function checkMastery(s: SaveData) {
+  const now = hallTiers(derived(s).perMineral);
+  const was = s.x.mastery ?? [];
+  if (was.length) now.forEach((t, f) => {
+    if (t > (was[f] ?? -1) && t >= 0) store.toast({ kind: "rank", title: `${FAMILIES[f].name} Hall: ${MASTERY[t].name}`, body: `Mastery tier ${t + 1} of ${MASTERY.length}. Its hall bonus grew.` });
+  });
+  s.x.mastery = now;
   invalidateBonuses();
-  const after = pedestalOf(s.x.museum[id]);
-  if (after > before && after >= 2) store.toast({ kind: "good", title: `${PEDESTALS[after].name} pedestal`, body: `${crystal(id).name} earned a ${PEDESTALS[after].name.toLowerCase()} pedestal in the museum.` });
-}
-export function donateMut(spec: MutSpec): boolean {
-  if (!guard()) return false;
-  const s = store.save;
-  if (!s.x.mutSpecs.includes(spec)) return false;
-  removeMutSpec(s, spec);
-  donateRaw(s, spec[1], spec[2], 3);
-  store.emit();
-  return true;
-}
-/** Donate every copy above `keep` of every crystal. */
-export function donateSpares(keep: number): number {
-  if (!guard()) return 0;
-  const s = store.save;
-  let total = 0;
-  for (const k in s.inv) {
-    const inv = s.inv[k];
-    for (let v = 0; v < 8; v++) {
-      const extra = inv[v] - (v === 0 ? keep : 1);
-      if (extra > 0) {
-        inv[v] -= extra;
-        donateRaw(s, +k, v, extra);
-        total += extra;
-      }
-    }
-  }
-  bumpCol();
-  afterChange(s);
-  store.emit();
-  return total;
 }
 
 // ---------- expeditions ----------

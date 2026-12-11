@@ -72,7 +72,7 @@ export interface Settings {
   autoKiln: boolean;
   compact: boolean;
   /** what happens to copies past keepCopies */
-  extras: "melt" | "donate";
+  extras: "melt";
   music: boolean;
   musicVolume: number;
 }
@@ -198,6 +198,8 @@ export interface Extras {
   mf: Record<number, number[]>;
   /** seed id -> forms harvested, each coded (mutation+1)×8 + variant (mutation −1 = none) */
   sf: Record<number, number[]>;
+  /** last seen mastery tier of each hall, for tier-up notices */
+  mastery: number[];
 }
 
 export interface SaveData {

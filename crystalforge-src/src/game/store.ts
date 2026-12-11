@@ -12,7 +12,7 @@ import {
   type Luck, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
-import { COTD_PULL, afterForge, bonuses, donateRaw, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
+import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
 
@@ -568,15 +568,10 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
     keepMutation(s, mut, id, v, clarity, carats, salt);
     outcome = outcome === 2 ? 5 : outcome;
   } else if (v === 0 && held >= s.settings.keepCopies) {
-    if (s.settings.extras === "donate") {
-      outcome = outcome === 2 ? 4 : outcome;
-      donateRaw(s, id, 0, 1);
-    } else {
-      outcome = outcome === 2 ? 3 : outcome;
-      shards += meltValue(s, id, 0);
-      s.counters.melted++;
-      progress(s, "melt", 1);
-    }
+    outcome = outcome === 2 ? 3 : outcome;
+    shards += meltValue(s, id, 0);
+    s.counters.melted++;
+    progress(s, "melt", 1);
   } else addCopy(s, id, v, 1);
   const b = s.best[id];
   const score = (c: number, k: number, vv: number) => vv * 1000 + c + k / 100;
@@ -1235,6 +1230,7 @@ export function afterChange(s: SaveData) {
     if (store.save !== s) return;
     recordMilestones(s);
     checkAchievements(s);
+    checkMastery(s);
     store.emit();
   }, 250);
 }

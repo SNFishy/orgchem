@@ -5,8 +5,9 @@ import {
   CUTS, EXPEDITIONS, GRADES, MEDALS, MUTATIONS, PEDESTALS, PET_MAX, REP_LEVELS, SEEDS, WINGS, WING_LEVELS, WING_NAMES,
   pedestalOf, seasonOf, type SeedKind,
 } from "../game/extras-data";
-import { bonuses, gemValue, museumPoints, mutChance, repLevel } from "../game/extras";
-import { store, useGame } from "../game/store";
+import { bonuses, gemValue, mutChance, repLevel } from "../game/extras";
+import { MASTERY, hallFound, hallSize, hallTiers, tierOf, toNext } from "../game/museum";
+import { derived, store, useGame } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
 import { HBars, LineChart, StackBar } from "./charts";
@@ -218,59 +219,49 @@ export function LabStats() {
 export function MuseumStats() {
   const s = useGame();
   const ui = useUI();
-  const ids = Object.keys(s.x.museum).map(Number);
-  const tiers = PEDESTALS.map((p) => ids.filter((k) => pedestalOf(s.x.museum[k]) === p.id).length);
-  const pts = museumPoints(s);
-  const b = bonuses(s);
-  const totalPts = pts.reduce((a, c) => a + c, 0);
-  const open = b.wingLevels.filter((l) => l > 0).length;
-  const top = [...ids].sort((a, c) => s.x.museum[c] - s.x.museum[a]).slice(0, 15);
-  const toNext = ids.filter((k) => { const t = pedestalOf(s.x.museum[k]); const n = PEDESTALS[t + 1]; return n && s.x.museum[k] >= n.need * 0.7; }).length;
+  const d = derived(s);
+  const hf = hallFound(d.perMineral);
+  const ht = hallTiers(d.perMineral);
+  const all = toNext(d.codex, CODEX_SIZE);
+  const mt = MINERALS.map((m) => tierOf(d.perMineral[m.id], PER_MINERAL));
+  const byTier = MASTERY.map((_, i) => mt.filter((t) => t === i).length);
+  const close = MINERALS.filter((m) => d.perMineral[m.id] > 0).map((m) => ({ m, n: toNext(d.perMineral[m.id], PER_MINERAL) }))
+    .filter((x) => x.n.next !== null).sort((a, b) => b.n.frac - a.n.frac).slice(0, 12);
   return (
     <>
       <div className="stats-row">
-        <Stat label="Exhibits" value={fmt(ids.length)} sub={`${pct(ids.length, CODEX_SIZE, 3)} of the Codex`} />
-        <Stat label="Donations" value={fmt(s.x.donations)} sub={`${fmt(sum(s.x.museum))} copies counted`} />
-        <Stat label="Pedestal points" value={fmt(totalPts)} sub="level up the family wings" />
-        <Stat label="Wings open" value={`${open} / ${WINGS.length}`} sub={`${b.wingLevels.filter((l) => l >= WING_LEVELS.length).length} at the top level`} />
-        <Stat label="Diamond pedestals" value={fmt(tiers[5])} sub={`${fmt(tiers[4])} Platinum · ${fmt(tiers[3])} Gold`} />
-        <Stat label="Close to a new tier" value={fmt(toNext)} sub="exhibits within 30% of the next pedestal" />
+        <Stat label="Museum tier" value={all.tier >= 0 ? MASTERY[all.tier].name : "None yet"} sub={all.next !== null ? `${fmt(all.need)} more crystals to ${MASTERY[all.next].name}` : "Complete"} />
+        <Stat label="Halls with a tier" value={`${ht.filter((t) => t >= 0).length} / ${FAMILIES.length}`} sub={`best: ${MASTERY[Math.max(0, ...ht)]?.name ?? "none"}`} />
+        <Stat label="Minerals with a tier" value={`${mt.filter((t) => t >= 0).length} / ${MINERALS.length}`} sub={`${byTier.slice(4).reduce((a, b) => a + b, 0)} at Jade or better`} />
+        <Stat label="Prismatic minerals" value={fmt(byTier[9])} sub={`all ${fmt(PER_MINERAL)} crystals found`} />
       </div>
       <div className="grid2">
-        <Card title="Pedestals by tier" note="Each donated copy counts toward its crystal's pedestal. Silver counts 5, Gold 25, Rainbow 125, Shiny doubles.">
-          {ids.length ? <StackBar parts={PEDESTALS.map((p, i) => ({ label: `${p.name} (${p.need}+)`, value: tiers[i], color: p.color }))} /> : <div className="chart-empty">Nothing donated yet.</div>}
+        <Card title="Minerals by mastery tier" note="Each mineral climbs from Bronze to Prismatic as you find more of its crystals.">
+          <StackBar parts={MASTERY.map((t, i) => ({ label: t.name, value: byTier[i], color: t.color }))} />
         </Card>
-        <Card title="Wing levels">
-          <HBars rows={WINGS.map((w, i) => {
-            const lvl = b.wingLevels[i];
-            const next = WING_LEVELS[lvl];
-            return { label: w.name, value: pts[i], color: w.color, right: `${WING_NAMES[lvl]}${next ? ` · ${fmt(pts[i])} / ${fmt(next)}` : " · max"}`, sub: w.bonus };
+        <Card title="Halls">
+          <HBars rows={FAMILIES.map((f, i) => {
+            const n = toNext(hf[i], hallSize(i));
+            return { label: `${f.name} Hall`, value: hf[i], color: ht[i] >= 0 ? MASTERY[ht[i]].color : "#555b66", right: `${ht[i] >= 0 ? MASTERY[ht[i]].name : "Not started"}${n.next !== null ? ` · ${fmt(n.need)} to ${MASTERY[n.next].name}` : ""}`, sub: WINGS[i].bonus + " per tier" };
           })} fmtV={fmt} />
         </Card>
       </div>
-      <Card title="Biggest exhibits">
-        {top.length ? (
+      <Card title="Closest to their next tier">
+        {close.length ? (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Crystal</th><th>Rarity</th><th>Wing</th><th>Pedestal</th><th className="r">Copies</th><th className="r">Next tier</th></tr></thead>
-              <tbody>{top.map((k) => {
-                const c = crystal(k);
-                const t = pedestalOf(s.x.museum[k]);
-                const n = PEDESTALS[t + 1];
-                return (
-                  <tr key={k} style={{ cursor: "pointer" }} onClick={() => ui.inspect(k, 0)}>
-                    <td><span className="row gap-s"><i className="swatch" style={{ background: c.tint.hex, width: 9, height: 9 }} />{c.name}</span></td>
-                    <td><TierBadge tier={c.tier} /></td>
-                    <td className="muted">{FAMILIES[c.mineral.family].name}</td>
-                    <td><span className="row gap-s"><i className="swatch" style={{ background: PEDESTALS[t].color, width: 9, height: 9 }} />{PEDESTALS[t].name}</span></td>
-                    <td className="r">{fmt(s.x.museum[k])}</td>
-                    <td className="r muted">{n ? `${fmt(n.need - s.x.museum[k])} to ${n.name}` : "Top tier"}</td>
-                  </tr>
-                );
-              })}</tbody>
+              <thead><tr><th>Mineral</th><th>Tier</th><th className="r">Found</th><th className="r">Next</th></tr></thead>
+              <tbody>{close.map(({ m, n }) => (
+                <tr key={m.id} style={{ cursor: "pointer" }} onClick={() => ui.nav("codex", `m:${m.id}`)}>
+                  <td>{m.name}</td>
+                  <td>{n.tier >= 0 ? <span className="row gap-s"><i className="swatch" style={{ background: MASTERY[n.tier].color, width: 9, height: 9 }} />{MASTERY[n.tier].name}</span> : "None"}</td>
+                  <td className="r">{fmt(d.perMineral[m.id])}</td>
+                  <td className="r muted">{fmt(n.need)} to {MASTERY[n.next!].name}</td>
+                </tr>
+              ))}</tbody>
             </table>
           </div>
-        ) : <Empty title="The museum is empty" body="Donate duplicate crystals in the Museum to earn pedestals." />}
+        ) : <Empty title="Nothing yet" body="Grow crystals to start climbing the mastery tiers." />}
       </Card>
     </>
   );
