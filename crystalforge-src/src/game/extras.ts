@@ -291,6 +291,18 @@ function seedCrystal(s: SaveData, seed: Seed, r: Rng): number {
   const trace = seed.trace ?? r.pick(TRACES.filter((t) => t.layer < s.layers)).id;
   return crystalId(mid, habit, rollTint(r, trace, ctx));
 }
+/** Seeds mutate far more often than forged crystals: this multiplies every seed's own mutation boost. */
+export const SEED_MUT_MULT = 5;
+/** Chance a harvest mutates, given how far past ready the seed has grown (0 to OVERGROW). */
+export function seedMutChance(s: SaveData, seed: (typeof SEEDS)[number], over: number) {
+  return mutChance(s, seed.mutBoost * SEED_MUT_MULT * (0.6 + over * 0.5));
+}
+/** When a seed mutates, mutations it hasn't produced yet are 4× as likely, so its forms fill in steadily. */
+export function pickSeedMutation(s: SaveData, r: Rng, seedId: number): number {
+  const have = new Set((s.x.sf[seedId] ?? []).map((c: number) => Math.floor(c / 8) - 1));
+  const list = eligibleMutations(s, "chamber");
+  return r.weighted(list, (m: (typeof list)[number]) => MUT_TIER_W[m.tier] * (m.only === "chamber" ? 6 : 1) * (have.has(m.id) ? 1 : 4)).id;
+}
 export function harvest(chamber: number): Harvest | null {
   if (!guard()) return null;
   const s = store.save;
@@ -302,7 +314,7 @@ export function harvest(chamber: number): Harvest | null {
   const L = luckOf(s);
   const v = rollVariant(r, { ...L, variant: L.variant * seed.variantBoost * 1.5 });
   const cracked = st.over >= OVERGROW * 0.8 && r.chance(0.3);
-  let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : rollMutation(s, r, "chamber", seed.mutBoost * (0.6 + st.over * 0.5));
+  let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : r.chance(seedMutChance(s, seed, st.over)) ? pickSeedMutation(s, r, seed.id) : -1;
   if (mut < 0 && cracked) mut = MUTATIONS.find((m) => m.key === "twinned")!.id;
   const carats = Math.round((0.8 + st.over * 1.2) * seed.sizeBoost * Math.exp(r.normal() * 0.25) * 100);
   const clarity = Math.max(10, Math.min(100, Math.round(55 + st.over * 10 + seed.clarityBoost + r.range(-8, 12))));
