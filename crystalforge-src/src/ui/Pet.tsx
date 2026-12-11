@@ -7,7 +7,7 @@ import { useGame } from "../game/store";
 import { useUI } from "../App";
 import { Thumb, fmt } from "./common";
 import { Bar, MutTag } from "./xcommon";
-import { CopyPicker } from "./Lab";
+import { CopyPicker } from "./CopyPicker";
 import { sfx } from "./sfx";
 
 export function PetFloater() {

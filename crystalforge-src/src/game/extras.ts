@@ -20,6 +20,7 @@ import {
 import type { Extras, MutSpec, Order, SaveData } from "./types";
 import { MASTERY, hallTiers, tierOf } from "./museum";
 import { lootPotion } from "./potions";
+import { setBonusPct } from "./quests";
 
 export function newExtras(): Extras {
   return {
@@ -125,18 +126,19 @@ let bCache: { key: string; b: Bonuses } | null = null;
 export function bonuses(s: SaveData): Bonuses {
   const x = s.x;
   if (!x.mastery?.length) x.mastery = hallTiers(derived(s).perMineral);
-  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}`;
+  const sb = 1 + setBonusPct(Object.keys(s.sets).length) / 100;
+  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}:${sb}`;
   if (bCache && bCache.key === key) return bCache.b;
   const wingLevels = FAMILIES.map((_, f) => (x.mastery[f] ?? -1) + 1);
   const e = emberBonus(x.embers);
   const p = petBonus(x.pet?.lvl ?? 0);
   const L = wingLevels;
   const b: Bonuses = {
-    shards: e.shards * p.shards * (1 + L[0] * 0.02),
+    shards: e.shards * p.shards * (1 + L[0] * 0.02) * sb,
     ore: e.ore * (1 + L[1] * 0.03),
     attune: L[2] * 0.17,
     melt: 1 + L[3] * 0.03,
-    variant: e.variant * (1 + L[4] * 0.02),
+    variant: e.variant * (1 + L[4] * 0.02) * sb,
     growth: 1 + L[5] * 0.04,
     mut: e.mut * p.mut * (1 + L[6] * 0.03),
     newShard: 1 + L[7] * 0.02,
@@ -186,7 +188,7 @@ export function keepMutation(s: SaveData, mut: number, id: number, v: number, cl
   bump(x.mfc, id, mut * 8 + v);
   if (x.mutSpecs.length > 3000) x.mutSpecs.splice(0, x.mutSpecs.length - 3000);
   const m = MUTATIONS[mut];
-  store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier });
+  store.toast({ kind: "variant", title: isNew ? `New mutation: ${m.name}!` : `${m.name} mutation`, body: crystal(id).name, tier: m.tier, ...(isNew ? {} : { group: "mut", groupTitle: "{n} mutations" }) });
   if (isNew) addXp(s, 40 + m.tier * 60);
 }
 export function removeMutSpec(s: SaveData, spec: MutSpec) {
@@ -396,7 +398,7 @@ export function checkMastery(s: SaveData) {
   const now = hallTiers(derived(s).perMineral);
   const was = s.x.mastery ?? [];
   if (was.length) now.forEach((t, f) => {
-    if (t > (was[f] ?? -1) && t >= 0) store.toast({ kind: "rank", title: `${FAMILIES[f].name} Hall: ${MASTERY[t].name}`, body: `Mastery tier ${t + 1} of ${MASTERY.length}. Its hall bonus grew.` });
+    if (t > (was[f] ?? -1) && t >= 0) store.toast({ kind: "rank", title: `${FAMILIES[f].name} Hall: ${MASTERY[t].name}`, body: `Mastery tier ${t + 1} of ${MASTERY.length}. Its hall bonus grew.`, group: "mastery", groupTitle: "{n} halls levelled up" });
   });
   s.x.mastery = now;
   invalidateBonuses();

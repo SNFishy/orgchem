@@ -169,7 +169,7 @@ function CopiesTab() {
         <button className={`btn sm ${selecting ? "on" : ""}`} onClick={() => (selecting ? stopSel() : setSelecting(true))}>{selecting ? "Done selecting" : "Select"}</button>
       </div>
       <div className="row between wrap gap" style={{ marginBottom: 14 }}>
-        <div className="tabs-scroll" style={{ marginBottom: 0 }}>
+        <div className="tabs-scroll inv-filter" style={{ marginBottom: 0 }}>
           <Seg value={filter} onChange={setFilter} options={[{ id: "all", label: "All" }, { id: "variants", label: "Silver and up" }, { id: "shiny", label: "Shiny" }, { id: "spare", label: "Spares" }, { id: "fuse", label: `Ready to fuse${fusable ? ` (${fusable})` : ""}` }, { id: "locked", label: "Locked" }]} />
         </div>
         <div className="row gap-s wrap">

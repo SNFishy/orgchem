@@ -5,6 +5,7 @@ import { WORLD } from "../gen/catalog";
 import { WORLD_KEY } from "../gen/worlds";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, newAgg, store, startSession, tickPlay, ensureCommissions, checkAchievements, catchUp, HALL_SIZE } from "./store";
+import { ensureBoss, ensureQuests } from "./quests";
 import { backfillFound, migrateExtras } from "./extras";
 
 const DB_NAME = "crystalforge";
@@ -307,6 +308,8 @@ export async function loadSlot(slot: number, newSession = true): Promise<{ resto
   }
   if (newSession) store.away = catchUp(Date.now());
   ensureCommissions(s);
+  ensureQuests(s);
+  ensureBoss(s);
   checkAchievements();
   store.loaded = true;
   store.dirty = true;

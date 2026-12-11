@@ -9,6 +9,7 @@ import { rankOf } from "../game/defs";
 import { countdown, fmt, useNow } from "./common";
 import { sfx } from "./sfx";
 import { MineExtras } from "./MineExtras";
+import { BossPanel, QuestsPanel } from "./Quests";
 import { Shard, Icon } from "./icons";
 
 interface Float {
@@ -61,7 +62,8 @@ export function Mine() {
             ))}
           </div>
           <RockFace layer={layer} />
-          <div style={{ marginTop: 16 }}><MineExtras /></div>
+          <div className="mine-goals" style={{ marginTop: 16 }}><BossPanel compact /><QuestsPanel compact /></div>
+          <div><MineExtras /></div>
           <div className="label" style={{ margin: "20px 0 10px" }}>The shaft</div>
           <div className="shaft">
             {LAYERS.map((L) => {

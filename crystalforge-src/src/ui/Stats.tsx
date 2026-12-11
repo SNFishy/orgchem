@@ -832,6 +832,8 @@ function CompareMines() {
       shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0), mutKinds: Object.keys(x.mutFirst ?? {}).length,
       seeds: Object.keys(x.seedFirst ?? {}).length, gems: (x.gems ?? []).length, ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? 0,
       melted: d?.counters?.melted ?? 0, taps: d?.counters?.taps ?? 0,
+      bosses: s.x.bossWins?.[w.id] ?? 0, quests: x.quests?.done ?? 0, chests: x.quests?.chests ?? 0, sets: Object.keys(d?.sets ?? {}).length,
+      commissions: d?.counters?.commissions ?? 0, achs: Object.keys(d?.ach ?? {}).length,
     };
   }), [store.rev]);
   const best = (vals: number[]) => Math.max(...vals);
@@ -870,6 +872,13 @@ function CompareMines() {
             {line("Ore mined", (r) => r.ore)}
             {line("Taps", (r) => r.taps)}
             {line("Layers open", (r) => r.layers)}
+            <tr className="cmp-sec"><td colSpan={5}>Goals</td></tr>
+            {line("Bosses beaten", (r) => r.bosses)}
+            {line("Quests done", (r) => r.quests)}
+            {line("Quest chests", (r) => r.chests)}
+            {line("Sets claimed", (r) => r.sets)}
+            {line("Commissions", (r) => r.commissions)}
+            {line("Achievements", (r) => r.achs)}
           </tbody>
         </table>
       </div>

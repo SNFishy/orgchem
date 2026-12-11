@@ -1,1 +1,0 @@
-export{i as Lab}from"./App-OaAdvg3c.js";

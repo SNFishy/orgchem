@@ -11,7 +11,7 @@ const SHARED_TOP = new Set([
   "v", "slot", "name", "seed", "created", "updated", "playMs", "shards", "xp", "rankPaid", "title", "items", "boosts", "up",
   "daily", "ach", "settings", "tutorial", "halls", "world", "worlds", "opened",
 ]);
-const SHARED_X = new Set(["potions", "brewed", "drunk", "look"]);
+const SHARED_X = new Set(["potions", "brewed", "drunk", "look", "bossWins"]);
 
 /** The per-mine part of a save. */
 export function stashOf(s: SaveData): Partial<SaveData> {

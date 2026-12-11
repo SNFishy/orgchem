@@ -12,6 +12,7 @@ import {
   POTION_BY_KIND, STRENGTHS, variantOdds, type Luck, type PotionKind, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
+import { questProgress } from "./quests";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
 import { logPotions, lootPotion } from "./potions";
@@ -111,6 +112,11 @@ export interface Toast {
   body?: string;
   tier?: number;
   variant?: number;
+  /** Toasts with the same group merge into one, e.g. "3 halls levelled up". */
+  group?: string;
+  /** Title for a merged toast; {n} is replaced with the count. */
+  groupTitle?: string;
+  n?: number;
 }
 type Listener = () => void;
 class Store {
@@ -138,16 +144,29 @@ class Store {
     }
     for (const l of this.listeners) l();
   }
+  private toastTimers = new Map<number, ReturnType<typeof setTimeout>>();
   toast(t: Omit<Toast, "id">) {
-    const id = ++this.toastId;
-    this.toasts = [...this.toasts.slice(-3), { ...t, id }];
+    const life = t.kind === "ach" || t.kind === "rank" || t.kind === "variant" || t.kind === "mineral" ? 5200 : 3400;
+    const same = t.group ? this.toasts.find((x) => x.group === t.group) : undefined;
+    let id: number;
+    if (same) {
+      id = same.id;
+      const n = (same.n ?? 1) + 1;
+      const merged = { ...same, n, title: (t.groupTitle ?? "{n} updates").replace("{n}", String(n)), body: t.kind === "rank" || t.kind === "ach" || !t.body ? t.title : `${t.title.replace(/!$/, "")} · ${t.body}`, tier: t.tier ?? same.tier, variant: t.variant ?? same.variant };
+      this.toasts = [...this.toasts.filter((x) => x.id !== id), merged];
+      clearTimeout(this.toastTimers.get(id));
+    } else {
+      id = ++this.toastId;
+      this.toasts = [...this.toasts.slice(-2), { ...t, id, n: 1 }];
+    }
     this.emitToasts();
-    setTimeout(() => {
+    this.toastTimers.set(id, setTimeout(() => {
+      this.toastTimers.delete(id);
       // a toast pushed out by newer ones is already gone, so there is nothing to redraw
       if (!this.toasts.some((x) => x.id === id)) return;
       this.toasts = this.toasts.filter((x) => x.id !== id);
       this.emitToasts();
-    }, t.kind === "ach" || t.kind === "rank" || t.kind === "variant" || t.kind === "mineral" ? 5200 : 3400);
+    }, life));
     for (const l of this.toastListeners) l(t);
   }
   dismiss(id: number) {
@@ -520,7 +539,7 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
       s.minerals[mid] = now;
       newMineral = mid;
       xp += XP.newMineral;
-      store.toast({ kind: "mineral", title: `New mineral: ${m.name}`, body: m.blurb, tier: Math.min(5, m.rar) });
+      store.toast({ kind: "mineral", title: `New mineral: ${m.name}`, body: m.blurb, tier: Math.min(5, m.rar), group: "mineral", groupTitle: "{n} new minerals" });
       progress(s, "mineral", 1);
     }
     shards += f.shards;
@@ -545,11 +564,12 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     const dt = new Date(now);
     s.agg.hourWeek[((dt.getDay() + 6) % 7) * 24 + dt.getHours()]++;
     if (variant >= 4) s.counters.shiny++;
-    if (variant && f.outcome <= 2) store.toast({ kind: "variant", title: `${["", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"][variant]}!`, body: d.name, variant });
+    if (variant && f.outcome <= 2) store.toast({ kind: "variant", title: `${["", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"][variant]}!`, body: d.name, variant, group: "variant", groupTitle: "{n} special finds" });
     progress(s, "forge", 1);
     progress(s, "trace", 1, r.trace);
     progress(s, "habit", 1, habit);
     progress(s, "tier", 1, d.tier);
+    progress(s, "family", 1, m.family);
     if (f.outcome === 0) progress(s, "new", 1);
     if (variant & 3) progress(s, "variant", 1);
   }
@@ -1133,6 +1153,7 @@ export function ensureCommissions(s: SaveData) {
   }
 }
 export function progress(s: SaveData, kind: string, n: number, param?: number) {
+  questProgress(s, kind, n, param);
   const all = [...s.commissions.items, ...(s.commissions.weekly ? [s.commissions.weekly] : [])];
   for (const c of all) {
     if (c.done || c.kind !== kind) continue;
@@ -1296,6 +1317,9 @@ export function achContext(s: SaveData): AchCtx {
     layers: s.layers, oreMined: s.oreMined.reduce((a, b) => a + b, 0), taps: s.counters.taps, rank: rankOf(s.xp).rank, sets: d.setsDone,
     commissions: s.counters.commissions, bestPerfectStreak: s.counters.bestPerfectStreak, fusions: s.agg.fusions, dailyStreak: s.daily.streak,
     gallery: s.gallery.filter(Boolean).length, shardsEarned: s.counters.shardsEarned, autoForges: s.counters.autoForges, recipes: Object.keys(s.recipes).length,
+    mutations: Object.keys(s.x.mutFirst ?? {}).length, gems: s.x.cutTotal ?? 0, seeds: Object.keys(s.x.seedFirst ?? {}).length, potions: s.x.brewed ?? 0,
+    mines: (s.opened ?? [0]).length, bosses: Object.values(s.x.bossWins ?? {}).reduce((a, b) => a + b, 0), quests: s.x.quests?.done ?? 0, chests: s.x.quests?.chests ?? 0,
+    records: s.x.recordLog?.length ?? 0,
   };
 }
 export function checkAchievements(s: SaveData = store.save) {
@@ -1304,7 +1328,7 @@ export function checkAchievements(s: SaveData = store.save) {
     if (s.ach[a.id] || !a.test(c)) continue;
     s.ach[a.id] = Date.now();
     addShards(s, a.shards, "achievements");
-    store.toast({ kind: "ach", title: a.name, body: `${a.desc} · +${a.shards.toLocaleString()} shards` });
+    store.toast({ kind: "ach", title: a.name, body: `${a.desc} · +${a.shards.toLocaleString()} shards`, group: "ach", groupTitle: "{n} achievements unlocked" });
   }
 }
 let achTimer: ReturnType<typeof setTimeout> | null = null;

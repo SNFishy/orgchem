@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import {
   FAMILIES, HABITS, HEATS, MINERALS, ORES, TIERS, TINTS, TRACES, crystal, crystalId, COLOURS, TONES, tintOf, pairKey, recipeOf,
 } from "../gen/catalog";
@@ -20,7 +20,7 @@ import { MutTag } from "./xcommon";
 import { DayStrip } from "./DayStrip";
 import { useQuint } from "../game/extras";
 import { HabitIcon, Icon } from "./icons";
-import { Recipes } from "./Codex";
+const Recipes = lazy(() => import("./Codex").then((m) => ({ default: m.Recipes })));
 import { Radar } from "./CodexExtras";
 
 type Pick = "a" | "b" | "trace" | null;
@@ -272,7 +272,7 @@ export function Forge({ initial }: { initial?: string }) {
               <div><div className="label">Drink one</div><PotionShelf /></div>
               <button className="btn" onClick={() => ui.nav("lab", "potions")}>Brew more in the Lab</button>
             </div>
-          ) : book === "recipes" ? <Recipes onOpen={(m) => ui.nav("codex", `m:${m}`)} /> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
+          ) : book === "recipes" ? <Suspense fallback={<div className="muted small">Loading…</div>}><Recipes onOpen={(m) => ui.nav("codex", `m:${m}`)} /></Suspense> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
         </Modal>
       )}
       {focusPicker && <FocusPicker kind={focusPicker} trace={r.trace} onClose={() => setFocusPicker(null)} />}

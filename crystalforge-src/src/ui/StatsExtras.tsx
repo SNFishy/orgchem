@@ -39,7 +39,7 @@ const shortDate = (x: number) => SHORT_F.format(x);
 const sum = (o: Record<number, number>) => { let t = 0; for (const k in o) t += o[k]; return t; };
 
 /** Where a find came from, from the batch number in the log. */
-export const SOURCE_NAMES: Record<number, string> = { [-1]: "Geode", [-2]: "Growth chamber", [-3]: "Expedition", [-4]: "Boulder", [-5]: "Trading post" };
+export const SOURCE_NAMES: Record<number, string> = { [-1]: "Geode", [-2]: "Growth chamber", [-3]: "Expedition", [-4]: "Boulder", [-5]: "Trading post", [-6]: "Mine boss" };
 export const sourceOf = (batch: number, heatName: string) => SOURCE_NAMES[batch] ?? `${heatName} forge`;
 
 /** Cumulative count over time from a list of event times. */

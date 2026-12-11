@@ -8,6 +8,7 @@ import { ACHIEVEMENTS } from "../game/achievements";
 import { WORLDS } from "../gen/worlds";
 import { mineSummaries } from "../game/mines";
 import { RECORDS, recFmt } from "../game/records";
+import { THEMES, setBonusPct, theme } from "../game/quests";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
 import { derived, luckOf, useGame, variantProbs } from "../game/store";
 import type { SaveData } from "../game/types";
@@ -69,7 +70,7 @@ function Section({ title, count, children, start = true }: { title: string; coun
 
 /** Key-value rows for popups. */
 function KV({ rows }: { rows: [ReactNode, ReactNode][] }) {
-  return <div className="kv">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>;
+  return <div className="kvl">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>;
 }
 function Finds({ list }: { list: { id: number; v: number; salt: number; t: number; mut?: number }[] }) {
   const ui = useUI();
@@ -267,6 +268,32 @@ export function EverythingStats() {
       <Section title="Items and potions" count={`${potionsHeld} potions held`} start={false}>
         {ITEMS.map((it) => <Tile key={it.id} label={it.name} value={fmt(s.items[it.id] ?? 0)} sub="held" color={it.color} onClick={() => open(simple(it.name, [["Held", fmt(s.items[it.id] ?? 0)]], it.blurb))} />)}
         {POTIONS.map((p) => { const lg = x.potionLog[p.kind]; return <Tile key={p.kind} label={`${p.name} used`} value={fmt(lg?.[0] ?? 0)} sub={`forges boosted · ${fmt(lg?.[2] ?? 0)} hits`} color={p.color} onClick={() => open(simple(p.name, [["Forges it was active", fmt(lg?.[0] ?? 0)], ["Crystals it touched", fmt(lg?.[1] ?? 0)], ["Hits", fmt(lg?.[2] ?? 0)], ["Hits expected without it", fmt1(lg?.[3] ?? 0)]], p.what))} />; })}
+      </Section>
+      <Section title="Goals and bosses" count={`${fmt(Object.values(x.bossWins ?? {}).reduce((a, b) => a + b, 0))} bosses beaten`}>
+        {(() => {
+          const b = x.boss;
+          const q = x.quests;
+          const wins = x.bossWins ?? {};
+          const totalWins = Object.values(wins).reduce((a, n) => a + n, 0);
+          const setsDone = Object.keys(s.sets).length;
+          const th = theme();
+          return (
+            <>
+              <Tile label={`${th.boss} this week`} value={b ? (b.won ? "Beaten" : `${Math.ceil((b.hp / Math.max(1, b.max)) * 100)}%`) : "—"} sub={b ? `${fmt(b.dmg)} damage · ${fmt(b.strikes)} strikes` : "not met yet"} color={th.color}
+                onClick={() => open(simple(th.boss, [["Health", b ? `${fmt(b.hp)} / ${fmt(b.max)}` : "—"], ["Damage this week", fmt(b?.dmg ?? 0)], ["Strikes this week", fmt(b?.strikes ?? 0)], ["Beaten here", fmt(b?.beaten ?? 0)], ...((b?.log ?? []).slice(-5).reverse().map(([at, max, name]) => [dateStr(at), `${name} · ${fmt(max)} health`] as [ReactNode, ReactNode]))], th.bossBlurb))} />
+              <Tile label="Bosses beaten" value={fmt(totalWins)} sub="across every mine" color="#ff7a6a"
+                onClick={() => open(simple("Bosses beaten", WORLDS.map((w) => [`${THEMES[w.id].boss} (${w.short})`, fmt(wins[w.id] ?? 0)] as [ReactNode, ReactNode]), "Each mine has its own boss. It comes back every Monday with more health."))} />
+              <Tile label="Quests done" value={fmt(q?.done ?? 0)} sub={`${fmt(q?.chests ?? 0)} chests opened`} color={th.color}
+                onClick={() => open(simple("Mine quests", [["Done in this mine", fmt(q?.done ?? 0)], ["Chests opened", fmt(q?.chests ?? 0)], ["Today", q ? `${q.list.filter((c) => c.done).length} / ${q.list.length}` : "—"], ...((q?.log ?? []).slice(-6).reverse().map(([at, label]) => [dateTime(at), label] as [ReactNode, ReactNode]))]))} />
+              <Tile label="Today's quests" value={q ? `${q.list.filter((c) => c.done).length} / ${q.list.length}` : "—"} sub={q?.chest ? "chest opened" : "chest waiting"} color={th.color}
+                onClick={() => open(simple("Today's quests", (q?.list ?? []).map((c) => [c.label, `${fmt(c.progress)} / ${fmt(c.target)}${c.claimed ? " · claimed" : c.done ? " · ready" : ""}`] as [ReactNode, ReactNode])))} />
+              <Tile label="Set bonus" value={`+${setBonusPct(setsDone)}%`} sub={`${fmt(setsDone)} sets claimed`} color="#6fe0c8"
+                onClick={() => open(simple("Set bonus", [["Sets claimed", `${fmt(setsDone)} / ${fmt(SETS.length)}`], ["Bonus now", `+${setBonusPct(setsDone)}% variant odds and shards`], ["Next 1%", setBonusPct(setsDone) >= 30 ? "maxed" : `${5 - (setsDone % 5)} more sets`]], "Every 5 sets claimed adds 1%, up to 30%."))} />
+              <Tile label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={`${((Object.keys(s.ach).length / ACHIEVEMENTS.length) * 100).toFixed(0)}% earned`} color="#c9a8ff" />
+              <Tile label="Records broken" value={fmt(x.recordLog?.length ?? 0)} sub="personal bests beaten" color="#ffc451" />
+            </>
+          );
+        })()}
       </Section>
       <Section title="Everything else">
         {([

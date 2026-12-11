@@ -18,7 +18,7 @@ function DataPop({ label, value, values, idx, compare, fmtV, onClose, extra }: {
   if (idx > 0) rows.push(["Previous one", fmtV(values[idx - 1])]);
   return (
     <Modal onClose={onClose} title={label}>
-      <div className="kv">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>
+      <div className="kvl">{rows.map(([k, v], i) => <div key={i} className="kv-r"><span>{k}</span><b>{v}</b></div>)}</div>
       {extra}
     </Modal>
   );

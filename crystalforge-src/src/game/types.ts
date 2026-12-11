@@ -223,6 +223,12 @@ export interface Extras {
   goals: { kind: "mineral" | "shape" | "colour"; id: number; tier: number; at: number }[];
   goalsDone: number;
   /** personal bests: key -> [value, when set] */
+  quests?: import("./quests").QuestState;
+  boss?: import("./quests").BossState;
+  /** boss wins per mine (shared across mines) */
+  bossWins?: Record<number, number>;
+  /** which period a running record was last cheered in */
+  recordRun?: Record<string, string>;
   records: Record<string, [number, number]>;
   /** records beaten: time, key, new value, old value */
   recordLog: [number, string, number, number][];

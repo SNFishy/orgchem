@@ -336,8 +336,8 @@ function Toasts() {
         const c = t.variant !== undefined ? VARIANTS[t.variant].color : t.tier !== undefined ? TIERS[t.tier].color : undefined;
         return (
           <div key={t.id} className={`toast ${t.kind}`} style={c ? { ["--c" as string]: c } : undefined} onClick={() => store.dismiss(t.id)}>
-            <b>{t.title}</b>
-            {t.body && <span>{t.body}</span>}
+            <b>{t.title}{(t.n ?? 1) > 1 && <em className="toast-n">×{t.n}</em>}</b>
+            {t.body && <span>{(t.n ?? 1) > 1 ? `Latest: ${t.body}` : t.body}</span>}
           </div>
         );
       })}

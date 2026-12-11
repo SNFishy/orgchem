@@ -25,6 +25,15 @@ export interface AchCtx {
   shardsEarned: number;
   autoForges: number;
   recipes: number;
+  mutations: number;
+  gems: number;
+  seeds: number;
+  potions: number;
+  mines: number;
+  bosses: number;
+  quests: number;
+  chests: number;
+  records: number;
 }
 export interface Ach {
   id: string;
@@ -73,5 +82,14 @@ export const ACHIEVEMENTS: Ach[] = [
   ...ladder("Gallery", "home", (c) => c.gallery, [[1, "Opening Night"], [12, "Full Hall"], [48, "Grand Exhibition"]], (n) => `Display ${n} crystal${n === 1 ? "" : "s"} in your gallery`, (i) => 80 * Math.pow(3, i)),
   ...ladder("Kiln", "kiln", (c) => c.autoForges, [[10, "Set and Forget"], [1000, "Night Shift"]], (n) => `Let the Auto-Kiln forge ${n.toLocaleString()} times`, (i) => 200 * Math.pow(4, i)),
   ...ladder("Wealth", "wealth", (c) => c.shardsEarned, [[10000, "Comfortable"], [250000, "Wealthy"], [5000000, "Shard Baron"]], (n) => `Earn ${n.toLocaleString()} shards in total`, (i) => 100 * Math.pow(3, i)),
+  ...ladder("Mutations", "mutation", (c) => c.mutations, [[1, "Something Odd"], [10, "Mutant Shelf"], [25, "Strange Science"], [50, "Every Oddity"]], (n) => `Find ${n} different mutation${n === 1 ? "" : "s"}`, (i) => 200 * Math.pow(3, i)),
+  ...ladder("Gems", "gem", (c) => c.gems, [[1, "First Facet"], [25, "Lapidary"], [250, "Master Cutter"]], (n) => `Cut ${n} gem${n === 1 ? "" : "s"} in the Lab`, (i) => 150 * Math.pow(3, i)),
+  ...ladder("Seeds", "seed", (c) => c.seeds, [[1, "Green Thumb"], [10, "Seed Bank"], [30, "Botanist"]], (n) => `Find ${n} different seed${n === 1 ? "" : "s"}`, (i) => 150 * Math.pow(3, i)),
+  ...ladder("Potions", "potion", (c) => c.potions, [[1, "First Brew"], [25, "Apothecary"], [200, "Alchemist Royal"]], (n) => `Brew ${n} potion${n === 1 ? "" : "s"}`, (i) => 120 * Math.pow(3, i)),
+  ...ladder("Mines", "map", (c) => c.mines, [[2, "New Horizons"], [3, "Explorer"], [4, "Every Mine"]], (n) => `Open ${n} mines`, (i) => 2000 * Math.pow(4, i)),
+  ...ladder("Bosses", "boulder", (c) => c.bosses, [[1, "Giant Slayer"], [5, "Monster Hunter"], [20, "Legend of the Deep"], [52, "A Year of Giants"]], (n) => `Defeat ${n} mine boss${n === 1 ? "" : "es"}`, (i) => 1000 * Math.pow(3, i)),
+  ...ladder("Quests", "mail", (c) => c.quests, [[1, "Quest Giver's Friend"], [30, "Errand Runner"], [150, "Trusted Hand"], [600, "Mine Hero"]], (n) => `Finish ${n} mine quest${n === 1 ? "" : "s"}`, (i) => 120 * Math.pow(3, i)),
+  ...ladder("Chests", "token", (c) => c.chests, [[1, "Treasure!"], [7, "Full Week"], [30, "Chest Collector"]], (n) => `Open ${n} quest chest${n === 1 ? "" : "s"}`, (i) => 200 * Math.pow(3, i)),
+  ...ladder("Records", "trophy", (c) => c.records, [[1, "Personal Best"], [10, "Record Breaker"], [50, "Unbeatable"]], (n) => `Break ${n} personal record${n === 1 ? "" : "s"}`, (i) => 150 * Math.pow(3, i)),
 ].map((a) => ({ ...a, shards: Math.round(a.shards / 10) * 10 }));
 export const ACH_BY_ID = Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]));
