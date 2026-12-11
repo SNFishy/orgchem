@@ -74,10 +74,21 @@ describe("mutated seeds from the trading post", () => {
     expect(mut).toBeGreaterThanOrEqual(0);
     expect(before - s.x.tokens).toBe(SEED_TOKEN_COST(sd.tier) * 3);
     expect(seedsHeld(s, sd.id)).toBe(201);
+    expect(s.x.sf[sd.id]).toContain(0);
+    expect(s.x.sf[sd.id]).toContain((mut + 1) * 8);
     expect(plantSeed(0, sd.id, mut)).toBe(true);
     s.x.chambers[0]!.at = Date.now() - 1e10;
     const h = harvest(0)!;
     expect(h).toBeTruthy();
     expect(s.x.harvests[s.x.harvests.length - 1][4]).toBe(mut);
+  });
+});
+
+import { migrateExtras } from "./game/extras";
+describe("seed index on load", () => {
+  it("counts seeds you own or owned, and mutated seeds as their mutation", () => {
+    const x = migrateExtras({ seedFirst: { 3: 1, 9: 1 }, seeds: { 3: 2 }, mseeds: { 9: { 7: 1 } }, sf: { 3: [17] }, harvests: [] } as never);
+    expect(x.sf[3].sort((a, b) => a - b)).toEqual([0, 17]);
+    expect(x.sf[9].sort((a, b) => a - b)).toEqual([0, 64]);
   });
 });

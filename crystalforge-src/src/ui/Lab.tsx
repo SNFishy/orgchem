@@ -214,6 +214,7 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
   const mutGrown = new Map<number, number>();
   for (const k in counts) { const m = Math.floor(+k / 8) - 1; if (m >= 0) mutGrown.set(m, (mutGrown.get(m) ?? 0) + counts[+k]); }
   const mutated = [...mutGrown.values()].reduce((a, b) => a + b, 0);
+  const mutSeen = [...new Set(codes.map((c) => Math.floor(c / 8) - 1).filter((m) => m >= 0))].sort((a, b) => (mutGrown.get(b) ?? 0) - (mutGrown.get(a) ?? 0) || a - b);
   const tier = TIERS[Math.min(5, x.tier)];
   const boosts = [x.mutBoost > 4 && `${x.mutBoost}× mutations`, x.variantBoost > 1 && `${x.variantBoost}× variants`, x.sizeBoost > 1 && `${x.sizeBoost}× size`, x.clarityBoost > 0 && `+${x.clarityBoost} clarity`].filter(Boolean) as string[];
   const empty = s.x.chambers.findIndex((c) => !c);
@@ -253,30 +254,30 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
       </div>
       <div className="grid2" style={{ marginTop: 12 }}>
         <div className="card tight" style={{ background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Variants · {VARIANTS.filter((v) => vGrown[v.id]).length} / 8</div>
+          <div className="label" style={{ marginTop: 0 }}>Variants · {VARIANTS.filter((v) => vGrown[v.id] || codes.some((c) => c % 8 === v.id)).length} / 8</div>
           <div className="seedp-vars">
             {VARIANTS.map((v) => (
-              <div key={v.id} className={`seedp-var ${vGrown[v.id] ? "on" : ""}`}>
+              <div key={v.id} className={`seedp-var ${vGrown[v.id] || codes.includes(v.id) ? "on" : ""}`}>
                 <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />
                 <span className="grow">{v.name}</span>
-                <b className="num">{vGrown[v.id] ? `×${vGrown[v.id]}` : <span className="faint">not yet</span>}</b>
+                <b className="num">{vGrown[v.id] ? `×${vGrown[v.id]}` : codes.includes(v.id) ? <span className="muted">owned</span> : <span className="faint">not yet</span>}</b>
               </div>
             ))}
           </div>
         </div>
         <div className="card tight" style={{ background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Mutations grown · {mutGrown.size} / {MUTATIONS.length}</div>
-          {mutGrown.size ? (
+          <div className="label" style={{ marginTop: 0 }}>Mutations · {mutSeen.length} / {MUTATIONS.length}</div>
+          {mutSeen.length ? (
             <div className="seedp-muts">
-              {[...mutGrown.entries()].sort((a, b) => b[1] - a[1]).map(([m, n]) => (
-                <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[m].color }} title={MUTATIONS[m].blurb}><MutIcon mut={m} size={13} />{MUTATIONS[m].name}<b>×{n}</b></span>
+              {mutSeen.map((m) => (
+                <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[m].color }} title={MUTATIONS[m].blurb}><MutIcon mut={m} size={13} />{MUTATIONS[m].name}<b>{mutGrown.get(m) ? `×${mutGrown.get(m)} grown` : "seed"}</b></span>
               ))}
             </div>
-          ) : <p className="small muted" style={{ margin: 0 }}>None yet. Let it overgrow for the best chance.</p>}
+          ) : <p className="small muted" style={{ margin: 0 }}>None yet. Let it overgrow, or buy a mutated seed at the trading post.</p>}
         </div>
       </div>
       <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
+        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Owning the seed adds its Normal form (a mutated seed adds that mutation); harvesting fills in the rest." />
       </div>
       {hs.length > 0 && (
         <>

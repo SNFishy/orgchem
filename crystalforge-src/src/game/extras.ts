@@ -106,6 +106,9 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   if (!x?.sfc) { out.sfc = {}; for (const h of out.harvests) bump(out.sfc, h[1], (h[4] + 1) * 8 + h[3]); }
   if (!x?.fc) out.fc = {}; // filled from the save's own records in backfillFound() // filled in quietly on the first check
   if (!x?.sf) { out.sf = {}; for (const h of out.harvests) addForm(out.sf, h[1], (h[4] + 1) * 8 + h[3]); }
+  // seeds you own (or have owned) count in the seed index, mutated seeds as their mutation
+  for (const k in out.seedFirst ?? {}) addForm(out.sf, +k, 0);
+  for (const k in out.mseeds ?? {}) for (const m in out.mseeds[+k]) addForm(out.sf, +k, (+m + 1) * 8);
   return out;
 }
 
@@ -231,6 +234,7 @@ export const COTD_PULL = 0.1;
 export function grantSeed(s: SaveData, id: number, n = 1) {
   s.x.seeds[id] = (s.x.seeds[id] ?? 0) + n;
   if (!s.x.seedFirst[id]) s.x.seedFirst[id] = now();
+  addForm(s.x.sf, id, 0); // owning a seed puts its plain Normal form in the seed index
 }
 /** A random seed suitable for a drop (no expedition-only seeds unless asked). */
 export function randomSeed(s: SaveData, r: Rng, maxTier: number, allowOnly = false): Seed {
@@ -256,6 +260,7 @@ export function grantMutSeed(s: SaveData, seed: number, mut: number, n = 1) {
   const r = s.x.mseeds[seed] ?? (s.x.mseeds[seed] = {});
   r[mut] = (r[mut] ?? 0) + n;
   if (!s.x.seedFirst[seed]) s.x.seedFirst[seed] = now();
+  addForm(s.x.sf, seed, (mut + 1) * 8); // owning a mutated seed puts that mutation (Normal) in the seed index
 }
 /** Plant a seed. A mutated seed (mut ≥ 0) always grows a crystal with its mutation. */
 export function plantSeed(chamber: number, seed: number, mut = -1): boolean {
