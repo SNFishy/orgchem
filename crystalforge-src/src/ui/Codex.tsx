@@ -8,22 +8,24 @@ import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame } from "../game/store";
+import { BLOCKS, ownMask, sweptArr } from "../game/sweep-core";
 import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
 import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
 import { MutationBook, Notebook } from "./CodexExtras";
 import { RarityTab } from "./Rarity";
+import { Sweeper } from "./Sweeper";
 import { MUTATIONS } from "../game/extras-data";
 import { Empty, Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
-type Tab = "minerals" | "all" | "wish" | "mutations" | "rarity";
+type Tab = "minerals" | "all" | "wish" | "mutations" | "rarity" | "sweeper";
 
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
-  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations", "rarity"].includes(initial ?? "") ? "minerals" : (initial as Tab));
+  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations", "rarity", "sweeper"].includes(initial ?? "") ? "minerals" : (initial as Tab));
   const ui = useUI();
   const [help, setHelp] = useState(false);
   const mineral = deep;
@@ -36,7 +38,7 @@ export function Codex({ initial }: { initial?: string }) {
       {mineral === null && <CodexHero />}
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
-          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` }, { id: "rarity", label: "Rarity" },
+          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` }, { id: "rarity", label: "Rarity" }, { id: "sweeper", label: s.x.bay.open ? `Sweeper ${s.x.bay.slots.filter(Boolean).length}/${s.x.bay.slots.length}` : "Sweeper" },
           { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
@@ -45,6 +47,7 @@ export function Codex({ initial }: { initial?: string }) {
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
       {tab === "rarity" && <RarityTab />}
+      {tab === "sweeper" && <Sweeper />}
       {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
@@ -279,6 +282,15 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
+  // blocks charted by the sweeper count as fully found
+  const sw = sweptArr(s), mi = Math.floor(lo / PER_MINERAL);
+  if (sw[mi * BLOCKS]) {
+    perHabit.fill(TINTS.length);
+    perColour.fill(PER_MINERAL / perColour.length);
+    perTone.fill(PER_MINERAL / perTone.length);
+  }
+  for (let mu = 0; mu < mutN.length; mu++) if (sw[mi * BLOCKS + mu + 1]) mutN[mu] = PER_MINERAL;
+  mutTotal = mutN.reduce((a, b) => a + b, 0);
   return { perHabit, vcount, perColour, perTone, habitFound, found, mutN, mutCells, mutOwn, mutTotal };
 }
 
@@ -294,9 +306,11 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals]);
   const sis = sisterOf(id);
   const vmap = view >= 0 ? o.mutOwn[view] : null;
-  const maskOf = (cid: number) => (vmap ? vmap.get(cid) ?? 0 : s.own[cid] ?? 0);
+  const swV = view >= 0 && sweptArr(s)[id * BLOCKS + view + 1] === 1;
+  const maskOf = (cid: number) => (vmap ? vmap.get(cid) ?? (swV ? 1 : 0) : ownMask(s, cid));
   const perHabitV = useMemo(() => {
     if (!vmap) return o.perHabit;
+    if (swV) return new Array(HABITS.length).fill(TINTS.length);
     const a = new Array(HABITS.length).fill(0);
     vmap.forEach((_, cid) => { a[Math.floor((cid - id * PER_MINERAL) / TINTS.length)]++; });
     return a;

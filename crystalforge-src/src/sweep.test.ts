@@ -1,0 +1,49 @@
+import "fake-indexeddb/auto";
+import { describe, expect, it } from "vitest";
+import { MINERALS, PER_MINERAL } from "./gen/catalog";
+import { ALL_FORMS, derived, mutIndex, newSave, store } from "./game/store";
+import { BAY_COST, BLOCKS, formsWithSweeps, ownMask } from "./game/sweep-core";
+import { blockCost, buildBay, candidates, setAuto, sweepTick } from "./game/sweep";
+
+describe("Codex sweeps", () => {
+  it("count a swept block as 8,000 forms without double counting finds", () => {
+    const s = newSave(3);
+    s.own[5] = 1; s.own[6] = 3; s.own[PER_MINERAL + 1] = 1;
+    s.x.mf[7] = [2 * 8, 2 * 8 + 1, 4 * 8];
+    const before = derived(s).codex + mutIndex(s).total;
+    expect(before).toBe(3 + 2);
+    s.x.swept[0] = [0, 3]; // plain and mutation 2 of mineral 0
+    const d = derived(s), mi = mutIndex(s);
+    expect(d.codex).toBe(PER_MINERAL + 1);
+    expect(d.perMineral[0]).toBe(PER_MINERAL);
+    expect(d.rawPerMineral[0]).toBe(2);
+    expect(mi.total).toBe(PER_MINERAL + 1);
+    expect(mi.raw[0 * 50 + 2]).toBe(1);
+    expect(d.tiers.reduce((a, b) => a + b, 0)).toBe(d.codex);
+    expect(formsWithSweeps(s.own, s.x.mf, s.x.swept)).toBe(d.codex + mi.total);
+    expect(ownMask(s, 100)).toBe(1);
+    expect(ownMask(s, PER_MINERAL + 2)).toBe(0);
+  });
+  it("sweeping every block reaches every form", () => {
+    const s = newSave(4);
+    for (let m = 0; m < MINERALS.length; m++) s.x.swept[m] = Array.from({ length: BLOCKS }, (_, b) => b);
+    expect(derived(s).codex + mutIndex(s).total).toBe(ALL_FORMS);
+  });
+  it("runs sweeps on auto, including time away, cheapest first", () => {
+    store.save = newSave(5);
+    const s = store.save;
+    s.minerals[0] = 1; s.minerals[1] = 1;
+    s.x.mut[0] = 1;
+    for (let i = 0; i < 4000; i++) s.own[PER_MINERAL + i] = 1; // half of mineral 1 found
+    s.shards = BAY_COST + 1_000_000;
+    expect(buildBay()).toBeNull();
+    expect(candidates(s)[0]).toMatchObject({ m: 1, b: 0 });
+    expect(blockCost(s, 1, 0)).toBe(200);
+    setAuto(true);
+    expect(s.x.bay.slots[0]).toMatchObject({ m: 1, b: 0 });
+    sweepTick(s, Date.now() + 10 * 3_600_000); // ten hours later at 60 minutes a sweep: all 4 blocks done
+    expect(s.x.bay.done).toBe(4);
+    expect(derived(s).codex + mutIndex(s).total).toBe(4 * PER_MINERAL);
+    expect(s.x.bay.slots[0]).toBeNull();
+  });
+});

@@ -196,6 +196,10 @@ export interface Extras {
   radarUses: number;
   /** crystal id -> mutated forms found, each coded mutation×8 + variant */
   mf: Record<number, number[]>;
+  /** mineral -> Codex blocks charted by the sweeper (0 plain, mutation + 1) */
+  swept: Record<number, number[]>;
+  /** the Codex sweeper */
+  bay: import("./sweep-core").Bay;
   /** seed id -> forms harvested, each coded (mutation+1)×8 + variant (mutation −1 = none) */
   sf: Record<number, number[]>;
   /** crystal id -> total ever found per variant (8), mutated ones included */

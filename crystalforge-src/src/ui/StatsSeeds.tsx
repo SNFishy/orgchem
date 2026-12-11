@@ -4,18 +4,18 @@ import { TIERS, VARIANTS } from "../gen/catalog";
 import { MUTATIONS, SEEDS } from "../game/extras-data";
 import { FORMS_PER, seedMutChance } from "../game/extras";
 import { useGame } from "../game/store";
-import { useUI } from "../App";
 import { dateStr, fmt } from "./common";
 import { SeedIcon } from "./xcommon";
 import { SortSelect } from "./Sorting";
+import { SeedPage } from "./Lab";
 
 type Sort = "id" | "variants" | "forms" | "grown" | "held";
 
 export function SeedStats() {
   const s = useGame();
-  const ui = useUI();
   const [sort, setSort] = useState<Sort>("id");
   const [show, setShow] = useState<"all" | "found" | "missing">("all");
+  const [openSeed, setOpenSeed] = useState<number | null>(null);
   const rows = useMemo(() => SEEDS.map((sd) => {
     const forms = s.x.sf[sd.id] ?? [];
     let vmask = 0;
@@ -62,7 +62,7 @@ export function SeedStats() {
       </div>
       <div className="sd-grid">
         {list.map((r) => (
-          <button key={r.sd.id} className={`sd-card ${r.found ? "" : "locked"} ${r.vn === 8 ? "full" : ""}`} style={{ ["--c" as string]: r.sd.color }} onClick={() => ui.nav("lab", "seeds")}>
+          <button key={r.sd.id} className={`sd-card ${r.found ? "" : "locked"} ${r.vn === 8 ? "full" : ""}`} style={{ ["--c" as string]: r.sd.color }} onClick={() => setOpenSeed(r.sd.id)}>
             <div className="sd-top">
               <span className="sd-icon"><SeedIcon seed={r.sd.id} size={30} /></span>
               <span className="grow" style={{ minWidth: 0 }}>
@@ -89,6 +89,7 @@ export function SeedStats() {
           </button>
         ))}
       </div>
+      {openSeed !== null && <SeedPage id={openSeed} onClose={() => setOpenSeed(null)} />}
     </>
   );
 }

@@ -1,10 +1,10 @@
 // The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
 import { PageHead } from "./PageHead";
 import { useMemo, useState } from "react";
-import { LAYERS, TIERS, TRACES, crystal } from "../gen/catalog";
+import { LAYERS, TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
-  FORMS_PER, buyChamber, chamberState, seedMutChance, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
+  FORMS_PER, buyChamber, chamberState, seedMutChance, seedGrowMs, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
 import { store, useGame } from "../game/store";
 import { Viewer } from "../three/Viewer";
@@ -13,7 +13,7 @@ import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
 import { Bar, CardTags, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
-import { Shard } from "./icons";
+import { MutIcon, Shard } from "./icons";
 import { FormsMap } from "./Collection";
 import { Brewery } from "./Potions";
 
@@ -180,23 +180,72 @@ function SeedBook() {
   );
 }
 
-function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
+/** A seed's full record: what it is, its odds, how it has grown for you, and every form it has given you. */
+export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
   const s = useGame();
   const ui = useUI();
   const x = SEEDS[id];
   const hs = s.x.harvests.filter((h) => h[1] === id);
   const codes = s.x.sf[id] ?? [];
+  const counts = s.x.sfc[id] ?? {};
   const best = hs.reduce<(typeof hs)[number] | null>((b, h) => (!b || h[5] > b[5] ? h : b), null);
-  const muts = hs.filter((h) => h[4] >= 0).length;
+  const clearest = hs.reduce<(typeof hs)[number] | null>((b, h) => (!b || h[6] > b[6] ? h : b), null);
+  let grown = 0;
+  for (const k in counts) grown += counts[+k];
+  const vGrown = VARIANTS.map((v) => { let n = 0; for (const k in counts) if (+k % 8 === v.id) n += counts[+k]; return n; });
+  const mutGrown = new Map<number, number>();
+  for (const k in counts) { const m = Math.floor(+k / 8) - 1; if (m >= 0) mutGrown.set(m, (mutGrown.get(m) ?? 0) + counts[+k]); }
+  const mutated = [...mutGrown.values()].reduce((a, b) => a + b, 0);
+  const tier = TIERS[Math.min(5, x.tier)];
+  const boosts = [x.mutBoost > 4 && `${x.mutBoost}× mutations`, x.variantBoost > 1 && `${x.variantBoost}× variants`, x.sizeBoost > 1 && `${x.sizeBoost}× size`, x.clarityBoost > 0 && `+${x.clarityBoost} clarity`].filter(Boolean) as string[];
+  const empty = s.x.chambers.findIndex((c) => !c);
   return (
-    <Modal onClose={onClose} title={<span className="row gap-s"><SeedIcon seed={id} size={22} />{x.name}</span>}>
-      <p className="small muted" style={{ marginTop: 0 }}>{x.blurb}</p>
-      <div className="stat-strip">
+    <Modal onClose={onClose} wide title={<span className="row gap-s"><SeedIcon seed={id} size={22} />{s.x.seedFirst[id] ? x.name : "Undiscovered seed"}</span>}>
+      <div className="seedp-hero" style={{ ["--c" as string]: x.color }}>
+        <span className="seedp-icon"><SeedIcon seed={id} size={54} /></span>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="row gap-s wrap" style={{ marginBottom: 4 }}>
+            <span className="seedp-tag" style={{ ["--t" as string]: tier.color }}><i />{tier.name}</span>
+            <span className="seedp-tag">{x.kind === "family" ? "Family seed" : x.kind === "trace" ? "Colour seed" : x.kind === "habit" ? "Shape seed" : x.kind === "fusion" ? "Fusion seed" : "Special seed"}</span>
+            {boosts.map((b) => <span key={b} className="seedp-tag hot">{b}</span>)}
+            {x.only && <span className="seedp-tag">Expeditions only</span>}
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>{x.blurb}</p>
+        </div>
+      </div>
+      <div className="stat-strip" style={{ marginTop: 12 }}>
         <div><b>{s.x.seeds[id] ?? 0}</b><span>in your bag</span></div>
-        <div><b>{hs.length}</b><span>harvested</span></div>
-        <div><b>{muts}</b><span>mutated</span></div>
+        <div><b>{fmt(grown)}</b><span>harvested</span></div>
+        <div><b>{fmt(mutated)}</b><span>mutated{grown ? ` (${Math.round((mutated / grown) * 100)}%)` : ""}</span></div>
+        <div><b>{codes.length}<small className="faint">/{FORMS_PER}</small></b><span>forms</span></div>
+        <div><b>{dur(seedGrowMs(s, x))}</b><span>grow time</span></div>
+        <div><b>{Math.round(seedMutChance(s, x, 1) * 100)}%<small className="faint"> → {Math.round(seedMutChance(s, x, OVERGROW) * 100)}%</small></b><span>mutation odds, ready → overgrown</span></div>
         <div><b>{best ? carats(best[5]) : "None"}</b><span>biggest</span></div>
-        <div><b>{dur(x.grow * 60_000)}</b><span>grow time</span></div>
+        <div><b>{clearest ? clearest[6] : "None"}</b><span>best clarity</span></div>
+      </div>
+      <div className="grid2" style={{ marginTop: 12 }}>
+        <div className="card tight" style={{ background: "var(--surface-2)" }}>
+          <div className="label" style={{ marginTop: 0 }}>Variants · {VARIANTS.filter((v) => vGrown[v.id]).length} / 8</div>
+          <div className="seedp-vars">
+            {VARIANTS.map((v) => (
+              <div key={v.id} className={`seedp-var ${vGrown[v.id] ? "on" : ""}`}>
+                <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />
+                <span className="grow">{v.name}</span>
+                <b className="num">{vGrown[v.id] ? `×${vGrown[v.id]}` : <span className="faint">not yet</span>}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card tight" style={{ background: "var(--surface-2)" }}>
+          <div className="label" style={{ marginTop: 0 }}>Mutations · {mutGrown.size} / {MUTATIONS.length}</div>
+          {mutGrown.size ? (
+            <div className="seedp-muts">
+              {[...mutGrown.entries()].sort((a, b) => b[1] - a[1]).map(([m, n]) => (
+                <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[m].color }} title={MUTATIONS[m].blurb}><MutIcon mut={m} size={13} />{MUTATIONS[m].name}<b>×{n}</b></span>
+              ))}
+            </div>
+          ) : <p className="small muted" style={{ margin: 0 }}>None yet. Let it overgrow for the best chance.</p>}
+        </div>
       </div>
       <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
         <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Harvest this seed to fill it in." />
@@ -205,10 +254,14 @@ function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
         <>
           <div className="label" style={{ marginTop: 12 }}>Recent harvests</div>
           <div className="thumb-row">
-            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => ui.inspect(h[2], h[3])} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
+            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => ui.inspect(h[2], h[3])} title={`${crystal(h[2]).name}${h[4] >= 0 ? ` · ${MUTATIONS[h[4]].name}` : ""}`}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
           </div>
         </>
       )}
+      <div className="row gap-s wrap" style={{ marginTop: 14 }}>
+        <button className="btn primary" disabled={!(s.x.seeds[id] ?? 0)} onClick={() => { onClose(); ui.nav("lab", "seeds"); }}>{(s.x.seeds[id] ?? 0) ? (empty >= 0 ? "Plant it in the Lab" : "Go to the Lab") : "None in your bag"}</button>
+        {s.x.seedFirst[id] && <span className="small muted">First found {new Date(s.x.seedFirst[id]).toLocaleDateString()}</span>}
+      </div>
     </Modal>
   );
 }
