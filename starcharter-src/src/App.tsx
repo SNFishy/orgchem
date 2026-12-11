@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { Fragment, Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
+import { RealmPicker } from "./ui/Multiverse";
+import { mvClaimable } from "./game/multiverse";
+import { REALM_META } from "./gen/realms";
 import { Ico, Glyph } from "./ui/icons";
 import { CODEX, TIERS, VARIANTS } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
@@ -6,17 +9,8 @@ import { codexCount, store, useGame, useStoreRev } from "./game/store";
 import { DAILY, EVENT_DEFS, ITEM_BY_ID, THEMES, TITLES, eventAt, rankOf } from "./game/defs";
 import { claimDaily, claimableCounts, dailyState } from "./game/features";
 import { MapScreen } from "./ui/MapScreen";
-import { Atlas, EntryModal } from "./ui/Atlas";
 import { DetailHost } from "./ui/Detail";
-import { Settings, Shipyard, Goals } from "./ui/Screens";
-import { Market } from "./ui/Market";
-import { Vault } from "./ui/Vault";
-import { Profile } from "./ui/Profile";
-import { Stats } from "./ui/Stats";
-import { Inspector } from "./ui/Inspector";
-import { Collections } from "./ui/Collections";
-import { Garden } from "./ui/Garden";
-import { Museum } from "./ui/Museum";
+import { ActiveEffects } from "./ui/Bag";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
 import { ACHIEVEMENTS } from "./game/economy";
 import { sfx, wireToastSounds } from "./ui/sfx";
@@ -24,30 +18,61 @@ import * as actions from "./game/store";
 import * as features from "./game/features";
 import * as collect from "./game/collect";
 import * as universe from "./gen/universe";
+import { backupDue, downloadSave, snoozeBackup } from "./game/persist";
+import { labRequests } from "./game/potions";
+import { dayKey } from "./game/economy";
+import * as ops from "./game/ops";
+import { cloudSafe, initOnline, netStatus, onNet } from "./net/online";
 
-type Tab = "map" | "atlas" | "album" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
+// Pages load on demand, so the first visit only downloads the map.
+const Atlas = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.Atlas })));
+const EntryModal = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.EntryModal })));
+const Settings = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Settings })));
+const Shipyard = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Shipyard })));
+const Goals = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Goals })));
+const Market = lazy(() => import("./ui/Market").then((m) => ({ default: m.Market })));
+const Vault = lazy(() => import("./ui/Vault").then((m) => ({ default: m.Vault })));
+const Profile = lazy(() => import("./ui/Profile").then((m) => ({ default: m.Profile })));
+const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
+const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.Inspector })));
+const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
+const Bag = lazy(() => import("./ui/Bag").then((m) => ({ default: m.Bag })));
+const Garden = lazy(() => import("./ui/Garden").then((m) => ({ default: m.Garden })));
+const Multiverse = lazy(() => import("./ui/Multiverse").then((m) => ({ default: m.Multiverse })));
+const Online = lazy(() => import("./ui/Online").then((m) => ({ default: m.Online })));
+const Frontier = lazy(() => import("./ui/Frontier").then((m) => ({ default: m.Frontier })));
+const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
+const PageLoading = () => <div className="page page-loading"><div className="logo-mark" /><span className="muted small">Loading…</span></div>;
+
+type Tab = "online" | "frontier" | "multiverse" | "map" | "atlas" | "workshop" | "bag" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "map", label: "Map", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a7 7 0 0 1 6.9 6H15a3 3 0 0 0-6 0H5.1A7 7 0 0 1 12 5Zm0 14a7 7 0 0 1-6.9-6H9a3 3 0 0 0 6 0h3.9A7 7 0 0 1 12 19Z" },
   { id: "atlas", label: "Codex", icon: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm2 2h6v2H9V7Zm0 4h6v2H9v-2Z" },
-  { id: "album", label: "Collections", icon: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Zm-7-7v3h3V6H6Zm9 0v3h3V6h-3ZM6 15v3h3v-3H6Zm9 0v3h3v-3h-3Z" },
   { id: "garden", label: "Garden", icon: "M12 22v-8.2C9.6 13.4 7 11.6 7 8V6c3.3 0 5 1.6 5 4.5C12 6.6 14.3 4 18 4v2.5c0 3.6-2.5 5.6-5 6.1V22h-1Zm-8 0h16v-2H4v2Z" },
   { id: "museum", label: "Museum", icon: "M12 2 2 7v2h20V7L12 2Zm-7 9v7h2v-7H5Zm4 0v7h2v-7H9Zm4 0v7h2v-7h-2Zm4 0v7h2v-7h-2ZM3 20v2h18v-2H3Z" },
   { id: "vault", label: "Vault", icon: "M4 5h16v14H4V5Zm2 2v10h12V7H6Zm6 1.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" },
+  { id: "bag", label: "Bag", icon: "M9 4a3 3 0 0 1 6 0v1h3.5a1.5 1.5 0 0 1 1.5 1.4l1 13A1.5 1.5 0 0 1 19.5 21h-15A1.5 1.5 0 0 1 3 19.4l1-13A1.5 1.5 0 0 1 5.5 5H9V4Zm2 1h2V4a1 1 0 0 0-2 0v1ZM8 9a4 4 0 0 0 8 0h-2a2 2 0 0 1-4 0H8Z" },
+  { id: "workshop", label: "Workshop", icon: "M21.7 18.6 13.4 10.3c.8-2.1.4-4.6-1.3-6.3-1.8-1.8-4.4-2.2-6.6-1.2l3.9 3.9-2.7 2.7-3.9-3.9C1.8 7.7 2.2 10.3 4 12.1c1.7 1.7 4.2 2.1 6.3 1.3l8.3 8.3c.4.4.9.4 1.3 0l1.8-1.8c.4-.4.4-1 0-1.3Z" },
   { id: "market", label: "Market", icon: "M4 4h16l-1.5 6H5.5L4 4Zm1.8 8h12.4L17 20H7l-1.2-8ZM9 14v4h2v-4H9Zm4 0v4h2v-4h-2Z" },
   { id: "shipyard", label: "Ship", icon: "M12 2 4 14h5l-1 8 8-12h-5l1-8Z" },
+  { id: "frontier", label: "Frontier", icon: "M5 3h2v18H5V3Zm3 1h11l-2.5 4.5L19 13H8V4Z" },
   { id: "goals", label: "Goals", icon: "M7 3h10v3h4v3a5 5 0 0 1-5 5h-.3A5 5 0 0 1 13 16.9V19h4v2H7v-2h4v-2.1A5 5 0 0 1 8.3 14H8a5 5 0 0 1-5-5V6h4V3Zm0 5H5v1a3 3 0 0 0 2 2.8V8Zm12 0h-2v3.8A3 3 0 0 0 19 9V8Z" },
+  { id: "multiverse", label: "Multiverse", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2c1.7 0 3.3.5 4.6 1.4C15 6.5 13.6 8 12 8s-3-1.5-4.6-2.6A8 8 0 0 1 12 4Zm-6.1 2.9C7.3 8.3 9.5 10 12 10s4.7-1.7 6.1-3.1A8 8 0 0 1 20 12c0 .9-.2 1.8-.5 2.6-1.6-1-3.6-1.6-5.5-1.6h-4c-1.9 0-3.9.6-5.5 1.6A8 8 0 0 1 4 12c0-1.9.7-3.7 1.9-5.1ZM10 15h4c1.6 0 3.2.5 4.5 1.4A8 8 0 0 1 12 20a8 8 0 0 1-6.5-3.6C6.8 15.5 8.4 15 10 15Z" },
+  { id: "online", label: "Online", icon: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3a15 15 0 0 0-1.3-4 8 8 0 0 1 4.3 4ZM12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4ZM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3Zm.8 2h3a15 15 0 0 0 1.3 4 8 8 0 0 1-4.3-4Zm3-8h-3a8 8 0 0 1 4.3-4A15 15 0 0 0 8.1 8ZM12 20c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4Zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm.3 5.9a15 15 0 0 0 1.3-3.9h3a8 8 0 0 1-4.3 3.9ZM16.3 14a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4Z" },
   { id: "profile", label: "Profile", icon: "M12 3a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 11c4.4 0 8 2.2 8 5v2H4v-2c0-2.8 3.6-5 8-5Z" },
   { id: "stats", label: "Stats", icon: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z" },
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
 
-(window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe, collect };
+const NAV_GROUP: Partial<Record<Tab, string>> = { map: "Explore", garden: "Collect", workshop: "Make", shipyard: "Ship and beyond", online: "Players", profile: "You" };
+
+(window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe, collect, ops };
 
 export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     wireToastSounds();
-    boot().then(() => setReady(true));
+    boot().then(() => { setReady(true); void initOnline(); });
   }, []);
   if (!ready) return <Splash />;
   return <Game />;
@@ -78,6 +103,7 @@ function Game() {
   const contractsDone = s.contracts.items.filter((c) => c.done && !c.claimed).length + (s.contracts.bounty?.done && !s.contracts.bounty.claimed ? 1 : 0);
   const daily = dailyState(s);
   const goalsBadge = contractsDone + cc.sets + (daily.claimable ? 1 : 0);
+  const labReady = labRequests(s, dayKey()).items.filter((r) => r.progress >= r.target && !r.claimed).length;
   const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
 
   const nav: Nav = (t, sb) => {
@@ -120,7 +146,7 @@ function Game() {
   });
 
   return (
-    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id}>
+    <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id} data-realm={REALM_META.key}>
       <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
       {store.readOnly && (
         <div className="banner warn sticky">
@@ -131,35 +157,57 @@ function Game() {
       <nav className="nav">
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
-          const phoneHide = n.id === "shipyard" || n.id === "goals";
-          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const phoneHide = n.id === "online" || n.id === "frontier" || n.id === "shipyard" || n.id === "goals" || n.id === "vault" || n.id === "multiverse";
+          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "workshop" ? labReady : n.id === "multiverse" ? mvClaimable(s) : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const head = NAV_GROUP[n.id];
           return (
-            <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
+            <Fragment key={n.id}>
+            {head && <div className="nav-h">{head}</div>}
+            <button className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
-              <span data-short={n.id === "album" ? "Collect" : n.label}>{n.label}</span>
+              <span data-short={n.id === "workshop" ? "Craft" : n.label}>{n.label}</span>
               {badge > 0 && <em className="badge">{badge}</em>}
             </button>
+            </Fragment>
           );
         })}
+        <NavFoot onNav={() => nav("online")} />
       </nav>
       <main className="main">
         <div className={`screen ${tab === "map" ? "" : "hidden"}`}>
           <MapScreen active={tab === "map" && !inspect} onInspect={onInspect} goto={goto} />
         </div>
-        {tab === "atlas" && <Atlas onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
-        {tab === "album" && <Collections onGoto={gotoSystem} onInspect={onInspect} />}
+        <Suspense fallback={tab === "map" ? null : <PageLoading />}>
+        {tab === "atlas" && <Atlas key={sub ?? ""} initial={sub} onGoto={gotoSystem} onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
+        {tab === "workshop" && <Workshop key={sub ?? ""} initial={sub} />}
+        {tab === "bag" && <Bag key={sub ?? ""} initial={sub} onGo={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "garden" && <Garden initial={sub} />}
         {tab === "museum" && <Museum onGoto={gotoSystem} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
+        {tab === "online" && <Online key={sub ?? ""} initial={sub} />}
+        {tab === "frontier" && <Frontier key={sub ?? ""} initial={sub} onGoto={gotoSystem} />}
         {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
         {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
-        {tab === "stats" && <Stats onInspect={onInspect} />}
-        {tab === "profile" && <Profile onInspect={onInspect} onNav={(x) => nav(x)} />}
+        {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
+        {tab === "profile" && <Profile key={sub ?? ""} initial={sub} onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
+        {tab === "multiverse" && <Multiverse key={sub ?? ""} initial={sub} />}
+        </Suspense>
       </main>
+      <Suspense fallback={null}>
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
       <DetailHost renderCodex={(cid, close) => <EntryModal id={cid} onClose={close} onInspect={(pid, v) => { close(); onInspect(pid, v); }} onHunt={(id) => { close(); setHuntFor(id); nav("market", "leads"); }} />} />
+      </Suspense>
+      {backupDue(s) && !cloudSafe() && (
+        <div className="backup-nudge" role="status">
+          <Glyph name="shield" size={18} />
+          <span className="grow small">{netStatus().user ? "Back up your universe. Cloud sync hasn't finished lately, so a download keeps it safe." : "Sign in on the Online page and your universe saves to every device by itself. Or download a backup."}</span>
+          {!netStatus().user && <button className="btn sm primary" onClick={() => nav("online", "account")}>Sign in</button>}
+          <button className={`btn sm ${netStatus().user ? "primary" : ""}`} onClick={() => downloadSave()}>Download</button>
+          <button className="btn sm ghost" onClick={() => snoozeBackup()}>Later</button>
+        </div>
+      )}
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
       {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
@@ -181,7 +229,9 @@ function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
+      <RealmPicker onGo={(t, sb) => onNav(t as Tab, sb)} />
       <div className="top-stats">
+        <ActiveEffects compact onGo={() => onNav("bag")} />
         <FeedBell />
         {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready"><Glyph name="gift" size={18} /><i /></button>}
         <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>
@@ -306,5 +356,18 @@ function Welcome() {
         <button className="btn primary block big" onClick={close}>Start charting</button>
       </div>
     </Modal>
+  );
+}
+
+/** Bottom of the laptop sidebar, like the tracker: rank progress and online status. */
+function NavFoot({ onNav }: { onNav: () => void }) {
+  const s = useGame();
+  const net = useSyncExternalStore(onNet, netStatus);
+  const r = rankOf(s.xp);
+  return (
+    <div className="nav-foot">
+      <div className="nav-lv"><b>Rank {r.rank}</b><span><i style={{ width: `${r.need ? (r.into / r.need) * 100 : 100}%` }} /></span></div>
+      <button className={`nav-sync s-${net.user ? net.state : "off"}`} onClick={onNav}>{net.user ? (net.me ? net.me.name : "Signed in") : "Not syncing"}</button>
+    </div>
   );
 }

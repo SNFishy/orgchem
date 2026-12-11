@@ -305,3 +305,167 @@ describe("seeds, minis, museum and mutations", () => {
     expect(c.collectMuseum()).toBeGreaterThan(0);
   });
 });
+
+describe("potions", () => {
+  test("brew, drink, stack and wear off", async () => {
+    const { ensurePot, pm, recipe, tickPotions, learn } = await import("./game/potions");
+    const { brew, drink } = await import("./game/potionActions");
+    store.save = newSave(7);
+    const s = store.save;
+    const p = ensurePot(s);
+    expect(brew("gold", 0)).toBe(0);
+    learn(s, "gold");
+    const r = recipe("gold", 0);
+    for (const [k, n] of Object.entries(r.ings)) p.mats[k as "crystal"] = n! * 2;
+    s.stardust = r.dust * 2;
+    expect(brew("gold", 0, 5)).toBe(2);
+    expect(p.inv["gold:0"]).toBe(2);
+    const before = luckOf(s, null).m[2];
+    expect(drink("gold", 0)).toBe(true);
+    expect(pm(s, "gold")).toBe(1.5);
+    expect(luckOf(s, null).m[2]).toBeCloseTo(before * 1.5);
+    drink("gold", 0);
+    expect(p.active.gold!.left).toBe(20 * 60000);
+    expect(tickPotions(s, 19 * 60000)).toEqual([]);
+    expect(tickPotions(s, 2 * 60000)).toEqual(["gold"]);
+    expect(pm(s, "gold")).toBe(1);
+  });
+  test("elixir multiplies every other potion", async () => {
+    const { ensurePot, pm } = await import("./game/potions");
+    store.save = newSave(8);
+    const p = ensurePot(store.save);
+    p.active.shiny = { str: 1, m: 2, left: 1000 };
+    p.active.elixir = { str: 2, m: 2, left: 1000 };
+    expect(pm(store.save, "shiny")).toBe(4);
+    expect(pm(store.save, "mutation")).toBe(2);
+  });
+  test("experiments find recipes, requests pay out, extras sell", async () => {
+    const P = await import("./game/potions");
+    const A = await import("./game/potionActions");
+    const { dayKey } = await import("./game/economy");
+    store.save = newSave(9);
+    const s = store.save;
+    const p = P.ensurePot(s);
+    expect(P.knownRecipes(s)).toEqual(["silver", "mutation", "seeds"]);
+    p.mats = { moondust: 5, biogel: 5, crystal: 5, ringice: 5, husk: 5 };
+    s.stardust = 1000;
+    expect(A.canExperiment("moondust", "crystal")).toMatch(/already know/);
+    const miss = A.experiment("moondust", "husk"); // seeds: known, so blocked
+    expect(miss).toBeNull();
+    const hit = A.experiment("crystal", "ringice");
+    expect(hit?.kind).toBe("learned");
+    expect(P.isKnown(s, "gold")).toBe(true);
+    expect(p.inv["gold:0"]).toBe(1);
+    expect(A.canExperiment("crystal", "ringice")).toMatch(/already know/);
+    // requests: deterministic per day, progress and claim
+    const req = P.labRequests(s, dayKey());
+    expect(req.items).toHaveLength(3);
+    for (const r of req.items) r.progress = r.target;
+    const before = s.stardust;
+    for (const r of req.items) expect(A.claimLab(r.id)).toBe(true);
+    expect(s.stardust).toBeGreaterThan(before);
+    expect(req.bonus).toBe(true);
+    // favourites
+    A.toggleFav("gold");
+    expect(A.drinkFavourites()).toBe(1);
+    expect(p.active.gold).toBeTruthy();
+    // sell extras: plain seeds beyond 5
+    s.col.sbag = { "0:0:0": 9, "1:1:0": 9 };
+    p.mats.moondust = 150;
+    const pv = A.extrasPreview(s);
+    expect(pv.seeds).toBe(4);
+    expect(pv.mats).toBe(51);
+    const d0 = s.stardust;
+    A.sellExtras({ seeds: true, mats: true, copies: false });
+    expect(s.col.sbag["0:0:0"]).toBe(5);
+    expect(s.col.sbag["1:1:0"]).toBe(9);
+    expect(p.mats.moondust).toBe(99);
+    expect(s.stardust).toBe(d0 + pv.seedDust + pv.matDust);
+    // low-potion warning fires once
+    p.active.gold!.left = 30000;
+    expect(P.lowPotions(s)).toEqual(["gold"]);
+    expect(P.lowPotions(s)).toEqual([]);
+  });
+});
+
+describe("multiverse content", () => {
+  test("every universe has a full, unique set of names", async () => {
+    const R = await import("./gen/realms");
+    const { MUT_BASE_COUNT, SEED_BASE_COUNT } = await import("./gen/collect");
+    const { ARCHETYPES, MORPHS } = await import("./gen/catalog");
+    for (const r of [1, 2, 3]) {
+      expect(R.MUT_NAMES[r]).toHaveLength(MUT_BASE_COUNT);
+      expect(R.SEED_NAMES[r]).toHaveLength(SEED_BASE_COUNT);
+      expect(R.MUT_MOD_NAMES[r]).toHaveLength(19);
+      expect(R.SEED_MOD_NAMES[r]).toHaveLength(19);
+      expect(R.MORPH_NAMES[r]).toHaveLength(MORPHS.length);
+      expect(R.ARCH_NAMES[r]).toHaveLength(ARCHETYPES.length);
+      R.ARCH_NAMES[r].forEach((row, i) => expect(row.length - 2).toBe(ARCHETYPES[i].subtypes.length));
+      expect(new Set(R.MUT_NAMES[r].map((x) => x[0])).size).toBe(MUT_BASE_COUNT);
+      expect(new Set(R.SEED_NAMES[r].map((x) => x[0])).size).toBe(SEED_BASE_COUNT);
+    }
+  });
+});
+
+describe("multiverse saves", () => {
+  test("universes keep their own progress and share the wallet", async () => {
+    const M = await import("./game/multiverse");
+    store.save = newSave(4);
+    const s = store.save;
+    s.found = { "terran.garden.pristine": 1 };
+    s.stardust = 1234;
+    const prime = s.seed;
+    expect(M.realmLock(s, 1)).toMatch(/Rank 15/);
+    expect(M.realmLock(s, 2)).toMatch(/Verdant first/);
+    s.xp = 1e9;
+    expect(M.realmLock(s, 1)).toBeNull();
+    M.swapRealm(s, 1);
+    expect(s.realm).toBe(1);
+    expect(s.found).toEqual({});
+    expect(s.seed).not.toBe(prime);
+    expect(s.stardust).toBe(1234);
+    expect(M.realmSummary(s, 0).codex).toBe(1);
+    expect(M.realmLock(s, 2)).toBeNull();
+    M.swapRealm(s, 0);
+    expect(s.seed).toBe(prime);
+    expect(s.found["terran.garden.pristine"]).toBe(1);
+    expect(M.realmSummary(s, 1).visited).toBe(true);
+    expect(M.MV_GOALS.find((g) => g.id === "visit1")!.progress(s, M.allSummaries(s))).toBe(1);
+    expect(M.claimMv("visit1")).toBe(true);
+    expect(M.claimMv("visit1")).toBe(false);
+  });
+  test("companions boost through the potion multiplier", async () => {
+    const { pm, ensurePot } = await import("./game/potions");
+    const M = await import("./game/multiverse");
+    store.save = newSave(5);
+    const s = store.save;
+    ensurePot(s);
+    M.ensureMv(s).pets[2] = 1; // Comet Kit: shiny, rare
+    expect(pm(s, "shiny")).toBe(1);
+    M.setPet(2);
+    expect(pm(s, "shiny")).toBeCloseTo(1.2);
+    expect(pm(s, "gold")).toBe(1);
+  });
+});
+
+describe("endless frontier", () => {
+  test("charting most of a galaxy opens another wave of systems, forever", async () => {
+    const U = await import("./gen/universe");
+    const S = await import("./game/store");
+    store.save = newSave(6, "x", 777);
+    const s = store.save;
+    const g = U.getGalaxies(s.seed)[0];
+    const base = g.baseCount;
+    const first = U.getSystems(s.seed, g).slice(0, 5).map((x) => x.name);
+    for (let i = 0; i < Math.ceil(base * U.FRONTIER_AT); i++) s.scanned[`0-${i}`] = { at: 0, best: 0, seen: {} } as never;
+    expect(S.expandFrontier(s, 0)).toBe(U.frontierStep(g));
+    expect(g.systemCount).toBe(base + U.frontierStep(g));
+    const sys = U.getSystems(s.seed, g);
+    expect(sys).toHaveLength(g.systemCount);
+    expect(sys.slice(0, 5).map((x) => x.name)).toEqual(first);
+    expect(U.getPlanets(s.seed, sys[sys.length - 1]).length).toBeGreaterThan(0);
+    expect(S.expandFrontier(s, 0)).toBe(0);
+    U.applyFrontier(s.seed, {});
+    expect(g.systemCount).toBe(base);
+  });
+});

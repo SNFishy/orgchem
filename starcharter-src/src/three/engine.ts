@@ -1,4 +1,5 @@
 // The main 3D map: universe -> galaxy -> system, one renderer, one camera, HTML labels on top.
+import { REALM } from "../gen/realms";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Rng, hash32 } from "../gen/rng";
@@ -384,7 +385,7 @@ export class MapEngine {
     dg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     dg.setAttribute("color", new THREE.BufferAttribute(col, 3));
     dg.setAttribute("size", new THREE.BufferAttribute(size, 1));
-    const dustPts = new THREE.Points(dg, softPointsMaterial({ alpha: 0.4, bright: 0.7, scale: 260, maxSize: 40 }));
+    const dustPts = new THREE.Points(dg, softPointsMaterial({ alpha: REALM === 3 ? 0.16 : 0.4, bright: REALM === 3 ? 0.5 : 0.7, scale: 260, maxSize: 40 }));
     this.root.add(dustPts);
     this.root.add(glowSprite(g.core, g.shape === "ring" ? 30 : 70, 0.9));
     this.root.add(glowSprite("#ffffff", 14, 0.8));
@@ -396,9 +397,11 @@ export class MapEngine {
       sp.set(s.pos, s.s * 3);
       const col = starCol(s.star);
       const m = scanned.get(s.s);
-      const k = m && m.tier >= -1 && !m.lead && m.tier !== undefined && m.previewTier === undefined ? 1 : 0.85;
+      const seen = m && m.tier >= -1 && !m.lead && m.tier !== undefined && m.previewTier === undefined;
+      // Abyss: the map stays dark until you scan it
+      const k = seen ? 1 : REALM === 3 ? 0.32 : 0.85;
       sc.set([col.r * k, col.g * k, col.b * k], s.s * 3);
-      ss[s.s] = 2.6 + STAR_BY_ID[s.star].radius * 1.6 + (s.star === "BH" ? 1 : 0);
+      ss[s.s] = (2.6 + STAR_BY_ID[s.star].radius * 1.6 + (s.star === "BH" ? 1 : 0)) * (!seen && REALM === 3 ? 0.8 : 1);
       this.pickables.push({ pos: new THREE.Vector3(...s.pos), id: s.s, r: 0 });
     }
     const sg = new THREE.BufferGeometry();

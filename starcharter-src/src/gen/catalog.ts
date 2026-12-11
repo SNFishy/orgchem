@@ -1,3 +1,4 @@
+import { ARCH_NAMES, MORPH_NAMES, PALETTES, REALM } from "./realms";
 // Static game data: rarity tiers, star classes, planet archetypes and subtypes (the Codex), traits.
 
 export const TIERS = [
@@ -95,7 +96,7 @@ export interface Archetype {
 
 const L = (look: Look) => look;
 
-export const ARCHETYPES: Archetype[] = [
+const PRIME_ARCHETYPES: Archetype[] = [
   {
     id: "barren", name: "Barren World", base: 0, giant: false, faint: [0, 0.45], icon: "arch:barren",
     blurb: "Airless rock scarred by billions of years of impacts.", atmos: ["None", "Trace argon", "Thin CO₂"],
@@ -260,7 +261,6 @@ export const ARCHETYPES: Archetype[] = [
     ],
   },
 ];
-export const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a])) as Record<ArchetypeId, Archetype>;
 
 // ---------- Traits ----------
 export type TraitId =
@@ -355,6 +355,29 @@ export function recolor(l: Look, f: ColorFn): Look {
 }
 
 // ---------- Morphs: every subtype comes in 13 forms ----------
+// ---------- Universes: Verdant, Ember and Abyss reskin every archetype with their own names and looks ----------
+function reskinLook(l: Look, ai: number, si: number): Look {
+  const P = PALETTES[REALM];
+  const f = chain(hueShift(P.hue + ((ai * 7 + si * 3) % 9 - 4) * 0.012), tint(P.tint, P.amount), saturate(P.sat), shade(P.shade));
+  const out = recolor(l, f);
+  if (P.atmo && out.atmo) out.atmo = tint(P.atmo, 0.5)(out.atmo);
+  if (P.clouds && out.kind === "terrain") out.clouds = Math.min(0.85, (out.clouds ?? 0) + P.clouds);
+  if (P.cracks && out.kind === "terrain" && (ai + si) % 3 === 0) out.cracks = out.cracks ?? P.cracks;
+  if (P.glow && (ai + si) % 4 === 1) out.glow = out.glow ?? P.glow;
+  return out;
+}
+export const ARCHETYPES: Archetype[] = REALM === 0 ? PRIME_ARCHETYPES : PRIME_ARCHETYPES.map((a, ai) => {
+  const [name, blurb, ...subs] = ARCH_NAMES[REALM][ai];
+  return {
+    ...a, name, blurb,
+    subtypes: a.subtypes.map((st, si) => {
+      const [sn, sb] = (subs[si] ?? `${st.name}|${st.blurb}`).split("|");
+      return { ...st, name: sn, blurb: sb ?? st.blurb, look: reskinLook(st.look, ai, si) };
+    }),
+  };
+});
+export const ARCH_BY_ID = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a])) as Record<ArchetypeId, Archetype>;
+
 export interface Morph {
   key: string;
   name: string;
@@ -365,7 +388,7 @@ export interface Morph {
   apply: (l: Look) => Look;
 }
 const M = (key: string, name: string, kind: "terrain" | "gas", bonus: number, weight: number, blurb: string, apply: (l: Look) => Look): Morph => ({ key, name, kind, bonus, weight, blurb, apply });
-export const MORPHS: Morph[] = [
+const PRIME_MORPHS: Morph[] = [
   M("pristine", "Pristine", "terrain", 0, 40, "The textbook example of its kind.", (l) => l),
   M("cratered", "Cratered", "terrain", 0, 12, "Battered by an unusually heavy bombardment.", (l) => ({ ...l, craters: Math.max(l.craters ?? 0, 0.9) })),
   M("rifted", "Rifted", "terrain", 0, 10, "Torn by rift valleys and jagged mountain chains.", (l) => ({ ...l, ridges: 0.95, freq: (l.freq ?? 1.8) * 1.35 })),
@@ -394,6 +417,7 @@ export const MORPHS: Morph[] = [
   M("abyssal", "Abyssal", "gas", 2, 1.5, "Almost black, with deep blue lightning far below.", (l) => ({ ...recolor(l, chain(shade(0.35), tint("#2a1a6a", 0.35))), glow: "#6a8cff" })),
   M("radiant", "Radiant", "gas", 2, 1.2, "So bright it is easy to mistake for a small star.", (l) => ({ ...recolor(l, chain(saturate(1.3), lighten(0.3))), glow: "#fff0a0" })),
 ];
+export const MORPHS: Morph[] = REALM === 0 ? PRIME_MORPHS : PRIME_MORPHS.map((m, i) => ({ ...m, name: MORPH_NAMES[REALM][i] ?? m.name }));
 // "Cratered Cratered Barren" reads like a typo, so a morph that repeats its subtype uses a synonym
 const MORPH_ALT: Record<string, string> = { Cratered: "Pockmarked", Rifted: "Fractured", Stormy: "Squall", Ashen: "Sooty", Ancient: "Primordial", Glacial: "Frostbound", Scorched: "Seared", Twilight: "Duskbound", Crystalline: "Faceted", Obsidian: "Glassy", Irradiated: "Hot-zone", Luminous: "Glowing", Banded: "Striped", Tempest: "Gale", Pale: "Faded", Dusky: "Shadowed", Hazy: "Smog", Vortex: "Cyclonic", Ember: "Smouldering", Auroral: "Lit", Inverted: "Mirrored", Abyssal: "Deep", Radiant: "Blazing" };
 export function morphLabel(morph: string, sub: string): string {

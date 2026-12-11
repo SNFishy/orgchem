@@ -9,14 +9,17 @@ import {
 import { UPGRADES, UP_BY_ID } from "../game/economy";
 import { codexCount, galaxyScanned, gearOf, maskTraits, useGame, worldName } from "../game/store";
 import type { SaveData } from "../game/types";
-import { hallFor, tierColor, tierName, HALL_TIERS } from "../game/museum";
-import { COLLECTION_TOTALS, PLANET_COMBOS_PER, VM_PER, colStats, comboTotals } from "../game/collect";
+import { HALL_TIERS } from "../game/museum";
+import { ACHIEVEMENTS } from "../game/economy";
+import { BADGES, COLLECTION_TOTALS, PLANET_COMBOS_PER, VM_PER, colStats, comboTotals } from "../game/collect";
 import { MINI_TOTAL, SEEDS } from "../gen/collect";
 import { STRAINS } from "../gen/catalog";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
+import { AllTotals, CatDetail, StatPopupHost } from "./StatsMore";
+import { Possible } from "./StatsPossible";
 
-type Tab = "explorer" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+type Tab = "journal" | "totals" | "possible" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
 
 const DAY = 86400000;
 const dayStart = (t: number) => {
@@ -28,6 +31,8 @@ const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day
 const SOURCE_NAMES: Record<string, string> = {
   dup: "Converted duplicates", new: "First discoveries", mastery: "Mastery rewards", contract: "Daily contracts", bounty: "Weekly bounties", survey: "Survey data",
   find: "New variants", recycle: "Recycled copies", rank: "Rank-ups", crate: "Caches", daily: "Daily rewards", set: "Collection sets", index: "Variant index",
+  outpost: "Outposts", terraform: "Terraforming", wormhole: "Wormhole runs", sky: "Sky events", rival: "Rival race", cards: "Card duplicates",
+  build: "Outposts built", crew: "Crew hired and trained", pack: "Card packs", look: "Ship paint",
 };
 
 function computeStats(s: SaveData) {
@@ -290,12 +295,12 @@ function computeStats(s: SaveData) {
   };
 }
 
-export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => void }) {
+export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: string, sub?: string) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>("explorer");
+  const [tab, setTab] = useState<Tab>("journal");
   const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
   const tabs: { id: Tab; label: string }[] = [
-    { id: "explorer", label: "Explorer log" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Discoveries" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
+    { id: "journal", label: "Discoveries" }, { id: "totals", label: "All totals" }, { id: "possible", label: "What's out there" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
     { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
   ];
   const dx = (t: number) => shortDate(t);
@@ -309,7 +314,10 @@ export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => v
       </div>
       <div className="tab-scroll"><Seg value={tab} onChange={setTab} options={tabs} /></div>
 
-      {tab === "explorer" && <ExplorerLog />}
+      {tab === "journal" && <Discoveries onInspect={onInspect} onNav={onNav} />}
+      {tab === "totals" && <AllTotals s={s} sourceNames={SOURCE_NAMES} />}
+      {tab === "possible" && <Possible s={s} />}
+      <StatPopupHost />
 
       {tab === "overview" && (
         <>
@@ -318,7 +326,7 @@ export function Stats({ onInspect }: { onInspect: (pid: string, v?: number) => v
             <Stat label="Systems charted" value={fmt(st.systems)} sub={`${st.emptySystems} with no planets`} />
             <Stat label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
             <Stat label="Codex" value={`${codexCount(s)}/${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} accent="#7cf7c8" />
-            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(st.spent)} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
+            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(Math.abs(st.spent))} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
             <Stat label="Stardust per hour" value={s.playMs > 5 * 60000 ? fmt(st.earned / (s.playMs / 3600000)) : "—"} sub={s.playMs > 5 * 60000 ? undefined : "after 5 minutes of play"} />
             <Stat label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
             <Stat label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} accent={TIERS[2].color} />
@@ -741,81 +749,193 @@ function VariantStats({ s, onInspect }: { s: SaveData; onInspect: (pid: string, 
   );
 }
 
-// ---------------------------------------------------------------- explorer log (No Man's Sky style)
-function Ring({ v, total, color, label, sub }: { v: number; total: number; color: string; label: string; sub?: string }) {
-  const f = total ? Math.min(1, v / total) : 0;
-  const r = 26, c = 2 * Math.PI * r;
+// ---------------------------------------------------------------- discoveries journal (Crystal Forge style)
+interface Cat { key: string; name: string; icon: string; group: string; found: number; total: number; blurb: string; go: [string, string?] }
+const MILESTONES = [0.01, 0.1, 0.25, 0.5, 0.75, 1];
+const msSteps = (total: number) => [...new Set([1, ...MILESTONES.map((f) => Math.max(1, Math.ceil(total * f)))])].sort((a, b) => a - b);
+const pctS = (a: number, b: number) => {
+  const p = (a / Math.max(1, b)) * 100;
+  return p === 0 ? "0%" : p < 0.1 ? "<0.1%" : p < 10 ? `${p.toFixed(1)}%` : `${Math.floor(p)}%`;
+};
+const GROUP_ORDER = ["Planets", "Forms", "Mutations", "Life and moons", "Seeds and minis", "Legends", "Workshop", "Exploration", "Museum", "Profile"];
+const GO_NAME: Record<string, string> = { workshop: "Workshop", profile: "Profile", atlas: "Codex", garden: "Garden", museum: "Museum", map: "Map", goals: "Goals", vault: "Vault" };
+
+function JRing({ frac }: { frac: number }) {
+  const r = 30, c = 2 * Math.PI * r;
   return (
-    <div className="xring">
-      <svg viewBox="0 0 64 64" width="64" height="64">
-        <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-        <circle cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${Math.max(f * c, f > 0 ? 2 : 0)} ${c}`} transform="rotate(-90 32 32)" />
-        <text x="32" y="36" textAnchor="middle" fontSize="12" fill="#fff" fontWeight="700">{f === 0 ? "0%" : f < 0.0001 ? "<0.01%" : f < 0.1 ? `${(f * 100).toFixed(f < 0.01 ? 2 : 1)}%` : `${Math.round(f * 100)}%`}</text>
-      </svg>
-      <div className="xring-t"><b>{label}</b><span>{fmt(v)} / {fmt(total)}</span>{sub && <span className="muted">{sub}</span>}</div>
-    </div>
+    <svg className="disc-ring" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+      <circle cx="38" cy="38" r={r} fill="none" stroke="var(--surface-3)" strokeWidth="7" />
+      <circle cx="38" cy="38" r={r} fill="none" stroke="var(--accent)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * Math.min(1, frac)} ${c}`} transform="rotate(-90 38 38)" />
+      <text x="38" y="43" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">{Math.floor(frac * 100)}%</text>
+    </svg>
   );
 }
 
-function ExplorerLog() {
+function Discoveries({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: string, sub?: string) => void }) {
   const s = useGame();
+  const [open, setOpen] = useState<string | null>(null);
   const gals = getGalaxies(s.seed);
-  const halls = useMemo(() => s.unlocked.map((g) => hallFor(s, g)), [s.unlocked.length, Object.keys(s.scanned).length, s.log.finds.length]);
+  const cats = useMemo<Cat[]>(() => {
+    const cs = colStats(s);
+    const ct = comboTotals(s.col);
+    const T = COLLECTION_TOTALS;
+    const chap = (c: string) => CODEX.filter((e) => e.chapter === c);
+    const foundIn = (c: string) => chap(c).filter((e) => s.found[e.id]).length;
+    const arch = new Set(CODEX.filter((e) => s.found[e.id] && e.archetype).map((e) => e.archetype));
+    const varForms = Object.values(s.vars).reduce((a, m) => { let n = 0; for (let b = m; b; b &= b - 1) n++; return a + n; }, 0);
+    const seedsFound = Object.keys(s.col.combos).filter((k) => k.startsWith("s:")).length;
+    const sysTotal = gals.reduce((a, g) => a + g.systemCount, 0);
+    const tiers = s.unlocked.reduce((a, g) => a + (s.col.hallTier[g] ?? 0), 0);
+    return [
+      { key: "codex", name: "Codex entries", icon: "g:book", group: "Planets", found: codexCount(s), total: CODEX.length, blurb: "Every kind of world, anomaly, star and phenomenon.", go: ["atlas", "planets"] },
+      { key: "planets", name: "Planet types", icon: "g:planet", group: "Planets", found: foundIn("planets"), total: chap("planets").length, blurb: "Every archetype, subtype and surface.", go: ["atlas", "planets"] },
+      { key: "colossal", name: "Colossal worlds", icon: "g:ringed", group: "Planets", found: foundIn("colossal"), total: chap("colossal").length, blurb: "Giants far bigger than they should be.", go: ["atlas", "planets"] },
+      { key: "anomalies", name: "Anomalies", icon: "g:eye", group: "Planets", found: foundIn("anomalies"), total: chap("anomalies").length, blurb: "Ruins, signals and other strange things.", go: ["atlas", "planets"] },
+      { key: "stars", name: "Star classes", icon: "g:sun", group: "Planets", found: foundIn("stars"), total: chap("stars").length, blurb: "Every kind of star.", go: ["atlas", "planets"] },
+      { key: "phen", name: "Phenomena", icon: "g:aurora", group: "Planets", found: foundIn("phenomena"), total: chap("phenomena").length, blurb: "Rare events in the sky.", go: ["atlas", "planets"] },
+      { key: "arch", name: "Archetypes", icon: "g:globe", group: "Planets", found: arch.size, total: ARCHETYPES.length, blurb: "The 18 families of worlds.", go: ["atlas", "planets"] },
+      { key: "forms", name: "Colour forms", icon: "g:layers", group: "Forms", found: ct.forms, total: CODEX.length * STRAINS.length, blurb: "Every Codex entry in each of its 20 colour forms.", go: ["atlas", "forms"] },
+      { key: "variants", name: "Variant forms", icon: "g:sparkle", group: "Forms", found: varForms, total: CODEX.length * VARIANTS.length, blurb: "Every entry in Normal, Silver, Gold, Rainbow and their Shinies.", go: ["atlas", "forms:index"] },
+      { key: "muts", name: "Mutations", icon: "g:dna", group: "Mutations", found: cs.muts, total: T.muts, blurb: "Strange forms that turn up now and then.", go: ["atlas", "mutations"] },
+      { key: "pcombos", name: "Planet combos", icon: "g:infinity", group: "Forms", found: ct.planets, total: CODEX.length * PLANET_COMBOS_PER, blurb: "Colour form x variant x mutation. Practically endless.", go: ["atlas", "forms"] },
+      { key: "seeds", name: "Seeds", icon: "g:seed", group: "Seeds and minis", found: seedsFound, total: SEEDS.length, blurb: "Plant them in the garden.", go: ["atlas", "seeds:seeds"] },
+      { key: "scombos", name: "Seed forms", icon: "g:sprout", group: "Seeds and minis", found: ct.seeds, total: SEEDS.length * VM_PER, blurb: "Each seed x 8 variants x every mutation.", go: ["atlas", "seeds:seeds"] },
+      { key: "minis", name: "Mini planets", icon: "g:orb", group: "Seeds and minis", found: cs.minis, total: T.minis, blurb: "Each seed grows 1,000 different minis.", go: ["atlas", "seeds:minis"] },
+      { key: "mcombos", name: "Mini forms", icon: "g:flower", group: "Seeds and minis", found: ct.minis, total: MINI_TOTAL * VM_PER, blurb: "Mini x variant x mutation.", go: ["atlas", "seeds:minis"] },
+      { key: "systems", name: "Systems charted", icon: "g:target", group: "Exploration", found: Object.keys(s.scanned).length, total: sysTotal, blurb: "Every star system in every galaxy.", go: ["map"] },
+      { key: "galaxies", name: "Galaxies open", icon: "g:galaxy", group: "Exploration", found: s.unlocked.length, total: gals.length, blurb: "Warp further out to open more.", go: ["map"] },
+      { key: "moons", name: "Moon types", icon: "g:moon", group: "Life and moons", found: cs.moons, total: T.moons, blurb: "Every kind of moon.", go: ["atlas", "life:moons"] },
+      { key: "life", name: "Life forms", icon: "g:paw", group: "Life and moons", found: cs.creatures, total: T.creatures, blurb: "Creatures from every habitable world.", go: ["atlas", "life:creatures"] },
+      { key: "minerals", name: "Minerals", icon: "g:gem", group: "Life and moons", found: cs.minerals, total: T.minerals, blurb: "Deposits found on charted worlds.", go: ["atlas", "life:minerals"] },
+      { key: "rings", name: "Ring styles", icon: "g:ring", group: "Life and moons", found: cs.rings, total: T.rings, blurb: "Every kind of ring system.", go: ["atlas", "life:rings"] },
+      { key: "consts", name: "Constellations", icon: "g:constellation", group: "Life and moons", found: cs.consts, total: T.consts, blurb: "Chart every star in a pattern to name it.", go: ["atlas", "life:constellations"] },
+      { key: "myths", name: "Mythic worlds", icon: "g:crown", group: "Legends", found: cs.myths, total: T.myths, blurb: "Follow the clues to find them.", go: ["atlas", "legends:myths"] },
+      { key: "seasonal", name: "Seasonal worlds", icon: "g:calendar", group: "Legends", found: cs.seasonal, total: T.seasonal, blurb: "Each only shows up in its month.", go: ["atlas", "legends:seasonal"] },
+      { key: "hybrids", name: "Hybrids", icon: "g:fuse", group: "Workshop", found: cs.hybrids, total: T.hybrids, blurb: "Fuse two worlds together.", go: ["workshop", "fusion"] },
+      { key: "lore", name: "Lore pages", icon: "g:scroll", group: "Legends", found: cs.lore, total: T.lore, blurb: "Fragments of the old charters.", go: ["atlas", "legends:lore"] },
+      { key: "frames", name: "Card frames", icon: "g:card", group: "Profile", found: cs.frames, total: T.frames, blurb: "Frames for your trading cards.", go: ["profile", "binder"] },
+      { key: "ach", name: "Achievements", icon: "g:trophy", group: "Profile", found: ACHIEVEMENTS.filter((a) => s.ach[a.id]).length, total: ACHIEVEMENTS.length, blurb: "Milestones of every kind.", go: ["goals"] },
+      { key: "badges", name: "Badges", icon: "g:badge", group: "Profile", found: s.col.badges.length, total: BADGES.length, blurb: "Earned from your collection.", go: ["profile", "badges"] },
+      { key: "halls", name: "Museum halls", icon: "g:museum", group: "Museum", found: s.unlocked.filter((g) => (s.col.hallTier[g] ?? 0) > 0).length, total: gals.length, blurb: "Halls with at least Bronze mastery.", go: ["museum"] },
+      { key: "mastery", name: "Hall mastery", icon: "g:medal", group: "Museum", found: tiers, total: gals.length * HALL_TIERS.length, blurb: "Every hall up to Prismatic: ten tiers each.", go: ["museum"] },
+    ];
+  }, [s.log.finds.length, Object.keys(s.scanned).length, s.col.harvests, Object.keys(s.col.combos).length, s.unlocked.length, Object.keys(s.ach).length]);
+  const fair = cats.filter((c) => c.total <= 20000);
+  const overall = fair.reduce((a, c) => a + c.found / c.total, 0) / fair.length;
+  const groups = GROUP_ORDER.filter((g) => cats.some((c) => c.group === g));
+  const recent = s.log.finds.filter((f) => f[5] !== 3).slice(-12).reverse();
+  const firsts = Object.entries(s.ach).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const byTier = TIERS.map((t) => [CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length]);
+  const tierTotal = s.unlocked.reduce((a, g) => a + (s.col.hallTier[g] ?? 0), 0);
+  const allFinds = s.log.finds.filter((f) => f[5] !== 3);
+  const planets = allFinds.length;
+  const sysN = Object.keys(s.scanned).length;
+  const tierN = TIERS.map((t) => allFinds.filter((f) => f[3] === t.id).length);
+  const varN = allFinds.filter((f) => (f[10] ?? 0) > 0).length;
+  const shinyN = allFinds.filter((f) => (f[10] ?? 0) >= 4).length;
   const cs = colStats(s);
-  const ct = comboTotals(s.col);
-  const T = COLLECTION_TOTALS;
-  const secIds = halls[0]?.sections.map((x) => ({ id: x.id, name: x.name, icon: x.icon })) ?? [];
-  const tot = (id: string) => halls.reduce((a, h) => { const x = h.sections.find((y) => y.id === id)!; return [a[0] + x.found, a[1] + x.total]; }, [0, 0]);
-  const tiers = halls.reduce((a, h) => a + h.tier, 0);
+  const earned = s.log.dust.reduce((a, d) => a + Math.max(0, d[1]), 0);
+  const tiles: { label: string; value: string; sub?: string; color: string; cat?: string }[] = [
+    { label: "Codex entries", value: fmt(codexCount(s)), sub: `of ${fmt(CODEX.length)}`, color: "#7cf7c8", cat: "codex" },
+    { label: "Variant finds", value: fmt(varN), sub: `${fmt(shinyN)} shiny`, color: "#ff7ae0", cat: "variants" },
+    { label: "Mutations seen", value: fmt(cs.muts), sub: `of ${fmt(COLLECTION_TOTALS.muts)}`, color: "#ffb05e", cat: "muts" },
+    { label: "Colour forms", value: fmt(comboTotals(s.col).forms), color: "#5ec8ff", cat: "forms" },
+    { label: "Mini planets", value: fmt(cs.minis), sub: `${fmt(s.col.harvests)} harvests`, color: "#9fffcf", cat: "minis" },
+    { label: "Life and moons", value: fmt(cs.moons + cs.creatures + cs.minerals + cs.rings), sub: "kinds found", color: "#c8b0ff", cat: "life" },
+    { label: "Stardust earned", value: fmt(Math.round(earned)), sub: `${fmt(Math.floor(s.stardust))} banked`, color: "#ffd36b" },
+    { label: "Achievements", value: fmt(Object.keys(s.ach).length), sub: `of ${fmt(ACHIEVEMENTS.length)}`, color: "#8fb8ff", cat: "ach" },
+  ];
+  const tierCats = TIERS.map((t) => ({ key: `tier:${t.id}`, name: `${t.name} entries`, icon: "g:star", group: "Rarity", found: byTier[t.id][0], total: byTier[t.id][1], blurb: `Codex entries whose usual rarity is ${t.name}.`, go: ["atlas"] as [string, string?] }));
+  const openCat = [...cats, ...tierCats].find((c) => c.key === open);
   return (
-    <>
-      <div className="card xlog-hero">
-        <div className="xlog-head">
-          <div>
-            <div className="eyebrow">Explorer log</div>
-            <h2>{halls.reduce((a, h) => a + h.found, 0).toLocaleString()} discoveries across {halls.length} galax{halls.length === 1 ? "y" : "ies"}</h2>
-            <div className="muted small">Collection level {fmt(cs.level)} · {tiers} hall tiers earned of {halls.length * HALL_TIERS.length}</div>
+    <div className="disc">
+      {openCat && (
+        <CatDetail cat={openCat} s={s} steps={msSteps(openCat.total)} sourceNames={SOURCE_NAMES} onClose={() => setOpen(null)}
+          goName={GO_NAME[openCat.go[0]] ?? openCat.go[0]} onGo={onNav ? () => { setOpen(null); onNav(openCat.go[0], openCat.go[1]); } : undefined} />
+      )}
+      <div className="card dh">
+        <div className="dh-main">
+          <div className="label" style={{ margin: 0 }}>Planets catalogued</div>
+          <div className="dh-big">{fmt(planets)}</div>
+          <div className="small muted">across {fmt(sysN)} systems in {s.unlocked.length} galax{s.unlocked.length === 1 ? "y" : "ies"} · {fmt1(planets / Math.max(1, sysN))} per system</div>
+          <div className="dh-bar">{TIERS.map((t) => tierN[t.id] ? <i key={t.id} title={`${t.name}: ${fmt(tierN[t.id])}`} style={{ flexGrow: tierN[t.id], background: t.color }} /> : null)}</div>
+          <div className="dh-legend">{TIERS.map((t) => <span key={t.id}><i style={{ background: t.color }} />{t.name} <b>{fmt(tierN[t.id])}</b></span>)}</div>
+        </div>
+        <div className="dh-side">
+          <JRing frac={overall} />
+          <div className="small"><b>{(overall * 100).toFixed(1)}%</b> of the journal complete</div>
+          <div className="small muted">{tierTotal} museum hall tier{tierTotal === 1 ? "" : "s"}</div>
+        </div>
+      </div>
+      <div className="dh-tiles">
+        {tiles.map((x) => (
+          <button key={x.label} className="dh-tile plain" style={{ ["--tc" as string]: x.color }} onClick={() => x.cat && setOpen(x.cat)}>
+            <b>{x.value}</b><span>{x.label}</span>{x.sub && <small>{x.sub}</small>}
+          </button>
+        ))}
+      </div>
+      {groups.map((g) => (
+        <div key={g}>
+          <div className="disc-group">{g}</div>
+          <div className="disc-grid">
+            {cats.filter((c) => c.group === g).map((c) => {
+              const steps = msSteps(c.total);
+              const next = steps.find((n) => n > c.found);
+              return (
+                <div key={c.key} className={`disc-card ${c.found >= c.total ? "done" : ""}`}>
+                  <button className="plain disc-main" onClick={() => setOpen(c.key)}>
+                    <span className="disc-ic"><Ico i={c.icon} size={18} /></span>
+                    <span className="grow" style={{ minWidth: 0 }}>
+                      <span className="row between"><b className="ellipsis">{c.name}</b><span className="disc-pct">{pctS(c.found, c.total)}</span></span>
+                      <span className="disc-bar"><i style={{ width: `${Math.min(100, (c.found / c.total) * 100)}%` }} /></span>
+                      <span className="small muted">{fmt(c.found)} / {fmt(c.total)}{next ? ` · next milestone ${fmt(next)}` : " · complete"}</span>
+                    </span>
+                    <span className="disc-chev" aria-hidden="true">›</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
-        <div className="xring-grid">
-          <Ring label="Codex entries" v={cs.codex} total={CODEX.length} color="#7cf7c8" />
-          <Ring label="Planet forms" v={ct.forms} total={CODEX.length * STRAINS.length} color="#5ec8ff" sub="entry x colour form" />
-          <Ring label="Planet combos" v={ct.planets} total={CODEX.length * PLANET_COMBOS_PER} color="#ff7ae0" sub="form x variant x mutation" />
-          <Ring label="Seed combos" v={ct.seeds} total={SEEDS.length * VM_PER} color="#a8ff3a" />
-          <Ring label="Mini combos" v={ct.minis} total={MINI_TOTAL * VM_PER} color="#ffcf4a" />
-          <Ring label="Mutations" v={cs.muts} total={T.muts} color="#ff9f7f" />
-          <Ring label="Moon types" v={cs.moons} total={T.moons} color="#c9d1dc" />
-          <Ring label="Life forms" v={cs.creatures} total={T.creatures} color="#5fd39a" />
-          <Ring label="Minerals" v={cs.minerals} total={T.minerals} color="#b6f0ff" />
-          <Ring label="Ring styles" v={cs.rings} total={T.rings} color="#ffd36b" />
-          <Ring label="Constellations" v={cs.consts} total={T.consts} color="#b9a6ff" />
-          <Ring label="Mini planets" v={cs.minis} total={T.minis} color="#ff6b81" />
+      ))}
+      <div className="disc-group">Rarity</div>
+      <div className="disc-grid">
+        {TIERS.map((t) => (
+          <button key={t.id} className="disc-card plain disc-main" onClick={() => setOpen(`tier:${t.id}`)}>
+            <span className="disc-ic" style={{ color: t.color }}><Glyph name={["dot", "dot", "star", "gem", "crown", "sparkle", "infinity"][t.id] ?? "star"} size={18} color={t.color} /></span>
+            <span className="grow" style={{ minWidth: 0 }}>
+              <span className="row between"><b style={{ color: t.color }}>{t.name}</b><span className="disc-pct">{pctS(byTier[t.id][0], byTier[t.id][1])}</span></span>
+              <span className="disc-bar"><i style={{ width: `${(byTier[t.id][0] / Math.max(1, byTier[t.id][1])) * 100}%`, background: t.color }} /></span>
+              <span className="small muted">{fmt(byTier[t.id][0])} / {fmt(byTier[t.id][1])} Codex entries</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="two-col" style={{ marginTop: 16 }}>
+        <div className="card">
+          <h3>Latest discoveries</h3>
+          {recent.length ? (
+            <div className="disc-list">
+              {recent.map((f, i) => { const p = getPlanet(s.seed, f[1]); return p ? (
+                <button key={i} className="plain row gap-s disc-recent" onClick={() => onInspect(f[1])}>
+                  <Ico i={`arch:${p.archetype}`} size={22} />
+                  <span className="grow ellipsis">{worldName(s, p)}</span>
+                  <span className="small" style={{ color: TIERS[f[3]]?.color }}>{TIERS[f[3]]?.name}</span>
+                  <span className="small muted">{dateStr(f[0])}</span>
+                </button>
+              ) : null; })}
+            </div>
+          ) : <div className="small muted">Nothing yet. Scan your first system on the Map.</div>}
+        </div>
+        <div className="card">
+          <h3>Milestones reached</h3>
+          {firsts.length ? (
+            <div className="disc-list">
+              {firsts.map(([k, t]) => <div key={k} className="row between small"><span>{ACHIEVEMENTS.find((a) => a.id === k)?.name ?? k}</span><span className="muted">{dateStr(t)}</span></div>)}
+            </div>
+          ) : <div className="small muted">None yet.</div>}
         </div>
       </div>
-      <div className="card">
-        <h3>Discoveries by galaxy</h3>
-        <p className="muted small">What you have logged in each galaxy you can reach, out of everything that exists there.</p>
-        <div className="table-wrap">
-          <table className="table xlog-table">
-            <thead><tr><th>Galaxy</th><th>Hall</th>{secIds.map((x) => <th key={x.id} title={x.name}><Ico i={x.icon} size={16} /> <span className="xth">{x.name}</span></th>)}</tr></thead>
-            <tbody>
-              {halls.map((h) => (
-                <tr key={h.g}>
-                  <td><b>{gals[h.g].name}</b><div className="muted small">{(h.frac * 100).toFixed(1)}% logged</div></td>
-                  <td><span className="xtier" style={{ color: tierColor(h.tier) }}>{tierName(h.tier)}</span></td>
-                  {h.sections.map((x) => (
-                    <td key={x.id}><div className="xcell"><span>{fmt(x.found)}<span className="muted">/{fmt(x.total)}</span></span><i style={{ width: `${x.total ? (x.found / x.total) * 100 : 0}%` }} /></div></td>
-                  ))}
-                </tr>
-              ))}
-              <tr className="xtot">
-                <td><b>All galaxies</b></td><td />
-                {secIds.map((x) => { const [a, b] = tot(x.id); return <td key={x.id}><b>{fmt(a)}</b><span className="muted">/{fmt(b)}</span></td>; })}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

@@ -13,12 +13,14 @@ import {
   SLOTS, applyImport, deleteSlot, downloadSave, exportText, listBackups, newGameInSlot, parseImport, restoreBackup, saveNow,
   slotSummaries, switchSlot, type Backup, type ImportPreview, type SlotSummary,
 } from "../game/persist";
+import { resetTours } from "./Tour";
+import { Crew, Customise } from "./Fleet";
 import { Empty, Modal, Progress, RankRing, Seg, TierBadge, ago, countdown, dateTime, dur, fmt, useNow } from "./common";
 
 // ---------- Shipyard ----------
 export function Shipyard({ initial, onGoto }: { initial?: string; onGoto: (g: number, s: number) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<"upgrades" | "expeditions">(initial === "expeditions" ? "expeditions" : "upgrades");
+  const [tab, setTab] = useState<"upgrades" | "expeditions" | "crew" | "look">((["expeditions", "crew", "look"].includes(initial ?? "") ? initial : "upgrades") as "upgrades");
   void onGoto;
   return (
     <div className="page">
@@ -27,9 +29,14 @@ export function Shipyard({ initial, onGoto }: { initial?: string; onGoto: (g: nu
           <div className="eyebrow">Your survey ship</div>
           <h1>Ship</h1>
         </div>
-        <Seg value={tab} onChange={setTab} options={[{ id: "upgrades", label: "Upgrades" }, { id: "expeditions", label: `Expeditions${s.expeditions.some((e) => e.end <= Date.now()) ? " •" : ""}` }]} />
       </div>
-      {tab === "upgrades" ? <Upgrades /> : <Expeditions />}
+      <div className="tabs-scroll" style={{ marginBottom: 14 }}>
+        <Seg value={tab} onChange={setTab} options={[{ id: "upgrades", label: "Upgrades" }, { id: "expeditions", label: `Expeditions${s.expeditions.some((e) => e.end <= Date.now()) ? " •" : ""}` }, { id: "crew", label: <>Crew <small className="muted">{s.fleet?.crew.length ?? 0}</small></> }, { id: "look", label: "Customise" }]} />
+      </div>
+      {tab === "upgrades" && <Upgrades />}
+      {tab === "expeditions" && <Expeditions />}
+      {tab === "crew" && <Crew />}
+      {tab === "look" && <Customise />}
     </div>
   );
 }
@@ -517,6 +524,14 @@ export function Settings() {
             <button className="btn primary sm" onClick={() => setConfirm({ text: `Replace the save in slot ${s.slot + 1} with "${preview.name}"? Your current save is backed up first.`, go: async () => { await applyImport(preview); setPreview(null); setCode(""); await refresh(); } })}>Import into this slot</button>
           </div>
         )}
+      </section>
+
+      <section className="card">
+        <h3>Help</h3>
+        <div className="setting">
+          <div><div className="set-l">Page tours</div><div className="muted small">Show the short first-time tours on the Codex, Workshop, Potion Lab, Bag and Museum again.</div></div>
+          <button className="btn sm" onClick={() => resetTours()}>{(s.tours ?? []).length ? "Replay tours" : "Tours are on"}</button>
+        </div>
       </section>
 
       <section className="card">

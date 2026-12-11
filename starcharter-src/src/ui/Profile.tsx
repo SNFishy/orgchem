@@ -1,4 +1,6 @@
 // Your pilot profile: rank, title, theme, showcase and collection score.
+import { Seg } from "./common";
+import { Badges, Binder, Passport } from "./Collections";
 import { Ico, Glyph } from "./icons";
 import { useMemo, useState } from "react";
 import { CODEX, CODEX_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES } from "../gen/catalog";
@@ -12,8 +14,9 @@ import { samplePlanet } from "./Atlas";
 import { downloadCard } from "./card";
 import { BADGES, colStats } from "../game/collect";
 
-export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "stats" | "settings" | "shipyard" | "goals") => void }) {
+export function Profile({ onInspect, onNav, initial }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: "online" | "frontier" | "stats" | "settings" | "shipyard" | "goals" | "vault" | "multiverse") => void; initial?: string }) {
   const s = useGame();
+  const [book, setBook] = useState<"badges" | "passport" | "binder">((initial as "badges") || "badges");
   const r = rankOf(s.xp);
   const [name, setName] = useState(s.name);
   const score = useMemo(() => collectionScore(s), [s.updated]);
@@ -35,6 +38,10 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
     <div className="page">
       {onNav && (
         <div className="profile-links">
+          <button className="btn sm" onClick={() => onNav("online")}>Online</button>
+          <button className="btn sm" onClick={() => onNav("frontier")}>Frontier</button>
+          <button className="btn sm" onClick={() => onNav("multiverse")}>Multiverse</button>
+          <button className="btn sm" onClick={() => onNav("vault")}>Vault</button>
           <button className="btn sm" onClick={() => onNav("goals")}>Goals</button>
           <button className="btn sm" onClick={() => onNav("shipyard")}>Ship</button>
           <button className="btn sm" onClick={() => onNav("stats")}>Statistics</button>
@@ -106,6 +113,16 @@ export function Profile({ onInspect, onNav }: { onInspect: (pid: string, v?: num
             );
           })}
         </div>
+      </section>
+
+      <section className="card" id="collection-book">
+        <div className="row between wrap gap" style={{ marginBottom: 10 }}>
+          <h3 style={{ margin: 0 }}>Collection book</h3>
+          <Seg value={book} onChange={setBook} options={[{ id: "badges", label: "Badges" }, { id: "passport", label: "Passport" }, { id: "binder", label: "Card binder" }]} />
+        </div>
+        {book === "badges" && <Badges />}
+        {book === "passport" && <Passport />}
+        {book === "binder" && <Binder onInspect={onInspect} />}
       </section>
 
       <div className="two-col">

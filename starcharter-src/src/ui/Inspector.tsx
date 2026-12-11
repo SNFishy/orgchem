@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PhotoMode } from "./PhotoMode";
 import { Ico, Glyph } from "./icons";
 import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANTS, morphOf } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
@@ -28,6 +29,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
   const spec = s.specimens[p.codexId];
   const isSpecimen = spec?.pid === pid;
   const meta = s.worlds[pid] ?? {};
+  const [photo, setPhoto] = useState(false);
   const [name, setName] = useState(meta.name ?? "");
   const [note, setNote] = useState(meta.note ?? "");
   const [editing, setEditing] = useState(false);
@@ -43,6 +45,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
   const showKey = `${p.codexId}:${v}`;
   const glow = v ? VARIANTS[v].color : TIERS[tier].glow;
 
+  if (photo) return <PhotoMode planet={p} tier={tier} variant={v} mut={mut} title={meta.name || p.name} sub={CODEX_BY_ID[p.codexId]?.name} onClose={() => setPhoto(false)} />;
   return (
     <Modal onClose={onClose} wide className="inspector" title={<><TierBadge tier={tier} /> <VariantTag v={v} /> <span>{meta.name || p.name}</span>{p.colossal && <span className="new-tag colossal">COLOSSAL</span>}</>}>
       <div className="insp-grid">
@@ -120,6 +123,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
                   <button className={`btn sm ${s.showcase.includes(showKey) ? "fav" : ""}`} onClick={() => toggleShowcase(showKey)} disabled={!(ownedMask & (1 << v))} title="Pin to the showcase on your profile">{s.showcase.includes(showKey) ? "📌 In showcase" : "📌 Showcase"}</button>
                   <button className={`btn sm ${s.wish.includes(p.codexId) ? "fav" : ""}`} onClick={() => toggleWish(p.codexId)}>{s.wish.includes(p.codexId) ? "★ Wishlisted" : "☆ Wishlist"}</button>
                   <button className="btn sm" onClick={() => downloadCard(s, p, v, tier, traits)}>🃏 Trading card</button>
+                  <button className="btn sm" onClick={() => setPhoto(true)}>📷 Photo mode</button>
                 </div>
               </>
             )}

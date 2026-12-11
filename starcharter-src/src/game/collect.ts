@@ -1,6 +1,9 @@
 // The collection layer: specials (mutations, sizes, Void, first editions, mint), seeds and the
 // garden, moons, creatures, minerals, rings, constellations, myths, seasonal worlds, fusion,
 // lore, card frames, the museum, collectors and auctions.
+import { crewBonus } from "./opscore";
+import { realmGrowth, realmVoid, rollLimited, rollPet, rollRift } from "./mvcore";
+import { LIMITED, RIFTS } from "../gen/multi";
 import { hash32, Rng } from "../gen/rng";
 import { ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, VARIANTS, VARIANT_VALUE, type ArchetypeId } from "../gen/catalog";
 import { getGalaxies, getPlanet, getSystems, type PlanetDef } from "../gen/universe";
@@ -10,6 +13,7 @@ import {
   hybridForm, mineralOf, miniTier, moonTypeOf, mutationOf, ringStyleOf, rollMiniIdx, rollMutation, rollSeed,
 } from "../gen/collect";
 import { dayKey } from "./economy";
+import { POTION_BY_ID, addMat, ensurePot, learn, unknownRecipe, type PotionType } from "./potions";
 import { TIER_REWARD, checkHallTiers, hallBonus, tierColor, tierName } from "./museum";
 import { addDust, codexCount, store, sysKey } from "./store";
 import type { CollectState, PendingScan, Plot, SaveData, Special } from "./types";
@@ -81,7 +85,9 @@ function backfillCombos(s: SaveData) {
   for (const k of Object.keys(c.sbag)) { const [id, v, m] = k.split(":").map(Number); addCombo(c, `s:${id}`, vmCombo(v, m)); }
 }
 
-const luckFactor = (s: SaveData) => 1 + 0.1 * (s.up.luck ?? 0) + (s.boosts.b_lucky ? 0.5 : 0);
+const luckFactor = (s: SaveData) => (1 + 0.1 * (s.up.luck ?? 0) + (s.boosts.b_lucky ? 0.5 : 0)) * (ensurePot(s).active.elixir?.m ?? 1);
+/** Potion multipliers without the Elixir (already inside luckFactor). */
+const pot = (s: SaveData, t: Exclude<PotionType, "elixir">) => ensurePot(s).active[t]?.m ?? 1;
 const count = (m: Record<number | string, number>) => Object.values(m).filter((n) => n > 0).length;
 
 // ---------------------------------------------------------------- minis bitset
@@ -175,13 +181,20 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
     if (!p) continue;
     const r = new Rng(hash32(f.pid, "collect", pend.id));
     // specials
-    const mut = rollMutation(r, L);
+    const mut = rollMutation(r, L * pot(s, "mutation"), false, L * pot(s, "mutation") * pot(s, "raremut"));
     let size = 0;
+    const LS = L * pot(s, "size");
     const sz = r.next();
-    if (sz < L / SIZES[3].odds) size = 3;
-    else if (sz < L / SIZES[2].odds) size = 2;
-    else if (sz < L / SIZES[1].odds) size = 1;
-    const isVoid = r.next() < L / VOID_ODDS;
+    if (sz < LS / SIZES[3].odds) size = 3;
+    else if (sz < LS / SIZES[2].odds) size = 2;
+    else if (sz < LS / SIZES[1].odds) size = 1;
+    const isVoid = r.next() < (LS * realmVoid()) / VOID_ODDS;
+    // weekly event: a limited mutation on this find
+    const lim = rollLimited(s, new Rng(hash32(f.pid, "limited", pend.id)), L);
+    if (lim !== null) toast({ kind: "variant", title: `Limited mutation: ${LIMITED[lim].name}!`, body: `${CODEX_BY_ID[p.codexId]?.name ?? "A planet"} · this week only`, variant: 3 });
+    // potion ingredients
+    if (f.tier >= 3) addMat(s, "stardrop", f.tier >= 5 ? 2 : 1);
+    if (f.tier >= 5 || isVoid || size === 3) addMat(s, "voidink");
     const fe = outcomes.get(f.pid) === 0;
     const mint = f.grade >= MINT_GRADE;
     const strain = p.strain ?? 0;
@@ -198,21 +211,30 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
       const m = moonTypeOf(f.pid, i);
       if (!c.moons[m]) toast({ kind: "good", title: `New moon: ${MOON_TYPES[m].name}`, body: p.name, icon: `moon:${m}` });
       c.moons[m] = (c.moons[m] ?? 0) + 1;
+      addMat(s, "moondust");
+      if (MOON_TYPES[m].rarity >= 3 && r.chance(0.5)) addMat(s, "stardrop");
     });
     const cr = creatureOf(f.pid, p.archetype);
     if (cr !== null) {
       if (!c.creatures[cr]) toast({ kind: "good", title: `New creature: ${CREATURES[cr].name}`, body: "On " + p.name, icon: `cr:${cr}` });
       c.creatures[cr] = (c.creatures[cr] ?? 0) + 1;
+      addMat(s, "biogel", 2);
+      if (CREATURES[cr].rarity >= 3 && r.chance(0.5)) addMat(s, "stardrop");
+      if (CREATURES[cr].rarity >= 5 && r.chance(0.5)) addMat(s, "voidink");
     }
     const mi = mineralOf(f.pid, p.archetype);
     if (mi !== null) {
       if (!c.minerals[mi]) toast({ kind: "good", title: `New mineral: ${MINERALS[mi].name}`, body: p.name, icon: `min:${mi}` });
       c.minerals[mi] = (c.minerals[mi] ?? 0) + 1;
+      addMat(s, "crystal", 2);
+      if (MINERALS[mi].rarity >= 3 && r.chance(0.5)) addMat(s, "stardrop");
+      if (MINERALS[mi].rarity >= 5 && r.chance(0.5)) addMat(s, "voidink");
     }
     if (p.rings) {
       const rs = ringStyleOf(f.pid);
       if (!c.rings[rs]) toast({ kind: "good", title: `New ring style: ${RING_STYLES[rs].name}`, body: p.name, icon: `ring:${rs}` });
       c.rings[rs] = (c.rings[rs] ?? 0) + 1;
+      addMat(s, "ringice", 2);
     }
     // myth clues from anomalies
     if (f.traits.some((t) => ["ruins", "lights", "livingocean", "rogue", "hollow", "beacon", "singing", "dyson", "wormhole", "derelict", "fossil", "monolith", "garden", "mirror", "echo"].includes(t)) && r.chance(0.4)) giveClue(s, toast);
@@ -228,14 +250,22 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
   for (const { g, s: si } of pend.systems) {
     const first = !s.scanned[sysKey(g, si)];
     const r = new Rng(hash32(s.seed, "sysdrop", g, si, pend.id));
-    if (first && r.next() < SEED_DROP_CHANCE * (s.boosts.b_lucky ? 1.5 : 1)) {
-      const sd = rollSeed(r, L);
+    if (first && r.next() < Math.min(0.9, SEED_DROP_CHANCE * (s.boosts.b_lucky ? 1.5 : 1) * pot(s, "seeds"))) {
+      const sd = rollSeed(r, L * pot(s, "seeds"));
       const mutated = r.chance(1 / 40);
       const sv = rollSeedVariant(r, L);
       const got = giveSeed(s, sd, mutated, 1, sv);
       toast({ kind: SEEDS[sd].rarity >= 3 || sv ? "variant" : "good", title: `${got.mut ? mutationOf(got.mut)!.name + " " : ""}${sv ? VARIANTS[sv].name + " " : ""}${SEEDS[sd].name} found!`, icon: `seed:${sd}`, body: `${["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "SECRET"][SEEDS[sd].rarity]} seed · plant it in the Garden`, variant: SEEDS[sd].rarity >= 4 ? 3 : undefined });
     }
     if (first && r.chance(1 / 25)) givePage(s, toast);
+    if (first) {
+      const rift = rollRift(s, new Rng(hash32(s.seed, "rift", g, si, pend.id)), L);
+      if (rift !== null) toast({ kind: "variant", title: `RIFT WORLD: ${RIFTS[rift].name}!`, body: RIFTS[rift].blurb, variant: 7 });
+    }
+    if (first && r.chance(1 / 30)) {
+      const rt = unknownRecipe(s, r.next());
+      if (rt && learn(s, rt)) toast({ kind: "variant", title: `Recipe scroll: ${POTION_BY_ID[rt].name}`, body: "A new recipe for the Potion Lab", icon: `pot:${rt}:0` });
+    }
     for (const [id, loc] of Object.entries(c.mythLoc)) {
       if (loc[0] === g && loc[1] === si && !c.myths[+id]) {
         c.myths[+id] = Date.now();
@@ -278,7 +308,7 @@ function mythLocation(s: SaveData, id: number): [number, number] {
 function givePage(s: SaveData, toast: Toast) {
   if (s.col.lore >= LORE.length) return;
   s.col.lore++;
-  toast({ kind: "good", title: `Lore page ${s.col.lore}: ${LORE[s.col.lore - 1].title}`, body: "Read it in Collections · Lore" });
+  toast({ kind: "good", title: `Lore page ${s.col.lore}: ${LORE[s.col.lore - 1].title}`, body: "Read it in the Codex, under Legends" });
 }
 /** Seeds roll variants a little less often than planets. */
 export function rollSeedVariant(r: Rng, L = 1): number {
@@ -303,7 +333,7 @@ export const parseSeedKey = (k: string) => { const [id, v, mut] = k.split(":").m
 
 export function constellationsFor(s: SaveData) {
   const gals = getGalaxies(s.seed);
-  return constellations(s.seed, gals.length, (g) => getSystems(s.seed, gals[g]).length);
+  return constellations(s.seed, gals.length, (g) => gals[g].baseCount);
 }
 function checkConstellations(s: SaveData, pend: PendingScan, toast: Toast, dust: (n: number, src: string) => void) {
   const touched = new Set(pend.systems.map((x) => x.g));
@@ -343,7 +373,7 @@ export function plant(plot: number, key: string): string | null {
   c.sbag[key]--;
   if (!c.sbag[key]) delete c.sbag[key];
   const now = Date.now();
-  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + SEEDS[seed].grow * 60000, watered: false };
+  const p: Plot = { seed, mutated: mut > 0, v, mut, start: now, end: now + Math.round((SEEDS[seed].grow * 60000 * realmGrowth()) / (pot(s, "growth") * (1 + crewBonus(s, "botanist")))), watered: false };
   c.plots[plot] = p;
   store.emit();
   return null;
@@ -374,29 +404,37 @@ export function harvest(plot: number): Harvest | null {
   if (!p || Date.now() < p.end) return null;
   const L = luckFactor(s);
   const r = new Rng(hash32(s.seed, "harvest", p.start, plot, c.harvests));
+  const LM = L * pot(s, "mini");
   const idx = rollMiniIdx(r, p.seed, L);
+  addMat(s, "husk", 2);
   const isNew = setMini(c, p.seed, idx);
   const key = `${p.seed}-${idx}`;
   c.miniInv[key] = (c.miniInv[key] ?? 0) + 1;
   // minis roll variants at roughly twice planet odds
   let v = 0;
   const x = r.next();
-  if (x < L / 450) v = 3;
-  else if (x < L / 75) v = 2;
-  else if (x < L / 12) v = 1;
-  if (r.next() < L / 125) v |= 4;
+  if (x < LM / 450) v = 3;
+  else if (x < LM / 75) v = 2;
+  else if (x < LM / 12) v = 1;
+  if (r.next() < (LM * pot(s, "shiny")) / 125) v |= 4;
   // a Silver, Gold or Rainbow seed passes its material on; a Shiny seed passes its shine
   if (p.v) v = Math.max(v & 3, p.v & 3) | ((v | p.v) & 4);
-  const mut = p.mut ? p.mut : p.mutated ? rollMutation(r, L * 1.5, true) : rollMutation(r, L * 2.5);
+  const MM = LM * pot(s, "mutation"), MT = MM * pot(s, "raremut");
+  const mut = p.mut ? p.mut : p.mutated ? rollMutation(r, MM * 1.5, true, MT * 1.5) : rollMutation(r, MM * 2.5, false, MT * 2.5);
   let size = 0;
+  const LZ = L * pot(s, "size");
   const z = r.next();
-  if (z < L / 1500) size = 3;
-  else if (z < L / 120) size = 2;
-  else if (z < L / 25) size = 1;
+  if (z < LZ / 1500) size = 3;
+  else if (z < LZ / 120) size = 2;
+  else if (z < LZ / 25) size = 1;
+  if (miniTier(p.seed, idx) >= 4) addMat(s, "stardrop");
+  if (miniTier(p.seed, idx) >= 5 || size === 3) addMat(s, "voidink");
   const special = v || mut || size ? addSpecial(s, { kind: "mini", ref: key, v, mut, size }) : null;
   const newCombo = addCombo(c, `m:${key}`, vmCombo(v, mut));
   c.plots[plot] = null;
   c.harvests++;
+  const pet = rollPet(s, new Rng(hash32(s.seed, "pet", p.start, c.harvests)), L);
+  if (pet) store.toast({ kind: "variant", title: `A companion found you: ${pet.name}!`, body: `${["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"][pet.rarity]} · ${pet.blurb}`, icon: `g:${pet.glyph}:${pet.color}` });
   const tier = miniTier(p.seed, idx);
   addDust(s, (isNew ? 6 : 2) * (Math.min(5, tier) + 1) * (tier === 6 ? 10 : 1), "garden");
   s.xp += isNew ? 3 + tier * 2 : 1;
@@ -748,6 +786,14 @@ const GEN_BADGES: Badge[] = BADGE_METRICS.flatMap(([key, title, glyph, max, val]
   }),
 );
 export const BADGES: Badge[] = [...BADGE_ROWS.map(([id, name, icon, desc, test]) => ({ id, name, icon, desc, test })), ...GEN_BADGES];
+export function togglePin(ref: string) {
+  const c = store.save.col;
+  const l = (c.pins ??= []);
+  const i = l.indexOf(ref);
+  if (i >= 0) l.splice(i, 1);
+  else l.push(ref);
+  store.emit();
+}
 export function toggleBadge(id: string) {
   const s = store.save;
   const i = s.col.badges.indexOf(id);

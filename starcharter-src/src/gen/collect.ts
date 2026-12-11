@@ -1,6 +1,7 @@
 // Catalogues for the collection layer: mutations, seeds and mini planets, moons, creatures,
 // minerals, ring styles, constellations, mythic and seasonal worlds, hybrids, lore, card frames,
 // museum pedestals and collectors. Everything is deterministic from ids so saves stay tiny.
+import { MINI_SYLLABLES, MUT_MOD_NAMES, MUT_NAMES, REALM, SEED_MOD_NAMES, SEED_NAMES } from "./realms";
 import { hash32, Rng } from "./rng";
 import { ARCHETYPES, ARCH_BY_ID, hueShift, lighten, morphsFor, saturate, shade, tint, type ArchetypeId, type ColorFn } from "./catalog";
 import type { PlanetDef } from "./universe";
@@ -122,18 +123,21 @@ const MUT_MULT = [1.5, 2.2, 3.5, 6, 12, 30];
 const MUT_MODS = ["Twin|It comes in two overlapping layers.", "Wild|Wilder and less predictable than usual.", "Ancient|An old, settled form of this mutation.", "Lucid|Unusually clear and bright.", "Feral|Patchy, as if it spread on its own.", "Royal|A rich, regal shade.",
   "Hollow|Strangely faint at the centre.", "Grand|Covers more of the world than most.", "Neo|A fresh form that only appeared recently.", "Shattered|Broken into sharp fragments.", "Astral|Touched by starlight.", "Dread|Dark and unsettling.",
   "Sacred|Some pilots think it's lucky.", "Cursed|Some pilots won't land on it.", "Echo|It seems to repeat itself.", "Prime|The purest form ever recorded.", "Lost|Thought to be extinct.", "Eternal|It never fades.", "Primordial|Older than the galaxies."];
-const MUT_BASE = MUT_RAW.map(([name, rarity, color, pattern, blurb]) => ({ name, rarity, color, pattern, blurb }));
-export const MUTATIONS: Mutation[] = expand(MUT_BASE, MUT_MODS).map((m) => ({
+const MUT_BASE = MUT_RAW.map(([name, rarity, color, pattern, blurb], i) => {
+  const alt = REALM ? MUT_NAMES[REALM][i] : null;
+  return alt ? { name: alt[0], rarity, color: alt[1], pattern, blurb: alt[2] } : { name, rarity, color, pattern, blurb };
+});
+export const MUTATIONS: Mutation[] = expand(MUT_BASE, REALM ? MUT_MOD_NAMES[REALM] : MUT_MODS).map((m) => ({
   ...m, id: m.id + 1, key: m.name.toLowerCase().replace(/[^a-z]/g, ""), mult: MUT_MULT[Math.min(5, m.rarity)],
 }));
 export const MUT_BASE_COUNT = MUT_BASE.length;
 export const mutationOf = (id: number | undefined) => (id ? MUTATIONS[id - 1] : undefined);
 /** Base chance any find is mutated. */
 export const MUTATION_ODDS = 30;
-export function rollMutation(rng: Rng, luck = 1, forced = false): number {
+export function rollMutation(rng: Rng, luck = 1, forced = false, tilt = luck): number {
   if (!forced && rng.next() > luck / MUTATION_ODDS) return 0;
-  // luck tilts the weights toward rarer mutations a little
-  return rarityPick(rng, MUTATIONS, (r) => MUT_W[r] * (r >= 2 ? Math.min(3, luck) : 1)).id;
+  // luck tilts the weights toward rarer mutations a little (a Strange Serum tilts them more)
+  return rarityPick(rng, MUTATIONS, (r) => MUT_W[r] * (r >= 2 ? Math.min(9, tilt) * (r >= 4 ? Math.min(3, tilt / Math.max(1, luck)) : 1) : 1)).id;
 }
 /** A planet, seed or mini can be any of 8 variants with any of the mutations (or none). */
 export const COMBOS_PER = 8 * (MUTATIONS.length + 1);
@@ -207,8 +211,11 @@ export const GROW_MIN = [5, 15, 45, 120, 240, 480, 720];
 const SEED_MODS = ["Giant|Twice the size of a normal one.", "Wild|Found growing on its own.", "Ancient|Fossilised, but still alive.", "Glass|Its husk is see-through.", "Royal|Grown for kings, once.", "Twin|Two seeds fused into one.",
   "Hardy|Survives anything.", "Lucky|Said to grow better worlds.", "Moonlit|Only sprouts at night.", "Sunlit|Warm in your hand.", "Frosted|Covered in a thin rime.", "Gilded|Flecked with gold.",
   "Starry|Tiny lights move under its skin.", "Shadow|It's darker than it should be.", "Crystal|Rings when tapped.", "Dream|You dream about it after planting.", "Elder|One of the oldest seeds known.", "Cosmic|It hums with distant radio.", "Prime|The perfect seed of its kind."];
-const SEED_BASE = SEED_RAW.map(([name, rarity, color, arch, blurb]) => ({ name, rarity, color, arch, blurb }));
-export const SEEDS: Seed[] = expand(SEED_BASE, SEED_MODS).map((x) => ({ ...x, grow: GROW_MIN[x.rarity] }));
+const SEED_BASE = SEED_RAW.map(([name, rarity, color, arch, blurb], i) => {
+  const alt = REALM ? SEED_NAMES[REALM][i] : null;
+  return alt ? { name: alt[0], rarity, color: alt[1], arch, blurb: alt[2] } : { name, rarity, color, arch, blurb };
+});
+export const SEEDS: Seed[] = expand(SEED_BASE, REALM ? SEED_MOD_NAMES[REALM] : SEED_MODS).map((x) => ({ ...x, grow: GROW_MIN[x.rarity] }));
 export const SEED_BASE_COUNT = SEED_BASE.length;
 const SEEDS_BY_R = (() => { const m: Seed[][] = [[], [], [], [], [], [], []]; for (const x of SEEDS) m[x.rarity].push(x); return m; })();
 /** drop weights per seed rarity when a seed drops while scanning */
@@ -258,8 +265,9 @@ export function miniBand(seedId: number, tier: number): [number, number] {
 const MINI_A = ["Pip", "Bo", "Mo", "Zu", "Li", "Ki", "Nu", "Fi", "Wo", "Pa", "Ru", "To", "Gi", "Ya", "Vo", "Su", "Do", "Xi", "Ce", "Ha", "Lo", "Mi", "Qu", "Te"];
 const MINI_B = ["bble", "nko", "mble", "zzle", "ppy", "ndle", "rlo", "tsy", "mmo", "ggle", "dget", "nnet", "ffin", "sko", "lly", "dle", "mp", "rk", "nx", "lio", "tto", "bbin"];
 export function miniName(seedId: number, idx: number): string {
-  const r = new Rng(hash32("mininame", seedId, idx));
-  return `${r.pick(MINI_A)}${r.pick(MINI_B)}${idx % 7 === 0 ? "" : " " + (idx % 97 + 1)}`;
+  const r = REALM ? new Rng(hash32("mininame", REALM, seedId, idx)) : new Rng(hash32("mininame", seedId, idx));
+  const [A, B] = REALM ? MINI_SYLLABLES[REALM] : [MINI_A, MINI_B];
+  return `${r.pick(A)}${r.pick(B)}${idx % 7 === 0 ? "" : " " + (idx % 97 + 1)}`;
 }
 const miniCache = new Map<number, PlanetDef>();
 /** A tiny pseudo planet so the existing texture and portrait code can draw minis. */
@@ -268,7 +276,7 @@ export function miniPlanet(seedId: number, idx: number): PlanetDef {
   let p = miniCache.get(key);
   if (p) return p;
   const seed = SEEDS[seedId];
-  const r = new Rng(hash32("mini", seedId, idx));
+  const r = REALM ? new Rng(hash32("mini", REALM, seedId, idx)) : new Rng(hash32("mini", seedId, idx));
   const arch = ARCH_BY_ID[r.pick(seed.arch)];
   const sub = r.pick(arch.subtypes);
   const kind = sub.look.kind === "gas" ? "gas" : "terrain";
@@ -277,7 +285,7 @@ export function miniPlanet(seedId: number, idx: number): PlanetDef {
   const morph = morphs[Math.min(morphs.length - 1, Math.floor(r.next() * (4 + tier * 2)))];
   const ringy = r.chance(arch.giant ? 0.5 : 0.12 + tier * 0.05);
   p = {
-    id: `mini-${seedId}-${idx}`, g: -1, s: -1, p: idx, seed: hash32("miniseed", seedId, idx), name: miniName(seedId, idx),
+    id: `mini-${seedId}-${idx}`, g: -1, s: -1, p: idx, seed: REALM ? hash32("miniseed", REALM, seedId, idx) : hash32("miniseed", seedId, idx), name: miniName(seedId, idx),
     archetype: arch.id, subtype: sub.key, codexId: `${arch.id}.${sub.key}.${morph.key}`,
     radius: 0.2, mass: 0.01, orbit: 0, period: 0, day: 0, temp: 0, atmosphere: "", tilt: 0,
     rings: ringy ? { inner: 1.3, outer: 1.9 + r.next() * 0.4, color: seed.color, opacity: 0.8, tilt: r.range(-0.4, 0.4) } : null,

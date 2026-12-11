@@ -1,5 +1,10 @@
 // Detail sheets: tap anything collectible anywhere in the game and a sheet opens with its art,
 // rarity, where it comes from, all 20 of its forms and every variant x mutation combo you own.
+import { PhotoMode } from "./PhotoMode";
+import { hasMini } from "../game/collect";
+import { setWorldMeta, store as gameStore } from "../game/store";
+import type { PlanetDef } from "../gen/universe";
+import type { CSSProperties } from "react";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ARCHETYPES, ARCH_BY_ID, CODEX, CODEX_BY_ID, STRAINS, STRAIN_TOTAL_W, VARIANTS, type ArchetypeId } from "../gen/catalog";
 import {
@@ -11,7 +16,7 @@ import {
 } from "../game/collect";
 import { useGame } from "../game/store";
 import { getPlanet } from "../gen/universe";
-import { Ico, StrainSwatch } from "./icons";
+import { Glyph, Ico, StrainSwatch } from "./icons";
 import { Modal, Portrait, Progress, VariantTag, fmt, pct } from "./common";
 
 // ---------------------------------------------------------------- open a sheet from anywhere
@@ -23,8 +28,8 @@ export function closeDetail() { stack = stack.slice(0, -1); emit(); }
 const useStack = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => stack);
 
 /** Wraps anything so a tap opens its detail sheet. */
-export function Tap({ r, children, className = "", title }: { r: string; children: ReactNode; className?: string; title?: string }) {
-  return <button type="button" className={`tap ${className}`} title={title} onClick={(e) => { e.stopPropagation(); openDetail(r); }}>{children}</button>;
+export function Tap({ r, children, className = "", title, style }: { r: string; children: ReactNode; className?: string; title?: string; style?: CSSProperties }) {
+  return <button type="button" className={`tap ${className}`} title={title} style={style} onClick={(e) => { e.stopPropagation(); openDetail(r); }}>{children}</button>;
 }
 
 export function DetailHost({ renderCodex }: { renderCodex: (cid: string, onClose: () => void) => ReactNode }) {
@@ -46,7 +51,7 @@ function DetailTitle({ k, a }: { k: string; a: string }) {
   switch (k) {
     case "mut": return <>{mutationOf(n)?.name} mutation</>;
     case "seed": return <>{SEEDS[n]?.name}</>;
-    case "mini": { const [sd, idx] = a.split("-").map(Number); return <>{miniName(sd, idx)}</>; }
+    case "mini": { const [sd, idx] = a.split("-").map(Number); return <>{gameStore.save.worlds[`mini-${a}`]?.name || miniName(sd, idx)}</>; }
     case "moon": return <>{MOON_TYPES[n]?.name}</>;
     case "cr": return <>{CREATURES[n]?.name}</>;
     case "min": return <>{MINERALS[n]?.name}</>;
@@ -150,6 +155,7 @@ function DetailBody({ k, a }: { k: string; a: string }) {
             <RarityPill r={t} />
             <p>Mini #{idx + 1} of {MINIS_PER_SEED} grown from the <Tap r={`seed:${sd}`} className="link">{SEEDS[sd].name}</Tap>. A tiny <Tap r={`arch:${p.archetype}`} className="link">{ARCH_BY_ID[p.archetype].name.toLowerCase()}</Tap>.</p>
             <KV rows={[["Copies", copies], ["Combos found", `${c.combos[`m:${a}`]?.length ?? 0}/${fmt(VM_PER)}`], ["Rings", p.rings ? "Yes" : "No"]]} />
+            {hasMini(c, sd, idx) || copies ? <MiniTools id={a} planet={p} tier={Math.min(5, t)} fallback={miniName(sd, idx)} /> : null}
           </Head>
           <ComboPanel title="Mini combos" codes={c.combos[`m:${a}`] ?? []} perRow="vm" art={(v, mut) => <Portrait planet={p} size={44} variant={v} mut={mut} />} />
         </>
@@ -232,63 +238,122 @@ function DetailBody({ k, a }: { k: string; a: string }) {
   }
 }
 
-// ---------------------------------------------------------------- combo panel
-/** perRow "planet": a 20 strains x 8 variants grid. "vm": 8 variant rows. Each cell counts the mutations found there. */
+// ---------------------------------------------------------------- forms map (Crystal Forge style)
+/** Every variant x mutation form of one thing, compactly: a plain variant strip, then one tile per
+ * base mutation (each covering its 20 forms x 8 variants). Planets also pick a colour form first. */
+function MiniTools({ id, planet, tier, fallback }: { id: string; planet: PlanetDef; tier: number; fallback: string }) {
+  const s = useGame();
+  const key = `mini-${id}`;
+  const cur = s.worlds[key]?.name ?? "";
+  const [edit, setEdit] = useState(false);
+  const [name, setName] = useState(cur);
+  const [photo, setPhoto] = useState(false);
+  return (
+    <>
+      {edit ? (
+        <div className="row gap-s" style={{ marginTop: 8 }}>
+          <input className="input" value={name} maxLength={28} placeholder={fallback} onChange={(e) => setName(e.target.value)} autoFocus />
+          <button className="btn sm primary" onClick={() => { setWorldMeta(key, { name: name.trim() || undefined }); setEdit(false); }}>Save</button>
+        </div>
+      ) : (
+        <div className="row gap-s" style={{ marginTop: 8 }}>
+          <button className="btn sm" onClick={() => setEdit(true)}>✎ {cur ? "Rename" : "Name it"}</button>
+          <button className="btn sm" onClick={() => setPhoto(true)}>📷 Photo mode</button>
+        </div>
+      )}
+      {photo && <PhotoMode planet={planet} tier={tier} title={cur || fallback} sub="Mini planet" onClose={() => setPhoto(false)} />}
+    </>
+  );
+}
+
 export function ComboPanel({ title, codes, perRow, art }: { title: string; codes: number[]; perRow: "planet" | "vm"; art?: (v: number, mut: number, strain: number) => ReactNode }) {
-  const [cell, setCell] = useState<{ strain: number; v: number } | null>(null);
+  const [strain, setStrain] = useState(0);
+  const [open, setOpen] = useState<number | null>(null);
   const total = perRow === "planet" ? PLANET_COMBOS_PER : VM_PER;
-  const grid = useMemo(() => {
-    const m = new Map<string, number[]>();
+  const per = VM_PER;
+  const { has, byStrain } = useMemo(() => {
+    const set = new Set<string>();
+    const byStrain = new Array(STRAINS.length).fill(0);
     for (const x of codes) {
       const d = perRow === "planet" ? decodePlanet(x) : { ...decodeVM(x), strain: 0 };
-      const key = `${d.strain}:${d.v}`;
-      (m.get(key) ?? m.set(key, []).get(key)!).push(d.mut);
+      set.add(`${d.strain}:${d.v}:${d.mut}`);
+      byStrain[d.strain]++;
     }
-    return m;
+    return { has: (st: number, v: number, mut: number) => set.has(`${st}:${v}:${mut}`), byStrain };
   }, [codes, perRow]);
-  const strains = perRow === "planet" ? STRAINS : [STRAINS[0]];
-  const sel = cell ? grid.get(`${cell.strain}:${cell.v}`) ?? [] : [];
+  const st = perRow === "planet" ? strain : 0;
+  const plain = VARIANTS.filter((v) => has(st, v.id, 0)).length;
+  const groups = MUT_GROUPS;
+  const counts = groups.map((g) => g.reduce((n, m) => n + VARIANTS.reduce((k, v) => k + (has(st, v.id, m.id) ? 1 : 0), 0), 0));
+  const seen = groups.reduce((n, g) => n + g.filter((m) => VARIANTS.some((v) => has(st, v.id, m.id))).length, 0);
   return (
-    <div className="dt-sec combo-panel">
-      <div className="combo-head">
-        <div className="label">{title}</div>
-        <div className="combo-total"><b>{fmt(codes.length)}</b><span> / {fmt(total)} possible · {pct(codes.length, total, codes.length && codes.length / total < 0.001 ? 3 : 1)}</span></div>
+    <div className="dt-sec forms">
+      <div className="forms-head">
+        <b>{title}</b>
+        <span className="small muted">{fmt(codes.length)} / {fmt(total)}</span>
       </div>
-      <p className="muted small">{perRow === "planet" ? `20 colour forms × 8 variants × ${fmt(M1)} mutation states (none or any of ${fmt(M1 - 1)}).` : `8 variants × ${fmt(M1)} mutation states (none or any of ${fmt(M1 - 1)}).`} Each square counts the mutation states you've owned. Tap one to see them.</p>
-      <div className={`combo-grid ${perRow}`}>
-        <span />
-        {VARIANTS.map((v) => <span key={v.id} className="cg-h" title={v.name}>{v.short || "N"}</span>)}
-        {strains.map((st) => (
-          <ComboRow key={st.id} st={st.id} grid={grid} label={perRow === "planet" ? <Tap r={`strain:${st.id}`} className="cg-l"><StrainSwatch id={st.id} size={12} />{st.name}</Tap> : <span className="cg-l">Count</span>} onPick={(v) => setCell({ strain: st.id, v })} sel={cell} />
-        ))}
+      <Progress value={codes.length} max={total} />
+      <div className="small faint" style={{ marginTop: 4 }}>{perRow === "planet" ? `20 colour forms x 8 variants x ${fmt(M1)} mutation states.` : `8 variants x ${fmt(M1)} mutation states.`} {pct(codes.length, total, codes.length && codes.length / total < 0.001 ? 3 : 1)} found.</div>
+      {perRow === "planet" && (
+        <>
+          <div className="forms-label small muted">Colour form · {STRAINS[st].name} · {fmt(byStrain[st])} / {fmt(per)}</div>
+          <div className="strain-tiles">
+            {STRAINS.map((x) => (
+              <button key={x.id} className={`strain-tile ${byStrain[x.id] ? "seen" : ""} ${st === x.id ? "on" : ""}`} onClick={() => { setStrain(x.id); setOpen(null); }} title={`${x.name}: ${byStrain[x.id]} forms`}>
+                <StrainSwatch id={x.id} size={14} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="forms-label small muted">Plain · {plain} / 8</div>
+      <VariantStrip has={(v) => has(st, v, 0)} />
+      <div className="forms-label small muted">Mutations · {seen} / {fmt(M1 - 1)} seen. Each tile holds one mutation in its 20 forms. Tap one for its variants.</div>
+      <div className="mut-tiles">
+        {groups.map((g, i) => {
+          const c = g[0].color;
+          return (
+            <button key={i} className={`mut-tile ${counts[i] ? "seen" : ""} ${open === i ? "on" : ""}`} style={{ ["--c" as string]: c }} onClick={() => setOpen(open === i ? null : i)} title={`${g[0].name}: ${counts[i]} / ${g.length * 8}`}>
+              {counts[i] ? <Ico i={`mut:${g[0].id}`} size={18} /> : <Glyph name="lock" size={10} />}
+              <i className="mt-fill" style={{ height: `${(counts[i] / (g.length * 8)) * 100}%` }} />
+            </button>
+          );
+        })}
       </div>
-      {cell && (
-        <div className="combo-cell">
-          <div className="row between"><b>{perRow === "planet" ? `${STRAINS[cell.strain].name} · ` : ""}{VARIANTS[cell.v].name}</b><span className="muted small">{sel.length}/{fmt(M1)} mutation states</span></div>
-          {!sel.length ? <p className="muted small">Nothing in this square yet.</p> : (
-            <div className="mut-chips">
-              {sel.map((m) => m === 0 ? <span key={0} className="chip">{art ? art(cell.v, 0, cell.strain) : null} No mutation</span> : <Tap key={m} r={`mut:${m}`} className="chip-btn">{art ? art(cell.v, m, cell.strain) : <Ico i={`mut:${m}`} size={22} />}{mutationOf(m)!.name}</Tap>)}
-            </div>
-          )}
+      {open !== null && (
+        <div className="mut-open">
+          <div className="row between"><b>{groups[open][0].name} and its forms</b><span className="small muted">{counts[open]} / {groups[open].length * 8}</span></div>
+          {groups[open].map((m) => {
+            const any = VARIANTS.find((v) => has(st, v.id, m.id));
+            return (
+              <div key={m.id} className="mo-row">
+                <Tap r={`mut:${m.id}`} className="mo-name">{any && art ? art(any.id, m.id, st) : <Ico i={`mut:${m.id}`} size={18} />}<span className="ellipsis">{m.name}</span></Tap>
+                <VariantStrip has={(v) => has(st, v, m.id)} compact />
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
-function ComboRow({ st, grid, label, onPick, sel }: { st: number; grid: Map<string, number[]>; label: ReactNode; onPick: (v: number) => void; sel: { strain: number; v: number } | null }) {
+const MUT_GROUPS: (typeof MUTATIONS)[] = (() => {
+  const m = new Map<number, typeof MUTATIONS>();
+  for (const x of MUTATIONS) (m.get(x.base) ?? m.set(x.base, []).get(x.base)!).push(x);
+  return [...m.values()].map((g) => g.sort((a, b) => a.mod - b.mod));
+})();
+
+export function VariantStrip({ has, compact }: { has: (v: number) => boolean; compact?: boolean }) {
   return (
-    <>
-      {label}
-      {VARIANTS.map((v) => {
-        const l = grid.get(`${st}:${v.id}`);
-        const n = l?.length ?? 0;
-        return (
-          <button key={v.id} className={`cg-c vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""} ${n ? "has" : ""} ${sel && sel.strain === st && sel.v === v.id ? "on" : ""}`} onClick={() => onPick(v.id)} title={`${STRAINS[st].name} ${v.name}: ${n} mutation states`}>
-            {n ? n : ""}
-          </button>
-        );
-      })}
-    </>
+    <div className={`vstrip ${compact ? "compact" : ""}`}>
+      {VARIANTS.map((x) => (
+        <span key={x.id} className={`vs-cell vm${x.id & 3} ${x.id >= 4 ? "shiny" : ""} ${has(x.id) ? "on" : ""}`} title={`${x.name}${has(x.id) ? "" : " · not found yet"}`}>
+          {x.id >= 4 && <Glyph name="sparkle" size={9} />}
+          {!compact && <span>{x.name.replace("Shiny ", "")}</span>}
+          {compact && <span>{(x.short || "N").replace("✦", "")}</span>}
+        </span>
+      ))}
+    </div>
   );
 }
 

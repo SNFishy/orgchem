@@ -1,8 +1,9 @@
 // Procedural universe: galaxies -> star systems -> planets. Everything is a pure function of the
 // universe seed and an address, so nothing generated needs to be saved.
 import { Rng, hash32 } from "./rng";
+import { PALETTES, REALM } from "./realms";
 import {
-  ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STRAINS, STRAIN_TOTAL_W, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
+  tint, ARCHETYPES, ARCH_BY_ID, PHEN_BY_ID, STARS, STRAINS, STRAIN_TOTAL_W, STAR_BY_ID, TRAITS, TRAIT_BY_ID, morphOf, morphsFor, pointsToTier,
   type Archetype, type ArchetypeId, type StarClassId, type Subtype, type Tier, type TraitId,
 } from "./catalog";
 
@@ -27,7 +28,10 @@ export interface GalaxyDef {
   core: string;
   arm: string;
   dust: string;
+  /** systems charted so far plus the open frontier: grows without end as you explore */
   systemCount: number;
+  /** the galaxy's core systems; frontier systems beyond this are added in waves */
+  baseCount: number;
   links: number[]; // warp routes to lower-tier galaxies
   blurb: string;
 }
@@ -169,6 +173,7 @@ export function getGalaxies(useed: number): GalaxyDef[] {
       if (shape === "elliptical") pal = { core: "#ffd4a0", arm: "#ffb88a", dust: "#ff9a7a" };
       if (shape === "ring") pal = { core: "#fff2d8", arm: "#9fe8ff", dust: "#d8a8ff" };
       if (shape === "shattered") pal = { core: "#ff8ac8", arm: "#b48aff", dust: "#ff5c8a" };
+      if (REALM) { const P = PALETTES[REALM]; const f = (c: string) => tint(P.tint, Math.min(0.6, P.amount * 1.6))(c); pal = { core: f(pal.core), arm: f(pal.arm), dust: f(pal.dust) }; }
       const systemCount =
         tier === 0 ? 420 :
         shape === "dwarf" ? gr.int(260, 340) :
@@ -188,6 +193,7 @@ export function getGalaxies(useed: number): GalaxyDef[] {
         scale: shape === "dwarf" ? 38 : shape === "elliptical" ? 70 : shape === "shattered" ? 95 : 75 + gr.range(-8, 12),
         ...pal,
         systemCount,
+        baseCount: systemCount,
         links: [],
         blurb: SHAPE_BLURB[shape],
       });
@@ -295,18 +301,29 @@ function starWeights(g: GalaxyDef): Record<StarClassId, number> {
   return w;
 }
 
+/** How many systems each frontier wave adds to a galaxy. */
+export const frontierStep = (g: { baseCount: number }) => Math.max(60, Math.round(g.baseCount / 2));
+/** Share of a galaxy that must be charted before the frontier opens another wave. */
+export const FRONTIER_AT = 0.6;
+/** Point every galaxy at the number of frontier waves this save has opened. */
+export function applyFrontier(useed: number, waves: Record<number, number> | undefined) {
+  for (const g of getGalaxies(useed)) g.systemCount = g.baseCount + (waves?.[g.index] ?? 0) * frontierStep(g);
+}
+
 export function getSystems(useed: number, g: GalaxyDef): SystemDef[] {
-  const key = `${useed}:${g.index}`;
+  const key = `${useed}:${g.index}:${g.systemCount}`;
   const hit = systemCache.get(key);
   if (hit) return hit;
   const w = starWeights(g);
   const ids = STARS.map((s) => s.id);
   const out: SystemDef[] = [];
   const usedNames = new Set<string>();
+  const step = frontierStep(g);
   for (let s = 0; s < g.systemCount; s++) {
     const seed = hash32(useed, g.index, "sys", s);
     const r = new Rng(seed);
-    const pos = shapePoint(g, r, 1);
+    // frontier waves spread a little further out each time
+    const pos = shapePoint(g, r, s < g.baseCount ? 1 : 1 + 0.08 * Math.ceil((s - g.baseCount + 1) / step));
     let star = r.weighted(ids.filter((id) => w[id] > 0), (id) => w[id]);
     // rarer star classes are carved out of the common ones with their own random stream
     const xr = new Rng(hash32(seed, "xstar"));
@@ -430,7 +447,7 @@ export function universePatch(useed: number): Map<string, PatchOp> {
   const colossal = new Set<string>();
   const byArch = new Map<string, PlanetDef[]>();
   for (const g of getGalaxies(useed)) {
-    for (const sys of getSystems(useed, g)) {
+    for (const sys of getSystems(useed, g).slice(0, g.baseCount)) {
       for (const p of genPlanets(useed, sys)) {
         count.set(p.codexId, (count.get(p.codexId) ?? 0) + 1);
         const sk = `${p.archetype}.${p.subtype}`;

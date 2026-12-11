@@ -1,5 +1,8 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { crewBonus, opsHooks } from "./opscore";
+import { addHeat, coolHeat, overheated } from "./multiverse";
+import { POTION_BY_ID, bumpLab, ensurePot, lowPotions, matHook, tickPotions } from "./potions";
 import { colStats, collectOnCommit, newCollect } from "./collect";
 import { useSyncExternalStore } from "react";
 import { hash32, newUniverseSeed } from "../gen/rng";
@@ -8,7 +11,7 @@ import {
   type ArchetypeId, type Tier, type TraitId,
 } from "../gen/catalog";
 import {
-  GALAXY_COUNT, detectPhenomena, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
+  FRONTIER_AT, applyFrontier, frontierStep, GALAXY_COUNT, detectPhenomena, detectPlanets, detectTraits, getGalaxies, getPlanet, getPlanets, getSystem, getSystems,
   gradeOf, rarityOf, type Gear, type PlanetDef, type SystemDef,
 } from "../gen/universe";
 import { ITEM_BY_ID, SETS, XP, indexCount, luckOf, rankOf, rankReward, recycleValue, rollVariant, setProgress, type Luck } from "./defs";
@@ -152,6 +155,27 @@ export const gearOf = (s: SaveData): Gear => {
 export const sysKey = (g: number, s: number) => `${g}-${s}`;
 export const codexCount = (s: SaveData) => CODEX.filter((c) => (s.found[c.id] ?? 0) > 0).length;
 
+/** Opens the next frontier wave in a galaxy if enough of it is charted. Returns how many systems were added. */
+export function expandFrontier(s: SaveData, gi: number): number {
+  const g = getGalaxies(s.seed)[gi];
+  if (!g || galaxyScanned(s, gi) < FRONTIER_AT * g.systemCount) return 0;
+  const f = (s.frontier ??= {});
+  f[gi] = (f[gi] ?? 0) + 1;
+  applyFrontier(s.seed, s.frontier);
+  const n = frontierStep(g);
+  store.toast({ kind: "variant", title: `The frontier opens: ${n} new systems`, body: `${g.name} reaches further out. Wave ${f[gi]} is on the map.` });
+  return n;
+}
+/** For saves from before the frontier: open every wave their charting has already earned, quietly. */
+export function catchUpFrontier(s: SaveData) {
+  for (const gi of s.unlocked) {
+    const g = getGalaxies(s.seed)[gi];
+    for (let i = 0; g && i < 50 && galaxyScanned(s, gi) >= FRONTIER_AT * g.systemCount; i++) {
+      (s.frontier ??= {})[gi] = (s.frontier[gi] ?? 0) + 1;
+      applyFrontier(s.seed, s.frontier);
+    }
+  }
+}
 export function galaxyScanned(s: SaveData, g: number): number {
   let n = 0;
   const pre = `${g}-`;
@@ -249,6 +273,11 @@ export interface ScanInput {
 export function runScan(inp: ScanInput): PendingScan | null {
   if (!guard()) return null;
   const s = store.save;
+  if (overheated(s)) {
+    store.toast({ kind: "warn", title: "Scanner overheated", body: "Wait for it to cool, or vent the heat on the map" });
+    return null;
+  }
+  addHeat(s, 1 + (inp.probes?.length ?? 0));
   const gear = gearOf(s);
   const systems = [inp.target, ...(inp.probes ?? [])];
   const finds: PendingFind[] = [];
@@ -382,13 +411,14 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
   const gear = gearOf(s);
   const now = Date.now();
   const L = luckOf(s, pend.systems[0]?.g ?? null);
+  const qm = crewBonus(s, "quartermaster");
   const xpBefore = s.xp;
   let dustTotal = 0;
   let newEntries = 0;
   let xp = 0;
   const dust = (n: number, src: string) => {
     if (!n) return;
-    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust : 1));
+    const amt = Math.round(n * (n > 0 && src !== "recycle" ? L.dust * (1 + qm) : 1));
     addDust(s, amt, src);
     dustTotal += amt;
   };
@@ -583,6 +613,18 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
       }
     }
   }
+
+  // the frontier: once enough of a galaxy is charted, another wave of systems opens up, without end
+  for (const gi of new Set(pend.systems.map((x) => x.g))) expandFrontier(s, gi);
+
+  // Lab requests: lucky finds with a potion active
+  if (Object.keys(ensurePot(s).active).length) {
+    const lucky = newFinds.filter((f) => f.variant >= 1).length;
+    if (lucky) for (const r of bumpLab(s, dayKey(), "luckyFind", lucky)) store.toast({ kind: "good", title: "Lab request done", body: `${r.text} · claim it in the Potion Lab` });
+  }
+
+  // frontier operations: crew experience, sky events seen on the way, rival race points
+  opsHooks.commit?.(s, pend.systems, newFinds);
 
   s.pending = null;
   addXp(s, xp, L.xp);
@@ -827,7 +869,7 @@ export function achContext(s: SaveData): AchCtx {
     bestStreak: s.counters.bestStreak,
     dustEarned: s.log.dust.reduce((a, d) => a + (d[1] > 0 ? d[1] : 0), 0),
     maxedUpgrades: UPGRADES.filter((u) => s.up[u.id] >= u.costs.length).length,
-    galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.systemCount).length,
+    galaxiesComplete: gals.filter((g) => galaxyScanned(s, g.index) >= g.baseCount).length,
     archetypesComplete: ARCHETYPES.filter((a) => a.subtypes.every((st) => CODEX.some((c) => c.archetype === a.id && c.subtype === st.key && s.found[c.id]))).length,
     probes: s.counters.probes,
     leadsUsed: s.counters.leadsUsed,
@@ -850,6 +892,10 @@ export function checkAchievements() {
 
 // ---------- sessions & play time ----------
 let lastTick = 0;
+matHook.fn = (id, n) => {
+  if (!store.save) return;
+  for (const r of bumpLab(store.save, dayKey(), "gather", n, id)) store.toast({ kind: "good", title: "Lab request done", body: `${r.text} · claim it in the Potion Lab` });
+};
 export function startSession() {
   const s = store.save;
   s.sessions.push({ start: Date.now(), end: Date.now(), scans: 0, finds: 0, dust: 0 });
@@ -866,6 +912,13 @@ export function tickPlay() {
   const dt = Math.min(now - lastTick, 60_000);
   lastTick = now;
   s.playMs += dt;
+  coolHeat(s, dt);
+  for (const t of tickPotions(s, dt)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name} wore off`, body: "Brew or drink another from your Bag", icon: `pot:${t}:0` });
+  for (const t of lowPotions(s)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name}: under a minute left`, body: "Drink another from your Bag to add time", icon: `pot:${t}:0` });
+  // garden plots that finished since the last tick
+  const ready = s.col?.plots.filter((p) => p && p.end <= now && p.end > now - dt).length ?? 0;
+  if (ready) store.toast({ kind: "good", title: ready > 1 ? `${ready} garden plots are ready` : "A garden plot is ready", body: "Harvest it in the Garden", icon: "g:sprout:#a8ff3a" });
+  opsHooks.tick?.(s, now);
   const sess = s.sessions[s.sessions.length - 1];
   if (sess) sess.end = now;
 }

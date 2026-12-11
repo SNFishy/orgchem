@@ -1,9 +1,12 @@
 // Pure definitions and formulas for the collection layer: variant odds, luck, items, crates,
 // charter rank, daily rewards, stellar events, expeditions, the forge, sets and the variant index.
 // Nothing here touches the store, so it is safe to import from anywhere (and from tests).
+import { REALM } from "../gen/realms";
 import { hash32, Rng } from "../gen/rng";
 import { CODEX, MATERIALS, SHINY_ODDS, VARIANT_ENTRIES, type CodexEntry } from "../gen/catalog";
 import type { SaveData } from "./types";
+import { pm } from "./potions";
+import { crewBonus } from "./opscore";
 
 // ---------- items ----------
 export type ItemKind = "boost" | "crate" | "shard" | "garden";
@@ -101,7 +104,7 @@ export const TITLES: { id: string; name: string; rank: number }[] = [
   { id: "endless", name: "The Endless Charter", rank: 100 },
 ];
 export const THEMES: { id: string; name: string; rank: number; a: string; b: string }[] = [
-  { id: "nebula", name: "Nebula", rank: 1, a: "#7c8cff", b: "#5fd3ff" },
+  { id: "nebula", name: "Nebula", rank: 1, a: "#8a49ff", b: "#3fe6f0" },
   { id: "aurora", name: "Aurora", rank: 3, a: "#3fdc9c", b: "#5fd3ff" },
   { id: "solar", name: "Solar", rank: 6, a: "#ffb84a", b: "#ff7a5c" },
   { id: "rose", name: "Rose Nebula", rank: 10, a: "#ff6fa8", b: "#c77dff" },
@@ -165,8 +168,12 @@ export function indexLuck(s: SaveData) {
 export function luckOf(s: SaveData, g: number | null, t = Date.now()): Luck {
   const b = s.boosts;
   const rank = rankOf(s.xp).rank;
-  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1);
-  const L: Luck = { all, m: [1, b.b_silver ? 2 : 1, b.b_gold ? 2 : 1, b.b_rainbow ? 2 : 1], shiny: b.b_shiny ? 2 : 1, dust: b.b_dust ? 2 : 1, xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0 };
+  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1) * (1 + crewBonus(s, "scientist"));
+  const L: Luck = {
+    all,
+    m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold") * (REALM === 2 ? 2 : 1), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],
+    shiny: (b.b_shiny ? 2 : 1) * pm(s, "shiny") * (REALM === 3 ? 2 : 1), dust: (b.b_dust ? 2 : 1) * pm(s, "dust"), xp: b.b_xp ? 2 : 1, overclock: b.b_overclock ? 2 : 0,
+  };
   if (g !== null) {
     const ev = eventAt(s, t);
     if (ev.g === g) {

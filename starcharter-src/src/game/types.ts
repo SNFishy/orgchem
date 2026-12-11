@@ -148,6 +148,8 @@ export interface CollectState {
   combosInit?: number;
   /** museum hall tiers already announced, per galaxy */
   hallTier: Record<number, number>;
+  /** pinned collectibles (detail refs), shown first in every list */
+  pins?: string[];
   plots: (Plot | null)[];
   /** seed id -> 32 words of bits for its 1000 minis */
   minis: Record<number, number[]>;
@@ -248,4 +250,24 @@ export interface SaveData {
   };
   pending: PendingScan | null;
   tutorial: number;
+  /** page tours already seen */
+  tours?: string[];
+  /** when the save was last exported, and when the backup reminder may show again */
+  backup?: { last: number; snooze: number };
+  /** the universe this save is in right now (0 Prime, 1 Verdant, 2 Ember, 3 Abyss) */
+  realm?: number;
+  /** universes you're not in right now, packed away until you return */
+  realms?: Record<number, Partial<SaveData>>;
+  /** universes ever entered */
+  visited?: number[];
+  /** shared across universes: multiverse milestones claimed, rift worlds, weekly limited mutations, companions */
+  mv?: { claimed: string[]; rifts: Record<number, number>; limited: Record<number, number>; pets: Record<number, number>; pet?: number; petsFound: number };
+  /** frontier waves opened per galaxy (each adds more systems) */
+  frontier?: Record<number, number>;
+  /** Ember: heat from scanning (0..100) */
+  heat?: number;
+  /** this universe's outposts, terraforming, sky events, rival race and card binder */
+  ops?: import("./opscore").OpsState;
+  /** shared across universes: crew, ship looks and wormhole records */
+  fleet?: import("./opscore").FleetState;
 }
