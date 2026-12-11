@@ -7,6 +7,7 @@ import { MiniCollection, SeedIndex } from "./Garden";
 import { VariantIndex } from "./Vault";
 import { useEffect, useMemo, useState } from "react";
 import { ComboPanel, Tap } from "./Detail";
+import { CodexHero, KindPage, MutationBook, PageHead, RarityTab, Wishlist, Worlds as WorldKinds } from "./CodexHub";
 import { decodePlanet } from "../game/collect";
 import { Ico, Glyph } from "./icons";
 import { ARCH_BY_ID, CODEX, CODEX_BY_ID, MATERIALS, PHEN_BY_ID, STAR_BY_ID, STRAINS, TIERS, VARIANTS, VARIANT_ENTRIES, type CodexChapter, type CodexEntry } from "../gen/catalog";
@@ -43,7 +44,7 @@ type Sort = "codex" | "tier" | "grade" | "count" | "recent";
 type VFilter = "any" | "1" | "2" | "3" | "shiny" | "need1" | "need2" | "need3";
 
 const MUT_FAMILY = new Map(MUTATIONS.filter((m) => m.mod === 0).map((m) => [m.base, m.name] as const));
-type CTab = "planets" | "forms" | "mutations" | "life" | "seeds" | "legends" | "worlds" | "galaxies";
+type CTab = "kinds" | "planets" | "rarity" | "wish" | "forms" | "mutations" | "life" | "seeds" | "legends" | "worlds" | "galaxies";
 type LifeTab = "moons" | "creatures" | "minerals" | "rings" | "constellations";
 type SeedTab = "seeds" | "minis";
 type LegTab = "myths" | "seasonal" | "lore";
@@ -53,7 +54,7 @@ type FormTab = "forms" | "index";
 export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void; onGoto: (g: number, s: number) => void; initial?: string }) {
   const s = useGame();
   const [t0, t1] = (initial ?? "").split(":");
-  const [tab, setTab] = useState<CTab>(t0 === "mutations" ? "planets" : (t0 as CTab) || "planets");
+  const [tab, setTab] = useState<CTab>(t0 === "k" ? "kinds" : (t0 as CTab) || "kinds");
   const [life, setLife] = useState<LifeTab>((t0 === "life" && (t1 as LifeTab)) || "moons");
   const [seeds, setSeeds] = useState<SeedTab>((t0 === "seeds" && (t1 as SeedTab)) || "seeds");
   const [leg, setLeg] = useState<LegTab>((t0 === "legends" && (t1 as LegTab)) || "myths");
@@ -61,23 +62,26 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
   const st = colStats(s);
   const T = COLLECTION_TOTALS;
   const n = (a: number, b: number) => <small className="muted"> {fmt(a)}/{fmt(b)}</small>;
+  const [kind, setKind] = useState<string | null>(t0 === "k" ? t1 ?? null : null);
+  const [entry, setEntry] = useState<string | null>(null);
+  const pick = (t: CTab) => { setKind(null); setTab(t); };
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">Everything there is to collect, each in one place</div>
-          <h1>Codex</h1>
-        </div>
-      </div>
+      <PageHead icon="book" color="#8fb8ff" title="Codex" sub={<>Every world the universe can hold: {fmt(CODEX.length)} entries, and {fmt(CODEX.length + VARIANT_ENTRIES.length * MUTATIONS.length)} forms counting mutations.</>} />
       <PageTour id="codex" steps={[
-        { t: "One book for everything", b: "Every collectible lives in one tab here: planets, colour forms, mutations, moons and life, seeds and minis, and legends." },
-        { t: "Sort and filter", b: "Every list can sort by rarity or completion, group by family, show only nearly-complete sets, and change card size. Pin the ones you're chasing." },
-        { t: "Where to find", b: "Unfound cards say where to look. Tap any card for details, odds and its forms." },
+        { t: "One book for everything", b: "Worlds shows every kind of planet grouped by family. Tap one to see all its surfaces and mutations." },
+        { t: "Quick lists", b: "Jump straight to what's closest to the next tier, what needs the most work, or what you've never found." },
+        { t: "Rarity", b: "See how rare each form you own is, and your rarest finds." },
       ]} />
+      {kind === null && <CodexHero />}
       <div className="tabs-scroll" style={{ marginBottom: 14 }}>
-        <Seg value={tab} onChange={setTab} options={[
-          { id: "planets", label: <>Codex{n(codexCount(s) + st.muts, CODEX.length + T.muts)}</> },
-          { id: "forms", label: <>Forms{n(st.forms, VARIANT_ENTRIES.length * STRAINS.length)}</> },
+        <Seg value={tab} onChange={pick} options={[
+          { id: "kinds", label: "Worlds" },
+          { id: "planets", label: "All entries" },
+          { id: "mutations", label: <>Mutations{n(st.muts, T.muts)}</> },
+          { id: "rarity", label: "Rarity" },
+          { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
+          { id: "forms", label: <>Colours{n(st.forms, VARIANT_ENTRIES.length * STRAINS.length)}</> },
           { id: "life", label: <>Life and moons{n(st.moons + st.creatures + st.minerals + st.rings + st.consts, T.moons + T.creatures + T.minerals + T.rings + T.consts)}</> },
           { id: "seeds", label: <>Seeds and minis{n(st.minis, T.minis)}</> },
           { id: "legends", label: <>Legends{n(st.myths + st.seasonal + st.lore, T.myths + T.seasonal + T.lore)}</> },
@@ -85,7 +89,12 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
           { id: "galaxies", label: "Galaxies" },
         ]} />
       </div>
-      {(tab === "planets" || tab === "mutations") && <Codex onInspect={onInspect} onHunt={onHunt} initialChapter={t0 === "mutations" ? "mutations" : undefined} />}
+      {tab === "kinds" && (kind === null ? <WorldKinds onOpen={setKind} /> : <KindPage id={kind} onBack={() => setKind(null)} onEntry={setEntry} />)}
+      {tab === "mutations" && <MutationBook />}
+      {tab === "rarity" && <RarityTab onEntry={setEntry} />}
+      {tab === "wish" && <Wishlist onEntry={setEntry} />}
+      {entry && <EntryModal id={entry} onClose={() => setEntry(null)} onInspect={onInspect} onHunt={onHunt} />}
+      {tab === "planets" && <Codex onInspect={onInspect} onHunt={onHunt} />}
       {tab === "forms" && (
         <>
           <div className="sub-seg"><Seg value={form} onChange={setForm} options={[{ id: "forms", label: "Colour forms and combos" }, { id: "index", label: "Variant index" }]} /></div>
@@ -139,7 +148,7 @@ function Codex({ onInspect, onHunt, initialChapter }: { onInspect: (pid: string,
   const s = useGame();
   const [chapter, setChapter] = useState<Chapter>(initialChapter ?? "planets");
   const mutTotal = MUTATIONS.length, mutHave = Object.keys(s.col.mutsSeen).length;
-  const [own, setOwn] = useState<Own>("all");
+  const [own, setOwn] = useState<Own>("owned");
   const [tierF, setTierF] = useState<number | null>(null);
   const [vf, setVf] = useState<VFilter>("any");
   const [sort, setSort] = useState<Sort>("codex");
@@ -183,35 +192,43 @@ function Codex({ onInspect, onHunt, initialChapter }: { onInspect: (pid: string,
   const curSub = subs && subK && subs.includes(subK) ? subK : null;
   const shown = curSub ? inGroup.filter((e) => e.subtype === curSub) : inGroup;
   const vcount = (mat: number) => VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & ((1 << mat) | (1 << (mat + 4)))).length;
+  const once = (e: CodexEntry) => (s.found[e.id] ?? 0) === 1;
+  const quick = (o: Own, so: Sort, w = false) => { setOwn(o); setSort(so); setWishOnly(w); setOnce(false); };
+  const [onlyOnce, setOnce] = useState(false);
+  const shownAll = (onlyOnce ? shown.filter(once) : shown);
   return (
     <>
-      <div className="codex-summary">
-        <button className={`cs-ch all ${chapter === "all" ? "on" : ""}`} onClick={() => setChapter("all" as Chapter)}>
-          <div className="cs-ch-l">All entries</div>
-          <div className="cs-ch-n">{have + mutHave}<small> / {total + mutTotal}</small></div>
-          <Progress value={have + mutHave} max={total + mutTotal} />
-        </button>
-        {CHAPTERS.map((c) => {
-          const l = CODEX.filter((e) => e.chapter === c.id);
-          const h = l.filter((e) => s.found[e.id]).length;
-          return (
-            <button key={c.id} className={`cs-ch ${chapter === c.id ? "on" : ""}`} onClick={() => setChapter(c.id)}>
-              <div className="cs-ch-l">{c.label}</div>
-              <div className="cs-ch-n">{h}<small> / {l.length}</small></div>
-              <Progress value={h} max={l.length} />
-            </button>
-          );
-        })}
-        <button className={`cs-ch ${chapter === "mutations" ? "on" : ""}`} onClick={() => setChapter("mutations")}>
-          <div className="cs-ch-l">Mutations</div>
-          <div className="cs-ch-n">{mutHave}<small> / {mutTotal}</small></div>
-          <Progress value={mutHave} max={mutTotal} />
-        </button>
+      <div className="smart-lists">
+        <span className="small muted">Quick lists</span>
+        <button className={`chip ${own === "owned" && sort === "tier" && !onlyOnce ? "on" : ""}`} onClick={() => quick("owned", "tier")}>Rarest found</button>
+        <button className={`chip ${own === "owned" && sort === "recent" ? "on" : ""}`} onClick={() => quick("owned", "recent")}>Newest finds</button>
+        <button className={`chip ${own === "owned" && sort === "count" ? "on" : ""}`} onClick={() => quick("owned", "count")}>Found the most</button>
+        <button className={`chip ${onlyOnce ? "on" : ""}`} onClick={() => { quick("owned", "codex"); setOnce(true); }}>Found only once</button>
+        <button className={`chip ${own === "missing" ? "on" : ""}`} onClick={() => quick("missing", "codex")}>Never found</button>
+        <button className={`chip ${wishOnly ? "on" : ""}`} onClick={() => setWishOnly((x) => !x)}>★ Wishlist {s.wish.length}/6</button>
       </div>
-      {chapter === "mutations" ? <CatalogGrid unit="mutations" items={MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} /> : <>
-      <div className="filters">
-        <input className="input search-in" placeholder="Search, e.g. “glacial ocean”" value={q} onChange={(e) => setQ(e.target.value)} />
-        <Seg value={own} onChange={setOwn} options={[{ id: "all", label: "Any" }, { id: "owned", label: "Found" }, { id: "missing", label: "Missing" }]} />
+      <div className="inv-bar">
+        <input className="input search-in grow-in" placeholder="Search, e.g. “glacial ocean”" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Seg value={own} onChange={(o) => { setOwn(o); setOnce(false); }} options={[{ id: "owned", label: "Found" }, { id: "missing", label: "Missing" }, { id: "all", label: "All" }]} />
+      </div>
+      <div className="inv-bar">
+        <select className="input sel" value={chapter} onChange={(e) => { setChapter(e.target.value as Chapter); setGroup(null); setSubK(null); }}>
+          <option value="all">Every chapter</option>
+          {CHAPTERS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+        </select>
+        <select className="input sel" value={curGroup ?? ""} onChange={(e) => { setGroup(e.target.value || null); setSubK(null); }} disabled={sort !== "codex" || groups.length < 2}>
+          {groups.map((g) => <option key={g} value={g}>{g}</option>)}
+        </select>
+        {subs && subs.length > 1 && (
+          <select className="input sel" value={curSub ?? ""} onChange={(e) => setSubK(e.target.value || null)}>
+            <option value="">Any kind</option>
+            {subs.map((sk) => <option key={sk} value={sk}>{inGroup.find((e) => e.subtype === sk)?.subName}</option>)}
+          </select>
+        )}
+        <select className="input sel" value={tierF ?? ""} onChange={(e) => setTierF(e.target.value === "" ? null : Number(e.target.value))}>
+          <option value="">Any rarity</option>
+          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
         <select className="input sel" value={vf} onChange={(e) => setVf(e.target.value as VFilter)}>
           <option value="any">Any variant</option>
           <option value="1">Have Silver</option>
@@ -222,53 +239,19 @@ function Codex({ onInspect, onHunt, initialChapter }: { onInspect: (pid: string,
           <option value="need2">Found, no Gold yet</option>
           <option value="need3">Found, no Rainbow yet</option>
         </select>
-        <select className="input sel" value={tierF ?? ""} onChange={(e) => setTierF(e.target.value === "" ? null : Number(e.target.value))}>
-          <option value="">All rarities</option>
-          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
         <select className="input sel" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="codex">Codex order</option>
-          <option value="tier">Rarity</option>
+          <option value="codex">By family</option>
+          <option value="tier">Rarest first</option>
           <option value="grade">Best grade</option>
           <option value="count">Times found</option>
           <option value="recent">Recently updated</option>
         </select>
-        <button className={`btn sm ${wishOnly ? "fav" : ""}`} onClick={() => setWishOnly((x) => !x)}>★ Wishlist {s.wish.length}/6</button>
         <button className={`btn sm flip-btn ${flipAll ? "on" : ""}`} onClick={() => setFlipAll((x) => !x)} title="Flip every card to show its progress to each tier"><Glyph name="layers" size={13} /> {flipAll ? "Show planets" : "Tier progress"}</button>
-        <span className="muted small">{list.length} shown</span>
+        <span className="muted small">{fmt(shownAll.length)} entries</span>
       </div>
-      <div className="codex-play">
-        {groups.length > 1 && (
-          <div className="cp-groups">
-            {groups.map((grp) => {
-              const inGrp = list.filter((e) => e.group === grp);
-              const got = inGrp.filter((e) => s.found[e.id]).length;
-              return (
-                <button key={grp} className={`cp-g ${curGroup === grp ? "on" : ""}`} onClick={() => { setGroup(grp); setSubK(null); }}>
-                  <span className="row between"><b className="ellipsis">{grp}</b><small className="muted">{got}/{inGrp.length}</small></span>
-                  <Progress value={got} max={inGrp.length} />
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <div className="cp-main">
-          {subs && subs.length > 1 && (
-            <div className="cp-subs chips-scroll">
-              <button className={`fchip ${curSub === null ? "on" : ""}`} onClick={() => setSubK(null)}>All {shown.length}</button>
-              {subs.map((sk) => {
-                const row = inGroup.filter((e) => e.subtype === sk);
-                const rg = row.filter((e) => s.found[e.id]).length;
-                return <button key={sk} className={`fchip ${curSub === sk ? "on" : ""} ${rg === row.length ? "done" : ""}`} onClick={() => setSubK(sk)}>{row[0].subName} <small>{rg}/{row.length}</small></button>;
-              })}
-            </div>
-          )}
-          <PagedGrid items={shown} min={148} rowH={242} resetKey={`${curGroup}|${curSub}|${chapter}|${sort}`}
-            empty={<Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
-            render={(e) => <CodexCard key={e.id} e={e} flipped={flipAll} onClick={() => setOpen(e.id)} />} />
-        </div>
-      </div>
-      </>}
+      <PagedGrid items={shownAll} min={148} rowH={242} resetKey={`${curGroup}|${curSub}|${chapter}|${sort}|${own}|${onlyOnce}`}
+        empty={<Empty icon="g:telescope:#b9a6ff" title="Nothing matches those filters" />}
+        render={(e) => <CodexCard key={e.id} e={e} flipped={flipAll} onClick={() => setOpen(e.id)} />} />
       {open && <EntryModal id={open} onClose={() => setOpen(null)} onInspect={onInspect} onHunt={onHunt} />}
     </>
   );
@@ -291,7 +274,7 @@ export function PhenGlyph({ id, size = 84, sil }: { id: string; size?: number; s
   );
 }
 
-function EntryArt({ e, size, n, v = 0 }: { e: CodexEntry; size: number; n: number; v?: number }) {
+export function EntryArt({ e, size, n, v = 0 }: { e: CodexEntry; size: number; n: number; v?: number }) {
   const s = useGame();
   const spec = s.specimens[e.id];
   if (e.chapter === "stars") return n ? <StarGlyph id={e.star!} size={size * 0.8} /> : <div className="star-glyph sil" style={{ ["--s" as string]: `${size * 0.8}px` }}><span /></div>;
@@ -328,7 +311,7 @@ function EntryLadder({ n }: { n: number }) {
   );
 }
 
-function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void; flipped?: boolean }) {
+export function CodexCard({ e, onClick, flipped }: { e: CodexEntry; onClick: () => void; flipped?: boolean }) {
   const s = useGame();
   const n = s.found[e.id] ?? 0;
   const spec = s.specimens[e.id];
