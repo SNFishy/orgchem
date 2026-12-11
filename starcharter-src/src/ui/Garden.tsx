@@ -190,7 +190,7 @@ export function SeedIndex() {
   const s = useGame();
   const items = useMemo(() => SEEDS.map((sd) => {
     const have = (s.col.combos[`s:${sd.id}`]?.length ?? 0) + miniCountSeed(s.col, sd.id);
-    return { ref: `seed:${sd.id}`, name: sd.name, rarity: sd.rarity, have, secret: sd.rarity === 6, blurb: sd.blurb, color: sd.color, group: sd.rarity === 6 ? "Secret seeds" : `${SEEDS[sd.base]?.name ?? "Other"} family`, progress: miniCountSeed(s.col, sd.id) / MINIS_PER_SEED, sub: `${fmt(miniCountSeed(s.col, sd.id))}/1,000 minis` };
+    return { ref: `seed:${sd.id}`, name: sd.name, base: sd.baseName, form: sd.formWord, rarity: sd.rarity, have, secret: sd.rarity === 6, blurb: sd.blurb, color: sd.color, group: sd.rarity === 6 ? "Secret seeds" : `${SEEDS[sd.base]?.name ?? "Other"} family`, progress: miniCountSeed(s.col, sd.id) / MINIS_PER_SEED, sub: `${fmt(miniCountSeed(s.col, sd.id))}/1,000 minis` };
   }), [s.col.combos, s.col.minis]);
   return <CatalogGrid items={items} unit="seeds" />;
 }

@@ -6,10 +6,10 @@ import { Tap } from "./Detail";
 import { Glyph, Ico } from "./icons";
 import { useGame } from "../game/store";
 import { togglePin } from "../game/collect";
-import { Progress, fmt } from "./common";
+import { PagedGrid, Progress, Tags, fmt } from "./common";
 import { findHint } from "./hints";
 
-export interface CatItem { ref: string; name: string; rarity: number; have: number; sub?: string; art?: ReactNode; secret?: boolean; blurb?: string; color?: string; group?: string; progress?: number }
+export interface CatItem { ref: string; name: string; base?: string; form?: string; rarity: number; have: number; sub?: string; art?: ReactNode; secret?: boolean; blurb?: string; color?: string; group?: string; progress?: number }
 
 type Sort = "default" | "rare" | "common" | "az" | "most" | "complete";
 type Size = "s" | "m" | "l";
@@ -33,7 +33,6 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
   const [q, setQ] = useState("");
   const [rar, setRar] = useState(-1);
   const [own, setOwn] = useState<"all" | "have" | "missing">("all");
-  const [page, setPage] = useState(0);
   const hasGroups = items.some((x) => x.group);
   const hasProg = items.some((x) => x.progress !== undefined);
   const list = useMemo(() => {
@@ -59,9 +58,6 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
       || idx.get(a.ref)! - idx.get(b.ref)!);
   }, [items, q, rar, own, pf.sort, pf.grouped, pf.near, pf.pinned, pins.length]);
   const got = items.filter((x) => x.have > 0).length;
-  const pages = Math.max(1, Math.ceil(list.length / per));
-  const pg = Math.min(page, pages - 1);
-  const shown = list.slice(pg * per, pg * per + per);
   const rars = RARITIES.filter((r) => items.some((x) => x.rarity === r.id));
   const gCount = useMemo(() => {
     const m = new Map<string, [number, number]>();
@@ -69,7 +65,7 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
     return m;
   }, [items]);
   const pinSet = new Set(pins);
-  const reset = () => setPage(0);
+  const reset = () => {};
   return (
     <div className="catalog">
       <div className="row between wrap gap" style={{ marginBottom: 10 }}>
@@ -107,40 +103,26 @@ export function CatalogGrid({ items, per = 48, unit = "found", artSize = 52 }: {
           })}
         </div>
       </div>
-      {!shown.length ? <p className="muted">{pf.pinned ? "Nothing pinned here yet. Tap the pin on any card." : pf.near ? "Nothing is past halfway yet." : "Nothing matches."}</p> : (
-        <div className={`mut-grid size-${pf.size}`}>
-          {shown.map((x, i) => {
-            const c = x.color ?? rarityColor(x.rarity);
-            const pinned = pinSet.has(x.ref);
-            const g = x.group ?? "";
-            const head = pf.grouped && hasGroups && !pinned && (i === 0 || pinSet.has(shown[i - 1].ref) || (shown[i - 1].group ?? "") !== g);
-            const pinHead = pinned && (i === 0 || !pinSet.has(shown[i - 1].ref));
-            const cnt = gCount.get(g) ?? [0, 0];
-            const sz = pf.size === "s" ? Math.round(artSize * 0.6) : pf.size === "l" ? Math.round(artSize * 1.45) : artSize;
-            return (
-              <Fragment key={x.ref}>
-                {pinHead && <div className="cat-group"><Glyph name="pin" size={12} /> Pinned</div>}
-                {head && <div className="cat-group">{g || "Other"} <small className="muted">{cnt[0]}/{cnt[1]}</small></div>}
-                <Tap r={x.ref} className={`mut-card ${x.have ? "" : "unseen"} ${pinned ? "pinned" : ""}`} style={{ ["--c" as string]: c }}>
-                  <span role="button" tabIndex={0} className={`cat-pin ${pinned ? "on" : ""}`} title={pinned ? "Unpin" : "Pin to the top"} onClick={(e) => { e.stopPropagation(); togglePin(x.ref); }}><Glyph name="pin" size={12} /></span>
-                  <span className="mut-ph" style={{ ["--c" as string]: c }}>{x.secret && !x.have ? <span className="cat-q">?</span> : <span className={x.have ? "" : "mut-dim"}>{x.art ?? <Ico i={x.ref} size={sz} />}</span>}</span>
-                  <span className="mut-name">{x.have ? x.name : "???"}</span>
-                  <span className="small"><span style={{ color: rarityColor(x.rarity) }}>{RARITIES[Math.min(6, x.rarity)].name}</span>{x.have ? ` · ${x.sub ?? `found ${fmt(x.have)}×`}` : ""}</span>
-                  {x.progress !== undefined && x.have > 0 && <span className="cat-prog"><i style={{ width: `${Math.min(1, x.progress) * 100}%` }} /></span>}
-                  {pf.size !== "s" && <span className="small muted mut-blurb">{x.have ? x.blurb ?? "" : findHint(x.ref)}</span>}
-                </Tap>
-              </Fragment>
-            );
-          })}
-        </div>
-      )}
-      {pages > 1 && (
-        <div className="pager">
-          <button className="btn sm" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>
-          <span className="muted small">Page {pg + 1} of {pages}</span>
-          <button className="btn sm" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button>
-        </div>
-      )}
+      <PagedGrid items={list} min={pf.size === "s" ? 112 : pf.size === "l" ? 230 : 168} rowH={pf.size === "s" ? 150 : pf.size === "l" ? 300 : 226} gap={pf.size === "s" ? 6 : 10} className={`mut-grid size-${pf.size}`}
+        resetKey={`${q}|${rar}|${own}|${pf.sort}|${pf.grouped}|${pf.near}|${pf.pinned}`}
+        empty={<p className="muted">{pf.pinned ? "Nothing pinned here yet. Tap the pin on any card." : pf.near ? "Nothing is past halfway yet." : "Nothing matches."}</p>}
+        render={(x) => {
+          const c = x.color ?? rarityColor(x.rarity);
+          const pinned = pinSet.has(x.ref);
+          const sz = pf.size === "s" ? Math.round(artSize * 0.6) : pf.size === "l" ? Math.round(artSize * 1.45) : artSize;
+          return (
+            <Tap key={x.ref} r={x.ref} className={`mut-card ${x.have ? "" : "unseen"} ${pinned ? "pinned" : ""}`} style={{ ["--c" as string]: c }}>
+              <span role="button" tabIndex={0} className={`cat-pin ${pinned ? "on" : ""}`} title={pinned ? "Unpin" : "Pin to the top"} onClick={(e) => { e.stopPropagation(); togglePin(x.ref); }}><Glyph name="pin" size={12} /></span>
+              <span className="mut-ph" style={{ ["--c" as string]: c }}>{x.secret && !x.have ? <span className="cat-q">?</span> : <span className={x.have ? "" : "mut-dim"}>{x.art ?? <Ico i={x.ref} size={sz} />}</span>}</span>
+              <span className="mut-name">{x.have ? x.base ?? x.name : "???"}</span>
+              <Tags rarity={x.rarity} form={x.have || !x.secret ? x.form : undefined} />
+              <span className="small muted">{x.have ? x.sub ?? `found ${fmt(x.have)}×` : "not found yet"}</span>
+              {x.progress !== undefined && x.have > 0 && <span className="cat-prog"><i style={{ width: `${Math.min(1, x.progress) * 100}%` }} /></span>}
+              {pf.size === "l" && <span className="small muted mut-blurb">{x.have ? x.blurb ?? "" : findHint(x.ref)}</span>}
+              {pf.grouped && x.group && pf.size !== "s" && <span className="cat-fam">{x.group}</span>}
+            </Tap>
+          );
+        }} />
     </div>
   );
 }

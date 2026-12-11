@@ -13,7 +13,7 @@ import { Modal, Seg, Stat, dateStr, dur, fmt } from "./common";
 import { HBars, LineChart } from "./charts";
 import { Glyph, Ico } from "./icons";
 import { CatalogGrid, type CatItem } from "./Catalog";
-import { openDetail } from "./Detail";
+import { openDetail, closeAllOverlays, overlayClosers, extraOpen } from "./Detail";
 import { useGame, worldName } from "../game/store";
 
 export interface Row { key: string; name: string; color?: string; sub?: string; vals: (number | string)[]; ref?: string }
@@ -88,7 +88,7 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
 
   const simple = (id: string, title: string, group: string, list: SimpleItem[], rec: Record<number, number>, note: string, kind: string): Section => ({
     id, title, group, cols: ["Found", "Rarity"], hideZero: true, limit: 10,
-    grid: { unit: title.toLowerCase(), items: list.map((x) => ({ ref: `${kind}:${x.id}`, name: x.name, rarity: x.rarity, have: rec[x.id] ?? 0, blurb: x.blurb, color: x.color, group: x.where ? `${x.where[0].toUpperCase()}${x.where.slice(1)} worlds` : `${list[x.base]?.name ?? "Other"} family` })) },
+    grid: { unit: title.toLowerCase(), items: list.map((x) => ({ ref: `${kind}:${x.id}`, name: x.name, base: x.baseName, form: x.formWord, rarity: x.rarity, have: rec[x.id] ?? 0, blurb: x.blurb, color: x.color, group: x.where ? `${x.where[0].toUpperCase()}${x.where.slice(1)} worlds` : `${list[x.base]?.name ?? "Other"} family` })) },
     note: `${fmt(Object.keys(rec).length)} of ${fmt(list.length)} kinds. ${note}`,
     rows: list.filter((x) => rec[x.id]).map((x) => ({ key: `${id}${x.id}`, name: x.name, color: rarityColor(x.rarity), vals: [rec[x.id], rarityName(x.rarity)] })),
   });
@@ -107,7 +107,7 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
         return { key: `mr${r}`, name: rarityName(r), color: rarityColor(r), vals: [ms.filter((m) => c.mutsSeen[m.id]).length, ms.length, ms.reduce((a, m) => a + (c.mutsSeen[m.id] ?? 0), 0)] };
       }) },
     { id: "muts", title: "Every mutation", group: "Mutations", cols: ["Seen", "Forms", "Rarity", "First seen"], limit: 25,
-      grid: { unit: "mutations", items: MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: c.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family`, sub: `seen ${fmt(c.mutsSeen[m.id] ?? 0)}× · ${fmt(mutForms.get(m.id) ?? 0)} form${mutForms.get(m.id) === 1 ? "" : "s"}` })) },
+      grid: { unit: "mutations", items: MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: c.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family`, sub: `seen ${fmt(c.mutsSeen[m.id] ?? 0)}× · ${fmt(mutForms.get(m.id) ?? 0)} form${mutForms.get(m.id) === 1 ? "" : "s"}` })) },
       note: `${fmt(Object.keys(c.mutsSeen).length)} of ${fmt(MUTATIONS.length)} mutations seen. Search to find any of them.`,
       rows: MUTATIONS.map((m) => ({ key: `m${m.id}`, name: m.name, color: m.color, vals: [c.mutsSeen[m.id] ?? 0, mutForms.get(m.id) ?? 0, rarityName(m.rarity), mutFirst.has(m.id) ? dateStr(mutFirst.get(m.id)!) : "—"] })).sort((a, b) => (b.vals[0] as number) - (a.vals[0] as number)) },
     { id: "strains", title: "Colour forms", group: "Forms", total: true, cols: ["Entries", "Of"], note: "How many Codex entries you own in each colour form.",
@@ -125,7 +125,7 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
       rows: gals.map((g, i) => ({ key: `g${i}`, name: g.name, sub: s.unlocked.includes(i) ? ((s.frontier?.[i] ?? 0) ? `${s.frontier![i]} frontier wave${s.frontier![i] === 1 ? "" : "s"}` : undefined) : "Locked",
         vals: [galSys[i] ?? 0, g.systemCount, galPlanets[i] ?? 0, (c.hallTier[i] ?? 0) ? HALL_TIERS[(c.hallTier[i] ?? 1) - 1]?.name ?? "—" : "—"] })) },
     { id: "seeds", title: "Seeds", group: "Seeds and minis", total: true, cols: ["Held", "Forms", "Minis grown"], hideZero: true, limit: 10,
-      grid: { unit: "seeds", items: SEEDS.map((sd) => { const f = c.combos[`s:${sd.id}`]?.length ?? 0; return { ref: `seed:${sd.id}`, name: sd.name, rarity: sd.rarity, have: f, blurb: sd.blurb, color: sd.color, sub: `${fmt(f)} form${f === 1 ? "" : "s"} · ${fmt(minisGrown(sd.id))} minis` }; }) },
+      grid: { unit: "seeds", items: SEEDS.map((sd) => { const f = c.combos[`s:${sd.id}`]?.length ?? 0; return { ref: `seed:${sd.id}`, name: sd.name, base: sd.baseName, form: sd.formWord, rarity: sd.rarity, have: f, blurb: sd.blurb, color: sd.color, sub: `${fmt(f)} form${f === 1 ? "" : "s"} · ${fmt(minisGrown(sd.id))} minis` }; }) },
       note: `${fmt(Object.keys(c.combos).filter((x) => x[0] === "s").length)} of ${fmt(SEEDS.length)} seeds discovered. Each grows ${fmt(MINIS_PER_SEED)} different minis.`,
       rows: SEEDS.map((sd) => {
         const held = Object.entries(c.sbag).filter(([key]) => Number(key.split(":")[0]) === sd.id).reduce((a, [, n]) => a + n, 0);
@@ -471,7 +471,10 @@ export function openRef(ref: string, sec?: Section, row?: Row) {
   pops = [...pops, { ref, sec, row }];
   pemit();
 }
-function closePop() { pops = pops.slice(0, -1); pemit(); }
+function popBack() { pops = pops.slice(0, -1); pemit(); }
+function closePop() { closeAllOverlays(); }
+overlayClosers.add(() => { if (pops.length) { pops = []; pemit(); } });
+extraOpen.push(() => pops.length > 0);
 export function openRow(sec: Section, r: Row) { openRef(refFor(sec, r) ?? `row:${r.key}`, sec, r); }
 
 export function StatPopupHost() {
@@ -486,7 +489,7 @@ function PopBody({ p, s }: { p: Pop; s: SaveData }) {
   const [k, ...rest] = p.ref.split(":");
   const a = rest.join(":");
   const finds = s.log.finds.filter((f) => f[5] !== 3);
-  const back = pops.length > 1 ? <button className="btn sm ghost" onClick={closePop}>Back</button> : null;
+  const back = pops.length > 1 ? <button className="btn sm ghost back-btn" onClick={popBack}>‹ Back</button> : null;
   const T = (x: ReactNode) => <span className="row gap-s">{back}{x}</span>;
   if (k === "v") {
     const v = +a, V = VARIANTS[v];
@@ -551,7 +554,7 @@ function PopBody({ p, s }: { p: Pop; s: SaveData }) {
           { label: "Times seen", value: fmt(times) },
           { label: "Value", value: `×${ms[0]?.mult ?? 1}`, sub: "Stardust multiplier" },
         ]}>
-        <CatalogGrid unit={`${rarityName(r).toLowerCase()} mutations`} items={ms.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />
+        <CatalogGrid unit={`${rarityName(r).toLowerCase()} mutations`} items={ms.map((m) => ({ ref: `mut:${m.id}`, name: m.name, base: m.baseName, form: m.formWord, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />
       </InfoPopup>
     );
   }

@@ -10,7 +10,7 @@ import { FRAME_BY_ID } from "../gen/collect";
 import { ING_BY_ID, type IngId } from "../game/potions";
 import {
   ARCH_MAT, FINISHES, GATE_KINDS, OUTPOST_CAP_H, OUTPOST_LEVELS, PACKS, RIVAL_PRIZES, SKY, SKY_BY_ID, SKY_RARITY, TERRA_BY_ID, TERRA_PATHS, WORM_COST,
-  WORM_MAX, buildCost, cardsOwned, crewBonus, ensureFleet, ensureOps, outpostDustRate, outpostMatRate, outpostPending, outpostSlots, popcount,
+  WORM_MAX, buildCost, engOf, cardsOwned, crewBonus, ensureFleet, ensureOps, outpostDustRate, outpostMatRate, outpostPending, outpostSlots, popcount,
   rivalNews, skyReward, skyWindow, SKY_MS, terraCost, terraHours, upgradeOutpostCost, wormBoard, type Outpost, type TerraPath,
 } from "../game/opscore";
 import {
@@ -45,7 +45,7 @@ export function Frontier({ initial, onGoto }: { initial?: string; onGoto: (g: nu
   const f = ensureFleet(s);
   const now = useNow(1000);
   const [tab, setTab] = useState<FTab>((initial as FTab) || "colonies");
-  const ready = o.outposts.reduce((a, x) => a + outpostPending(x, crewBonus(s, "engineer"), now).dust, 0);
+  const ready = o.outposts.reduce((a, x) => a + outpostPending(x, engOf(s), now).dust, 0);
   const sky = skyNow(s, now).filter((e) => !o.skySeen.includes(e.id)).length;
   return (
     <div className="page">
@@ -91,7 +91,7 @@ export function Frontier({ initial, onGoto }: { initial?: string; onGoto: (g: nu
 function Colonies({ now }: { now: number }) {
   const s = useGame();
   const o = ensureOps(s);
-  const eng = crewBonus(s, "engineer");
+  const eng = engOf(s);
   const slots = outpostSlots(rankOf(s.xp).rank);
   const [picking, setPicking] = useState(false);
   const total = o.outposts.reduce((a, x) => a + outpostDustRate(x, eng), 0);
@@ -183,7 +183,7 @@ export function Terraform() {
   const s = useGame();
   const o = ensureOps(s);
   const now = useNow(1000);
-  const eng = crewBonus(s, "engineer");
+  const eng = engOf(s);
   const [path, setPath] = useState<TerraPath | null>(null);
   const j = o.terra.job;
   const done = Object.keys(o.terra.done).length;

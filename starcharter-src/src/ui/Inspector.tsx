@@ -5,7 +5,7 @@ import { ARCH_BY_ID, CODEX_BY_ID, STAR_BY_ID, TIERS, VARIANTS, morphOf } from ".
 import { getGalaxies, getPlanet, getSystem, planetCode, rarityOf, detectTraits } from "../gen/universe";
 import { gearOf, maskTraits, setWorldMeta, sysKey, useGame } from "../game/store";
 import { PlanetViewer } from "../three/PlanetViewer";
-import { GradeMeter, Modal, TierBadge, TraitChip, VariantTag, dateTime, fmt1 } from "./common";
+import { Chip, GradeMeter, Modal, Tags, TierBadge, TraitChip, VariantTag, dateTime, fmt1 } from "./common";
 import { toggleShowcase, toggleWish } from "../game/features";
 import { downloadCard } from "./card";
 import { pickQuality } from "../three/common";
@@ -51,7 +51,7 @@ export function Inspector({ pid, variant, special, onClose, onGoto }: { pid: str
       <div className="insp-grid">
         <div className={`insp-view vm${v & 3} ${v >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: glow }}>
           <PlanetViewer planet={p} tier={tier} quality={quality} showAurora={traits.includes("aurora")} reduced={s.settings.reducedMotion} variant={v} mut={mut} scale={sp && sp.v === v ? SIZES[sp.size].scale : 1} life={firstFind || seenMask !== undefined ? creatureOf(pid, p.archetype) : null} />
-          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}>{sp.mut ? <Ico i={`mut:${sp.mut}`} size={18} /> : null} {specialTitle(sp)}{sp.fe ? " · First edition" : ""}{sp.mint ? " · Mint" : ""}</div>}
+          {sp && sp.v === v && specialTitle(sp) && <div className="insp-special" style={{ ["--mc" as string]: mutationOf(sp.mut)?.color }}><Tags variant={sp.v || undefined} mut={sp.mut || undefined} size={sp.size > 0 ? SIZES[sp.size].name : undefined} isVoid={!!sp.void} extra={<>{sp.fe && <Chip kind="size" c="#9fe8f0">1st edition</Chip>}{sp.mint && <Chip kind="size" c="#5fd39a">Mint</Chip>}</>} /></div>}
           <div className="insp-hint">Drag to spin · scroll or pinch to zoom</div>
           {ownedMask > 1 && (
             <div className="insp-variants">

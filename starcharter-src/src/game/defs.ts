@@ -1,4 +1,5 @@
 // Pure definitions and formulas for the collection layer: variant odds, luck, items, crates,
+import { techLuck } from "./tech";
 // charter rank, daily rewards, stellar events, expeditions, the forge, sets and the variant index.
 // Nothing here touches the store, so it is safe to import from anywhere (and from tests).
 import { REALM } from "../gen/realms";
@@ -168,7 +169,7 @@ export function indexLuck(s: SaveData) {
 export function luckOf(s: SaveData, g: number | null, t = Date.now()): Luck {
   const b = s.boosts;
   const rank = rankOf(s.xp).rank;
-  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1) * (1 + crewBonus(s, "scientist"));
+  const all = (1 + 0.1 * (s.up.luck ?? 0) + rankLuck(rank) + indexLuck(s)) * (b.b_lucky ? 1.5 : 1) * (1 + crewBonus(s, "scientist")) * techLuck(s);
   const L: Luck = {
     all,
     m: [1, (b.b_silver ? 2 : 1) * pm(s, "silver"), (b.b_gold ? 2 : 1) * pm(s, "gold") * (REALM === 2 ? 2 : 1), (b.b_rainbow ? 2 : 1) * pm(s, "rainbow")],

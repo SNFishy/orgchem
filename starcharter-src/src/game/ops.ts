@@ -7,10 +7,11 @@ import { ING_BY_ID, addMat, ensurePot, type IngId } from "./potions";
 import { dayKey, weekKey } from "./economy";
 import { REALM } from "../gen/realms";
 import type { SaveData } from "./types";
+import { TECH_BY_ID, setTech, techState, type TechId } from "./tech";
 import {
   ARCH_MAT, CARDS_PER_PACK, CREW_ACTIVE, CREW_MAX, CREW_RARITY, FINISHES, GATE_KINDS, LOOK_SLOTS, OUTPOST_LEVELS, PACKS, RIVAL_PRIZES, ROLES,
   SKY_BY_ID, TERRA_BY_ID, WORM_COST, WORM_MAX, WORM_START_POT, buildCost, cardsOwned, crewBonus, crewLevel, crewXpFor, ensureFleet, ensureOps,
-  opsHooks, outpostPending, outpostSlots, recruitsFor, rivalScore, rivalsFor, rollFinish, skyEvents, skyReward, skyWindow, terraCost, terraHours,
+  engOf, opsHooks, outpostPending, outpostSlots, recruitsFor, rivalScore, rivalsFor, rollFinish, skyEvents, skyReward, skyWindow, terraCost, terraHours,
   terraReward, trainCost, upgradeOutpostCost, weekStart, wormGates, wormRoll, type LookCtx, type LookSlot, type SkyEvent,
 } from "./opscore";
 import { FRAMES } from "../gen/collect";
@@ -68,7 +69,7 @@ function collectOne(s: SaveData, id: number, now: number): { dust: number; mat: 
   const o = ensureOps(s);
   const op = o.outposts.find((x) => x.id === id);
   if (!op) return null;
-  const r = outpostPending(op, crewBonus(s, "engineer"), now);
+  const r = outpostPending(op, engOf(s), now);
   if (r.dust <= 0 && r.mat <= 0) return null;
   op.last = now;
   op.made += r.dust;
@@ -470,3 +471,17 @@ opsHooks.tick = (s, now) => {
     store.toast({ kind: "info", title: "An outpost is full", body: "Collect it so it keeps working", icon: "g:rocket" });
   }
 };
+
+// ================================================================ Stardust tech tree
+export function buyTech(id: TechId): boolean {
+  if (!guard()) return false;
+  const s = store.save;
+  const st = techState(s, id);
+  if (st.cost === null || st.locked || s.stardust < st.cost) return false;
+  addDust(s, -st.cost, `tech:${id}`);
+  setTech(s, id, st.lvl + 1);
+  const t = TECH_BY_ID[id];
+  store.toast({ kind: "good", title: `${t.name} → level ${st.lvl + 1}`, body: t.per(st.lvl + 1), icon: t.icon });
+  done();
+  return true;
+}

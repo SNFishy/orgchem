@@ -1,4 +1,5 @@
 // Actions for the collection layer: boosts, caches, the forge, the vault, daily rewards, the trader,
+import { techRecycle, techWing } from "./tech";
 // expeditions, the autopilot, sets, the variant index, the wishlist and the profile.
 import { FRAMES, SEEDS, rollSeed } from "../gen/collect";
 import { ensureCollect, giveSeed } from "./collect";
@@ -195,7 +196,7 @@ export function recycle(cid: string, v: number, n: number): number {
   if (n <= 0) return 0;
   inv[v] -= n;
   const tier = entryTier(s, cid);
-  const d = recycleValue(tier, v, s.up.cargo) * n;
+  const d = Math.round(recycleValue(tier, v, s.up.cargo) * n * techRecycle(s));
   addDust(s, d, "recycle");
   let frags = 0;
   for (let i = 0; i < n; i++) if (fragDrop(tier, cid, s.counters.recycled + i)) frags++;
@@ -214,7 +215,7 @@ export function recycleExtras(keep: number): { copies: number; dust: number } {
     if (inv[0] > keep) {
       const n = inv[0] - keep;
       inv[0] = keep;
-      const d = recycleValue(entryTier(s, cid), 0, s.up.cargo) * n;
+      const d = Math.round(recycleValue(entryTier(s, cid), 0, s.up.cargo) * n * techRecycle(s));
       dust += d;
       copies += n;
     }
@@ -371,7 +372,10 @@ export function autopilotStep(): { name: string; finds: number; best: number; du
   const target = (!s.scanned[sysKey(anchor.g, anchor.s)] ? anchor : nearestUnscanned(s, anchor, 1)[0]) ?? null;
   if (!target) return null;
   const finds = detectPlanets(getPlanets(s.seed, target), gearOf(s)).map((p) => makeFind(s, p, 0.4, detectTraits(p, gearOf(s), 0.4), luckOf(s, target.g)));
-  const pend = stagePending(finds, [{ g: target.g, s: target.s }], { mode: 5 });
+  // Autopilot wing: extra drones chart more systems each tick
+  const more = techWing(s) ? nearestUnscanned(s, target, techWing(s)) : [];
+  for (const sys of more) for (const p of detectPlanets(getPlanets(s.seed, sys), gearOf(s))) finds.push(makeFind(s, p, 0.4, detectTraits(p, gearOf(s), 0.4), luckOf(s, sys.g)));
+  const pend = stagePending(finds, [{ g: target.g, s: target.s }, ...more.map((x) => ({ g: x.g, s: x.s }))], { mode: 5 });
   const best = pend.finds.reduce((b, f) => Math.max(b, f.tier), -1);
   const res = commitPending();
   s.counters.autoScans++;

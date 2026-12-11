@@ -10,13 +10,14 @@ import { useGame } from "../game/store";
 import { openDetail } from "./Detail";
 import { Glyph, Ico } from "./icons";
 import { Seg, fmt } from "./common";
+import { Journal, Totals } from "./MuseumJournal";
 
-type View = "index" | "map";
+type View = "journal" | "index" | "map" | "totals";
 
-export function Museum(_: { onGoto?: (g: number, s: number) => void }) {
+export function Museum({ initial, onNav }: { onGoto?: (g: number, s: number) => void; initial?: string; onNav: (tab: string, sub?: string) => void }) {
   const s = useGame();
   const gals = getGalaxies(s.seed);
-  const [view, setView] = useState<View>("index");
+  const [view, setView] = useState<View>((["journal", "index", "map", "totals"].includes(initial ?? "") ? initial : "journal") as View);
   const [g, setG] = useState<number>(s.unlocked[0] ?? 0);
   const [sec, setSec] = useState<SectionId | null>(null);
   const key = `${Object.keys(s.scanned).length}:${s.log.finds.length}:${Object.keys(s.col.consts).length}`;
@@ -26,27 +27,28 @@ export function Museum(_: { onGoto?: (g: number, s: number) => void }) {
   const hall = halls.get(g) ?? halls.values().next().value!;
   const pickHall = (x: number) => { if (halls.has(x)) { setG(x); setSec(null); } };
   return (
-    <div className="page museum">
-      <div className="page-head">
-        <div>
+    <div className="page fit museum">
+      <div className="page-hero">
+        <span className="hero-emblem"><Glyph name="museum" size={28} /></span>
+        <div className="grow" style={{ minWidth: 0 }}>
           <h1>Museum</h1>
-          <p className="lead">Every discovery counts. Each galaxy has a hall, and halls and their rooms each climb ten mastery tiers, from Bronze to Prismatic. Each hall tier pays Stardust once and adds a permanent bonus.</p>
+          <p>Everything you've found, in one place. Halls, rooms and entries climb ten tiers from Bronze to Prismatic just by finding more.</p>
         </div>
+        <div className="hero-stat"><TierGem tier={toNext(found, total).tier} size={18} /><span><b>{tierName(toNext(found, total).tier)}</b><small>×{hallBonus(s).toFixed(2)} museum Stardust</small></span></div>
       </div>
       <PageTour id="museum" steps={[
+        { t: "Journal", b: "How much of everything you've found, with milestones for each kind of discovery." },
         { t: "Halls and rooms", b: "Each galaxy has a hall. Rooms inside group its discoveries by kind. Index lists them; Hall map lays them out like a floor plan." },
         { t: "Mastery tiers", b: "Every hall and room climbs ten tiers from Bronze to Prismatic as you find more. Hall tiers pay Stardust and add a permanent bonus." },
       ]} />
-      <TierCard title="Museum mastery" found={found} total={total} unit="discoveries" />
-      <div className="tabs-scroll" style={{ marginBottom: 12 }}>
-        <Seg value={view} onChange={setView} options={[{ id: "index", label: "Index" }, { id: "map", label: "Hall map" }]} />
+      <div className="tabs-scroll" style={{ marginBottom: 10 }}>
+        <Seg value={view} onChange={setView} options={[{ id: "journal", label: "Journal" }, { id: "index", label: "Index" }, { id: "map", label: "Hall map" }, { id: "totals", label: "Totals" }]} />
       </div>
-      {view === "index"
-        ? <MuseumIndex halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />
-        : <HallMap halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />}
-      <p className="small faint" style={{ marginTop: 14 }}>
-        Overall: {tierName(toNext(found, total).tier)}, {fmt(found)} of {fmt(total)} discoveries in {halls.size} open galax{halls.size === 1 ? "y" : "ies"}. Hall bonus to Stardust from the museum: ×{hallBonus(s).toFixed(2)}.
-      </p>
+      {(view === "index" || view === "map") && <TierCard title="Museum mastery" found={found} total={total} unit="discoveries" compact />}
+      {view === "journal" && <Journal onNav={onNav} />}
+      {view === "index" && <MuseumIndex halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />}
+      {view === "map" && <HallMap halls={halls} hall={hall} gals={gals} pickHall={pickHall} sec={sec} setSec={setSec} />}
+      {view === "totals" && <Totals />}
     </div>
   );
 }
@@ -146,7 +148,7 @@ function MuseumIndex({ halls, hall, gals, pickHall, sec, setSec }: HallProps) {
   };
   const cur = hall.sections.find((x) => x.id === sec) ?? hall.sections.find((x) => x.found) ?? hall.sections[0];
   return (
-    <div className="mus-index">
+    <div className="mus-index fit-body">
       <div className="mi-col mi-halls">
         <div className="label">Halls</div>
         {gals.map((gx) => {
@@ -267,7 +269,7 @@ function HallMap({ halls, hall, gals, pickHall, sec, setSec }: HallProps) {
   const rows = cur.rows.filter((r) => show === "all" || (show === "found") === r.found);
   const ht = toNext(hall.found, hall.total);
   return (
-    <div className="hall-map">
+    <div className="hall-map fit-body">
       <div className="hm-tabs tabs-scroll">
         {gals.map((gx) => {
           const h = halls.get(gx.index);

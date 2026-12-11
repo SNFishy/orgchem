@@ -1,3 +1,4 @@
+import { TechTree } from "./TechTree";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ico, Glyph } from "./icons";
 import { CODEX, CODEX_BY_ID, TIERS } from "../gen/catalog";
@@ -20,10 +21,10 @@ import { Empty, Modal, Progress, RankRing, Seg, TierBadge, ago, countdown, dateT
 // ---------- Shipyard ----------
 export function Shipyard({ initial, onGoto }: { initial?: string; onGoto: (g: number, s: number) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<"upgrades" | "expeditions" | "crew" | "look">((["expeditions", "crew", "look"].includes(initial ?? "") ? initial : "upgrades") as "upgrades");
+  const [tab, setTab] = useState<"tech" | "upgrades" | "expeditions" | "crew" | "look">((["tech", "upgrades", "expeditions", "crew", "look"].includes(initial ?? "") ? initial : "tech") as "tech");
   void onGoto;
   return (
-    <div className="page">
+    <div className={`page ${tab === "tech" ? "fit" : ""}`}>
       <div className="page-head">
         <div>
           <div className="eyebrow">Your survey ship</div>
@@ -31,8 +32,9 @@ export function Shipyard({ initial, onGoto }: { initial?: string; onGoto: (g: nu
         </div>
       </div>
       <div className="tabs-scroll" style={{ marginBottom: 14 }}>
-        <Seg value={tab} onChange={setTab} options={[{ id: "upgrades", label: "Upgrades" }, { id: "expeditions", label: `Expeditions${s.expeditions.some((e) => e.end <= Date.now()) ? " •" : ""}` }, { id: "crew", label: <>Crew <small className="muted">{s.fleet?.crew.length ?? 0}</small></> }, { id: "look", label: "Customise" }]} />
+        <Seg value={tab} onChange={setTab} options={[{ id: "tech", label: "Tech tree" }, { id: "upgrades", label: "Ship parts" }, { id: "expeditions", label: `Expeditions${s.expeditions.some((e) => e.end <= Date.now()) ? " •" : ""}` }, { id: "crew", label: <>Crew <small className="muted">{s.fleet?.crew.length ?? 0}</small></> }, { id: "look", label: "Customise" }]} />
       </div>
+      {tab === "tech" && <TechTree />}
       {tab === "upgrades" && <Upgrades />}
       {tab === "expeditions" && <Expeditions />}
       {tab === "crew" && <Crew />}

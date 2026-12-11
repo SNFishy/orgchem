@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useEffect, useState, useSyncExternalStore } from "react";
+import { Fragment, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RealmPicker } from "./ui/Multiverse";
 import { mvClaimable } from "./game/multiverse";
 import { REALM_META } from "./gen/realms";
@@ -8,7 +8,7 @@ import { boot, takeOver } from "./game/persist";
 import { codexCount, store, useGame, useStoreRev } from "./game/store";
 import { DAILY, EVENT_DEFS, ITEM_BY_ID, THEMES, TITLES, eventAt, rankOf } from "./game/defs";
 import { claimDaily, claimableCounts, dailyState } from "./game/features";
-import { MapScreen } from "./ui/MapScreen";
+import { MapScreen, mapNav } from "./ui/MapScreen";
 import { DetailHost } from "./ui/Detail";
 import { ActiveEffects } from "./ui/Bag";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
@@ -106,11 +106,34 @@ function Game() {
   const labReady = labRequests(s, dayKey()).items.filter((r) => r.progress >= r.target && !r.claimed).length;
   const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
 
+  const hist = useRef<{ tab: Tab; sub?: string }[]>([]);
   const nav: Nav = (t, sb) => {
     if (t !== tab) sfx.tab();
+    if (t !== tab || sb !== sub) {
+      hist.current.push({ tab, sub });
+      if (hist.current.length > 50) hist.current.shift();
+    }
     setTab(t);
     setSub(sb);
   };
+  /** One step back: close the top overlay, then step out of the map, then return to the last screen. */
+  const goBack = () => {
+    if (document.querySelector(".modal-back, .overlay .modal")) { dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); return; }
+    if (inspect) { setInspect(null); return; }
+    if (tab === "map" && mapNav.back()) return;
+    const prev = hist.current.pop();
+    if (prev) { sfx.tab(); setTab(prev.tab); setSub(prev.sub); }
+    else if (tab !== "map") { sfx.tab(); setTab("map"); setSub(undefined); }
+  };
+  const backRef = useRef(goBack);
+  backRef.current = goBack;
+  // the browser / phone Back button steps back inside the game instead of leaving it
+  useEffect(() => {
+    history.pushState({ sc: 1 }, "");
+    const pop = () => { backRef.current(); history.pushState({ sc: 1 }, ""); };
+    addEventListener("popstate", pop);
+    return () => removeEventListener("popstate", pop);
+  }, []);
   const gotoSystem = (g: number, si: number) => {
     setInspect(null);
     setTab("map");
@@ -137,6 +160,8 @@ function Game() {
     const k = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "f" || e.key === "F") { if (canFullscreen()) toggleFullscreen(); return; }
+      if (e.key === "Backspace") { e.preventDefault(); goBack(); return; }
       if (s.pending || document.querySelector(".modal-back") || document.querySelector(".scan-game")) return;
       const n = Number(e.key);
       if (n >= 1 && n <= NAV.length) nav(NAV[n - 1].id);
@@ -147,7 +172,7 @@ function Game() {
 
   return (
     <div className={`app tab-${tab} ${s.settings.reducedMotion ? "reduced" : ""}`} style={{ ["--accent" as string]: theme.a, ["--accent-b" as string]: theme.b }} data-theme={theme.id} data-realm={REALM_META.key}>
-      <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} />
+      <TopBar onNav={nav} onDaily={() => setDailyOpen(true)} onBack={goBack} canBack={tab !== "map" || hist.current.length > 0} />
       {store.readOnly && (
         <div className="banner warn sticky">
           Star Charter is open in another tab, so this one is read-only.
@@ -182,12 +207,12 @@ function Game() {
         {tab === "workshop" && <Workshop key={sub ?? ""} initial={sub} />}
         {tab === "bag" && <Bag key={sub ?? ""} initial={sub} onGo={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "garden" && <Garden initial={sub} />}
-        {tab === "museum" && <Museum onGoto={gotoSystem} />}
+        {tab === "museum" && <Museum key={sub ?? ""} initial={sub} onGoto={gotoSystem} onNav={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "vault" && <Vault onInspect={onInspect} initial={sub} />}
         {tab === "market" && <Market huntFor={huntFor} onGoto={gotoSystem} initial={sub} />}
         {tab === "online" && <Online key={sub ?? ""} initial={sub} />}
         {tab === "frontier" && <Frontier key={sub ?? ""} initial={sub} onGoto={gotoSystem} />}
-        {tab === "shipyard" && <Shipyard initial={sub} onGoto={gotoSystem} />}
+        {tab === "shipyard" && <Shipyard key={sub ?? ""} initial={sub} onGoto={gotoSystem} />}
         {tab === "goals" && <Goals initial={sub} onDaily={() => setDailyOpen(true)} />}
         {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "profile" && <Profile key={sub ?? ""} initial={sub} onInspect={onInspect} onNav={(x) => nav(x)} />}
@@ -215,13 +240,14 @@ function Game() {
   );
 }
 
-function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
+function TopBar({ onNav, onDaily, onBack, canBack }: { onNav: Nav; onDaily: () => void; onBack: () => void; canBack: boolean }) {
   const s = useGame();
   const r = rankOf(s.xp);
   const title = TITLES.filter((t) => t.id === s.title)[0]?.name ?? "Survey Cadet";
   const daily = dailyState(s);
   return (
     <header className="topbar">
+      <button className={`top-back ${canBack ? "" : "dim"}`} onClick={onBack} title="Back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></button>
       <button className="brand" onClick={() => onNav("profile")} title="Your profile">
         <RankRing rank={r.rank} frac={r.need ? r.into / r.need : 1} />
         <div className="brand-txt">
@@ -235,10 +261,36 @@ function TopBar({ onNav, onDaily }: { onNav: Nav; onDaily: () => void }) {
         <FeedBell />
         {daily.claimable && <button className="gift-btn" onClick={onDaily} title="Daily reward ready"><Glyph name="gift" size={18} /><i /></button>}
         <button className="ts" title="Codex entries" onClick={() => onNav("atlas")}><b>{codexCount(s)}<small> / {CODEX.length}</small></b><i>Codex</i></button>
-        <span className="ts dust" title="Stardust"><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></span>
+        <button className="ts dust" title="Spend Stardust in the tech tree" onClick={() => onNav("shipyard", "tech")}><b>✦ {fmt(s.stardust)}</b><i>Stardust</i></button>
+        <FullscreenBtn />
         <SaveDot />
       </div>
     </header>
+  );
+}
+
+const fsEl = () => document.fullscreenElement ?? (document as unknown as { webkitFullscreenElement?: Element }).webkitFullscreenElement ?? null;
+export function toggleFullscreen() {
+  const d = document as unknown as { webkitExitFullscreen?: () => void };
+  const el = document.documentElement as unknown as { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => void };
+  if (fsEl()) (document.exitFullscreen ? document.exitFullscreen() : d.webkitExitFullscreen?.());
+  else if (el.requestFullscreen) el.requestFullscreen().catch(() => store.toast({ kind: "warn", title: "Fullscreen isn't allowed here" }));
+  else el.webkitRequestFullscreen?.();
+}
+export const canFullscreen = () => !!(document.fullscreenEnabled || (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
+function FullscreenBtn() {
+  const [on, setOn] = useState(!!fsEl());
+  useEffect(() => {
+    const f = () => setOn(!!fsEl());
+    document.addEventListener("fullscreenchange", f);
+    document.addEventListener("webkitfullscreenchange", f);
+    return () => { document.removeEventListener("fullscreenchange", f); document.removeEventListener("webkitfullscreenchange", f); };
+  }, []);
+  if (!canFullscreen()) return null;
+  return (
+    <button className={`fs-btn ${on ? "on" : ""}`} onClick={toggleFullscreen} title={on ? "Exit fullscreen (F)" : "Fullscreen (F)"} aria-label="Toggle fullscreen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} /></svg>
+    </button>
   );
 }
 
