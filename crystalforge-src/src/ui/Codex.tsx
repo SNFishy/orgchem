@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import {
-  CODEX_SIZE, FAMILIES, HABITS, MINERALS, ORES, PAIRS, TIERS, TINTS, TRACES, crystal, crystalId, pairKey, pairsFor, recipeOf,
+  BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, ORES, PAIRS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, crystal, crystalId, pairKey, pairsFor, recipeOf, sisterOf, tintOf,
 } from "../gen/catalog";
+import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { derived, toggleWish, useGame } from "../game/store";
 import { useUI } from "../App";
 import { MutationBook, Notebook, NotebookIndex, Radar } from "./CodexExtras";
@@ -44,14 +45,14 @@ export function Codex({ initial }: { initial?: string }) {
 /** The best crystal you own of a mineral, for its card. */
 function coverOf(s: ReturnType<typeof useGame>, mid: number): { id: number; v: number; salt: number } | null {
   let best: { id: number; v: number; salt: number; sc: number } | null = null;
-  const base = mid * 800;
-  for (let i = 0; i < 800; i++) {
-    const m = s.own[base + i];
-    if (!m) continue;
-    const b = s.best[base + i];
+  const lo = mid * PER_MINERAL, hi = lo + PER_MINERAL;
+  for (const k in s.own) {
+    const id = +k;
+    if (id < lo || id >= hi || !s.own[id]) continue;
+    const b = s.best[id];
     const v = b ? b[3] : 0;
-    const sc = v * 100 + crystal(base + i).points;
-    if (!best || sc > best.sc) best = { id: base + i, v, salt: b ? b[2] : 1, sc };
+    const sc = v * 100 + crystal(id).points;
+    if (!best || sc > best.sc) best = { id, v, salt: b ? b[2] : 1, sc };
   }
   return best;
 }
@@ -60,7 +61,9 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const s = useGame();
   const d = derived(s);
   const [sort, setSort] = useState<"family" | "progress">("family");
+  const [press, setPress] = useState<"all" | "normal" | "deep">("all");
   const covers = useMemo(() => MINERALS.map((m) => (s.minerals[m.id] ? coverOf(s, m.id) : null)), [d.codex]);
+  const shown = MINERALS.filter((m) => press === "all" || (press === "deep") === m.deep);
   const card = (m: (typeof MINERALS)[number]) => {
     const found = !!s.minerals[m.id];
     const c = covers[m.id];
@@ -69,9 +72,9 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
       <button key={m.id} className={`mcard ${found ? "" : "locked"}`} onClick={() => onOpen(m.id)}>
         <Thumb id={c?.id ?? crystalId(m.id, 0, 0)} variant={c?.v ?? 0} salt={c?.salt ?? 1} size={58} dim={!found} />
         <div className="grow">
-          <div className="mc-name">{found ? m.name : "Undiscovered"}</div>
-          <div className="mc-sub">{found ? `${n} / 800` : FAMILIES[m.family].short}</div>
-          <Progress value={n} max={800} />
+          <div className="mc-name">{found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
+          <div className="mc-sub">{found ? `${fmt(n)} / ${fmt(PER_MINERAL)}` : FAMILIES[m.family].short}</div>
+          <Progress value={n} max={PER_MINERAL} />
         </div>
       </button>
     );
@@ -79,21 +82,45 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   return (
     <>
       <div className="row between wrap gap" style={{ marginBottom: 14 }}>
-        <span className="small muted">Every mineral grows in 20 shapes and 40 colours. Tap one to see all 800.</span>
-        <Seg value={sort} onChange={setSort} options={[{ id: "family", label: "By family" }, { id: "progress", label: "By progress" }]} />
+        <span className="small muted">Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</span>
+        <div className="row gap-s wrap">
+          <Seg value={press} onChange={setPress} options={[{ id: "all", label: "All" }, { id: "normal", label: "Normal" }, { id: "deep", label: "Deep" }]} />
+          <Seg value={sort} onChange={setSort} options={[{ id: "family", label: "Family" }, { id: "progress", label: "Progress" }]} />
+        </div>
       </div>
       {sort === "family" ? FAMILIES.map((f) => {
-        const ms = MINERALS.filter((m) => m.family === f.id);
+        const ms = shown.filter((m) => m.family === f.id);
+        if (!ms.length) return null;
         const found = ms.filter((m) => s.minerals[m.id]).length;
         return (
           <div key={f.id}>
-            <div className="fam-head"><h2>{f.name}</h2><span className="small muted">{found} / {ms.length}</span></div>
+            <div className="fam-head"><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2><span className="small muted">{found} / {ms.length}</span></div>
             <div className="mgrid">{ms.map(card)}</div>
           </div>
         );
-      }) : <div className="mgrid">{[...MINERALS].sort((a, b) => d.perMineral[b.id] - d.perMineral[a.id] || a.id - b.id).map(card)}</div>}
+      }) : <div className="mgrid">{[...shown].sort((a, b) => d.perMineral[b.id] - d.perMineral[a.id] || a.id - b.id).map(card)}</div>}
     </>
   );
+}
+
+/** Owned-mask lookups for one mineral, gathered once. */
+function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
+  const lo = mid * PER_MINERAL, hi = lo + PER_MINERAL;
+  const perHabit = new Array(HABITS.length).fill(0);
+  const vcount = [0, 0, 0, 0, 0, 0, 0, 0];
+  const perColour = new Array(COLOURS.length).fill(0);
+  const perTone = new Array(TONES.length).fill(0);
+  for (const k in s.own) {
+    const id = +k;
+    const mk = s.own[id];
+    if (id < lo || id >= hi || !mk) continue;
+    const r = id - lo, h = Math.floor(r / TINTS.length), t = r % TINTS.length;
+    perHabit[h]++;
+    perColour[Math.floor(t / TONES.length)]++;
+    perTone[t % TONES.length]++;
+    for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
+  }
+  return { perHabit, vcount, perColour, perTone };
 }
 
 function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; onOpen: (m: number) => void }) {
@@ -102,82 +129,105 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const m = MINERALS[id];
   const d = derived(s);
   const found = !!s.minerals[id];
-  const [tip, setTip] = useState<{ x: number; y: number; t: string } | null>(null);
+  const [shape, setShape] = useState(0);
   const pairs = pairsFor(id).filter(([a, b]) => s.recipes[pairKey(a, b)]);
-  const vcount = [0, 0, 0, 0, 0, 0, 0, 0];
-  for (let i = 0; i < 800; i++) {
-    const mk = s.own[id * 800 + i] ?? 0;
-    for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
-  }
+  const o = useMemo(() => mineralOwn(s, id), [id, d.codex]);
+  const sis = sisterOf(id);
+  const shapeN = o.perHabit[shape];
+  const h = HABITS[shape];
   return (
     <div>
       <div className="row gap wrap" style={{ marginBottom: 14 }}>
-        <button className="btn sm" onClick={onBack}>← All minerals</button>
+        <button className="btn sm" onClick={onBack}><Icon name="arrows" size={12} style={{ transform: "scaleX(-1)" }} /> All minerals</button>
         <span className="grow" />
-        <button className="btn sm ghost" disabled={id === 0} onClick={() => onOpen(id - 1)}>‹ Prev</button>
-        <button className="btn sm ghost" disabled={id === MINERALS.length - 1} onClick={() => onOpen(id + 1)}>Next ›</button>
+        <button className="btn sm ghost" disabled={id === 0} onClick={() => onOpen(id - 1)}>Prev</button>
+        <button className="btn sm ghost" disabled={id === MINERALS.length - 1} onClick={() => onOpen(id + 1)}>Next</button>
       </div>
       <div className="card">
         <div className="row gap-l wrap">
           <Thumb id={crystalId(id, 0, 0)} size={96} dim={!found} />
-          <div className="grow">
+          <div className="grow" style={{ minWidth: 200 }}>
             <h2>{found ? m.name : `Undiscovered ${FAMILIES[m.family].short.toLowerCase()} mineral`}</h2>
-            <div className="muted small" style={{ margin: "4px 0 8px" }}>{FAMILIES[m.family].name} · {found ? `${m.formula} · ` : ""}{m.system} · {m.lustre} · hardness {m.hardness}</div>
+            <div className="muted small" style={{ margin: "4px 0 8px" }}>{FAMILIES[m.family].name}{m.deep ? " · Deep Press" : ""} · {found ? `${m.formula} · ` : ""}{m.system} · {m.lustre} · hardness {m.hardness}</div>
             {found && <p className="blurb" style={{ margin: 0 }}>{m.blurb}</p>}
-          </div>
-          <div style={{ minWidth: 200 }}>
-            <div className="kv">
-              <span>Collected</span><span>{d.perMineral[id]} / 800</span>
-              <span>Silver · Gold · Rainbow</span><span>{vcount[1]} · {vcount[2]} · {vcount[3]}</span>
-              <span>Shiny</span><span>{vcount[4] + vcount[5] + vcount[6] + vcount[7]}</span>
-              <span>Recipe</span><span>{pairs.length ? pairs.map(([a, b]) => `${ORES[a].name} + ${ORES[b].name}`).join(", ") : "Not found yet"}</span>
-            </div>
+            <button className="link small" style={{ marginTop: 6 }} onClick={() => onOpen(sis)}>{m.deep ? "Normal" : "Deep Press"} sister: {s.minerals[sis] ? MINERALS[sis].name : "undiscovered"}</button>
           </div>
         </div>
+        <div className="stat-strip" style={{ marginTop: 12 }}>
+          <div><b>{fmt(d.perMineral[id])}</b><span>of {fmt(PER_MINERAL)}</span></div>
+          <div><b>{o.perHabit.filter(Boolean).length}</b><span>of {HABITS.length} shapes</span></div>
+          <div><b>{o.perColour.filter(Boolean).length}</b><span>of {COLOURS.length} colours</span></div>
+          <div><b>{o.vcount[1]} · {o.vcount[2]} · {o.vcount[3]}</b><span>Silver · Gold · Rainbow</span></div>
+          <div><b>{o.vcount[4] + o.vcount[5] + o.vcount[6] + o.vcount[7]}</b><span>Shiny</span></div>
+        </div>
+        <div className="small muted" style={{ marginTop: 8 }}>Recipe: {pairs.length ? pairs.map(([a, b]) => `${ORES[a].name} + ${ORES[b].name}${m.deep ? " (Deep Press)" : ""}`).join(", ") : "not found yet"}</div>
       </div>
       {found && <Notebook id={id} />}
       <div className="card">
         <div className="card-head">
-          <h3>All 800 crystals</h3>
-          <span className="small muted">Rows are shapes, columns are colours grouped by trace element. A dot marks Silver, Gold or Rainbow.</span>
+          <h3>Shapes</h3>
+          <span className="small muted">Pick a shape to see its {TINTS.length} colours.</span>
         </div>
-        <div className="matrix-wrap">
-          <div className="matrix" onMouseLeave={() => setTip(null)}>
-            <span />
-            {TINTS.map((t) => <span key={t.id} className="mh" title={TRACES[t.trace].name}>{t.name}</span>)}
-            {HABITS.map((h) => (
-              <MatrixRow key={h.id} label={h.name}>
-                {TINTS.map((t) => {
-                  const cid = crystalId(id, h.id, t.id);
-                  const mk = s.own[cid] ?? 0;
-                  const top = mk & 8 || mk & 128 ? 3 : mk & 4 || mk & 64 ? 2 : mk & 2 || mk & 32 ? 1 : 0;
-                  return (
-                    <button
-                      key={t.id}
-                      className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
-                      style={{ ["--c" as string]: t.hex }}
-                      onClick={() => ui.inspect(cid)}
-                      onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, t: `${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? "" : " · missing"}` })}
-                    />
-                  );
-                })}
-              </MatrixRow>
-            ))}
-          </div>
+        <div className="shape-chips">
+          {HABITS.map((hb) => {
+            const n = o.perHabit[hb.id];
+            return (
+              <button key={hb.id} className={`shape-chip ${shape === hb.id ? "on" : ""} ${n ? "" : "none"}`} onClick={() => setShape(hb.id)} title={hb.name}>
+                <HabitIcon habit={hb.id} size={20} />
+                <span className="sc-name">{hb.name}</span>
+                <span className="sc-n">{n}/{TINTS.length}</span>
+                <i className="sc-bar" style={{ width: `${(n / TINTS.length) * 100}%` }} />
+              </button>
+            );
+          })}
         </div>
       </div>
-      {tip && <div className="tooltip" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.t}</div>}
+      <div className="card">
+        <div className="card-head">
+          <h3><HabitIcon habit={shape} size={16} /> {h.name} · {shapeN} / {TINTS.length}</h3>
+          <span className="small muted">One row per trace element: five colours, each in five tones (Pure, Pale, Deep, Misty, Vivid). Tap any cell.</span>
+        </div>
+        <div className="tone-grid">
+          {TRACES.map((tr) => (
+            <div key={tr.id} className="tg-row">
+              <span className="tg-label">{tr.name}</span>
+              <div className="tg-cells">
+                {COLOURS.filter((c) => c.trace === tr.id).map((c) => (
+                  <div key={c.id} className="tg-colour" title={c.name}>
+                    {TONES.map((tn) => {
+                      const t = tintOf(c.id, tn.id);
+                      const cid = crystalId(id, shape, t);
+                      const mk = s.own[cid] ?? 0;
+                      const top = mk & 8 || mk & 128 ? 3 : mk & 4 || mk & 64 ? 2 : mk & 2 || mk & 32 ? 1 : 0;
+                      return (
+                        <button
+                          key={tn.id}
+                          className={`cell ${mk ? "own" : ""} ${top ? `v${top}` : ""} ${mk & 0xf0 ? "shiny" : ""} ${s.wish.includes(cid) ? "wish" : ""}`}
+                          style={{ ["--c" as string]: TINTS[t].hex }}
+                          title={`${crystal(cid).name} · ${TIERS[crystal(cid).tier].name}${mk ? "" : " · missing"}`}
+                          onClick={() => ui.inspect(cid)}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="tg-legend small muted">
+          <span><i className="cell own" style={{ ["--c" as string]: "#8aa" }} /> owned</span>
+          <span><i className="cell" style={{ ["--c" as string]: "#8aa" }} /> missing</span>
+          <span><i className="cell own v1" style={{ ["--c" as string]: "#8aa" }} /> Silver</span>
+          <span><i className="cell own v2" style={{ ["--c" as string]: "#8aa" }} /> Gold</span>
+          <span><i className="cell own v3" style={{ ["--c" as string]: "#8aa" }} /> Rainbow</span>
+        </div>
+      </div>
     </div>
   );
 }
-function MatrixRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <>
-      <span className="mr">{label}</span>
-      {children}
-    </>
-  );
-}
+
+const SEARCH_CAP = 3000;
 
 function AllCrystals() {
   const s = useGame();
@@ -190,6 +240,7 @@ function AllCrystals() {
   const [trace, setTrace] = useState(-1);
   const [habit, setHabit] = useState(-1);
   const [vf, setVf] = useState(-1);
+  const [mineral, setMineral] = useState(-1);
   const [sort, setSort] = useState<"id" | "rarity" | "recent">("rarity");
   const ids = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -198,6 +249,7 @@ function AllCrystals() {
       const c = crystal(id);
       if (tier >= 0 && c.tier !== tier) return false;
       if (fam >= 0 && c.mineral.family !== fam) return false;
+      if (mineral >= 0 && c.mineral.id !== mineral) return false;
       if (trace >= 0 && c.tint.trace !== trace) return false;
       if (habit >= 0 && c.habit.id !== habit) return false;
       if (vf >= 0 && !((s.own[id] ?? 0) & (1 << vf))) return false;
@@ -210,16 +262,26 @@ function AllCrystals() {
     if (own === "owned") {
       for (const k in s.own) if (s.own[+k] && test(+k)) out.push(+k);
     } else {
-      for (let id = 0; id < CODEX_SIZE; id++) {
-        if (own === "missing" && s.own[id]) continue;
-        if (test(id)) out.push(id);
+      // two million crystals: only search the minerals you've discovered, and stop at a few thousand hits
+      const mids = Object.keys(s.minerals).map(Number).filter((m) => (fam < 0 || MINERALS[m].family === fam) && (mineral < 0 || m === mineral)).sort((a, b) => a - b);
+      outer: for (const mid of mids) {
+        for (let h = 0; h < HABITS.length; h++) {
+          if (habit >= 0 && h !== habit) continue;
+          for (let t = 0; t < TINTS.length; t++) {
+            if (trace >= 0 && TINTS[t].trace !== trace) continue;
+            const id = mid * PER_MINERAL + h * TINTS.length + t;
+            if (own === "missing" && s.own[id]) continue;
+            if (test(id)) out.push(id);
+            if (out.length >= SEARCH_CAP) break outer;
+          }
+        }
       }
     }
     if (sort === "rarity") out.sort((a, b) => crystal(b).points - crystal(a).points || a - b);
     else if (sort === "recent") out.sort((a, b) => (s.best[b]?.[4] ?? 0) - (s.best[a]?.[4] ?? 0));
     else out.sort((a, b) => a - b);
     return out;
-  }, [q, own, tier, fam, trace, habit, vf, sort, d.codex]);
+  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex]);
   return (
     <>
       <div className="filters">
@@ -228,12 +290,13 @@ function AllCrystals() {
       </div>
       <div className="filters">
         <select className="input sm auto" value={tier} onChange={(e) => setTier(+e.target.value)}><option value={-1}>Any rarity</option>{TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+        <select className="input sm auto" value={mineral} onChange={(e) => setMineral(+e.target.value)}><option value={-1}>Any mineral</option>{MINERALS.filter((m) => s.minerals[m.id]).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
         <select className="input sm auto" value={fam} onChange={(e) => setFam(+e.target.value)}><option value={-1}>Any family</option>{FAMILIES.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
         <select className="input sm auto" value={trace} onChange={(e) => setTrace(+e.target.value)}><option value={-1}>Any trace</option>{TRACES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
         <select className="input sm auto" value={habit} onChange={(e) => setHabit(+e.target.value)}><option value={-1}>Any shape</option>{HABITS.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
         <select className="input sm auto" value={vf} onChange={(e) => setVf(+e.target.value)}><option value={-1}>Any variant</option>{["Normal", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"].map((n, i) => <option key={i} value={i}>{n}</option>)}</select>
         <select className="input sm auto" value={sort} onChange={(e) => setSort(e.target.value as "id")}><option value="rarity">Rarest first</option><option value="recent">Newest first</option><option value="id">Catalogue order</option></select>
-        <span className="small muted">{fmt(ids.length)} crystal{ids.length === 1 ? "" : "s"}</span>
+        <span className="small muted">{ids.length >= SEARCH_CAP && own !== "owned" ? `First ${fmt(SEARCH_CAP)} matches` : `${fmt(ids.length)} crystal${ids.length === 1 ? "" : "s"}`}</span>
       </div>
       {ids.length === 0 ? <div className="empty"><div className="empty-t">Nothing here yet</div><div className="empty-b">Grow some crystals in the Forge, or change the filters.</div></div> : (
         <VirtualGrid items={ids} minCol={150} rowH={212} render={(id) => {
@@ -258,9 +321,13 @@ function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
   const s = useGame();
   const tried = Object.keys(s.recipes).length;
   const open = ORES.filter((o) => o.layer < s.layers);
+  const [deep, setDeep] = useState(false);
   return (
     <>
-      <p className="lead">Every pair of ores makes exactly one mineral, and fusing anything with Starstone makes something that shouldn't exist. You've tried {tried} of {PAIRS.length} pairs.</p>
+      <div className="row between wrap gap" style={{ marginBottom: 10 }}>
+        <p className="lead" style={{ margin: 0 }}>Every pair of ores makes exactly one mineral, and the Deep Press turns the same pair into its pressed sister. You've tried {tried} of {PAIRS.length} pairs.</p>
+        <Seg value={deep ? "d" : "n"} onChange={(v) => setDeep(v === "d")} options={[{ id: "n", label: "Normal" }, { id: "d", label: "Deep Press" }]} />
+      </div>
       <div className="recipe-table">
         <div className="rt-row">
           <span className="rt-h" />
@@ -272,8 +339,8 @@ function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
             {ORES.map((b) => {
               if (b.id < a.id) return <span key={b.id} className="rt-cell lower" />;
               const k = pairKey(a.id, b.id);
-              const m = MINERALS[recipeOf(a.id, b.id)];
-              const known = !!s.recipes[k] || s.up.assay >= 2;
+              const m = MINERALS[recipeOf(a.id, b.id, deep)];
+              const known = (deep ? !!s.minerals[m.id] : !!s.recipes[k]) || s.up.assay >= 2;
               const fam = s.up.assay >= 1;
               return (
                 <span key={b.id} className={`rt-cell ${known ? "" : "unknown"}`} title={known ? `${m.name} · forged ${s.recipes[k] ?? 0}×` : ""} onClick={() => known && onOpen(m.id)} style={known ? { cursor: "pointer" } : undefined}>
@@ -293,7 +360,7 @@ function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
 function Wishlist() {
   const s = useGame();
   const ui = useUI();
-  if (!s.wish.length) return <div className="empty"><div className="empty-t">Your wishlist is empty</div><div className="empty-b">Open any crystal and tap ☆ Wishlist. It shows up beside the Forge with a button to load its recipe.</div></div>;
+  if (!s.wish.length) return <div className="empty"><div className="empty-t">Your wishlist is empty</div><div className="empty-b">Open any crystal and tap Wishlist. It shows up beside the Forge with a button to load its recipe.</div></div>;
   return (
     <div className="cgrid">
       {s.wish.map((id) => {

@@ -1,6 +1,6 @@
 import type { UpId } from "./defs";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** One forged crystal: [time, crystalId, variant, clarity, carats×100, salt, outcome(0 new entry, 1 new variant, 2 copy, 3 melted, 4 donated, 5 mutated), heat, batchId, mutation?] */
 export type FindEv = [number, number, number, number, number, number, number, number, number, number?];
@@ -20,6 +20,8 @@ export interface Recipe {
   trace: number;
   heat: number;
   batch: number;
+  /** forge in the Deep Press: the high-pressure sister mineral, for twice the ore */
+  deep?: boolean;
 }
 
 export interface Find {
@@ -80,8 +82,8 @@ export interface Agg {
   variant: number[]; // 8
   heat: number[]; // 4 (forges)
   trace: number[]; // 8 (crystals)
-  habit: number[]; // 20
-  tint: number[]; // 40
+  habit: number[]; // 40
+  tint: number[]; // 200
   family: number[]; // 11
   hourWeek: number[]; // 168 crystals forged by weekday×hour
   /** day -> forges, crystals, new entries, shards earned, variants found, ms played */

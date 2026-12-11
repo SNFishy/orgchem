@@ -1,7 +1,7 @@
 // The Museum: donate duplicates to earn pedestals, level up a wing for each mineral family,
 // and walk each wing in 3D.
 import { useMemo, useState } from "react";
-import { MINERALS, crystal } from "../gen/catalog";
+import { MINERALS, PER_MINERAL, crystal } from "../gen/catalog";
 import { PEDESTALS, WINGS, WING_LEVELS, WING_NAMES, pedestalOf } from "../game/extras-data";
 import { bonuses, donate, donateSpares } from "../game/extras";
 import { store, updateSettings, useGame } from "../game/store";
@@ -85,7 +85,7 @@ function WingView({ wing, onBack }: { wing: number; onBack: () => void }) {
     if (id === undefined) return null;
     return { id, v: s.best[id]?.[3] ?? 0, salt: s.best[id]?.[2] ?? 1, ped: PEDESTALS[pedestalOf(s.x.museum[id])].color };
   }), [ex]);
-  const total = MINERALS.filter((m) => m.family === w.family).length * 800;
+  const total = MINERALS.filter((m) => m.family === w.family).length * PER_MINERAL;
   // crystals of this wing you could donate now
   const canGive = useMemo(() => Object.keys(s.inv).map(Number).filter((id) => crystal(id).mineral.family === w.family && s.inv[id][0] > 1).sort((a, b) => s.inv[b][0] - s.inv[a][0]).slice(0, 24), [store.rev, wing]);
   return (

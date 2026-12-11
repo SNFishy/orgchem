@@ -93,7 +93,8 @@ describe("customers", () => {
     const o = (kind: string, param: number): Order => ({ id: 1, who: "x", kind, param, label: "", reward: 1, rep: 1, at: 0 });
     expect(fits(s, o("habit", 5), id, 0)).toBe(true);
     expect(fits(s, o("habit", 4), id, 0)).toBe(false);
-    expect(fits(s, o("tint", 12), id, 0)).toBe(true);
+    expect(fits(s, o("tint", 2), id, 0)).toBe(true);
+    expect(fits(s, o("tint", 3), id, 0)).toBe(false);
     expect(fits(s, o("mineral", 3), id, 0)).toBe(true);
     expect(fits(s, o("variant", 1), id, 0)).toBe(false);
     expect(fits(s, o("variant", 1), id, 2)).toBe(true);

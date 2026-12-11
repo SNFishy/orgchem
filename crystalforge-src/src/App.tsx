@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
-import { CODEX_SIZE, TIERS, VARIANTS, crystal } from "./gen/catalog";
+import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
   claimDaily, codexCount, dailyState, derived, drillActive, kilnTick, store, tickMine, useGame, useStoreRev,
@@ -333,7 +333,7 @@ function Welcome() {
   return (
     <Modal onClose={close} title="Welcome to Crystal Forge">
       <div className="col gap">
-        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: 125 minerals, each in 20 shapes and 40 colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
+        <p style={{ margin: 0 }}>There are {CODEX_SIZE.toLocaleString()} crystals to collect: {MINERALS.length} minerals, each in {HABITS.length} shapes and {TINTS.length} colours. Every one can also turn up Silver, Gold, Rainbow or Shiny.</p>
         <ol style={{ margin: 0, paddingLeft: 20 }} className="col gap-s">
           <li><b>Forge</b>: pick two ores and a trace element, then tap as the needle crosses the bright zone. The ores decide the mineral, the trace decides the colour.</li>
           <li><b>Mine</b>: tap the rock for ore. Drills keep digging, even while you're away.</li>

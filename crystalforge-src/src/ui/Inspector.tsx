@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FAMILIES, HABITS, HEATS, ORES, TRACES, VARIANTS, crystal, pairsFor, pairKey } from "../gen/catalog";
+import { FAMILIES, HABITS, HEATS, ORES, PER_MINERAL, TINTS, TRACES, VARIANTS, crystal, pairsFor, pairKey } from "../gen/catalog";
 import { ITEM_BY_ID } from "../game/defs";
 import {
   FUSE_NEED, crystalOdds, fuse, meltValue, melt, placeInGallery, starshine, toggleFav, toggleShowcase, toggleWish, useGame, HALL_SIZE,
@@ -34,7 +34,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const salt = best ? best[2] : 1;
   const knownPairs = pairsFor(d.mineral.id).filter(([a, b]) => s.recipes[pairKey(a, b)] || s.up.assay >= 2);
   const p = knownPairs[0];
-  const chance = p ? crystalOdds(s, { a: p[0], b: p[1], trace: d.tint.trace, heat: s.last.heat, batch: 1 }, id) : 0;
+  const chance = p ? crystalOdds(s, { a: p[0], b: p[1], trace: d.tint.trace, heat: s.last.heat, batch: 1, deep: d.mineral.deep }, id) : 0;
   const inGallery = s.gallery.findIndex((g) => g && g[0] === id && g[1] === v);
   const freeSlot = s.gallery.findIndex((g, i) => !g && i < s.halls * HALL_SIZE);
   const fav = s.favs.includes(id);
@@ -135,7 +135,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             </div>
           )}
           {mutView && <p className="small muted" style={{ marginTop: 12 }}>{MUTATIONS[mutView[3]].blurb} Grown {dateStr(mutView[0])} · {carats(mutView[5])} · clarity {mutView[4]}.</p>}
-          <div className="small faint" style={{ marginTop: 14 }}>{HABITS.length} shapes × 40 colours = 800 crystals of {d.mineral.name}.</div>
+          <div className="small faint" style={{ marginTop: 14 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}.</div>
         </div>
       </div>
       {photo && <PhotoMode id={id} variant={photo.v} salt={photo.salt} mut={photo.mut} cut={photo.cut} clarity={best?.[0]} onClose={() => setPhoto(null)} />}

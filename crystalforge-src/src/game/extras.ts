@@ -3,7 +3,7 @@
 // the radar and the weekly challenge. State lives in `save.x`.
 import { Rng, hash32 } from "../gen/rng";
 import {
-  CODEX_SIZE, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TINTS, TRACES, VARIANTS, crystal, crystalId, decode, pairKey, pairsFor, recipeOf,
+  CODEX_SIZE, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, COLOURS, TRACES, VARIANTS, crystal, crystalId, decode, pairKey, pairsFor, recipeOf,
   type Habit,
 } from "../gen/catalog";
 import { ITEM_BY_ID, drillRate, layerOres, layerTraces, rankOf, rollVariant, tapPower } from "./defs";
@@ -14,7 +14,7 @@ import {
   seasonOf, wingLevel, type Cosmetic, type Seed,
 } from "./extras-data";
 import {
-  addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, newSave,
+  addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
   oddsCtx, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
@@ -164,7 +164,7 @@ export function ensureCotd(s: SaveData) {
       const m = r.pick(ks);
       const traces = TRACES.filter((t) => t.layer < s.layers);
       const tr = r.pick(traces).id;
-      const cid = crystalId(m, r.int(0, 19), tr * 5 + r.int(0, 4));
+      const cid = crystalId(m, r.int(0, HABITS.length - 1), tr * 25 + r.int(0, 24));
       id = cid;
       if (!s.own[cid]) break;
     }
@@ -244,8 +244,7 @@ function seedCrystal(s: SaveData, seed: Seed, r: Rng): number {
   const m = MINERALS[mid];
   const habit = seed.habit ?? r.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
   const trace = seed.trace ?? r.pick(TRACES.filter((t) => t.layer < s.layers)).id;
-  const tw = tintWeights(trace, ctx);
-  return crystalId(mid, habit, trace * 5 + r.weighted([0, 1, 2, 3, 4], (k: number) => tw[k]));
+  return crystalId(mid, habit, rollTint(r, trace, ctx));
 }
 export function harvest(chamber: number): Harvest | null {
   if (!guard()) return null;
@@ -457,7 +456,7 @@ export function claimExpedition(slot: number): ExpLoot | null {
     const ctx: OddsCtx = { heat: 3, attune: s.up.attune + 6, heatBoost: true };
     const habit = r.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
     const tr = r.pick(TRACES.filter((t) => t.layer < s.layers)).id;
-    const id = crystalId(mid, habit, tr * 5 + r.int(0, 4));
+    const id = crystalId(mid, habit, tr * 25 + r.int(0, 24));
     const v = rollVariant(r, { ...luckOf(s), variant: luckOf(s).variant * 3 });
     const pool = MUTATIONS.filter((x) => x.only === "expedition");
     const mut = r.pick(pool).id;
@@ -527,7 +526,7 @@ function breakBoulder(s: SaveData): BoulderLoot {
   for (let i = 0; i < 400; i++) {
     const mid = ks.length ? r.pick(ks) : 0;
     const traces = TRACES.filter((t) => t.layer < s.layers);
-    const cand = crystalId(mid, r.int(0, 19), r.pick(traces).id * 5 + r.int(0, 4));
+    const cand = crystalId(mid, r.int(0, HABITS.length - 1), r.pick(traces).id * 25 + r.int(0, 24));
     id = cand;
     if (crystal(cand).tier >= 2 && (i > 200 || !s.own[cand])) break;
   }
@@ -557,7 +556,7 @@ function newOrder(s: SaveData, r: Rng): Order {
   const ks = known(s);
   let param = 0, label = "", value = 1;
   if (kind === "habit") { const h = r.pick(HABITS.filter((x) => x.rar <= 1 + rep)); param = h.id; label = `any ${h.name}`; value = 1 + h.rar; }
-  else if (kind === "tint") { const t = r.pick(TINTS.filter((x) => TRACES[x.trace].layer < s.layers)); param = t.id; label = `any ${t.name} crystal`; value = 1.5 + t.rar; }
+  else if (kind === "tint") { const t = r.pick(COLOURS.filter((x) => TRACES[x.trace].layer < s.layers)); param = t.id; label = `any ${t.name} crystal`; value = 1.5 + t.rar; }
   else if (kind === "family") { const mid = ks.length ? r.pick(ks) : 0; param = MINERALS[mid].family; label = `a crystal from the ${["silica", "feldspar", "carbonate", "oxide", "halide", "sulfur", "ring silicate", "island silicate", "borate", "native element", "fusion"][param]} family`; value = 1; }
   else if (kind === "tier") { param = Math.min(5, 1 + r.int(0, 1 + rep)); label = `a ${TIERS[param].name} or rarer crystal`; value = 1 + param * 1.5; }
   else if (kind === "variant") { param = r.chance(0.8) ? 1 : 2; label = `a ${VARIANTS[param].name} crystal of any kind`; value = param === 1 ? 4 : 12; }
@@ -590,7 +589,7 @@ export function fits(s: SaveData, o: Order, id: number, v: number): boolean {
   const c = crystal(id);
   switch (o.kind) {
     case "habit": return c.habit.id === o.param;
-    case "tint": return c.tint.id === o.param;
+    case "tint": return c.tint.colour === o.param;
     case "family": return c.mineral.family === o.param;
     case "tier": return c.tier >= o.param;
     case "variant": return (v & 3) >= o.param;
@@ -837,26 +836,35 @@ export interface RadarHit {
   b: number;
   heat: number;
   p: number;
+  deep: boolean;
 }
 /** The missing crystals you're most likely to grow, with the recipe and heat that give the best odds. */
 export function radarScan(s: SaveData, n = 12): RadarHit[] {
   const hits: RadarHit[] = [];
   const openHeats = HEATS.filter((h) => h.id < (s.up.bellows >= 2 ? 4 : s.up.bellows >= 1 ? 3 : 2));
+  const nrm = (w: number[]) => { const t = w.reduce((x, y) => x + y, 0); return w.map((x) => x / t); };
   for (const mid of known(s)) {
     const pairs = pairsFor(mid).filter(([a, b]) => s.recipes[pairKey(a, b)] && ORES[a].layer < s.layers && ORES[b].layer < s.layers);
     if (!pairs.length) continue;
     const [a, b] = pairs[0];
+    const deep = MINERALS[mid].deep;
+    // the best open heat for each crystal, from the habit, colour and tone odds at that heat
+    const per = openHeats.map((ht) => {
+      const ctx = oddsCtx(s, ht.id);
+      return { heat: ht.id, hw: nrm(habitWeights(MINERALS[mid], ctx)), nw: nrm(toneWeights(ctx)), ctx };
+    });
     for (let tr = 0; tr < TRACES.length; tr++) {
       if (TRACES[tr].layer >= s.layers) continue;
-      for (let h = 0; h < 20; h++) for (let k = 0; k < 5; k++) {
-        const id = crystalId(mid, h, tr * 5 + k);
+      const cws = per.map((x) => nrm(tintWeights(tr, x.ctx)));
+      for (let h = 0; h < HABITS.length; h++) for (let t = 0; t < 25; t++) {
+        const id = crystalId(mid, h, tr * 25 + t);
         if (s.own[id]) continue;
         let best = 0, heat = 0;
-        for (const ht of openHeats) {
-          const p = crystalOdds({ ...s, focus: { habit: -1, tint: -1 } }, { a, b, trace: tr, heat: ht.id, batch: 1 }, id);
-          if (p > best) { best = p; heat = ht.id; }
-        }
-        if (best > 0) hits.push({ id, a, b, heat, p: best });
+        per.forEach((x, i) => {
+          const p = x.hw[h] * cws[i][Math.floor(t / 5)] * x.nw[t % 5];
+          if (p > best) { best = p; heat = x.heat; }
+        });
+        if (best > 0) hits.push({ id, a, b, heat, p: best, deep });
       }
     }
   }
@@ -894,7 +902,7 @@ export function challenge(week = weekKey()): Challenge {
   for (let i = 0; i < CHALLENGE_SIZE; i++) {
     const mid = goalMinerals[i % 3];
     let id: number;
-    do id = crystalId(mid, r.int(0, 7), r.int(0, 4));
+    do id = crystalId(mid, r.int(0, 7), r.int(0, 4) * 5);
     while (picked.includes(id));
     picked.push(id);
   }
@@ -930,7 +938,7 @@ export function chalForge(pair: number, focusHabit = -1): number[] | null {
   for (let i = 0; i < CHAL_BATCH; i++) {
     const h = focusHabit >= 0 ? focusHabit : r.weighted([0, 1, 2, 3, 4, 5, 6, 7], (k: number) => hw[k]);
     const t = r.weighted([0, 1, 2, 3, 4], (k: number) => tw[k]);
-    const id = crystalId(mid, h, t);
+    const id = crystalId(mid, h, t * 5);
     out.push(id);
     if (c.targets.includes(id) && !st.got.includes(id)) st.got.push(id);
   }

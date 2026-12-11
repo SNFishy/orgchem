@@ -1,7 +1,7 @@
 // Game definitions: upgrades, items, ranks and titles, daily rewards, collection sets, achievements,
 // commission templates and the daily market.
 import {
-  CODEX_SIZE, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, mineralsOf,
+  CODEX_SIZE, COLOURS, FAMILIES, HABITS, LAYERS, MINERALS, ORES, TINTS, TRACES, VARIANTS, crystalId, decode, mineralsOf, tintOf,
 } from "../gen/catalog";
 import { Rng, hash32 } from "../gen/rng";
 import { SEEDS } from "./extras-data";
@@ -163,67 +163,63 @@ export interface SetDef {
   reward: { shards: number; items?: Record<string, number> };
 }
 const H = (kind: string) => HABITS.find((h) => h.kind === kind)!.id;
-const Tn = (name: string) => TINTS.find((t) => t.name === name)!.id;
+/** A base colour (0..39) by name. */
+const Tn = (name: string) => COLOURS.find((t) => t.name === name)!.id;
 const M = (name: string) => MINERALS.find((m) => m.name === name)!.id;
-const cid = (m: string, h: string, t: string) => crystalId(M(m), H(h), Tn(t));
+const cid = (m: string, h: string, t: string) => crystalId(M(m), H(h), tintOf(Tn(t), 0));
 
-function countMineralHabits(own: Record<number, number>, mid: number): number {
-  let n = 0;
-  for (let h = 0; h < HABITS.length; h++) {
-    let has = false;
-    for (let t = 0; t < TINTS.length && !has; t++) if (own[crystalId(mid, h, t)]) has = true;
-    if (has) n++;
+/** What the collection holds, indexed once per change so set checks never scan all 2,000,000 crystals. */
+interface OwnIndex {
+  mh: Map<number, Set<number>>; // mineral -> habits
+  cm: Map<number, Set<number>>; // colour -> minerals
+  hm: Map<number, Set<number>>; // habit -> minerals
+  mc: Map<number, Set<number>>; // mineral -> colours
+  mineral: Set<number>;
+  mhAny: Set<number>; // mineral*1000 + habit
+}
+let idxCache: { own: Record<number, number>; n: number; idx: OwnIndex } | null = null;
+function ownIndex(own: Record<number, number>): OwnIndex {
+  const keys = Object.keys(own);
+  if (idxCache && idxCache.own === own && idxCache.n === keys.length) return idxCache.idx;
+  const idx: OwnIndex = { mh: new Map(), cm: new Map(), hm: new Map(), mc: new Map(), mineral: new Set(), mhAny: new Set() };
+  const add = (m: Map<number, Set<number>>, k: number, v: number) => { let x = m.get(k); if (!x) m.set(k, (x = new Set())); x.add(v); };
+  for (const k of keys) {
+    if (!own[+k]) continue;
+    const { m, h, t } = decode(+k);
+    const c = Math.floor(t / 5);
+    add(idx.mh, m, h); add(idx.cm, c, m); add(idx.hm, h, m); add(idx.mc, m, c);
+    idx.mineral.add(m);
+    idx.mhAny.add(m * 1000 + h);
   }
-  return n;
+  idxCache = { own, n: keys.length, idx };
+  return idx;
 }
-function countTintMinerals(own: Record<number, number>, tint: number): number {
-  let n = 0;
-  for (const m of MINERALS) {
-    let has = false;
-    for (let h = 0; h < HABITS.length && !has; h++) if (own[crystalId(m.id, h, tint)]) has = true;
-    if (has) n++;
-  }
-  return n;
-}
-function countHabitMinerals(own: Record<number, number>, habit: number): number {
-  let n = 0;
-  for (const m of MINERALS) {
-    let has = false;
-    for (let t = 0; t < TINTS.length && !has; t++) if (own[crystalId(m.id, habit, t)]) has = true;
-    if (has) n++;
-  }
-  return n;
-}
-function mineralOwned(own: Record<number, number>, mid: number): boolean {
-  const base = mid * 800;
-  for (let i = 0; i < 800; i++) if (own[base + i]) return true;
-  return false;
-}
+const sz = (m: Map<number, Set<number>>, k: number) => m.get(k)?.size ?? 0;
 
 const tierShards = (k: number) => Math.round(150 * Math.pow(k, 1.4));
 export const SETS: SetDef[] = [
   ...MINERALS.map<SetDef>((m) => ({
     id: `shape.${m.id}`, name: `${m.name}: every shape`, group: "Mineral shapes", need: HABITS.length,
     blurb: `Grow ${m.name} in all ${HABITS.length} shapes, in any colour.`,
-    test: (own) => countMineralHabits(own, m.id),
+    test: (own) => sz(ownIndex(own).mh, m.id),
     reward: { shards: tierShards(2 + m.rar), items: (m.rar >= 3 ? { g_fine: 1 } : { g_rough: 1 }) as Record<string, number> },
   })),
-  ...TINTS.map<SetDef>((t) => ({
+  ...COLOURS.map<SetDef>((t) => ({
     id: `tint.${t.id}`, name: `${t.name} palette`, group: "Colour palettes", need: 25,
-    blurb: `Own ${t.name} crystals of 25 different minerals.`,
-    test: (own) => countTintMinerals(own, t.id),
+    blurb: `Own ${t.name} crystals (any tone) of 25 different minerals.`,
+    test: (own) => sz(ownIndex(own).cm, t.id),
     reward: { shards: tierShards(3 + t.rar), items: { t_lens: 1 } },
   })),
   ...HABITS.map<SetDef>((h) => ({
     id: `habit.${h.id}`, name: `${h.name} gallery`, group: "Shape galleries", need: 30,
     blurb: `Own ${h.name.toLowerCase()} crystals of 30 different minerals.`,
-    test: (own) => countHabitMinerals(own, h.id),
+    test: (own) => sz(ownIndex(own).hm, h.id),
     reward: { shards: tierShards(3 + h.rar), items: { t_mould: 1 } },
   })),
   ...FAMILIES.map<SetDef>((f) => ({
     id: `family.${f.id}`, name: f.name, group: "Mineral families", need: mineralsOf(f.id).length,
-    blurb: `Discover every mineral in the ${f.name.toLowerCase()} family.`,
-    test: (own) => mineralsOf(f.id).filter((m) => mineralOwned(own, m.id)).length,
+    blurb: `Discover every mineral in the ${f.name.toLowerCase()} family, at both pressures.`,
+    test: (own) => mineralsOf(f.id).filter((m) => ownIndex(own).mineral.has(m.id)).length,
     reward: { shards: tierShards(5), items: (f.id === 10 ? { g_royal: 1 } : { g_fine: 1 }) as Record<string, number> },
   })),
   ...TRACES.map<SetDef>((tr) => ({
@@ -231,14 +227,10 @@ export const SETS: SetDef[] = [
     blurb: `Grow all five ${tr.name.toLowerCase()} colours in a single mineral.`,
     test: (own) => {
       let best = 0;
-      for (const m of MINERALS) {
+      for (const cs of ownIndex(own).mc.values()) {
         let n = 0;
-        for (let k = 0; k < 5; k++) {
-          const t = tr.id * 5 + k;
-          for (let h = 0; h < HABITS.length; h++) if (own[crystalId(m.id, h, t)]) { n++; break; }
-        }
+        for (let k = 0; k < 5; k++) if (cs.has(tr.id * 5 + k)) n++;
         best = Math.max(best, n);
-        if (best === 5) break;
       }
       return best;
     },
@@ -252,12 +244,14 @@ export const SETS: SetDef[] = [
       cid("Beryl", "prism", "Emerald"), cid("Moonstone", "tablet", "Milky"), cid("Corundum", "tablet", "Ruby"), cid("Olivine", "prism", "Lime"),
       cid("Corundum", "double", "Sapphire"), cid("Opal", "botryoid", "Aurora"), cid("Topaz", "prism", "Amber"), cid("Turquoise", "botryoid", "Turquoise"),
     ], 9],
-    ["glow", "Glow in the Dark", "One of each Aether colour, in any minerals.", TINTS.filter((t) => t.trace === 7).map((t) => t.id), 9, "tints"],
-    ["cubes", "Perfect Cubes", "Cubes of halite, pyrite, fluorite, galena and diamond.", ["Halite", "Pyrite", "Fluorite", "Galena", "Diamond"].map((m) => cid(m, "cube", "Clear")), 6, "minerals-habit"],
-    ["fusions", "Starborn", "Every fusion mineral, in any shape or colour.", MINERALS.filter((m) => m.family === 10).map((m) => m.id), 10, "minerals"],
+    ["glow", "Glow in the Dark", "One of each Aether colour, in any minerals.", COLOURS.filter((t) => t.trace === 7).map((t) => t.id), 9, "tints"],
+    ["cubes", "Perfect Cubes", "Cubes of halite, pyrite, fluorite, galena and diamond.", ["Halite", "Pyrite", "Fluorite", "Galena", "Diamond"].map((m) => M(m) * 1000 + H("cube")), 6, "mineral-habit-any"],
+    ["fusions", "Starborn", "Every fusion mineral, in any shape or colour.", MINERALS.filter((m) => m.family === 10 && !m.deep).map((m) => m.id), 10, "minerals"],
     ["metals", "Heavy Metal", "Six metallic minerals in any form.", ["Pyrite", "Galena", "Haematite", "Bismuth", "Platinum", "Osmiridium"].map(M), 7, "minerals"],
     ["rainbow7", "Seven Colours", "Crimson, Amber, Citrine, Lime, Azure, Indigo and Violet in a single mineral.", ["Crimson", "Amber", "Citrine", "Lime", "Azure", "Indigo", "Violet"].map(Tn), 8, "rainbow"],
     ["crowns", "Royal Regalia", "Crowns and sceptres of Corundum, Beryl and Diamond.", ["Corundum", "Beryl", "Diamond"].flatMap((m) => [H("crown"), H("sceptre")].map((h) => ({ m: M(m), h }))).map((x) => x.m * 1000 + x.h), 10, "mineral-habit-any"],
+    ["deepfour", "Under Pressure", "Four deep-press sisters: Malachite, Azurite, Tanzanite and Native Gold.", ["Malachite", "Azurite", "Tanzanite", "Native Gold"].map(M), 8, "minerals"],
+    ["beryls", "The Beryl Family", "Beryl, Aquamarine, Morganite, Heliodor and Goshenite.", ["Beryl", "Aquamarine", "Morganite", "Heliodor", "Goshenite"].map(M), 9, "minerals"],
   ] as [string, string, string, number[], number, string?][]).map<SetDef>(([id, name, blurb, ids, k, mode]) => ({
     id: `c.${id}`, name, group: "Showpieces", blurb, need: ids.length,
     ids: mode ? undefined : ids,
@@ -266,13 +260,12 @@ export const SETS: SetDef[] = [
   })),
 ];
 function curatedTest(ids: number[], mode: string): (own: Record<number, number>) => number {
-  if (mode === "tints") return (own) => ids.filter((t) => MINERALS.some((m) => HABITS.some((h) => own[crystalId(m.id, h.id, t)]))).length;
-  if (mode === "minerals") return (own) => ids.filter((m) => mineralOwned(own, m)).length;
-  if (mode === "minerals-habit") return (own) => ids.filter((id) => { const m = Math.floor(id / 800), h = Math.floor((id % 800) / 40); return TINTS.some((t) => own[crystalId(m, h, t.id)]); }).length;
-  if (mode === "mineral-habit-any") return (own) => ids.filter((x) => { const m = Math.floor(x / 1000), h = x % 1000; return TINTS.some((t) => own[crystalId(m, h, t.id)]); }).length;
+  if (mode === "tints") return (own) => ids.filter((c) => sz(ownIndex(own).cm, c) > 0).length;
+  if (mode === "minerals") return (own) => ids.filter((m) => ownIndex(own).mineral.has(m)).length;
+  if (mode === "mineral-habit-any") return (own) => ids.filter((x) => ownIndex(own).mhAny.has(x)).length;
   if (mode === "rainbow") return (own) => {
     let best = 0;
-    for (const m of MINERALS) best = Math.max(best, ids.filter((t) => HABITS.some((h) => own[crystalId(m.id, h.id, t)])).length);
+    for (const cs of ownIndex(own).mc.values()) best = Math.max(best, ids.filter((c) => cs.has(c)).length);
     return best;
   };
   return () => 0;

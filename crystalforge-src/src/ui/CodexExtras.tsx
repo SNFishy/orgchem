@@ -87,7 +87,7 @@ export function Radar() {
   const [hits, setHits] = useState<RadarHit[] | null>(null);
   const have = s.items.t_radar ?? 0;
   const setForge = (h: RadarHit) => {
-    s.last = { ...s.last, a: h.a, b: h.b, trace: crystal(h.id).tint.trace, heat: h.heat };
+    s.last = { ...s.last, a: h.a, b: h.b, trace: crystal(h.id).tint.trace, heat: h.heat, deep: h.deep };
     store.emit();
     ui.nav("forge");
   };

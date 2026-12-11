@@ -3,6 +3,7 @@ import {
   SLOTS, applyImport, deleteSlot, downloadSave, exportText, listBackups, newGameInSlot, parseImport, restoreBackup, saveNow, slotSummaries, switchSlot,
   type Backup, type ImportPreview, type SlotSummary,
 } from "../game/persist";
+import { CODEX_SIZE } from "../gen/catalog";
 import { store, updateSettings, useGame } from "../game/store";
 import { Modal, Seg, ago, dateTime, dur, fmt } from "./common";
 import { syncMusic } from "./music";
@@ -126,7 +127,7 @@ export function Settings() {
       </div>
       <section className="card">
         <h3>About</h3>
-        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · 100,000 crystals · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
+        <p className="muted small" style={{ margin: 0 }}>Crystal Forge · {CODEX_SIZE.toLocaleString()} crystals · {SLOTS} save slots · forge seed <code>{s.seed}</code>. Saves are stored in this browser on this device. To install it as an app, use your browser's "Install" or "Add to Home Screen" option; it works offline after the first visit.</p>
       </section>
       {confirm && (
         <Modal onClose={() => setConfirm(null)} title="Are you sure?">

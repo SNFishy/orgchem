@@ -1,6 +1,6 @@
 // Customers who place orders, and the trading post that swaps spare copies for missing crystals.
 import { useMemo, useState } from "react";
-import { MINERALS, TIERS, VARIANTS, crystal } from "../gen/catalog";
+import { MINERALS, PER_MINERAL, TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
 import {
   buySeedWithTokens, buyWithTokens, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
@@ -99,7 +99,7 @@ export function TradingPost() {
         </div>
         {mineral === null ? <p className="small muted">Pick a mineral to see every crystal of it you're still missing, and what each costs. Prices: {TIERS.map((t, i) => `${t.name} ${TOKEN_OUT[i]}`).join(", ")}.</p> : (
           <div className="pick-grid">
-            {Array.from({ length: 800 }, (_, k) => mineral * 800 + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
+            {Array.from({ length: PER_MINERAL }, (_, k) => mineral * PER_MINERAL + k).filter((id) => !s.own[id]).slice(0, 200).map((id) => (
               <button key={id} className="pick" disabled={s.x.tokens < tokenPrice(id)} onClick={() => { if (buyWithTokens(id)) sfx.coin(); }}>
                 <Thumb id={id} size={64} dim />
                 <span className="small">{crystal(id).habit.name}, {crystal(id).tint.name}</span>
