@@ -10,7 +10,7 @@ import {
   hybridForm, mineralOf, miniTier, moonTypeOf, mutationOf, ringStyleOf, rollMiniIdx, rollMutation, rollSeed,
 } from "../gen/collect";
 import { dayKey } from "./economy";
-import { addMat, ensurePot, type PotionType } from "./potions";
+import { POTION_BY_ID, addMat, ensurePot, learn, unknownRecipe, type PotionType } from "./potions";
 import { TIER_REWARD, checkHallTiers, hallBonus, tierColor, tierName } from "./museum";
 import { addDust, codexCount, store, sysKey } from "./store";
 import type { CollectState, PendingScan, Plot, SaveData, Special } from "./types";
@@ -252,6 +252,10 @@ export function collectOnCommit(s: SaveData, pend: PendingScan, outcomes: Map<st
       toast({ kind: SEEDS[sd].rarity >= 3 || sv ? "variant" : "good", title: `${got.mut ? mutationOf(got.mut)!.name + " " : ""}${sv ? VARIANTS[sv].name + " " : ""}${SEEDS[sd].name} found!`, icon: `seed:${sd}`, body: `${["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "SECRET"][SEEDS[sd].rarity]} seed · plant it in the Garden`, variant: SEEDS[sd].rarity >= 4 ? 3 : undefined });
     }
     if (first && r.chance(1 / 25)) givePage(s, toast);
+    if (first && r.chance(1 / 30)) {
+      const rt = unknownRecipe(s, r.next());
+      if (rt && learn(s, rt)) toast({ kind: "variant", title: `Recipe scroll: ${POTION_BY_ID[rt].name}`, body: "A new recipe for the Potion Lab", icon: `pot:${rt}:0` });
+    }
     for (const [id, loc] of Object.entries(c.mythLoc)) {
       if (loc[0] === g && loc[1] === si && !c.myths[+id]) {
         c.myths[+id] = Date.now();

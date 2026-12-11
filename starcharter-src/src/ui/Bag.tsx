@@ -1,14 +1,15 @@
 // The Bag: one inventory for everything you hold. Potions, boosts, seeds, ingredients, caches,
 // shards and garden supplies, with what's active right now at the top.
+import { PageTour } from "./Tour";
 import { useMemo, useState, type ReactNode } from "react";
 import { BOOSTS, CRATES, ITEMS, ITEM_BY_ID } from "../game/defs";
 import { activateBoost } from "../game/features";
-import { drink } from "../game/potionActions";
+import { drink, drinkFavourites, extrasPreview, sellExtras, toggleFav, SEED_KEEP, MAT_KEEP } from "../game/potionActions";
 import { INGREDIENTS, POTIONS, POTION_BY_ID, STRENGTHS, ensurePot, matsHeld, parsePotKey, potionsHeld, type PotionType } from "../game/potions";
 import { parseSeedKey, seedsHeld } from "../game/collect";
 import { SEEDS, mutationOf, rarityColor, rarityName } from "../gen/collect";
 import { useGame } from "../game/store";
-import { Empty, Seg, VariantTag, fmt } from "./common";
+import { Empty, Modal, Seg, VariantTag, fmt } from "./common";
 import { Tap } from "./Detail";
 import { Glyph, Ico } from "./icons";
 
@@ -27,14 +28,14 @@ export function ActiveEffects({ compact, onGo }: { compact?: boolean; onGo?: () 
     const n = pots.length + boosts.length;
     if (!n) return null;
     return (
-      <button className="fx-pill" onClick={onGo} title="Active potions and boosts">
+      <button className={`fx-pill ${pots.some(([, a]) => a.left < 60000) ? "low" : ""}`} onClick={onGo} title="Active potions and boosts">
         <Glyph name="flask" size={14} />
         <span>{n} active</span>
         {pots.slice(0, 3).map(([t, a]) => <span key={t} className="fx-dot" style={{ background: POTION_BY_ID[t].color }} title={`${POTION_BY_ID[t].name} · ${mmss(a.left)}`} />)}
       </button>
     );
   }
-  if (!pots.length && !boosts.length) return <div className="card fx-card"><div className="label">Active now</div><div className="small muted">Nothing active. Drink a potion or use a boost to raise your odds.</div></div>;
+  if (!pots.length && !boosts.length) return <div className="card fx-card"><div className="label">Active now</div><div className="row between gap wrap"><span className="small muted">Nothing active. Drink a potion or use a boost to raise your odds.</span>{(p.fav ?? []).some((f) => [0, 1, 2].some((st) => p.inv[`${f}:${st}`])) && <button className="btn sm primary" onClick={() => drinkFavourites()}><Glyph name="heart" size={12} /> Drink favourites</button>}</div></div>;
   return (
     <div className="card fx-card">
       <div className="label">Active now</div>
@@ -61,7 +62,10 @@ export function ActiveEffects({ compact, onGo }: { compact?: boolean; onGo?: () 
           );
         })}
       </div>
-      <div className="small faint" style={{ marginTop: 6 }}>Potions count down only while the game is open. Boosts count scans.</div>
+      <div className="row between gap wrap" style={{ marginTop: 6 }}>
+        <span className="small faint">Potions count down only while the game is open. Boosts count scans.</span>
+        {(p.fav ?? []).some((f) => [0, 1, 2].some((st) => p.inv[`${f}:${st}`])) && <button className="btn sm" onClick={() => drinkFavourites()}><Glyph name="heart" size={12} /> Drink favourites</button>}
+      </div>
     </div>
   );
 }
@@ -70,15 +74,18 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
   const s = useGame();
   const p = ensurePot(s);
   const [tab, setTab] = useState<BTab>((initial as BTab) || "all");
-  const [sort, setSort] = useState<"rarity" | "count" | "name">("rarity");
+  const [sort, setSortRaw] = useState<"rarity" | "count" | "name">(() => (localStorage.getItem("sc.bag.sort") as "rarity") || "rarity");
+  const setSort = (v: typeof sort) => { setSortRaw(v); try { localStorage.setItem("sc.bag.sort", v); } catch { /* private mode */ } };
+  const [selling, setSelling] = useState(false);
+  const fav = p.fav ?? [];
   const boostsN = BOOSTS.reduce((a, b) => a + (s.items[b.id] ?? 0), 0);
   const cratesN = CRATES.reduce((a, b) => a + (s.items[b.id] ?? 0), 0);
   const otherN = (s.items.shard ?? 0) + (s.items.fert ?? 0);
   const show = (t: BTab) => tab === "all" || tab === t;
   const pots = useMemo(() => {
     const l = Object.entries(p.inv).filter(([, n]) => n > 0).map(([k, n]) => ({ k, n, ...parsePotKey(k) }));
-    return l.sort((a, b) => sort === "count" ? b.n - a.n : sort === "name" ? POTION_BY_ID[a.type].name.localeCompare(POTION_BY_ID[b.type].name) : b.str - a.str || POTIONS.findIndex((x) => x.id === a.type) - POTIONS.findIndex((x) => x.id === b.type));
-  }, [p.inv, sort, s.updated]);
+    return l.sort((a, b) => Number(fav.includes(b.type)) - Number(fav.includes(a.type)) || (sort === "count" ? b.n - a.n : sort === "name" ? POTION_BY_ID[a.type].name.localeCompare(POTION_BY_ID[b.type].name) : b.str - a.str || POTIONS.findIndex((x) => x.id === a.type) - POTIONS.findIndex((x) => x.id === b.type)));
+  }, [p.inv, sort, s.updated, fav.join()]);
   const seeds = useMemo(() => {
     const l = Object.entries(s.col.sbag).filter(([, n]) => n > 0).map(([key, n]) => ({ key, n, ...parseSeedKey(key) }));
     return l.sort((a, b) => sort === "count" ? b.n - a.n : sort === "name" ? SEEDS[a.id].name.localeCompare(SEEDS[b.id].name) : SEEDS[b.id].rarity - SEEDS[a.id].rarity || b.v - a.v);
@@ -91,6 +98,8 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
           <div className="eyebrow">Everything you're carrying · {fmt(total)} items</div>
           <h1>Bag</h1>
         </div>
+        <div className="row gap-s wrap">
+        <button className="btn sm" onClick={() => setSelling(true)}><Glyph name="coin" size={13} /> Sell extras</button>
         <label className="cat-sort"><Glyph name="layers" size={14} />
           <select className="input" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
             <option value="rarity">Strongest / rarest first</option>
@@ -98,7 +107,13 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
             <option value="name">A to Z</option>
           </select>
         </label>
+        </div>
       </div>
+      <PageTour id="bag" steps={[
+        { t: "Everything you carry", b: "Potions, boosts, seeds, ingredients, caches and shards all live here, with what's active right now at the top." },
+        { t: "Favourites", b: "Star the potions you use most, then drink them all at once with Drink favourites." },
+        { t: "Tidy up", b: "Sell extras turns spare seeds, surplus ingredients and spare planet copies into Stardust in one go." },
+      ]} />
       <ActiveEffects />
       <div className="tabs-scroll" style={{ margin: "12px 0" }}>
         <Seg value={tab} onChange={setTab} options={[
@@ -113,7 +128,7 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
       </div>
 
       {show("potions") && (
-        <BagSection title="Potions" n={potionsHeld(s)} action={<button className="btn sm" onClick={() => onGo("workshop", "potions")}><Glyph name="flask" size={13} /> Potion Lab</button>}>
+        <BagSection title="Potions" n={potionsHeld(s)} action={<span className="row gap-s">{fav.length > 0 && <button className="btn sm primary" onClick={() => drinkFavourites()} title={fav.map((f) => POTION_BY_ID[f].name).join(", ")}><Glyph name="heart" size={13} /> Drink favourites</button>}<button className="btn sm" onClick={() => onGo("workshop", "potions")}><Glyph name="flask" size={13} /> Potion Lab</button></span>}>
           {!pots.length ? <Empty icon="g:flask:#ff9fe0" title="No potions yet" body="Brew them in the Workshop's Potion Lab, or buy Minor ones in the Market." /> : (
             <div className="bag-grid">
               {pots.map(({ k, n, type, str }) => {
@@ -122,6 +137,7 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
                 return (
                   <div key={k} className="bag-card" style={{ ["--c" as string]: d.color }}>
                     <span className="bag-n">×{n}</span>
+                    <button className={`bag-fav ${fav.includes(type) ? "on" : ""}`} onClick={() => toggleFav(type)} title={fav.includes(type) ? "Remove from favourites" : "Add to favourites"} aria-label="Favourite"><Glyph name="heart" size={14} /></button>
                     <Ico i={`pot:${type}:${str}`} size={52} />
                     <b>{d.name}</b>
                     <span className="small" style={{ color: STRENGTHS[str].color }}>{STRENGTHS[str].name} · ×{STRENGTHS[str].mult}{type === "elixir" ? " (all, halved)" : ""}</span>
@@ -225,7 +241,34 @@ export function Bag({ onGo, initial }: { onGo: Go; initial?: string }) {
           </div>
         </BagSection>
       )}
+      {selling && <SellExtras onClose={() => setSelling(false)} />}
     </div>
+  );
+}
+
+function SellExtras({ onClose }: { onClose: () => void }) {
+  useGame();
+  const pv = extrasPreview();
+  const [w, setW] = useState({ seeds: true, mats: true, copies: false });
+  const total = (w.seeds ? pv.seedDust : 0) + (w.mats ? pv.matDust : 0) + (w.copies ? pv.copyDust : 0);
+  const Row = ({ k, label, n, d, note }: { k: keyof typeof w; label: string; n: number; d: number; note: string }) => (
+    <label className={`sell-row ${n ? "" : "none"}`}>
+      <input type="checkbox" checked={w[k] && n > 0} disabled={!n} onChange={(e) => setW({ ...w, [k]: e.target.checked })} />
+      <div className="grow"><b>{label}</b><div className="small muted">{note}</div></div>
+      <span className="small">{n ? <>{fmt(n)} · <b>✦ {fmt(d)}</b></> : "Nothing extra"}</span>
+    </label>
+  );
+  return (
+    <Modal onClose={onClose} title="Sell extras">
+      <p className="small muted">Turns what you have too much of into Stardust. Silver, Gold, Rainbow, Shiny and mutated things are never sold.</p>
+      <Row k="seeds" label="Spare seeds" n={pv.seeds} d={pv.seedDust} note={`Plain seeds beyond ${SEED_KEEP} of each kind`} />
+      <Row k="mats" label="Surplus ingredients" n={pv.mats} d={pv.matDust} note={`Common ingredients beyond ${MAT_KEEP} each. Stardrops and Void Ink are kept.`} />
+      <Row k="copies" label="Spare planet copies" n={pv.copies} d={pv.copyDust} note={`Normal copies beyond ${pv.keep} of each planet (5 are needed to forge a Silver)`} />
+      <div className="row between gap" style={{ marginTop: 12 }}>
+        <span>Total <b>✦ {fmt(total)}</b></span>
+        <button className="btn primary" disabled={!total} onClick={() => { sellExtras(w); onClose(); }}>Sell</button>
+      </div>
+    </Modal>
   );
 }
 

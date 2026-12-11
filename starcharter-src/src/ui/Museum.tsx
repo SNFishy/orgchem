@@ -1,6 +1,7 @@
 // The Museum, laid out like Crystal Forge's: an Index of every hall (one per galaxy) and its rooms,
 // and a Hall map of each galaxy's floor. Mastery climbs from Bronze to Prismatic in ten tiers,
 // purely from what you have discovered. Nothing to donate: every discovery counts the moment you make it.
+import { PageTour } from "./Tour";
 import { useMemo, useRef, useState } from "react";
 import { CODEX_BY_ID, STAR_BY_ID } from "../gen/catalog";
 import { getGalaxies } from "../gen/universe";
@@ -32,6 +33,10 @@ export function Museum(_: { onGoto?: (g: number, s: number) => void }) {
           <p className="lead">Every discovery counts. Each galaxy has a hall, and halls and their rooms each climb ten mastery tiers, from Bronze to Prismatic. Each hall tier pays Stardust once and adds a permanent bonus.</p>
         </div>
       </div>
+      <PageTour id="museum" steps={[
+        { t: "Halls and rooms", b: "Each galaxy has a hall. Rooms inside group its discoveries by kind. Index lists them; Hall map lays them out like a floor plan." },
+        { t: "Mastery tiers", b: "Every hall and room climbs ten tiers from Bronze to Prismatic as you find more. Hall tiers pay Stardust and add a permanent bonus." },
+      ]} />
       <TierCard title="Museum mastery" found={found} total={total} unit="discoveries" />
       <div className="tabs-scroll" style={{ marginBottom: 12 }}>
         <Seg value={view} onChange={setView} options={[{ id: "index", label: "Index" }, { id: "map", label: "Hall map" }]} />

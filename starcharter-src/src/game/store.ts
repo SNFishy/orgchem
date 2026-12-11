@@ -1,6 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
-import { POTION_BY_ID, tickPotions } from "./potions";
+import { POTION_BY_ID, bumpLab, ensurePot, lowPotions, matHook, tickPotions } from "./potions";
 import { colStats, collectOnCommit, newCollect } from "./collect";
 import { useSyncExternalStore } from "react";
 import { hash32, newUniverseSeed } from "../gen/rng";
@@ -585,6 +585,12 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
     }
   }
 
+  // Lab requests: lucky finds with a potion active
+  if (Object.keys(ensurePot(s).active).length) {
+    const lucky = newFinds.filter((f) => f.variant >= 1).length;
+    if (lucky) for (const r of bumpLab(s, dayKey(), "luckyFind", lucky)) store.toast({ kind: "good", title: "Lab request done", body: `${r.text} · claim it in the Potion Lab` });
+  }
+
   s.pending = null;
   addXp(s, xp, L.xp);
   checkAchievements();
@@ -851,6 +857,10 @@ export function checkAchievements() {
 
 // ---------- sessions & play time ----------
 let lastTick = 0;
+matHook.fn = (id, n) => {
+  if (!store.save) return;
+  for (const r of bumpLab(store.save, dayKey(), "gather", n, id)) store.toast({ kind: "good", title: "Lab request done", body: `${r.text} · claim it in the Potion Lab` });
+};
 export function startSession() {
   const s = store.save;
   s.sessions.push({ start: Date.now(), end: Date.now(), scans: 0, finds: 0, dust: 0 });
@@ -868,6 +878,10 @@ export function tickPlay() {
   lastTick = now;
   s.playMs += dt;
   for (const t of tickPotions(s, dt)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name} wore off`, body: "Brew or drink another from your Bag", icon: `pot:${t}:0` });
+  for (const t of lowPotions(s)) store.toast({ kind: "info", title: `${POTION_BY_ID[t].name}: under a minute left`, body: "Drink another from your Bag to add time", icon: `pot:${t}:0` });
+  // garden plots that finished since the last tick
+  const ready = s.col?.plots.filter((p) => p && p.end <= now && p.end > now - dt).length ?? 0;
+  if (ready) store.toast({ kind: "good", title: ready > 1 ? `${ready} garden plots are ready` : "A garden plot is ready", body: "Harvest it in the Garden", icon: "g:sprout:#a8ff3a" });
   const sess = s.sessions[s.sessions.length - 1];
   if (sess) sess.end = now;
 }

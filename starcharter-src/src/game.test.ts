@@ -308,11 +308,13 @@ describe("seeds, minis, museum and mutations", () => {
 
 describe("potions", () => {
   test("brew, drink, stack and wear off", async () => {
-    const { ensurePot, pm, recipe, tickPotions } = await import("./game/potions");
+    const { ensurePot, pm, recipe, tickPotions, learn } = await import("./game/potions");
     const { brew, drink } = await import("./game/potionActions");
     store.save = newSave(7);
     const s = store.save;
     const p = ensurePot(s);
+    expect(brew("gold", 0)).toBe(0);
+    learn(s, "gold");
     const r = recipe("gold", 0);
     for (const [k, n] of Object.entries(r.ings)) p.mats[k as "crystal"] = n! * 2;
     s.stardust = r.dust * 2;
@@ -336,5 +338,52 @@ describe("potions", () => {
     p.active.elixir = { str: 2, m: 2, left: 1000 };
     expect(pm(store.save, "shiny")).toBe(4);
     expect(pm(store.save, "mutation")).toBe(2);
+  });
+  test("experiments find recipes, requests pay out, extras sell", async () => {
+    const P = await import("./game/potions");
+    const A = await import("./game/potionActions");
+    const { dayKey } = await import("./game/economy");
+    store.save = newSave(9);
+    const s = store.save;
+    const p = P.ensurePot(s);
+    expect(P.knownRecipes(s)).toEqual(["silver", "mutation", "seeds"]);
+    p.mats = { moondust: 5, biogel: 5, crystal: 5, ringice: 5, husk: 5 };
+    s.stardust = 1000;
+    expect(A.canExperiment("moondust", "crystal")).toMatch(/already know/);
+    const miss = A.experiment("moondust", "husk"); // seeds: known, so blocked
+    expect(miss).toBeNull();
+    const hit = A.experiment("crystal", "ringice");
+    expect(hit?.kind).toBe("learned");
+    expect(P.isKnown(s, "gold")).toBe(true);
+    expect(p.inv["gold:0"]).toBe(1);
+    expect(A.canExperiment("crystal", "ringice")).toMatch(/already know/);
+    // requests: deterministic per day, progress and claim
+    const req = P.labRequests(s, dayKey());
+    expect(req.items).toHaveLength(3);
+    for (const r of req.items) r.progress = r.target;
+    const before = s.stardust;
+    for (const r of req.items) expect(A.claimLab(r.id)).toBe(true);
+    expect(s.stardust).toBeGreaterThan(before);
+    expect(req.bonus).toBe(true);
+    // favourites
+    A.toggleFav("gold");
+    expect(A.drinkFavourites()).toBe(1);
+    expect(p.active.gold).toBeTruthy();
+    // sell extras: plain seeds beyond 5
+    s.col.sbag = { "0:0:0": 9, "1:1:0": 9 };
+    p.mats.moondust = 150;
+    const pv = A.extrasPreview(s);
+    expect(pv.seeds).toBe(4);
+    expect(pv.mats).toBe(51);
+    const d0 = s.stardust;
+    A.sellExtras({ seeds: true, mats: true, copies: false });
+    expect(s.col.sbag["0:0:0"]).toBe(5);
+    expect(s.col.sbag["1:1:0"]).toBe(9);
+    expect(p.mats.moondust).toBe(99);
+    expect(s.stardust).toBe(d0 + pv.seedDust + pv.matDust);
+    // low-potion warning fires once
+    p.active.gold!.left = 30000;
+    expect(P.lowPotions(s)).toEqual(["gold"]);
+    expect(P.lowPotions(s)).toEqual([]);
   });
 });

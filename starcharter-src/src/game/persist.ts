@@ -386,6 +386,7 @@ export async function restoreBackup(b: Backup) {
 
 // ---------- export / import ----------
 export function exportText(s: SaveData = store.save): string {
+  if (s === store.save) s.backup = { last: Date.now(), snooze: 0 };
   const w = wrap(s);
   const payload = JSON.stringify({ app: "starcharter", v: w.v, sum: w.sum, data: w.json });
   return "SC1:" + btoa(unescape(encodeURIComponent(payload)));
@@ -428,7 +429,27 @@ export async function applyImport(p: ImportPreview) {
   await loadSlot(s.slot, false);
 }
 
+/** Remember that the player has a copy of their save, so the backup reminder can rest. */
+export function markBackedUp() {
+  const s = store.save;
+  s.backup = { last: Date.now(), snooze: 0 };
+  store.emit();
+}
+export const BACKUP_EVERY = 3 * 86400000;
+/** Show the backup reminder? Only after 30 minutes of play, and at most every three days. */
+export function backupDue(s = store.save, now = Date.now()): boolean {
+  if (store.readOnly || s.playMs < 30 * 60000) return false;
+  const b = (s.backup ??= { last: now, snooze: 0 });
+  return now - b.last > BACKUP_EVERY && now > b.snooze;
+}
+export function snoozeBackup() {
+  const s = store.save;
+  (s.backup ??= { last: Date.now(), snooze: 0 }).snooze = Date.now() + BACKUP_EVERY;
+  store.emit();
+}
+
 export function downloadSave() {
+  markBackedUp();
   const s = store.save;
   const w = wrap(s);
   const blob = new Blob([JSON.stringify({ app: "starcharter", v: w.v, sum: w.sum, data: w.json, exported: new Date().toISOString() })], { type: "application/json" });

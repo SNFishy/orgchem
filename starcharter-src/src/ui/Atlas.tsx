@@ -1,4 +1,5 @@
 import { COLLECTION_TOTALS, colStats } from "../game/collect";
+import { PageTour } from "./Tour";
 import { CREATURES, MINERALS, MOON_TYPES, MUTATIONS, RING_STYLES, SEEDS } from "../gen/collect";
 import { CatalogGrid } from "./Catalog";
 import { Constellations, Lore, Myths, PlanetForms, Seasonal, SimpleCat } from "./Collections";
@@ -67,6 +68,11 @@ export function Atlas({ onInspect, onHunt, onGoto, initial }: { onInspect: (pid:
           <h1>Codex</h1>
         </div>
       </div>
+      <PageTour id="codex" steps={[
+        { t: "One book for everything", b: "Every collectible lives in one tab here: planets, colour forms, mutations, moons and life, seeds and minis, and legends." },
+        { t: "Sort and filter", b: "Every list can sort by rarity or completion, group by family, show only nearly-complete sets, and change card size. Pin the ones you're chasing." },
+        { t: "Where to find", b: "Unfound cards say where to look. Tap any card for details, odds and its forms." },
+      ]} />
       <div className="tabs-scroll" style={{ marginBottom: 14 }}>
         <Seg value={tab} onChange={setTab} options={[
           { id: "planets", label: <>Planets{n(codexCount(s), CODEX.length)}</> },

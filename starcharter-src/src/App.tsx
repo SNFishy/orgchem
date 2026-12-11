@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Ico, Glyph } from "./ui/icons";
 import { CODEX, TIERS, VARIANTS } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
@@ -6,18 +6,8 @@ import { codexCount, store, useGame, useStoreRev } from "./game/store";
 import { DAILY, EVENT_DEFS, ITEM_BY_ID, THEMES, TITLES, eventAt, rankOf } from "./game/defs";
 import { claimDaily, claimableCounts, dailyState } from "./game/features";
 import { MapScreen } from "./ui/MapScreen";
-import { Atlas, EntryModal } from "./ui/Atlas";
 import { DetailHost } from "./ui/Detail";
-import { Settings, Shipyard, Goals } from "./ui/Screens";
-import { Market } from "./ui/Market";
-import { Vault } from "./ui/Vault";
-import { Profile } from "./ui/Profile";
-import { Stats } from "./ui/Stats";
-import { Inspector } from "./ui/Inspector";
-import { Workshop } from "./ui/Workshop";
-import { ActiveEffects, Bag } from "./ui/Bag";
-import { Garden } from "./ui/Garden";
-import { Museum } from "./ui/Museum";
+import { ActiveEffects } from "./ui/Bag";
 import { Modal, RankRing, countdown, fmt, useNow } from "./ui/common";
 import { ACHIEVEMENTS } from "./game/economy";
 import { sfx, wireToastSounds } from "./ui/sfx";
@@ -25,6 +15,26 @@ import * as actions from "./game/store";
 import * as features from "./game/features";
 import * as collect from "./game/collect";
 import * as universe from "./gen/universe";
+import { backupDue, downloadSave, snoozeBackup } from "./game/persist";
+import { labRequests } from "./game/potions";
+import { dayKey } from "./game/economy";
+
+// Pages load on demand, so the first visit only downloads the map.
+const Atlas = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.Atlas })));
+const EntryModal = lazy(() => import("./ui/Atlas").then((m) => ({ default: m.EntryModal })));
+const Settings = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Settings })));
+const Shipyard = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Shipyard })));
+const Goals = lazy(() => import("./ui/Screens").then((m) => ({ default: m.Goals })));
+const Market = lazy(() => import("./ui/Market").then((m) => ({ default: m.Market })));
+const Vault = lazy(() => import("./ui/Vault").then((m) => ({ default: m.Vault })));
+const Profile = lazy(() => import("./ui/Profile").then((m) => ({ default: m.Profile })));
+const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
+const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.Inspector })));
+const Workshop = lazy(() => import("./ui/Workshop").then((m) => ({ default: m.Workshop })));
+const Bag = lazy(() => import("./ui/Bag").then((m) => ({ default: m.Bag })));
+const Garden = lazy(() => import("./ui/Garden").then((m) => ({ default: m.Garden })));
+const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
+const PageLoading = () => <div className="page page-loading"><div className="logo-mark" /><span className="muted small">Loading…</span></div>;
 
 type Tab = "map" | "atlas" | "workshop" | "bag" | "garden" | "museum" | "vault" | "market" | "shipyard" | "goals" | "stats" | "profile" | "settings";
 const NAV: { id: Tab; label: string; icon: string }[] = [
@@ -80,6 +90,7 @@ function Game() {
   const contractsDone = s.contracts.items.filter((c) => c.done && !c.claimed).length + (s.contracts.bounty?.done && !s.contracts.bounty.claimed ? 1 : 0);
   const daily = dailyState(s);
   const goalsBadge = contractsDone + cc.sets + (daily.claimable ? 1 : 0);
+  const labReady = labRequests(s, dayKey()).items.filter((r) => r.progress >= r.target && !r.claimed).length;
   const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
 
   const nav: Nav = (t, sb) => {
@@ -134,7 +145,7 @@ function Game() {
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
           const phoneHide = n.id === "shipyard" || n.id === "goals" || n.id === "vault";
-          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "workshop" ? labReady : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
           return (
             <button key={n.id} className={`nav-b ${tab === n.id ? "on" : ""} ${secondary ? "sec" : ""} ${phoneHide ? "ph-hide" : ""} ${n.id === "stats" ? "sec-first" : ""}`} onClick={() => nav(n.id)} title={`${n.label} (${i + 1})`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
@@ -148,6 +159,7 @@ function Game() {
         <div className={`screen ${tab === "map" ? "" : "hidden"}`}>
           <MapScreen active={tab === "map" && !inspect} onInspect={onInspect} goto={goto} />
         </div>
+        <Suspense fallback={tab === "map" ? null : <PageLoading />}>
         {tab === "atlas" && <Atlas key={sub ?? ""} initial={sub} onGoto={gotoSystem} onInspect={onInspect} onHunt={(id) => { setHuntFor(id); nav("market", "leads"); }} />}
         {tab === "workshop" && <Workshop key={sub ?? ""} initial={sub} />}
         {tab === "bag" && <Bag key={sub ?? ""} initial={sub} onGo={(t, sb) => nav(t as Tab, sb)} />}
@@ -160,9 +172,20 @@ function Game() {
         {tab === "stats" && <Stats onInspect={onInspect} onNav={(t, sb) => nav(t as Tab, sb)} />}
         {tab === "profile" && <Profile key={sub ?? ""} initial={sub} onInspect={onInspect} onNav={(x) => nav(x)} />}
         {tab === "settings" && <Settings />}
+        </Suspense>
       </main>
+      <Suspense fallback={null}>
       {inspect && <Inspector pid={inspect.pid} variant={inspect.v} special={inspect.sp} onClose={() => setInspect(null)} onGoto={gotoSystem} />}
       <DetailHost renderCodex={(cid, close) => <EntryModal id={cid} onClose={close} onInspect={(pid, v) => { close(); onInspect(pid, v); }} onHunt={(id) => { close(); setHuntFor(id); nav("market", "leads"); }} />} />
+      </Suspense>
+      {backupDue(s) && (
+        <div className="backup-nudge" role="status">
+          <Glyph name="shield" size={18} />
+          <span className="grow small">Back up your universe. It lives only in this browser, so a backup keeps it safe if browser data is cleared.</span>
+          <button className="btn sm primary" onClick={() => downloadSave()}>Download</button>
+          <button className="btn sm ghost" onClick={() => snoozeBackup()}>Later</button>
+        </div>
+      )}
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
       {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}

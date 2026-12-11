@@ -13,6 +13,7 @@ import {
   SLOTS, applyImport, deleteSlot, downloadSave, exportText, listBackups, newGameInSlot, parseImport, restoreBackup, saveNow,
   slotSummaries, switchSlot, type Backup, type ImportPreview, type SlotSummary,
 } from "../game/persist";
+import { resetTours } from "./Tour";
 import { Empty, Modal, Progress, RankRing, Seg, TierBadge, ago, countdown, dateTime, dur, fmt, useNow } from "./common";
 
 // ---------- Shipyard ----------
@@ -517,6 +518,14 @@ export function Settings() {
             <button className="btn primary sm" onClick={() => setConfirm({ text: `Replace the save in slot ${s.slot + 1} with "${preview.name}"? Your current save is backed up first.`, go: async () => { await applyImport(preview); setPreview(null); setCode(""); await refresh(); } })}>Import into this slot</button>
           </div>
         )}
+      </section>
+
+      <section className="card">
+        <h3>Help</h3>
+        <div className="setting">
+          <div><div className="set-l">Page tours</div><div className="muted small">Show the short first-time tours on the Codex, Workshop, Potion Lab, Bag and Museum again.</div></div>
+          <button className="btn sm" onClick={() => resetTours()}>{(s.tours ?? []).length ? "Replay tours" : "Tours are on"}</button>
+        </div>
       </section>
 
       <section className="card">

@@ -250,4 +250,8 @@ export interface SaveData {
   };
   pending: PendingScan | null;
   tutorial: number;
+  /** page tours already seen */
+  tours?: string[];
+  /** when the save was last exported, and when the backup reminder may show again */
+  backup?: { last: number; snooze: number };
 }
