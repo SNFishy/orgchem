@@ -18,8 +18,11 @@ import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
 import { AllTotals, CatDetail, StatPopupHost } from "./StatsMore";
 import { Possible } from "./StatsPossible";
+import { EverythingStats } from "./StatsEverything";
+import { PageHead } from "./CodexHub";
+import { ALL_FORMS, codexIndex } from "./CodexHub";
 
-type Tab = "journal" | "totals" | "possible" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
+type Tab = "everything" | "journal" | "totals" | "possible" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
 
 const DAY = 86400000;
 const dayStart = (t: number) => {
@@ -297,23 +300,30 @@ function computeStats(s: SaveData) {
 
 export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: number) => void; onNav?: (t: string, sub?: string) => void }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>("journal");
+  const [tab, setTab] = useState<Tab>("everything");
   const st = useMemo(() => computeStats(s), [s.log.finds.length, s.log.scans.length, s.log.dust.length, s.unlocked.length, s.up.scanner, s.up.deep, Math.floor(s.playMs / 60000)]);
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "journal", label: "Discoveries" }, { id: "totals", label: "All totals" }, { id: "possible", label: "What's out there" }, { id: "overview", label: "Overview" }, { id: "discoveries", label: "Find log" }, { id: "variants", label: "Variants & collection" }, { id: "scanning", label: "Scanning" }, { id: "economy", label: "Economy" },
-    { id: "galaxies", label: "Galaxies" }, { id: "worlds", label: "Planet records" }, { id: "time", label: "Time" }, { id: "luck", label: "Luck" },
-  ];
   const dx = (t: number) => shortDate(t);
   const tot = st.finds.length;
   const locks = s.counters.perfect + s.counters.good + s.counters.miss;
   return (
     <div className="page stats-page">
-      <div className="page-head">
-        <h1>Statistics</h1>
+      <PageHead icon="chart" color="#8fb8ff" title="Stats" sub={<>Everything your ship has recorded since {dateStr(s.created)}.</>}>
         <button className="btn sm" onClick={() => exportCsv(s)}>Export CSV</button>
-      </div>
-      <div className="tab-scroll"><Seg value={tab} onChange={setTab} options={tabs} /></div>
-
+      </PageHead>
+      <div className="stats-shell">
+        <nav className="stats-nav" aria-label="Stats sections">
+          {STAT_GROUPS.map((g) => (
+            <div key={g.name} className="sn-group">
+              <div className="sn-h">{g.name}</div>
+              {g.tabs.map(([id, label]) => <button key={id} className={`sn-b ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>{label}</button>)}
+            </div>
+          ))}
+        </nav>
+        <select className="input stats-pick" value={tab} onChange={(e) => setTab(e.target.value as Tab)} aria-label="Stats section">
+          {STAT_GROUPS.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</optgroup>)}
+        </select>
+        <div className="stats-main">
+      {tab === "everything" && <EverythingStats />}
       {tab === "journal" && <Discoveries onInspect={onInspect} onNav={onNav} />}
       {tab === "totals" && <AllTotals s={s} sourceNames={SOURCE_NAMES} />}
       {tab === "possible" && <Possible s={s} />}
@@ -321,20 +331,22 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
 
       {tab === "overview" && (
         <>
-          <div className="stat-grid">
-            <Stat label="Play time" value={dur(s.playMs)} sub={`${s.sessions.length} sessions · avg ${dur(s.playMs / Math.max(1, s.sessions.length))}`} />
-            <Stat label="Systems charted" value={fmt(st.systems)} sub={`${st.emptySystems} with no planets`} />
-            <Stat label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
-            <Stat label="Codex" value={`${codexCount(s)}/${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} accent="#7cf7c8" />
-            <Stat label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(Math.abs(st.spent))} spent · ${fmt(s.stardust)} banked`} accent="#ffd36b" />
-            <Stat label="Stardust per hour" value={s.playMs > 5 * 60000 ? fmt(st.earned / (s.playMs / 3600000)) : "—"} sub={s.playMs > 5 * 60000 ? undefined : "after 5 minutes of play"} />
-            <Stat label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
-            <Stat label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} accent={TIERS[2].color} />
-            <Stat label="Variant finds" value={fmt(s.counters.vfinds.slice(1).reduce((a, b) => a + b, 0))} sub={`${s.counters.vfinds.slice(4).reduce((a, b) => a + b, 0)} shiny`} accent="#ff7ae0" />
-            <Stat label="Charter Rank" value={rankOf(s.xp).rank} sub={`${fmt(s.xp)} XP`} accent="#b9a6ff" />
-            <Stat label="Days played" value={st.days} sub={`streak ${st.current} · longest ${st.longest}`} />
-            <Stat label="Galaxies open" value={`${s.unlocked.length}/12`} sub={`${s.counters.warps} warps`} />
-            <Stat label="Achievements" value={Object.keys(s.ach).length} />
+          <div className="stats-row">
+            <TapStat go={() => setTab("possible")} label="Codex" value={fmt(codexIndex(s).found + codexIndex(s).mutated)} sub={`${pct(codexIndex(s).found + codexIndex(s).mutated, ALL_FORMS, 2)} of ${fmt(ALL_FORMS)} forms`} c="#a99bff" />
+            <TapStat go={() => setTab("journal")} label="Entries" value={`${codexCount(s)} / ${CODEX.length}`} sub={pct(codexCount(s), CODEX.length, 1)} c="#7cf7c8" />
+            <TapStat go={() => setTab("everything")} label="Planets catalogued" value={fmt(tot)} sub={`${fmt1(tot / Math.max(1, st.systems))} per system`} />
+            <TapStat go={() => setTab("galaxies")} label="Systems charted" value={fmt(st.systems)} sub={`${st.emptySystems} with no planets`} />
+            <TapStat go={() => setTab("discoveries")} label="New-entry rate" value={pct(st.finds.filter((f) => f[5] === 0).length, tot, 1)} sub="of planets were new to the Codex" />
+            <TapStat go={() => setTab("time")} label="Play time" value={dur(s.playMs)} sub={`${s.sessions.length} sessions · avg ${dur(s.playMs / Math.max(1, s.sessions.length))}`} />
+            <TapStat go={() => setTab("economy")} label="Stardust earned" value={fmt(st.earned)} sub={`${fmt(Math.abs(st.spent))} spent · ${fmt(s.stardust)} banked`} c="#ffd36b" />
+            <TapStat go={() => setTab("economy")} label="Stardust per hour" value={s.playMs > 5 * 60000 ? fmt(st.earned / (s.playMs / 3600000)) : "—"} sub={s.playMs > 5 * 60000 ? "while playing" : "after 5 minutes of play"} c="#ffd36b" />
+            <TapStat go={() => setTab("scanning")} label="Perfect locks" value={pct(s.counters.perfect, locks, 1)} sub={`${fmt(s.counters.perfect)} of ${fmt(locks)} · best streak ${s.counters.bestStreak}`} />
+            <TapStat go={() => setTab("discoveries")} label="Rare or better" value={fmt(st.rarePlusA)} sub={pct(st.rarePlusA, tot, 1) + " of finds"} c={TIERS[2].color} />
+            <TapStat go={() => setTab("variants")} label="Variant finds" value={fmt(s.counters.vfinds.slice(1).reduce((a, b) => a + b, 0))} sub={`${s.counters.vfinds.slice(4).reduce((a, b) => a + b, 0)} shiny`} c="#ff7ae0" />
+            <TapStat go={() => setTab("everything")} label="Charter rank" value={rankOf(s.xp).rank} sub={`${fmt(s.xp)} XP`} c="#b9a6ff" />
+            <TapStat go={() => setTab("time")} label="Days played" value={st.days} sub={`streak ${st.current} · longest ${st.longest}`} />
+            <TapStat go={() => setTab("galaxies")} label="Galaxies open" value={`${s.unlocked.length}/12`} sub={`${s.counters.warps} warps`} />
+            <TapStat go={() => setTab("totals")} label="Achievements" value={Object.keys(s.ach).length} sub="earned" />
           </div>
           <div className="card">
             <h3>Collection over time</h3>
@@ -622,9 +634,30 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
           </div>
         </>
       )}
+        </div>
+      </div>
     </div>
   );
 }
+
+function TapStat({ label, value, sub, go, c }: { label: string; value: React.ReactNode; sub?: React.ReactNode; go: () => void; c?: string }) {
+  return (
+    <button className="stat tap" onClick={go} style={c ? { ["--c" as string]: c } : undefined}>
+      <span className="stat-go">›</span>
+      <div className="stat-l">{label}</div>
+      <div className="stat-v">{value}</div>
+      {sub !== undefined && <div className="stat-s">{sub}</div>}
+    </button>
+  );
+}
+
+const STAT_GROUPS: { name: string; tabs: [Tab, string][] }[] = [
+  { name: "Summary", tabs: [["everything", "Everything"], ["possible", "What's out there"], ["overview", "Overview"], ["totals", "All totals"]] },
+  { name: "Collection", tabs: [["journal", "Discoveries"], ["variants", "Variants and collection"], ["galaxies", "Galaxies"], ["worlds", "Planet records"]] },
+  { name: "Play", tabs: [["scanning", "Scanning"], ["luck", "Luck"], ["time", "Time"]] },
+  { name: "Economy", tabs: [["economy", "Stardust"]] },
+  { name: "History", tabs: [["discoveries", "Find log"]] },
+];
 
 function FindTable({ rows, s, P, onInspect }: { rows: SaveData["log"]["finds"]; s: SaveData; P: (pid: string) => PlanetDef; onInspect: (pid: string) => void }) {
   if (!rows.length) return <div className="muted small">Nothing yet.</div>;
