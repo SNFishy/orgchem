@@ -1,0 +1,432 @@
+import { useEffect, useMemo, useState } from "react";
+import { ARCH_BY_ID, CODEX, CODEX_BY_ID, MATERIALS, PHEN_BY_ID, STAR_BY_ID, TIERS, VARIANTS, VARIANT_ENTRIES, type CodexChapter, type CodexEntry } from "../gen/catalog";
+import { hash32 } from "../gen/rng";
+import { getGalaxies, getPlanet, SHAPE_NAMES, type PlanetDef } from "../gen/universe";
+import { MASTERY, masteryLevel } from "../game/economy";
+import { galaxyScanned, codexCount, useGame, worldName } from "../game/store";
+import { Empty, GradeMeter, Modal, Portrait, Progress, Seg, TierBadge, VariantPips, VariantTag, dateStr, fmt, pct } from "./common";
+import { toggleWish, universeCensus, type Census } from "../game/features";
+import { luckOf, variantChances } from "../game/defs";
+
+export function samplePlanet(e: CodexEntry): PlanetDef | null {
+  if (!e.archetype) return null;
+  const arch = ARCH_BY_ID[e.archetype];
+  const sub = e.subtype ?? arch.subtypes[0].key;
+  const seed = hash32(e.id, "sample");
+  return {
+    id: `sample-${e.id}`, g: 0, s: 0, p: 0, seed, name: e.name, archetype: e.archetype, subtype: sub, codexId: e.id,
+    radius: 1, mass: 1, orbit: 1, period: 365, day: 24, temp: 288, atmosphere: "", tilt: 0, rings: null, moons: [], traits: [],
+    faint: 0, quality: 0.5, morph: e.morph ?? "pristine", colossal: e.chapter === "colossal", basePoints: 0,
+  };
+}
+/** Best variant owned (rarest material first, shiny wins ties). */
+export function bestVariant(mask: number): number {
+  let best = 0;
+  for (let v = 0; v < 8; v++) if (mask & (1 << v) && ((v & 3) > (best & 3) || ((v & 3) === (best & 3) && v > best))) best = v;
+  return best;
+}
+
+type Chapter = "all" | CodexChapter;
+type Own = "all" | "owned" | "missing";
+type Sort = "codex" | "tier" | "grade" | "count" | "recent";
+type VFilter = "any" | "1" | "2" | "3" | "shiny" | "need1" | "need2" | "need3";
+
+export function Atlas({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
+  const [tab, setTab] = useState<"codex" | "worlds" | "galaxies">("codex");
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <div className="eyebrow">Everything you've charted</div>
+          <h1>Codex</h1>
+        </div>
+        <Seg value={tab} onChange={setTab} options={[{ id: "codex", label: "Codex" }, { id: "worlds", label: "Worlds" }, { id: "galaxies", label: "Galaxies" }]} />
+      </div>
+      {tab === "codex" && <Codex onInspect={onInspect} onHunt={onHunt} />}
+      {tab === "worlds" && <Worlds onInspect={onInspect} />}
+      {tab === "galaxies" && <Galaxies />}
+    </div>
+  );
+}
+
+const CHAPTERS: { id: CodexChapter; label: string; icon: string }[] = [
+  { id: "planets", label: "Planets", icon: "🪐" },
+  { id: "colossal", label: "Colossal", icon: "🗿" },
+  { id: "anomalies", label: "Anomalies", icon: "❂" },
+  { id: "stars", label: "Stars", icon: "⭐" },
+  { id: "phenomena", label: "Phenomena", icon: "🌠" },
+];
+
+function Codex({ onInspect, onHunt }: { onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
+  const s = useGame();
+  const [chapter, setChapter] = useState<Chapter>("planets");
+  const [own, setOwn] = useState<Own>("all");
+  const [tierF, setTierF] = useState<number | null>(null);
+  const [vf, setVf] = useState<VFilter>("any");
+  const [sort, setSort] = useState<Sort>("codex");
+  const [q, setQ] = useState("");
+  const [wishOnly, setWishOnly] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const total = CODEX.length;
+  const have = codexCount(s);
+  const list = useMemo(() => {
+    let l = CODEX.filter((e) => chapter === "all" || e.chapter === chapter);
+    if (own === "owned") l = l.filter((e) => s.found[e.id]);
+    if (own === "missing") l = l.filter((e) => !s.found[e.id]);
+    if (tierF !== null) l = l.filter((e) => (s.specimens[e.id]?.tier ?? e.tier) === tierF);
+    if (wishOnly) l = l.filter((e) => s.wish.includes(e.id));
+    if (q.trim().length >= 2) {
+      const words = q.trim().toLowerCase().split(/\s+/);
+      l = l.filter((e) => words.every((w) => e.name.toLowerCase().includes(w) || e.group.toLowerCase().includes(w)));
+    }
+    if (vf !== "any") {
+      const m = (e: CodexEntry) => s.vars[e.id] ?? 0;
+      const hasMat = (e: CodexEntry, mat: number) => (m(e) & (1 << mat)) !== 0 || (m(e) & (1 << (mat + 4))) !== 0;
+      l = l.filter((e) => e.variants);
+      if (vf === "shiny") l = l.filter((e) => m(e) & 0xf0);
+      else if (vf.startsWith("need")) l = l.filter((e) => s.found[e.id] && !hasMat(e, Number(vf.slice(4))));
+      else l = l.filter((e) => hasMat(e, Number(vf)));
+    }
+    const sp = (e: CodexEntry) => s.specimens[e.id];
+    if (sort === "tier") l = [...l].sort((a, b) => (sp(b)?.tier ?? b.tier) - (sp(a)?.tier ?? a.tier));
+    if (sort === "grade") l = [...l].sort((a, b) => (sp(b)?.grade ?? -1) - (sp(a)?.grade ?? -1));
+    if (sort === "count") l = [...l].sort((a, b) => (s.found[b.id] ?? 0) - (s.found[a.id] ?? 0));
+    if (sort === "recent") l = [...l].sort((a, b) => (sp(b)?.at ?? 0) - (sp(a)?.at ?? 0));
+    return l;
+  }, [chapter, own, tierF, sort, q, vf, wishOnly, s.found, s.specimens, s.vars, s.wish]);
+  const filtered = own !== "all" || tierF !== null || vf !== "any" || q.trim().length >= 2 || wishOnly;
+  const groups = sort === "codex" ? Array.from(new Set(list.map((e) => e.group))) : ["All"];
+  const isOpen = (g: string) => expanded[g] ?? (filtered || groups.length <= 2 || g === groups[0]);
+  const vcount = (mat: number) => VARIANT_ENTRIES.filter((e) => (s.vars[e.id] ?? 0) & ((1 << mat) | (1 << (mat + 4)))).length;
+  return (
+    <>
+      <div className="codex-summary">
+        <button className={`cs-ch all ${chapter === "all" ? "on" : ""}`} onClick={() => setChapter("all" as Chapter)}>
+          <div className="cs-ch-l">All entries</div>
+          <div className="cs-ch-n">{have}<small> / {total}</small></div>
+          <Progress value={have} max={total} />
+        </button>
+        {CHAPTERS.map((c) => {
+          const l = CODEX.filter((e) => e.chapter === c.id);
+          const h = l.filter((e) => s.found[e.id]).length;
+          return (
+            <button key={c.id} className={`cs-ch ${chapter === c.id ? "on" : ""}`} onClick={() => setChapter(c.id)}>
+              <div className="cs-ch-l">{c.label}</div>
+              <div className="cs-ch-n">{h}<small> / {l.length}</small></div>
+              <Progress value={h} max={l.length} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="filters">
+        <input className="input search-in" placeholder="Search, e.g. “glacial ocean”" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Seg value={own} onChange={setOwn} options={[{ id: "all", label: "Any" }, { id: "owned", label: "Found" }, { id: "missing", label: "Missing" }]} />
+        <select className="input sel" value={vf} onChange={(e) => setVf(e.target.value as VFilter)}>
+          <option value="any">Any variant</option>
+          <option value="1">Have Silver</option>
+          <option value="2">Have Gold</option>
+          <option value="3">Have Rainbow</option>
+          <option value="shiny">Have Shiny</option>
+          <option value="need1">Found, no Silver yet</option>
+          <option value="need2">Found, no Gold yet</option>
+          <option value="need3">Found, no Rainbow yet</option>
+        </select>
+        <select className="input sel" value={tierF ?? ""} onChange={(e) => setTierF(e.target.value === "" ? null : Number(e.target.value))}>
+          <option value="">All rarities</option>
+          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <select className="input sel" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="codex">Codex order</option>
+          <option value="tier">Rarity</option>
+          <option value="grade">Best grade</option>
+          <option value="count">Times found</option>
+          <option value="recent">Recently updated</option>
+        </select>
+        <button className={`btn sm ${wishOnly ? "fav" : ""}`} onClick={() => setWishOnly((x) => !x)}>★ Wishlist {s.wish.length}/6</button>
+        <span className="muted small">{list.length} shown</span>
+      </div>
+      {list.length === 0 && <Empty icon="🔭" title="Nothing matches those filters" />}
+      {groups.map((grp) => {
+        const inGrp = list.filter((e) => sort !== "codex" || e.group === grp);
+        const got = inGrp.filter((e) => s.found[e.id]).length;
+        const op = isOpen(grp);
+        const bySub = sort === "codex" && inGrp[0]?.chapter === "planets" ? Array.from(new Set(inGrp.map((e) => e.subtype!))) : null;
+        return (
+          <section key={grp} className={`codex-group ${op ? "open" : ""}`}>
+            {sort === "codex" && (
+              <button className="group-h" onClick={() => setExpanded((x) => ({ ...x, [grp]: !op }))}>
+                <span className="gh-arrow">{op ? "▾" : "▸"}</span>
+                <span className="gh-name">{grp}</span>
+                <span className="gh-prog"><Progress value={got} max={inGrp.length} /></span>
+                <span className="muted small">{got}/{inGrp.length}</span>
+              </button>
+            )}
+            {op && (bySub ? (
+              bySub.map((sk) => {
+                const row = inGrp.filter((e) => e.subtype === sk);
+                const rg = row.filter((e) => s.found[e.id]).length;
+                return (
+                  <div key={sk} className="sub-row">
+                    <div className="sub-h"><b>{row[0].subName}</b><span className="muted small">{rg}/{row.length} forms{rg === 13 ? " · complete ✓" : ""}</span></div>
+                    <div className="codex-grid">{row.map((e) => <CodexCard key={e.id} e={e} onClick={() => setOpen(e.id)} />)}</div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="codex-grid">{inGrp.map((e) => <CodexCard key={e.id} e={e} onClick={() => setOpen(e.id)} />)}</div>
+            ))}
+          </section>
+        );
+      })}
+      {open && <EntryModal id={open} onClose={() => setOpen(null)} onInspect={onInspect} onHunt={onHunt} />}
+    </>
+  );
+}
+
+export function StarGlyph({ id, size = 84 }: { id: string; size?: number }) {
+  const st = STAR_BY_ID[id as keyof typeof STAR_BY_ID];
+  return (
+    <div className={`star-glyph ${id === "BH" ? "bh" : ""} ${id === "PSR" || id === "NS" || id === "MAG" ? "psr" : ""}`} style={{ ["--c" as string]: st.color, ["--s" as string]: `${size}px` }}>
+      <span />
+    </div>
+  );
+}
+export function PhenGlyph({ id, size = 84, sil }: { id: string; size?: number; sil?: boolean }) {
+  const ph = PHEN_BY_ID[id];
+  return (
+    <div className={`phen-glyph ${sil ? "sil" : ""}`} style={{ ["--s" as string]: `${size}px`, ["--c" as string]: TIERS[ph.tier].color }}>
+      <span>{sil ? "?" : ph.icon}</span>
+    </div>
+  );
+}
+
+function EntryArt({ e, size, n, v = 0 }: { e: CodexEntry; size: number; n: number; v?: number }) {
+  const s = useGame();
+  const spec = s.specimens[e.id];
+  if (e.chapter === "stars") return n ? <StarGlyph id={e.star!} size={size * 0.8} /> : <div className="star-glyph sil" style={{ ["--s" as string]: `${size * 0.8}px` }}><span /></div>;
+  if (e.chapter === "phenomena") return <PhenGlyph id={e.phen!} size={size * 0.8} sil={!n} />;
+  const planet = spec && e.chapter !== "anomalies" ? getPlanet(s.seed, spec.pid) : e.chapter === "anomalies" && spec ? getPlanet(s.seed, spec.pid) : samplePlanet(e);
+  if (!planet) return <div className="portrait sil" style={{ ["--s" as string]: `${size}px` }} />;
+  return <Portrait planet={planet} size={size} silhouette={!n} variant={v} />;
+}
+
+function CodexCard({ e, onClick }: { e: CodexEntry; onClick: () => void }) {
+  const s = useGame();
+  const n = s.found[e.id] ?? 0;
+  const spec = s.specimens[e.id];
+  const tier = spec?.tier ?? e.tier;
+  const ml = masteryLevel(n);
+  const mask = s.vars[e.id] ?? 0;
+  const bv = bestVariant(mask);
+  const fresh = spec && Date.now() - spec.at < 1000 * 60 * 10;
+  const wished = s.wish.includes(e.id);
+  return (
+    <button className={`codex-card ${n ? "owned" : "missing"} m${ml} ${bv ? `var vm${bv & 3}` : ""} ${bv >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: TIERS[tier].color }} onClick={onClick}>
+      {fresh && <span className="new-dot" />}
+      {wished && <span className="wish-star" title="On your wishlist">★</span>}
+      <div className="cc-art">
+        <EntryArt e={e} size={84} n={n} v={bv} />
+        {e.chapter === "anomalies" && !n && <span className="cc-q">?</span>}
+      </div>
+      <div className="cc-name">{n || e.chapter === "planets" || e.chapter === "colossal" ? e.name : "???"}</div>
+      <div className="cc-foot">
+        <span className={`cc-tier t${tier}`}>{TIERS[tier].name}</span>
+        {n > 0 && <span className="cc-count">×{n}</span>}
+      </div>
+      {e.variants && n > 0 && <VariantPips mask={mask} size={6} />}
+      {n > 0 && ml < 3 && <div className="cc-mastery"><span style={{ width: `${(n / MASTERY[ml]) * 100}%` }} /></div>}
+    </button>
+  );
+}
+
+function EntryModal({ id, onClose, onInspect, onHunt }: { id: string; onClose: () => void; onInspect: (pid: string, v?: number) => void; onHunt: (codexId: string) => void }) {
+  const s = useGame();
+  const e = CODEX_BY_ID[id];
+  const n = s.found[id] ?? 0;
+  const spec = s.specimens[id];
+  const mask = s.vars[id] ?? 0;
+  const [view, setView] = useState<number>(bestVariant(mask));
+  const [census, setCensus] = useState<Census | null>(null);
+  useEffect(() => {
+    let live = true;
+    universeCensus(s.seed).then((c) => live && setCensus(c));
+    return () => {
+      live = false;
+    };
+  }, [s.seed]);
+  const finds = s.log.finds.filter((f) => f[2] === id || (e.trait && (f[7] & (1 << traitIndex(e.trait))) !== 0) || (e.chapter === "colossal" && getPlanet(s.seed, f[1])?.colossal && getPlanet(s.seed, f[1])?.archetype === e.archetype));
+  const grades = finds.map((f) => f[4]);
+  const gals = getGalaxies(s.seed);
+  const where = new Map<number, number>();
+  for (const f of finds) {
+    const g = Number(f[1].split("-")[0]);
+    where.set(g, (where.get(g) ?? 0) + 1);
+  }
+  const ml = masteryLevel(n);
+  const exists = census?.by[id];
+  const L = luckOf(s, null);
+  const ch = variantChances(L, e.tier);
+  const vChance = (v: number) => {
+    const m = v & 3;
+    const pm = m === 0 ? 1 - ch.silver - ch.gold - ch.rainbow : [0, ch.silver, ch.gold, ch.rainbow][m];
+    return pm * (v >= 4 ? ch.shiny : 1 - ch.shiny);
+  };
+  const inv = s.inv[id];
+  const unknownAnom = e.chapter === "anomalies" && !n;
+  return (
+    <Modal onClose={onClose} wide className="entry-modal" title={<><TierBadge tier={spec?.tier ?? e.tier} /> {unknownAnom ? "Unknown anomaly" : e.name}{s.wish.includes(id) && <span className="wish-star inline">★</span>}</>}>
+      <div className="entry">
+        <div className={`entry-art vm${view & 3} ${view >= 4 ? "shiny" : ""}`}>
+          <EntryArt e={e} size={200} n={n} v={(mask & (1 << view)) ? view : 0} />
+          {e.variants && (mask & (1 << view)) !== 0 && view > 0 && <VariantTag v={view} />}
+        </div>
+        <div className="entry-info">
+          <p className="entry-blurb">{!unknownAnom ? e.blurb : "Something strange is out there. Upgrade your deep-field sensor and keep scanning."}</p>
+          {e.archetype && <p className="muted small">{ARCH_BY_ID[e.archetype].blurb}</p>}
+          <div className="kv-grid three">
+            <div><span>Found</span><b>{n}×</b></div>
+            <div><span>Mastery</span><b>{["None", "Bronze", "Silver", "Gold"][ml]}</b></div>
+            <div><span>Best grade</span><b>{spec && spec.grade ? spec.grade : "—"}</b></div>
+            <div><span>First found</span><b>{finds[0] ? dateStr(finds[0][0]) : spec ? dateStr(spec.at) : "—"}</b></div>
+            <div><span>Average grade</span><b>{grades.length ? Math.round(grades.reduce((a, b) => a + b, 0) / grades.length) : "—"}</b></div>
+            <div title="How many exist in your whole universe"><span>Exist in universe</span><b>{census ? (exists ? fmt(exists) : e.chapter === "phenomena" ? "Many" : "—") : "…"}</b></div>
+            {census && exists && e.chapter !== "stars" && e.chapter !== "phenomena" && <div><span>Planet odds</span><b>1 in {fmt(census.planets / exists)}</b></div>}
+            {census && exists && e.chapter === "stars" && <div><span>Star odds</span><b>1 in {fmt(census.systems / exists)}</b></div>}
+          </div>
+          {ml < 3 && <div className="mastery-row"><span className="muted small">Next mastery at {MASTERY[ml]} finds</span><Progress value={n} max={MASTERY[ml]} /></div>}
+          <div className="row gap wrap">
+            {spec && e.chapter !== "stars" && e.chapter !== "phenomena" && <button className="btn primary" onClick={() => onInspect(spec.pid, (mask & (1 << view)) ? view : spec.v)}>Inspect in 3D</button>}
+            {e.chapter !== "stars" && (n > 0 || e.chapter === "planets" || e.chapter === "colossal" || e.chapter === "phenomena") && <button className="btn" onClick={() => onHunt(id)}>🧭 Hunt for one</button>}
+            <button className={`btn ${s.wish.includes(id) ? "fav" : ""}`} onClick={() => toggleWish(id)}>{s.wish.includes(id) ? "★ On wishlist" : "☆ Add to wishlist"}</button>
+          </div>
+        </div>
+      </div>
+      {e.variants && (
+        <div className="variant-gallery">
+          <div className="label">Variants · {VARIANTS.filter((v) => mask & (1 << v.id)).length}/8 owned</div>
+          <div className="vg-grid">
+            {VARIANTS.map((v) => {
+              const has = (mask & (1 << v.id)) !== 0;
+              const planet = spec ? getPlanet(s.seed, spec.pid) : samplePlanet(e);
+              return (
+                <button key={v.id} className={`vg-cell vm${v.id & 3} ${v.id >= 4 ? "shiny" : ""} ${has ? "has" : ""} ${view === v.id ? "on" : ""}`} onClick={() => setView(v.id)}>
+                  <Portrait planet={planet} size={70} silhouette={!has} variant={v.id} />
+                  <span className="vg-name">{v.name}</span>
+                  <span className="vg-sub">{has ? `${inv?.[v.id] ?? 0} in vault` : `1 in ${fmt(1 / Math.max(1e-9, vChance(v.id)))}`}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="muted small" style={{ marginBottom: 14 }}>Odds are per planet of this kind under your current luck. The Forge turns 5 Normal copies into a Silver, 5 Silver into a Gold and 4 Gold into a Rainbow; Shine Shards make any copy Shiny.</div>
+        </div>
+      )}
+      {where.size > 0 && (
+        <div className="where">
+          <div className="label">Where you've found it</div>
+          {[...where.entries()].map(([g, c]) => <div key={g} className="row between small"><span>{gals[g].name}</span><span>{c}</span></div>)}
+        </div>
+      )}
+      {finds.length > 0 && (
+        <div className="find-list">
+          <div className="label">Recent finds</div>
+          {finds.slice(-8).reverse().map((f, i) => {
+            const p = getPlanet(s.seed, f[1]);
+            const fv = f[10] ?? 0;
+            return (
+              <button key={i} className="find-row" onClick={() => onInspect(f[1], fv)}>
+                <span>{p ? worldName(s, p) : f[1]} {fv > 0 && <VariantTag v={fv} small />}</span>
+                <span className="muted small">{dateStr(f[0])}</span>
+                <GradeMeter grade={f[4]} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+import { TRAITS } from "../gen/catalog";
+const traitIndex = (id: string) => TRAITS.findIndex((t) => t.id === id);
+
+function Worlds({ onInspect }: { onInspect: (pid: string, v?: number) => void }) {
+  const s = useGame();
+  const [favOnly, setFavOnly] = useState(false);
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<"tier" | "grade" | "recent" | "name">("tier");
+  const worlds = useMemo(() => {
+    const pids = new Set<string>();
+    for (const [cid, sp] of Object.entries(s.specimens)) if (!cid.startsWith("star.") && !cid.startsWith("phen.")) pids.add(sp.pid);
+    for (const pid of Object.keys(s.pv)) pids.add(pid);
+    for (const [pid, m] of Object.entries(s.worlds)) if (m.fav || m.name) pids.add(pid);
+    const out = [...pids].flatMap((pid) => {
+      const p = getPlanet(s.seed, pid);
+      if (!p) return [];
+      const sp = Object.values(s.specimens).find((x) => x.pid === pid);
+      const f = s.log.finds.find((x) => x[1] === pid);
+      return [{ p, tier: sp?.tier ?? f?.[3] ?? 0, grade: sp?.grade ?? f?.[4] ?? 0, at: sp?.at ?? f?.[0] ?? 0, name: worldName(s, p), fav: !!s.worlds[pid]?.fav }];
+    });
+    return out;
+  }, [s.specimens, s.worlds, s.pv]);
+  let list = worlds.filter((w) => (!favOnly || w.fav) && (!q || w.name.toLowerCase().includes(q.toLowerCase())));
+  list = [...list].sort((a, b) => (sort === "tier" ? b.tier - a.tier || b.grade - a.grade : sort === "grade" ? b.grade - a.grade : sort === "recent" ? b.at - a.at : a.name.localeCompare(b.name)));
+  if (!worlds.length) return <Empty icon="🪐" title="No worlds yet" body="Scan a star system on the Map to catalogue your first planets." />;
+  return (
+    <>
+      <div className="filters">
+        <input className="input" placeholder="Search worlds…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className={`btn sm ${favOnly ? "fav" : ""}`} onClick={() => setFavOnly((x) => !x)}>{favOnly ? "★ Favourites" : "☆ Favourites"}</button>
+        <select className="input sel" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="tier">Rarity</option>
+          <option value="grade">Grade</option>
+          <option value="recent">Newest</option>
+          <option value="name">Name</option>
+        </select>
+        <span className="muted small">{list.length} worlds</span>
+      </div>
+      <div className="worlds-grid">
+        {list.map((w) => (
+          <button key={w.p.id} className={`world-card ${s.pv[w.p.id] ? `var vm${s.pv[w.p.id] & 3}` : ""} ${(s.pv[w.p.id] ?? 0) >= 4 ? "shiny" : ""}`} style={{ ["--c" as string]: TIERS[w.tier].color }} onClick={() => onInspect(w.p.id, s.pv[w.p.id] ?? 0)}>
+            <Portrait planet={w.p} size={120} variant={s.pv[w.p.id] ?? 0} />
+            <div className="wc-name">{w.fav && "★ "}{w.name}</div>
+            <div className="wc-sub">{CODEX_BY_ID[w.p.codexId].name}</div>
+            <div className="wc-foot"><TierBadge tier={w.tier} small /><VariantTag v={s.pv[w.p.id] ?? 0} small /><span className="muted small">G{w.grade}</span></div>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Galaxies() {
+  const s = useGame();
+  const gals = getGalaxies(s.seed);
+  return (
+    <div className="gal-table">
+      {gals.map((g) => {
+        const open = s.unlocked.includes(g.index);
+        const n = galaxyScanned(s, g.index);
+        const finds = s.log.finds.filter((f) => f[1].startsWith(`${g.index}-`) && f[5] !== 3);
+        const entries = new Set(finds.map((f) => f[2])).size;
+        const best = finds.reduce((b, f) => Math.max(b, f[3]), -1);
+        return (
+          <div key={g.index} className={`gal-row ${open ? "" : "locked"}`}>
+            <div className="gal-swatch" style={{ background: `radial-gradient(circle, ${g.core}, ${g.arm} 45%, transparent 70%)` }} />
+            <div className="gal-info">
+              <div className="gal-name">{open ? g.name : "Uncharted galaxy"} <span className="muted small">· Tier {g.tier} · {SHAPE_NAMES[g.shape]}</span></div>
+              <Progress value={n} max={g.systemCount} />
+              <div className="row gap small muted wrap">
+                <span>{fmt(n)}/{fmt(g.systemCount)} systems ({pct(n, g.systemCount, 1)})</span>
+                <span>{fmt(finds.length)} planets</span>
+                <span>{entries} entries</span>
+                {best >= 0 && <span>Best: <TierBadge tier={best} small /></span>}
+              </div>
+            </div>
+            {!open && <span className="lock">🔒</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
