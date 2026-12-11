@@ -9,11 +9,12 @@ import {
 import {
   BATCH, COM_TEMPLATES, DAILY, GEODE_PRICE, GEODE_RANK, ITEM_BY_ID, SETS, TITLES, XP, drillCost, drillRate, heatsOpen, kilnSeconds,
   layerOres, layerTraces, marketOffers, offlineHours, oreCap, rankOf, rankReward, rollVariant, setProgress, tapPower, upgradeCost,
-  type Luck, type UpId,
+  POTION_BY_KIND, STRENGTHS, variantOdds, type Luck, type PotionKind, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { COTD_PULL, afterForge, bonuses, checkMastery, ensureCotd, grantSeed, keepMutation, migrateExtras, newExtras, oreMul, rollMutation } from "./extras";
 import { eventOf } from "./extras-data";
+import { lootPotion } from "./potions";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -27,7 +28,7 @@ export const CARAT_LABELS = ["<0.5", "0.5–1", "1–1.5", "1.5–2", "2–3", "
 const caratBucket = (c: number) => { let i = 0; while (i < CARAT_EDGES.length && c >= CARAT_EDGES[i]) i++; return i; };
 /** Probability of each variant for one forged crystal at these odds. */
 export function variantProbs(L: Luck): number[] {
-  const pr = L.variant / VARIANTS[3].odds, pg = (L.variant * (L.gold ?? 1)) / VARIANTS[2].odds, ps = L.variant / VARIANTS[1].odds;
+  const [ps, pg, pr] = variantOdds(L);
   const mat = [1 - pr - pg - ps, ps, pg, pr];
   const sh = Math.min(1, L.shiny / 300);
   return [...mat.map((m) => m * (1 - sh)), ...mat.map((m) => m * sh)];
@@ -308,26 +309,32 @@ const SYS_BIAS: Record<string, Partial<Record<string, number>>> = {
   triclinic: { plates: 1.8, rosette: 1.4, tablet: 2, blades: 2, twin: 1.5, cube: 0.3, octa: 0.4 },
   amorphous: { stalactite: 3, radiating: 1.5, trapezo: 0.2, rhombo: 0.15, botryoid: 5, geode: 2.5, druze: 1.5, cube: 0.15, octa: 0.15, dodeca: 0.15, hopper: 0.15, needles: 0.3, blades: 0.3 },
 };
+/** Multiplier from an active potion of this kind (1 when none). */
+export const potionMult = (s: SaveData, kind: PotionKind) => { const p = s.x.potions[kind]; return p ? STRENGTHS[p.lvl].mult : 1; };
+const potionK = (s: SaveData, kind: PotionKind) => { const p = s.x.potions[kind]; return p ? STRENGTHS[p.lvl].k : 1; };
 export interface OddsCtx {
   heat: number;
   attune: number;
   heatBoost: boolean;
+  /** extra rare-shape and rare-colour factors from potions */
+  shapeK?: number;
+  colourK?: number;
 }
-export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune + bonuses(s).attune, heatBoost: !!s.boosts.b_heat });
+export const oddsCtx = (s: SaveData, heat: number): OddsCtx => ({ heat, attune: s.up.attune + bonuses(s).attune, heatBoost: !!s.boosts.b_heat, shapeK: potionK(s, "shape"), colourK: potionK(s, "colour") });
 const rareK = (c: OddsCtx) => HEAT_K[c.heat] * (1 + c.attune * 0.12) * (c.heatBoost ? 1.6 : 1);
 export function habitWeights(m: Mineral, c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.shapeK ?? 1);
   const bias = SYS_BIAS[m.system] ?? {};
   return HABITS.map((h) => HABIT_W[h.rar] * Math.pow(k, h.rar) * (bias[h.kind] ?? 1));
 }
 /** Weights of the 5 colours of a trace element. */
 export function tintWeights(trace: number, c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.colourK ?? 1);
   return COLOURS.filter((t) => t.trace === trace).map((t) => TINT_W[t.rar] * Math.pow(k, t.rar));
 }
 /** Weights of the 5 tones (Pure, Pale, Dusky, Misty, Vivid). Heat makes the rarer tones likelier. */
 export function toneWeights(c: OddsCtx): number[] {
-  const k = rareK(c);
+  const k = rareK(c) * (c.colourK ?? 1);
   return TONES.map((t) => TONE_W[t.id] * Math.pow(k, t.rar));
 }
 /** Probability of each of the trace's 5 colours, with the Colour Lens applied. */
@@ -358,9 +365,11 @@ export function crystalOdds(s: SaveData, r: Recipe, id: number): number {
 export function luckOf(s: SaveData): Luck {
   const ev = eventOf().key;
   return {
-    variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1) * bonuses(s).variant * (ev === "variant" ? 1.5 : 1),
-    shiny: 1 + s.up.resonator * 0.05,
-    gold: ev === "gold" ? 2 : 1,
+    variant: (1 + s.up.resonator * 0.1) * (s.boosts.b_lucky ? 2 : 1) * bonuses(s).variant * (ev === "variant" ? 1.5 : 1) * potionMult(s, "luck"),
+    shiny: (1 + s.up.resonator * 0.05) * potionMult(s, "shiny"),
+    gold: (ev === "gold" ? 2 : 1) * potionMult(s, "gold"),
+    silver: potionMult(s, "silver"),
+    rainbow: potionMult(s, "rainbow"),
   };
 }
 export const wildFusionChance = (s: SaveData, r: Recipe, temper: number) =>
@@ -541,11 +550,23 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   afterForge(s, rng, n);
   // boosts
   for (const b of ["b_lucky", "b_heat", "b_twin"]) if (s.boosts[b]) { s.boosts[b]--; if (!s.boosts[b]) delete s.boosts[b]; }
+  tickPotions(s);
   if (!auto) s.focus = { habit: -1, tint: -1 };
   s.last = { ...r };
   addShards(s, shards, "forge");
   addXp(s, xp);
   return { id: batchId, at: now, recipe: { ...r }, temper, finds, newMineral, shards, xp, auto };
+}
+
+/** One forge used up: every active potion has one forge less. */
+export function tickPotions(s: SaveData) {
+  for (const k in s.x.potions) {
+    const p = s.x.potions[k];
+    if (--p.left <= 0) {
+      delete s.x.potions[k];
+      store.toast({ kind: "info", title: `${STRENGTHS[p.lvl].name} ${POTION_BY_KIND[k as PotionKind].name} wore off` });
+    }
+  }
 }
 
 /** Record one crystal: Codex, copies, best specimen, auto-melt, log. */
@@ -773,7 +794,8 @@ export function crackGeode(id: string): Loot[] | null {
       out.push({ kind: "trace", label: t.name, amount: amt, color: t.color, icon: "trace" });
     } else if (roll < 0.93) {
       const pool = lvl >= 1 ? ["b_lucky", "b_heat", "b_twin", "t_mould", "t_lens", "t_star", "b_drill"] : ["b_lucky", "t_mould", "t_lens", "b_drill"];
-      const it = r.pick(pool);
+      // about two in five item finds are potions
+      const it = r.chance(0.4) ? lootPotion(r, lvl) : r.pick(pool);
       give(s, it);
       out.push({ kind: "item", label: ITEM_BY_ID[it].name, amount: 1, color: ITEM_BY_ID[it].color, icon: ITEM_BY_ID[it].icon });
     } else {
@@ -868,7 +890,7 @@ export function tapRock(layer: number): TapResult | null {
   if (r.chance(0.0025 + layer * 0.001)) {
     give(s, layer >= 3 ? "g_fine" : "g_rough");
     res.geode = true;
-    store.toast({ kind: "good", title: "You found a geode!", body: "It's in your Vault, ready to crack." });
+    store.toast({ kind: "good", title: "You found a geode!", body: "It's in your Inventory, ready to crack." });
   }
   store.emit();
   return res;

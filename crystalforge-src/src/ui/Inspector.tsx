@@ -8,7 +8,7 @@ import { Modal, Seg, TierBadge, VariantPips, VariantTag, carats, dateStr, fmt, o
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { sfx } from "./sfx";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { PhotoMode } from "./PhotoMode";
 import { CUTS, GRADES, MUTATIONS } from "../game/extras-data";
 import { FORMS_PER, setPet } from "../game/extras";
@@ -40,14 +40,14 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const fav = s.favs.includes(id);
   const wish = s.wish.includes(id);
   const show = s.showcase.some(([a, b]) => a === id && b === v);
-  const [pane, setPane] = useState<"overview" | "forms" | "copies">("overview");
+  const [pane, setPane] = useHist<"overview" | "forms" | "copies">("insp.pane", "overview");
   const copiesN = inv.reduce((a, b) => a + b, 0);
   const formsN = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => mask & (1 << x)).length + (s.x.mf[id]?.length ?? 0);
   const mutOf = (x: number) => { let n = 0; const r = s.x.mfc[id] ?? {}; for (const k in r) if (+k % 8 === x) n += r[+k]; return n; };
   const canView = (x: number) => !!(mask & (1 << x)) || x === 0;
 
   return (
-    <Modal onClose={onClose} wide title={<span className="row gap-s">{d.no}<span className="faint">·</span><span className="muted">{FAMILIES[d.mineral.family].name}</span></span>}>
+    <Modal onClose={onClose} wide title={<span className="row gap-s"><button className="top-back sm" onClick={() => ui.back()} aria-label="Back" title="Back"><Icon name="arrow-left" size={16} /></button>{d.no}<span className="faint">·</span><span className="muted">{FAMILIES[d.mineral.family].name}</span></span>}>
       <div className="inspect">
         <div>
           <Viewer id={id} variant={mutView ? mutView[2] : canView(v) ? v : 0} salt={mutView ? mutView[6] : salt} mut={mutView ? mutView[3] : -1} clarity={mutView ? mutView[4] : best?.[0]} quality={pickQuality(s.settings.quality)} />

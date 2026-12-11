@@ -7,7 +7,7 @@ import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
 import { FORMS_PER } from "../game/extras";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { derived, useGame } from "../game/store";
-import { useUI, type Tab } from "../App";
+import { useUI, type Tab, useHist } from "../App";
 import { Thumb, dateStr, fmt } from "./common";
 import { Icon } from "./icons";
 import { TierGem } from "./Collection";
@@ -33,7 +33,7 @@ export function Discoveries() {
   const s = useGame();
   const ui = useUI();
   const d = derived(s);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useHist<string | null>("col.cat", null);
   const cats = useMemo<Cat[]>(() => {
     const habits = new Set<number>(), colours = new Set<number>(), tones = new Set<number>(), tints = new Set<number>();
     for (const k in s.own) {

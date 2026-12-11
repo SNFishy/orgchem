@@ -15,6 +15,8 @@ const WORDS: [string, string][] = [
   ["Deep Press", "A Forge setting that crushes the same ores into a rarer sister mineral. Opens at rank 6."],
   ["Found / total found", "Found means you've had it at least once. Total found counts every copy you ever grew."],
   ["Hall", "A family of minerals in the Collection, like Silica or Oxides. 11 halls."],
+  ["Copy", "A crystal you're holding in your Inventory. Copies can be fused, melted, cut or brewed. Using them never changes your Codex."],
+  ["Potion", "Brewed in the Lab from spare copies and shards. Boosts odds for a number of forges: Minor ×1.5, Strong ×2, Grand ×3."],
   ["Mastery tier", "How far through something you are: Bronze to Prismatic. Find more to climb. Each hall's tier gives a bonus."],
 ];
 

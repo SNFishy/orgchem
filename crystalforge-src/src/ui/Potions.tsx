@@ -1,0 +1,170 @@
+// Potions: brewing in the Lab, the shelf you drink from, and what's working right now.
+import { useMemo, useState } from "react";
+import { crystal } from "../gen/catalog";
+import { ITEM_BY_ID, POTIONS, STRENGTHS, potionId, variantOdds, type PotionDef } from "../game/defs";
+import { MUTATIONS } from "../game/extras-data";
+import { activePotions, brewPotion, drinkBlock, drinkPotion, ingredients } from "../game/potions";
+import { luckOf, useGame } from "../game/store";
+import { mutChance } from "../game/extras";
+import { Modal, Thumb, fmt, odds } from "./common";
+import { Icon, Shard } from "./icons";
+import { sfx } from "./sfx";
+
+const effect = (p: PotionDef, lvl: number) =>
+  p.kind === "shape" || p.kind === "colour" ? `${p.what} up a lot` : `${p.what} ×${STRENGTHS[lvl].mult}`;
+
+export function PotionIcon({ id, size = 20 }: { id: string; size?: number }) {
+  const it = ITEM_BY_ID[id];
+  return <span style={{ color: it.color, display: "inline-flex" }}><Icon name={it.icon} size={size} /></span>;
+}
+
+/** The potions working right now, with forges left. */
+export function ActivePotions({ empty }: { empty?: string }) {
+  const s = useGame();
+  const on = activePotions(s);
+  if (!on.length) return empty ? <div className="small muted">{empty}</div> : null;
+  return (
+    <div className="col gap-s">
+      {on.map((p) => (
+        <div key={p.def.kind} className="res-row">
+          <span className="grow row gap-s" style={{ minWidth: 0 }}><PotionIcon id={potionId(p.def.kind, p.lvl)} size={14} /> <span className="ellipsis">{p.st.name} {p.def.name}</span></span>
+          <span className="muted small nowrap">{p.left} forges</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Every potion you hold, ready to drink. */
+export function PotionShelf({ onDrink }: { onDrink?: () => void }) {
+  const s = useGame();
+  const held = POTIONS.flatMap((p) => STRENGTHS.map((_, lvl) => potionId(p.kind, lvl))).filter((id) => s.items[id] > 0);
+  if (!held.length) return <div className="small muted">No potions yet. Brew them in the Lab, or find them in geodes, boulders and the Market.</div>;
+  return (
+    <div className="potion-shelf">
+      {held.map((id) => {
+        const block = drinkBlock(s, id);
+        return (
+          <div key={id} className="potion-row">
+            <PotionIcon id={id} size={22} />
+            <div className="grow" style={{ minWidth: 0 }}>
+              <b className="ellipsis" style={{ display: "block" }}>{ITEM_BY_ID[id].name} <span className="muted">×{s.items[id]}</span></b>
+              <span className="small muted">{block ?? ITEM_BY_ID[id].blurb}</span>
+            </div>
+            <button className="btn sm" disabled={!!block} onClick={() => { if (drinkPotion(id)) { sfx.coin(); onDrink?.(); } }}>Drink</button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The Lab's brewing bench. */
+export function Brewery() {
+  const s = useGame();
+  const [keepOne, setKeepOne] = useState(true);
+  const [confirm, setConfirm] = useState<{ p: PotionDef; lvl: number } | null>(null);
+  return (
+    <div className="col gap">
+      <div className="grid2" style={{ alignItems: "start" }}>
+        <div className="card" style={{ marginBottom: 0 }}>
+          <div className="card-head"><h3>Working now</h3><span className="small muted">Each forge uses up one</span></div>
+          <ActivePotions empty="Nothing yet. Drink a potion and it boosts every forge until it runs out." />
+        </div>
+        <div className="card" style={{ marginBottom: 0 }}>
+          <div className="card-head"><h3>Your potions</h3></div>
+          <div className="shelf-scroll"><PotionShelf /></div>
+        </div>
+      </div>
+      <div className="card" style={{ marginBottom: 0 }}>
+        <p className="small muted" style={{ marginTop: 0 }}>
+          Brew from spare copies and shards. Minor lasts {STRENGTHS[0].forges} forges, Strong {STRENGTHS[1].forges} and Grand {STRENGTHS[2].forges}.
+          Different potions stack. Only one of each kind works at once: a stronger one replaces a weaker one, and the same strength adds its forges.
+          Your Codex never changes when copies are used.
+        </p>
+        <label className="toggle" style={{ paddingBottom: 0 }}>
+          <div><div style={{ fontWeight: 600 }}>Keep one of each</div><div className="muted small">Never use the last copy of a crystal, or the last specimen of a mutated form.</div></div>
+          <input type="checkbox" checked={keepOne} onChange={(e) => setKeepOne(e.target.checked)} />
+        </label>
+      </div>
+      <div className="brew-grid">
+        {POTIONS.map((p) => (
+          <div key={p.kind} className="card brew-card" style={{ marginBottom: 0 }}>
+            <div className="row gap" style={{ marginBottom: 10 }}>
+              <PotionIcon id={potionId(p.kind, 2)} size={30} />
+              <div style={{ minWidth: 0 }}>
+                <h3 style={{ margin: 0 }}>{p.name}</h3>
+                <div className="small muted">Boosts {p.what}. Brewed from {p.needs}.</div>
+              </div>
+            </div>
+            {STRENGTHS.map((st, lvl) => {
+              const ing = ingredients(s, p.kind, lvl, keepOne);
+              const short = ing.have < ing.need ? `Need ${ing.need} ${p.needs}, you have ${fmt(ing.have)}` : s.shards < ing.shards ? "Not enough shards" : null;
+              const id = potionId(p.kind, lvl);
+              return (
+                <div key={lvl} className="brew-row">
+                  <PotionIcon id={id} size={18} />
+                  <div className="grow" style={{ minWidth: 0 }}>
+                    <div><b>{st.name}</b> <span className="small muted">{p.kind === "shape" || p.kind === "colour" ? "much better odds" : `×${st.mult}`} · {st.forges} forges</span></div>
+                    <div className="small muted">{ing.need} {p.needs} · <Shard size={10} /> {fmt(ing.shards)}</div>
+                  </div>
+                  {s.items[id] > 0 && <span className="pill" title="Held">×{s.items[id]}</span>}
+                  <button className="btn sm" disabled={!!short} title={short ?? undefined} onClick={() => setConfirm({ p, lvl })}>Brew</button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {confirm && <BrewConfirm p={confirm.p} lvl={confirm.lvl} keepOne={keepOne} onClose={() => setConfirm(null)} />}
+    </div>
+  );
+}
+
+function BrewConfirm({ p, lvl, keepOne, onClose }: { p: PotionDef; lvl: number; keepOne: boolean; onClose: () => void }) {
+  const s = useGame();
+  const ing = useMemo(() => ingredients(s, p.kind, lvl, keepOne), [p, lvl, keepOne]);
+  const id = potionId(p.kind, lvl);
+  return (
+    <Modal onClose={onClose} title={`Brew a ${ITEM_BY_ID[id].name}?`}>
+      <p style={{ marginTop: 0 }}>This uses <b className="gold"><Shard size={11} /> {fmt(ing.shards)}</b> and these {p.kind === "mutation" ? "specimens" : "copies"}:</p>
+      <div className="brew-uses">
+        {ing.copies.map(([cid, v, n]) => (
+          <div key={`${cid}:${v}`} className="brew-use" title={crystal(cid).name}>
+            <Thumb id={cid} variant={v} salt={s.best[cid]?.[2] ?? 1} size={56} />
+            <span className="small">×{n}</span>
+          </div>
+        ))}
+        {ing.specs.map((sp, i) => (
+          <div key={i} className="brew-use" title={`${MUTATIONS[sp[3]].name} ${crystal(sp[1]).name}`}>
+            <Thumb id={sp[1]} variant={sp[2]} salt={sp[6]} mut={sp[3]} size={56} />
+            <span className="small ellipsis" style={{ maxWidth: 60 }}>{MUTATIONS[sp[3]].name}</span>
+          </div>
+        ))}
+      </div>
+      <div className="row gap" style={{ justifyContent: "flex-end", marginTop: 14 }}>
+        <button className="btn" onClick={onClose}>Cancel</button>
+        <button className="btn primary" onClick={() => { if (brewPotion(p.kind, lvl, keepOne)) sfx.fuse(); onClose(); }}>Brew it</button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Your odds per crystal right now, with every boost and potion counted. */
+export function OddsNow() {
+  const s = useGame();
+  const L = luckOf(s);
+  const [ps, pg, pr] = variantOdds(L);
+  const on = s.x.potions;
+  const rows: [string, number, boolean][] = [
+    ["Silver", ps, !!(on.silver || on.luck)], ["Gold", pg, !!(on.gold || on.luck)], ["Rainbow", pr, !!(on.rainbow || on.luck)],
+    ["Shiny", Math.min(1, L.shiny / 300), !!on.shiny], ["Mutation", mutChance(s), !!on.mutation],
+  ];
+  return (
+    <div className="odds-now">
+      {rows.map(([k, p, boosted]) => (
+        <div key={k} className="res-row"><span className="grow">{k}</span><b className={`num small ${boosted ? "boosted" : ""}`}>{odds(p)}</b></div>
+      ))}
+    </div>
+  );
+}

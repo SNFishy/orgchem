@@ -9,7 +9,7 @@ import {
   CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
 } from "../game/store";
 import type { SaveData } from "../game/types";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { AdventureStats, LabStats, MuseumStats, MutationStats, SOURCE_NAMES, Timelapse, sourceOf } from "./StatsExtras";
 import { MutTag } from "./xcommon";
 import { MUTATIONS } from "../game/extras-data";
@@ -24,7 +24,7 @@ const OUTCOME_COLORS = ["#eceef3", "#a99bff", "#8b92a3", "#4a5060", "#c48a5a", "
 const DAY = 86400_000;
 
 export function Stats() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useHist<Tab>("stats.tab", "overview");
   return (
     <div className="page">
       <div className="page-head">
@@ -414,7 +414,7 @@ function Forging() {
         <Stat label="Recipes tried" value={`${Object.keys(s.recipes).length} / 136`} />
         <Stat label="Wild fusions" value={fmt(s.agg.fusions)} />
         <Stat label="Copies melted" value={fmt(s.counters.melted)} />
-        <Stat label="Fusions in the Vault" value={fmt(s.counters.fused)} sub="five copies into the next variant" />
+        <Stat label="Fusions in the Inventory" value={fmt(s.counters.fused)} sub="five copies into the next variant" />
       </div>
       <div className="grid2">
         <Card title="Temper quality over time" note="Rolling average of your last 20 hand forges. Higher temper means clearer, bigger crystals.">

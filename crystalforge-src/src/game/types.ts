@@ -206,6 +206,11 @@ export interface Extras {
   sfc: Record<number, Record<number, number>>;
   /** last seen mastery tier of each hall, for tier-up notices */
   mastery: number[];
+  /** potions being drunk: kind -> strength (0 Minor, 1 Strong, 2 Grand) and forges left */
+  potions: Record<string, { lvl: number; left: number }>;
+  /** potions brewed and drunk, all time */
+  brewed: number;
+  drunk: number;
 }
 
 export interface SaveData {

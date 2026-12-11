@@ -7,7 +7,8 @@ import {
   canAfford, crystalOdds, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
-import { useUI } from "../App";
+import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
+import { useUI, useHist } from "../App";
 import { Modal, Seg, Thumb, TierBadge, VariantTag, carats, fmt, odds, useNow, countdown } from "./common";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
@@ -24,7 +25,7 @@ type Pick = "a" | "b" | "trace" | null;
 export function Forge({ initial }: { initial?: string }) {
   const s = useGame();
   const ui = useUI();
-  const [book, setBook] = useState<"recipes" | "radar" | null>(initial === "recipes" || initial === "radar" ? initial : null);
+  const [book, setBook] = useHist<"recipes" | "radar" | "potions" | null>("forge.book", initial === "recipes" || initial === "radar" || initial === "potions" ? initial : null);
   const [r, setR] = useState<Recipe>(() => ({ ...s.last, batch: Math.max(1, Math.min(s.last.batch, BATCH[s.up.crucible])) }));
   const [pick, setPick] = useState<Pick>(null);
   const [tempering, setTempering] = useState(false);
@@ -120,6 +121,7 @@ export function Forge({ initial }: { initial?: string }) {
         </div>
         <div className="row gap-s wrap">
           <button className="btn sm" onClick={() => setBook("recipes")}><Icon name="assay" size={13} /> Recipe book</button>
+          <button className="btn sm" onClick={() => setBook("potions")}><Icon name="potion-2" size={13} /> Potions</button>
           <button className="btn sm" onClick={() => setBook("radar")}><Icon name="radar" size={13} /> Radar{s.items.t_radar ? ` ×${s.items.t_radar}` : ""}</button>
           <Seg value={s.settings.temper} onChange={(v) => { s.settings.temper = v; store.emit(); }} options={[{ id: "minigame", label: "By hand" }, { id: "quick", label: "Quick" }]} />
         </div>
@@ -240,12 +242,18 @@ export function Forge({ initial }: { initial?: string }) {
             {newChance !== null && <div className="small muted" style={{ marginTop: 12 }}>Chance each crystal is new to your Codex: <b style={{ color: "var(--text)" }}>{newChance >= 0.01 ? `${(newChance * 100).toFixed(1)}%` : odds(newChance)}</b></div>}
           </div>
         </div>
-        <ForgeSide onRecipe={(x) => setR((y) => ({ ...y, ...x }))} onOpen={(id, v) => ui.inspect(id, v)} />
+        <ForgeSide onRecipe={(x) => setR((y) => ({ ...y, ...x }))} onOpen={(id, v) => ui.inspect(id, v)} onPotions={() => setBook("potions")} />
       </div>
       {reveal && <Reveal res={reveal} onClose={() => setReveal(null)} onAgain={() => { setReveal(null); setTimeout(go, 60); }} canAgain={!canAfford(s, r)} />}
       {book && (
-        <Modal wide onClose={() => setBook(null)} title={book === "recipes" ? "Recipe book" : "Crystal Radar"}>
-          {book === "recipes" ? <Recipes onOpen={(m) => { setBook(null); ui.nav("codex", `m:${m}`); }} /> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
+        <Modal wide={book !== "potions"} onClose={() => setBook(null)} title={book === "recipes" ? "Recipe book" : book === "potions" ? "Potions" : "Crystal Radar"}>
+          {book === "potions" ? (
+            <div className="col gap">
+              <div><div className="label">Working now</div><ActivePotions empty="Nothing working yet." /></div>
+              <div><div className="label">Drink one</div><PotionShelf /></div>
+              <button className="btn" onClick={() => ui.nav("lab", "potions")}>Brew more in the Lab</button>
+            </div>
+          ) : book === "recipes" ? <Recipes onOpen={(m) => ui.nav("codex", `m:${m}`)} /> : <Radar onSetUp={() => { setBook(null); setR({ ...store.save.last }); }} />}
         </Modal>
       )}
       {focusPicker && <FocusPicker kind={focusPicker} trace={r.trace} onClose={() => setFocusPicker(null)} />}
@@ -278,8 +286,9 @@ function FocusPicker({ kind, trace, onClose }: { kind: "habit" | "tint"; trace: 
   );
 }
 
-function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => void; onOpen: (id: number, v?: number) => void }) {
+function ForgeSide({ onRecipe, onOpen, onPotions }: { onRecipe: (r: Partial<Recipe>) => void; onOpen: (id: number, v?: number) => void; onPotions: () => void }) {
   const s = useGame();
+  const potionsHeld = Object.entries(s.items).filter(([k, n]) => k.startsWith("p_") && n > 0).reduce((a, [, n]) => a + n, 0);
   const now = useNow(1000);
   const recent = s.log.slice(-15).reverse();
   const boosts = Object.entries(s.boosts).filter(([k]) => k !== "b_drill");
@@ -301,6 +310,15 @@ function ForgeSide({ onRecipe, onOpen }: { onRecipe: (r: Partial<Recipe>) => voi
             <div key={t.id} className="res-row"><span className="grow"><i className="ore-dot" style={{ background: t.color, width: 9, height: 9 }} />{t.name}</span><b className="num">{fmt(s.traces[t.id])}</b></div>
           ))}
         </div>
+      </div>
+      <div className="card tight" style={{ marginBottom: 0 }}>
+        <div className="row between" style={{ marginBottom: 6 }}>
+          <div className="label" style={{ margin: 0 }}>Potions</div>
+          <button className="btn sm ghost" onClick={onPotions}>{potionsHeld ? `Drink (${potionsHeld})` : "Brew"}</button>
+        </div>
+        <ActivePotions empty="None working. Potions boost Silver, Gold, Rainbow, Shiny, mutations and rare shapes or colours." />
+        <div className="label" style={{ marginTop: 12 }}>Odds per crystal</div>
+        <OddsNow />
       </div>
       {(boosts.length > 0 || boostItems.length > 0 || ksec > 0 || s.x.quint > 0 || s.x.quintForges > 0) && (
         <div className="card tight" style={{ marginBottom: 0 }}>

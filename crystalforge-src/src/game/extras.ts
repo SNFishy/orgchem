@@ -15,10 +15,11 @@ import {
 } from "./extras-data";
 import {
   addCopy, addShards, addXp, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
-  oddsCtx, progress, store, take, tintWeights, weekKey, type OddsCtx,
+  oddsCtx, potionMult, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
 import { MASTERY, hallTiers, tierOf } from "./museum";
+import { lootPotion } from "./potions";
 
 export function newExtras(): Extras {
   return {
@@ -38,6 +39,7 @@ export function newExtras(): Extras {
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
     mf: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
+    potions: {}, brewed: 0, drunk: 0,
   };
 }
 
@@ -157,7 +159,7 @@ export function oreMul(s: SaveData, layer: number) {
 export function mutChance(s: SaveData, boost = 1) {
   const ev = eventOf().key === "mutation" ? 2 : 1;
   const q = s.x.quintForges > 0 ? 10 : 1;
-  return Math.min(0.9, MUT_BASE * bonuses(s).mut * ev * q * boost);
+  return Math.min(0.9, MUT_BASE * bonuses(s).mut * ev * q * boost * potionMult(s, "mutation"));
 }
 /** Mutations that can appear from a source right now. */
 export function eligibleMutations(s: SaveData, src: string) {
@@ -494,6 +496,7 @@ export interface BoulderLoot {
   isNew: boolean;
   seed: number;
   item: string;
+  potion: string;
   shards: number;
 }
 export function hitBoulder(dmg?: number): BoulderLoot | null {
@@ -540,13 +543,15 @@ function breakBoulder(s: SaveData): BoulderLoot {
   grantSeed(s, seed);
   const item = b.layer >= 3 ? "g_royal" : "g_fine";
   give(s, item);
+  const potion = lootPotion(r, b.layer >= 3 ? 2 : 1);
+  give(s, potion);
   const shards = Math.round(b.max / 4);
   addShards(s, shards, "boulder");
   addXp(s, 80 + b.layer * 30);
   store.toast({ kind: "good", title: `${["Granite", "Ironstone", "Geode", "Vein", "Magma", "Meteor"][b.layer]} Boulder broken!`, body: crystal(id).name });
   afterChange(s);
   store.emit();
-  return { id, v, mut, isNew, seed, item, shards };
+  return { id, v, mut, isNew, seed, item, potion, shards };
 }
 
 // ---------- customers ----------
@@ -568,7 +573,7 @@ function newOrder(s: SaveData, r: Rng): Order {
   const reward = Math.round(60 * value * (1 + rep * 0.35) * bonuses(s).cust);
   const o: Order = { id: ++s.x.orderSeq, who: r.pick(CUSTOMER_NAMES), kind, param, label, reward, rep: Math.round(3 + value * 2), at: now() };
   if (r.chance(0.3)) o.seed = randomSeed(s, r, Math.min(3, 1 + rep)).id;
-  else if (r.chance(0.2)) o.item = r.pick(["t_radar", "b_lucky", "t_lens", "t_mould", "g_fine"]);
+  else if (r.chance(0.2)) o.item = r.chance(0.5) ? lootPotion(r, Math.min(2, rep >> 1)) : r.pick(["t_radar", "b_lucky", "t_lens", "t_mould", "g_fine"]);
   return o;
 }
 export const repLevel = (rep: number) => REP_LEVELS.filter((n) => rep >= n).length - 1;

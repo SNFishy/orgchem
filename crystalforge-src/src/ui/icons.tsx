@@ -22,6 +22,7 @@ const GLYPHS: Record<string, ReactNode> = {
   "arrow-right": S("M5 12h14M13 6l6 6-6 6", 2),
   "chev-left": S("M15 5l-7 7 7 7", 2),
   "chev-right": S("M9 5l7 7-7 7", 2),
+  "chev-down": S("M5 9l7 7 7-7", 2),
   lock: <><rect x="5" y="10.5" width="14" height="10" rx="2" />{S("M8 10.5V8a4 4 0 0 1 8 0v2.5", 2)}</>,
   camera: <>{P("M4 8h3l1.6-2.4h6.8L17 8h3v11H4Z")}<circle cx="12" cy="13.2" r="3.3" fill="var(--bg, #0b0d12)" /></>,
   seed: P("M12 3c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 2-7 6-10Z"),
@@ -75,6 +76,10 @@ const GLYPHS: Record<string, ReactNode> = {
   expedition: <>{P("M3 20 10 7l3 5 2-3 6 11Z")}<circle cx="17" cy="5" r="2" /></>,
   customer: <><circle cx="12" cy="8" r="4" />{P("M4 21a8 8 0 0 1 16 0Z")}</>,
   token: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" />{P("M12 6 17 12 12 18 7 12Z")}</>,
+  // potion bottles: the fill level shows the strength (Minor, Strong, Grand)
+  potion: <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M6.4 17.2a6 6 0 0 0 11.2 0Z")}</>,
+  "potion-2": <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M5.5 14.4a6.2 6.2 0 0 0 13 0Z")}</>,
+  "potion-3": <>{S("M9.5 3h5M10.5 3v5.4a6.6 6.6 0 1 0 3 0V3", 1.7)}{P("M6.2 11.6a6.3 6.3 0 1 0 11.6 0Z")}</>,
   alchemy: <>{S("M8 3h8M9.5 3v5L4 19a1.5 1.5 0 0 0 1.4 2h13.2a1.5 1.5 0 0 0 1.4-2L14.5 8V3", 1.8)}<circle cx="10" cy="16" r="1.6" /><circle cx="14" cy="14" r="1.2" /></>,
   gem: <>{P("M6 3h12l4 6-10 12L2 9Z")}{S("M2 9h20M8 3l4 18M16 3l-4 18", 0.9)}</>,
   calendar: <>{P("M3 6h18v15H3Z")}<rect x="3" y="6" width="18" height="4" fill="currentColor" />{S("M8 3v5M16 3v5", 2)}</>,

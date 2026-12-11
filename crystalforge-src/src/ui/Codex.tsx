@@ -5,12 +5,13 @@ import {
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
-import { hallFound, hallSize, tierOf } from "../game/museum";
-import { derived, toggleWish, useGame } from "../game/store";
-import { useUI } from "../App";
+import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
+import { derived, store, toggleWish, useGame } from "../game/store";
+import { useUI, useHist } from "../App";
+import { GroupSelect, Grouped, SortSelect, sectionOf, type GroupBy } from "./Sorting";
 import { MutationBook, Notebook } from "./CodexExtras";
 import { MUTATIONS } from "../game/extras-data";
-import { Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
+import { Empty, Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
 type Tab = "minerals" | "all" | "wish" | "mutations";
 
@@ -18,7 +19,7 @@ export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
-  const [tab, setTab] = useState<Tab>(deep !== null || !["minerals", "all", "wish", "mutations"].includes(initial ?? "") ? "minerals" : (initial as Tab));
+  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations"].includes(initial ?? "") ? "minerals" : (initial as Tab));
   const ui = useUI();
   const [help, setHelp] = useState(false);
   const mineral = deep;
@@ -62,50 +63,86 @@ function coverOf(s: ReturnType<typeof useGame>, mid: number): { id: number; v: n
   return best;
 }
 
+type MSort = "family" | "most" | "fewest" | "next" | "name" | "newest";
 function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const s = useGame();
   const d = derived(s);
-  const [sort, setSort] = useState<"family" | "progress">("family");
+  const [sort, setSort] = useState<MSort>("family");
   const [press, setPress] = useState<"all" | "normal" | "deep">("all");
+  const [status, setStatus] = useState<"all" | "found" | "unfound" | "going">("all");
+  const [shut, setShut] = useState<Set<number>>(new Set());
   const ui = useUI();
   const hf = hallFound(d.perMineral);
   const covers = useMemo(() => MINERALS.map((m) => (s.minerals[m.id] ? coverOf(s, m.id) : null)), [d.codex]);
-  const shown = MINERALS.filter((m) => press === "all" || (press === "deep") === m.deep);
+  const shown = MINERALS.filter((m) => {
+    if (press !== "all" && (press === "deep") !== m.deep) return false;
+    const found = !!s.minerals[m.id];
+    if (status === "found" && !found) return false;
+    if (status === "unfound" && found) return false;
+    if (status === "going" && (!found || d.perMineral[m.id] >= PER_MINERAL)) return false;
+    return true;
+  });
+  const sorted = useMemo(() => {
+    const l = [...shown];
+    const pm = d.perMineral;
+    if (sort === "most") l.sort((a, b) => pm[b.id] - pm[a.id] || a.id - b.id);
+    else if (sort === "fewest") l.sort((a, b) => (s.minerals[b.id] ? 1 : 0) - (s.minerals[a.id] ? 1 : 0) || pm[a.id] - pm[b.id] || a.id - b.id);
+    else if (sort === "next") l.sort((a, b) => { const na = toNext(pm[a.id], PER_MINERAL), nb = toNext(pm[b.id], PER_MINERAL); return (s.minerals[b.id] ? 1 : 0) - (s.minerals[a.id] ? 1 : 0) || (na.next === null ? 1 : 0) - (nb.next === null ? 1 : 0) || na.need - nb.need; });
+    else if (sort === "name") l.sort((a, b) => a.name.localeCompare(b.name));
+    else if (sort === "newest") l.sort((a, b) => (s.minerals[b.id] ?? 0) - (s.minerals[a.id] ?? 0));
+    return l;
+  }, [shown.length, sort, press, status, d.codex]);
   const card = (m: (typeof MINERALS)[number]) => {
     const found = !!s.minerals[m.id];
     const c = covers[m.id];
     const n = d.perMineral[m.id];
+    const nx = toNext(n, PER_MINERAL);
     return (
       <button key={m.id} className={`mcard ${found ? "" : "locked"}`} onClick={() => onOpen(m.id)}>
         <Thumb id={c?.id ?? crystalId(m.id, 0, 0)} variant={c?.v ?? 0} salt={c?.salt ?? 1} size={58} dim={!found} />
         <div className="grow">
-          <div className="mc-name"><TierGem tier={tierOf(n, PER_MINERAL)} size={11} /> {found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
-          <div className="mc-sub">{found ? `${fmt(n)} / ${fmt(PER_MINERAL)}` : FAMILIES[m.family].short}</div>
+          <div className="mc-name"><TierGem tier={nx.tier} size={11} /> {found ? m.name : "Undiscovered"}{m.deep && <Icon name="press" size={11} className="mc-deep" title="Deep Press" />}</div>
+          <div className="mc-sub">{found ? (sort === "next" && nx.next !== null ? `${fmt(nx.need)} to ${MASTERY[nx.next].name}` : `${fmt(n)} / ${fmt(PER_MINERAL)}`) : FAMILIES[m.family].short}</div>
           <Progress value={n} max={PER_MINERAL} />
         </div>
       </button>
     );
   };
+  const preset = (st: typeof status, so: MSort) => { setStatus(st); setSort(so); };
   return (
     <>
-      <div className="row between wrap gap" style={{ marginBottom: 14 }}>
-        <span className="small muted">Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</span>
-        <div className="row gap-s wrap">
-          <Seg value={press} onChange={setPress} options={[{ id: "all", label: "All" }, { id: "normal", label: "Normal" }, { id: "deep", label: "Deep" }]} />
-          <Seg value={sort} onChange={setSort} options={[{ id: "family", label: "Family" }, { id: "progress", label: "Progress" }]} />
-        </div>
+      <p className="small muted" style={{ marginTop: 0 }}>Each mineral grows in {HABITS.length} shapes and {TINTS.length} colours ({fmt(PER_MINERAL)} crystals). Deep Press minerals are the pressed sisters of the first {BASE_COUNT}.</p>
+      <div className="smart-lists">
+        <span className="small muted">Quick lists</span>
+        <button className={`chip ${status === "going" && sort === "next" ? "on" : ""}`} onClick={() => preset("going", "next")}>Closest to the next tier</button>
+        <button className={`chip ${status === "found" && sort === "fewest" ? "on" : ""}`} onClick={() => preset("found", "fewest")}>Needs the most work</button>
+        <button className={`chip ${status === "unfound" ? "on" : ""}`} onClick={() => preset("unfound", "family")}>Never found</button>
+        <button className={`chip ${status === "found" && sort === "newest" ? "on" : ""}`} onClick={() => preset("found", "newest")}>Newest discoveries</button>
+        {(status !== "all" || sort !== "family") && <button className="chip" onClick={() => preset("all", "family")}>Reset</button>}
       </div>
-      {sort === "family" ? FAMILIES.map((f) => {
+      <div className="inv-bar">
+        <Seg value={press} onChange={setPress} options={[{ id: "all", label: "All" }, { id: "normal", label: "Normal" }, { id: "deep", label: "Deep" }]} />
+        <SortSelect value={status} onChange={setStatus} options={[["all", "Found and not found"], ["found", "Found only"], ["going", "Not finished"], ["unfound", "Not found yet"]]} />
+        <SortSelect value={sort} onChange={setSort} options={[["family", "Group by family"], ["next", "Closest to next tier"], ["most", "Most found"], ["fewest", "Fewest found"], ["newest", "Newest discovered"], ["name", "Name"]]} />
+        <span className="small muted">{shown.length} mineral{shown.length === 1 ? "" : "s"}</span>
+      </div>
+      {shown.length === 0 ? <Empty title="Nothing matches" body="Try another filter." /> : sort === "family" ? FAMILIES.map((f) => {
         const ms = shown.filter((m) => m.family === f.id);
         if (!ms.length) return null;
         const found = ms.filter((m) => s.minerals[m.id]).length;
+        const open = !shut.has(f.id);
+        const flip = () => { const n = new Set(shut); if (open) n.add(f.id); else n.delete(f.id); setShut(n); };
         return (
           <div key={f.id}>
-            <div className="fam-head"><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2><span className="small muted">{found} / {ms.length} minerals</span><span className="grow" /><button className="plain" onClick={() => ui.nav("museum", "map")} title="Open this hall in the Collection"><TierLabel tier={tierOf(hf[f.id], hallSize(f.id))} /></button></div>
-            <div className="mgrid">{ms.map(card)}</div>
+            <div className="fam-head">
+              <button className="plain row gap-s" onClick={flip} aria-expanded={open} style={{ minWidth: 0 }}><Icon name={open ? "chev-down" : "chev-right"} size={13} /><FamilyIcon family={f.id} size={18} color={f.color} /><h2>{f.name}</h2></button>
+              <span className="small muted">{found} / {ms.length} minerals</span><span className="grow" />
+              <button className="plain" onClick={() => ui.nav("museum", "map")} title="Open this hall in the Collection"><TierLabel tier={tierOf(hf[f.id], hallSize(f.id))} /></button>
+            </div>
+            {open && <div className="mgrid">{ms.map(card)}</div>}
           </div>
         );
-      }) : <div className="mgrid">{[...shown].sort((a, b) => d.perMineral[b.id] - d.perMineral[a.id] || a.id - b.id).map(card)}</div>}
+      }) : <div className="mgrid">{sorted.map(card)}</div>}
     </>
   );
 }
@@ -260,7 +297,9 @@ function AllCrystals() {
   const [habit, setHabit] = useState(-1);
   const [vf, setVf] = useState(-1);
   const [mineral, setMineral] = useState(-1);
-  const [sort, setSort] = useState<"id" | "rarity" | "recent">("rarity");
+  const [sort, setSort] = useState<"id" | "rarity" | "recent" | "most" | "fewest" | "name">("rarity");
+  const [group, setGroup] = useState<GroupBy>("none");
+  const total = (id: number) => (s.x.fc[id] ?? [0]).reduce((a, b) => a + b, 0);
   const ids = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const out: number[] = [];
@@ -297,12 +336,38 @@ function AllCrystals() {
       }
     }
     if (sort === "rarity") out.sort((a, b) => crystal(b).points - crystal(a).points || a - b);
-    else if (sort === "recent") out.sort((a, b) => (s.best[b]?.[4] ?? 0) - (s.best[a]?.[4] ?? 0));
+    else if (sort === "recent") out.sort((a, b) => (s.x.first[b] ?? s.best[b]?.[4] ?? 0) - (s.x.first[a] ?? s.best[a]?.[4] ?? 0));
+    else if (sort === "most") out.sort((a, b) => total(b) - total(a) || a - b);
+    else if (sort === "fewest") out.sort((a, b) => total(a) - total(b) || a - b);
+    else if (sort === "name") out.sort((a, b) => crystal(a).name.localeCompare(crystal(b).name));
     else out.sort((a, b) => a - b);
     return out;
-  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex]);
+  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex, store.rev]);
+  const preset = (o: typeof own, so: typeof sort) => { setOwn(o); setSort(so); };
+  const cardOf = (id: number) => {
+    const c = crystal(id);
+    const mk = s.own[id] ?? 0;
+    const b = s.best[id];
+    const n = total(id);
+    return (
+      <button className={`ccard ${mk ? "" : "unowned"}`} onClick={() => ui.inspect(id)}>
+        {n > 1 && <span className="cc-count" title="Total found">×{fmt(n)}</span>}
+        <Thumb id={id} variant={b?.[3] ?? 0} salt={b?.[2] ?? 1} size={130} dim={!mk} />
+        <span className="cc-name">{c.name}</span>
+        <span className="cc-meta"><TierBadge tier={c.tier} />{mk ? <VariantPips mask={mk} /> : null}</span>
+      </button>
+    );
+  };
   return (
     <>
+      <div className="smart-lists">
+        <span className="small muted">Quick lists</span>
+        <button className={`chip ${own === "owned" && sort === "rarity" ? "on" : ""}`} onClick={() => preset("owned", "rarity")}>Rarest found</button>
+        <button className={`chip ${own === "owned" && sort === "recent" ? "on" : ""}`} onClick={() => preset("owned", "recent")}>Newest finds</button>
+        <button className={`chip ${own === "owned" && sort === "most" ? "on" : ""}`} onClick={() => preset("owned", "most")}>Grown the most</button>
+        <button className={`chip ${own === "owned" && sort === "fewest" ? "on" : ""}`} onClick={() => preset("owned", "fewest")}>Found only once</button>
+        <button className={`chip ${own === "missing" ? "on" : ""}`} onClick={() => preset("missing", "rarity")}>Never found, in minerals you know</button>
+      </div>
       <div className="filters">
         <input className="input sm" placeholder="Search: ruby sceptre, diamond…" value={q} onChange={(e) => setQ(e.target.value)} />
         <Seg value={own} onChange={setOwn} options={[{ id: "owned", label: "Owned" }, { id: "missing", label: "Missing" }, { id: "all", label: "All" }]} />
@@ -314,23 +379,12 @@ function AllCrystals() {
         <select className="input sm auto" value={trace} onChange={(e) => setTrace(+e.target.value)}><option value={-1}>Any trace</option>{TRACES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
         <select className="input sm auto" value={habit} onChange={(e) => setHabit(+e.target.value)}><option value={-1}>Any shape</option>{HABITS.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
         <select className="input sm auto" value={vf} onChange={(e) => setVf(+e.target.value)}><option value={-1}>Any variant</option>{["Normal", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"].map((n, i) => <option key={i} value={i}>{n}</option>)}</select>
-        <select className="input sm auto" value={sort} onChange={(e) => setSort(e.target.value as "id")}><option value="rarity">Rarest first</option><option value="recent">Newest first</option><option value="id">Catalogue order</option></select>
+        <select className="input sm auto" value={sort} onChange={(e) => setSort(e.target.value as "id")}><option value="rarity">Rarest first</option><option value="recent">Newest first</option><option value="most">Most found</option><option value="fewest">Fewest found</option><option value="name">Name</option><option value="id">Catalogue order</option></select>
+        <GroupSelect value={group} onChange={setGroup} options={["none", "rarity", "family", "mineral", "colour", "tone", "shape"]} />
         <span className="small muted">{ids.length >= SEARCH_CAP && own !== "owned" ? `First ${fmt(SEARCH_CAP)} matches` : `${fmt(ids.length)} crystal${ids.length === 1 ? "" : "s"}`}</span>
       </div>
       {ids.length === 0 ? <div className="empty"><div className="empty-t">Nothing here yet</div><div className="empty-b">Grow some crystals in the Forge, or change the filters.</div></div> : (
-        <VirtualGrid items={ids} minCol={150} rowH={212} render={(id) => {
-          const c = crystal(id);
-          const mk = s.own[id] ?? 0;
-          const b = s.best[id];
-          return (
-            <button className={`ccard ${mk ? "" : "unowned"}`} onClick={() => ui.inspect(id)}>
-              {(s.cnt[id] ?? 0) > 1 && <span className="cc-count">×{s.cnt[id]}</span>}
-              <Thumb id={id} variant={b?.[3] ?? 0} salt={b?.[2] ?? 1} size={130} dim={!mk} />
-              <span className="cc-name">{c.name}</span>
-              <span className="cc-meta"><TierBadge tier={c.tier} />{mk ? <VariantPips mask={mk} /> : null}</span>
-            </button>
-          );
-        }} />
+        group === "none" ? <VirtualGrid items={ids} minCol={150} rowH={212} render={cardOf} /> : <Grouped items={ids} sectionFor={(id) => sectionOf(group, id)} render={cardOf} />
       )}
     </>
   );

@@ -6,10 +6,11 @@ import { WINGS } from "../game/extras-data";
 import { bonuses } from "../game/extras";
 import { MASTERY, SHAPE_SIZE, bestIn, hallFound, hallSize, mineralsOf, shapeCounts, thresholds, tierOf, toNext } from "../game/museum";
 import { derived, useGame } from "../game/store";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { Seg, Thumb, fmt } from "./common";
 import { FamilyIcon, HabitIcon, Icon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
+import { SortSelect } from "./Sorting";
 import { Discoveries } from "./Discoveries";
 import { Totals } from "./Totals";
 import { Glossary } from "./Glossary";
@@ -19,9 +20,9 @@ type View = "journal" | "index" | "map" | "totals";
 export function Museum({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
-  const [view, setView] = useState<View>((["journal", "index", "map", "totals"].includes(initial ?? "") ? initial : "journal") as View);
+  const [view, setView] = useHist<View>("col.view", (["journal", "index", "map", "totals"].includes(initial ?? "") ? initial : "journal") as View);
   const [hall, setHall] = useState(() => Math.max(0, FAMILIES.findIndex((f) => mineralsOf(f.id).some((m) => s.minerals[m.id]))));
-  const [mineral, setMineral] = useState<number | null>(null);
+  const [mineral, setMineral] = useHist<number | null>("col.mineral", null);
   const [help, setHelp] = useState(false);
   return (
     <div className="page museum">
@@ -75,7 +76,15 @@ function MuseumIndex({ hall, setHall, mineral, setMineral }: { hall: number; set
   const s = useGame();
   const d = derived(s);
   const hf = hallFound(d.perMineral);
-  const ms = mineralsOf(hall);
+  const [order, setOrder] = useState<"cat" | "most" | "next" | "name">("cat");
+  const ms = useMemo(() => {
+    const l = [...mineralsOf(hall)];
+    const pm = d.perMineral;
+    if (order === "most") l.sort((a, b) => pm[b.id] - pm[a.id]);
+    else if (order === "next") l.sort((a, b) => (s.minerals[b.id] ? 1 : 0) - (s.minerals[a.id] ? 1 : 0) || toNext(pm[a.id], PER_MINERAL).need - toNext(pm[b.id], PER_MINERAL).need);
+    else if (order === "name") l.sort((a, b) => a.name.localeCompare(b.name));
+    return l;
+  }, [hall, order, d.codex]);
   const detail = useRef<HTMLDivElement>(null);
   const pick = (m: number) => {
     setMineral(m);
@@ -103,7 +112,10 @@ function MuseumIndex({ hall, setHall, mineral, setMineral }: { hall: number; set
         })}
       </div>
       <div className="mi-col mi-list">
-        <div className="label">{FAMILIES[hall].name} Hall · {ms.filter((m) => s.minerals[m.id]).length} of {ms.length} minerals</div>
+        <div className="row between gap-s wrap" style={{ marginBottom: 6 }}>
+          <div className="label" style={{ margin: 0 }}>{FAMILIES[hall].name} Hall · {ms.filter((m) => s.minerals[m.id]).length} of {ms.length} minerals</div>
+          <SortSelect value={order} onChange={setOrder} options={[["cat", "Catalogue order"], ["most", "Most found"], ["next", "Closest to next tier"], ["name", "Name"]]} />
+        </div>
         <div className="mi-rows">
           {ms.map((m) => {
             const found = !!s.minerals[m.id];

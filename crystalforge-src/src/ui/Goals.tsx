@@ -1,3 +1,4 @@
+import { useHist } from "../App";
 import { useMemo, useState } from "react";
 import { SETS, SET_GROUPS, setProgress } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
@@ -13,7 +14,7 @@ type Tab = "commissions" | "sets" | "achievements" | "challenge";
 export function Goals({ initial, onDaily }: { initial?: string; onDaily: () => void }) {
   const s = useGame();
   const d = derived(s);
-  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "commissions");
+  const [tab, setTab] = useHist<Tab>("goals.tab", (initial as Tab) ?? "commissions");
   const daily = dailyState(s);
   const achGot = Object.keys(s.ach).length;
   return (

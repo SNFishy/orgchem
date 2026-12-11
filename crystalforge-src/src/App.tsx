@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CODEX_SIZE, MINERALS, HABITS, TINTS, TIERS, VARIANTS, crystal } from "./gen/catalog";
 import { boot, takeOver } from "./game/persist";
 import {
@@ -44,7 +44,7 @@ const ICONS: Record<Tab, string> = {
   stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
 };
-const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Vault", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Inventory", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", stats: "Stats", settings: "Settings" };
 const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "stats", "settings"];
 const PHONE: Tab[] = ["forge", "mine", "codex", "museum", "goals"];
 const MORE: Tab[] = ["lab", "vault", "gallery", "market", "workshop", "profile", "stats", "settings"];
@@ -55,9 +55,18 @@ export interface UI {
   nav: (t: Tab, sub?: string) => void;
   back: () => void;
   inspect: (id: number, v?: number) => void;
+  /** in-page state that lives in the browser history (tabs, opened panels), so Back steps through it */
+  ps: Record<string, unknown>;
+  setPs: (key: string, v: unknown, init: unknown) => void;
 }
-const UICtx = createContext<UI>({ nav: () => {}, back: () => {}, inspect: () => {} });
+const UICtx = createContext<UI>({ nav: () => {}, back: () => {}, inspect: () => {}, ps: {}, setPs: () => {} });
 export const useUI = () => useContext(UICtx);
+/** Like useState, but each change is a step in the history: Back (or the phone's back gesture) undoes it. */
+export function useHist<T>(key: string, init: T): [T, (v: T) => void] {
+  const ui = useUI();
+  const v = (key in ui.ps ? ui.ps[key] : init) as T;
+  return [v, (nv: T) => ui.setPs(key, nv, init)];
+}
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -109,46 +118,70 @@ function Game() {
     mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
   };
 
-  // Every screen change goes into the browser history, so the phone's back gesture and the Back button work.
+  // Every screen change, opened panel and in-page tab goes into the browser history,
+  // so the phone's back gesture and the Back button step back through them.
   const [depth, setDepth] = useState(0);
+  const [ps, setPsState] = useState<Record<string, unknown>>({});
+  const cur = useRef({ tab, sub });
+  cur.current = { tab, sub };
   const show = (t: Tab, sb?: string) => {
+    if (t === cur.current.tab && sb === cur.current.sub) return;
     setTab(t);
     setSub(sb);
     setMore(false);
     document.querySelector(".main")?.scrollTo(0, 0);
   };
+  type HS = { cf: 1; tab: Tab; sub?: string; d: number; insp?: { id: number; v?: number }; ps?: Record<string, unknown>; by?: string; prev?: unknown };
   const nav = (t: Tab, sb?: string) => {
     if (t === tab && sb === sub) { if (inspect) closeInspect(); setMore(false); return; }
     if (t !== tab) sfx.tab();
+    const st: HS = { cf: 1, tab: t, sub: sb, d: depth + 1 };
     if (history.state?.insp) {
       // leaving the inspector for another screen: that screen takes the inspector's place in history
-      history.replaceState({ cf: 1, tab: t, sub: sb, d: depth }, "");
+      history.replaceState({ ...st, d: depth }, "");
       setInspect(null);
     } else {
-      history.pushState({ cf: 1, tab: t, sub: sb, d: depth + 1 }, "");
+      history.pushState(st, "");
       setDepth(depth + 1);
     }
+    setPsState({});
     show(t, sb);
   };
   const back = () => history.back();
+  const setPs = (key: string, v: unknown, init: unknown) => {
+    const h = history.state as HS | null;
+    const now = key in ps ? ps[key] : init;
+    if (v === now) return;
+    if (h?.by === key && h.prev === v && depth > 0) { history.back(); return; }
+    const next = { ...ps, [key]: v };
+    history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: inspect ?? undefined, ps: next, by: key, prev: now } satisfies HS, "");
+    setDepth(depth + 1);
+    setPsState(next);
+  };
   const openInspect = (id: number, v?: number) => {
-    if (!inspect) history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: 1 }, "");
+    if (inspect && inspect.id === id) { history.replaceState({ ...history.state, insp: { id, v } }, ""); setInspect({ id, v }); return; }
+    const keep = Object.fromEntries(Object.entries(ps).filter(([k]) => !k.startsWith("insp.")));
+    history.pushState({ cf: 1, tab, sub, d: depth + 1, insp: { id, v }, ps: keep } satisfies HS, "");
+    setDepth(depth + 1);
+    setPsState(keep);
     setInspect({ id, v });
   };
   const closeInspect = () => (history.state?.insp ? history.back() : setInspect(null));
   useEffect(() => {
     if (!history.state?.cf) history.replaceState({ cf: 1, tab: "forge", d: 0 }, "");
     const onPop = (e: PopStateEvent) => {
-      const st = e.state as { tab?: Tab; sub?: string; d?: number; insp?: number } | null;
-      setInspect(null);
+      const st = e.state as HS | null;
+      setInspect(st?.insp ?? null);
       setDailyOpen(false);
-      if (!st?.insp) show(st?.tab ?? "forge", st?.sub);
+      setMore(false);
+      show(st?.tab ?? "forge", st?.sub);
+      setPsState(st?.ps ?? {});
       setDepth(st?.d ?? 0);
     };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
   }, []);
-  const ui: UI = { nav, back, inspect: openInspect };
+  const ui: UI = { nav, back, inspect: openInspect, ps, setPs };
 
   // game loop: drills and the auto-kiln
   useEffect(() => {
@@ -221,7 +254,7 @@ function Game() {
           {tab === "forge" && <Forge key={sub ?? ""} initial={sub} />}
           {tab === "mine" && <Mine />}
           {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
-          {tab === "vault" && <Vault />}
+          {tab === "vault" && <Vault key={sub ?? ""} initial={sub} />}
           {tab === "gallery" && <Gallery />}
           {tab === "market" && <Market key={sub ?? ""} initial={sub} />}
           {tab === "lab" && <Lab key={sub ?? ""} initial={sub} />}
@@ -375,10 +408,10 @@ function Welcome() {
           <li><b>Forge</b>: pick two ores and a trace element, then tap as the needle crosses the bright zone. The ores decide the mineral, the trace decides the colour.</li>
           <li><b>Mine</b>: tap the rock for ore. Drills keep digging, even while you're away.</li>
           <li><b>Codex</b>: every crystal you grow fills a slot. Try new ore pairs to discover new minerals.</li>
-          <li><b>Vault</b>: fuse five copies into Silver, Silver into Gold, Gold into Rainbow.</li>
+          <li><b>Inventory</b>: fuse five copies into Silver, Silver into Gold, Gold into Rainbow.</li>
           <li><b>Gallery</b>: show off your best crystals on pedestals in a 3D hall.</li>
         </ol>
-        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. You can export it from Settings. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Vault.</p>
+        <p className="muted small" style={{ margin: 0 }}>Your progress saves automatically on this device. You can export it from Settings. A {ITEM_BY_ID.g_rough.name} and a {ITEM_BY_ID.b_lucky.name} are waiting in your Inventory.</p>
         <button className="btn primary big block" onClick={close}>Light the forge</button>
       </div>
     </Modal>

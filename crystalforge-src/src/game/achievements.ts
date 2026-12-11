@@ -58,7 +58,7 @@ export const ACHIEVEMENTS: Ach[] = [
   ...ladder("Gold", "gold", (c) => c.variants[2] + c.variants[6], [[1, "Struck Gold"], [10, "Goldsmith"], [100, "El Dorado"]], (n) => `Find ${n} Gold crystal${n === 1 ? "" : "s"}`, (i) => 250 * Math.pow(3, i)),
   ...ladder("Rainbow", "rainbow", (c) => c.variants[3] + c.variants[7], [[1, "Over the Rainbow"], [10, "Prism Keeper"]], (n) => `Find ${n} Rainbow crystal${n === 1 ? "" : "s"}`, (i) => 800 * Math.pow(3, i)),
   ...ladder("Shiny", "shiny", (c) => c.shiny, [[1, "Glimmer"], [10, "Glimmer Hunter"], [50, "Dazzled"]], (n) => `Find ${n} shiny crystal${n === 1 ? "" : "s"}`, (i) => 300 * Math.pow(3, i)),
-  ...ladder("Fusing", "fuse", (c) => c.fused, [[1, "Upcycler"], [25, "Fusion Fan"], [250, "Transmuter"]], (n) => `Fuse ${n} variant${n === 1 ? "" : "s"} in the Vault`, (i) => 100 * Math.pow(3, i)),
+  ...ladder("Fusing", "fuse", (c) => c.fused, [[1, "Upcycler"], [25, "Fusion Fan"], [250, "Transmuter"]], (n) => `Fuse ${n} variant${n === 1 ? "" : "s"} in the Inventory`, (i) => 100 * Math.pow(3, i)),
   ...ladder("Wild fusions", "comet", (c) => c.fusions, [[1, "Wild Fusion"], [20, "Starborn"]], (n) => `Get ${n} wild fusion${n === 1 ? "" : "s"} at Blazing heat`, (i) => 400 * Math.pow(3, i)),
   ...ladder("Mining", "pickaxe", (c) => c.oreMined, [[1000, "Prospector"], [25000, "Miner"], [250000, "Deep Miner"], [2000000, "Mountain Mover"]], (n) => `Mine ${n.toLocaleString()} ore`, (i) => 60 * Math.pow(3, i)),
   ...ladder("Tapping", "hand", (c) => c.taps, [[100, "Tap Tap"], [2000, "Pickaxe Arm"], [20000, "Jackhammer"]], (n) => `Tap the rock face ${n.toLocaleString()} times`, (i) => 50 * Math.pow(3, i)),

@@ -9,35 +9,38 @@ import { store, useGame } from "../game/store";
 import type { MutSpec } from "../game/types";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
-import { useUI } from "../App";
+import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
 import { Bar, GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard } from "./icons";
 import { FormsMap } from "./Collection";
+import { Brewery } from "./Potions";
 
-type Tab = "chamber" | "seeds" | "cutting" | "alchemy";
+type Tab = "chamber" | "seeds" | "potions" | "cutting" | "alchemy";
 
 export function Lab({ initial }: { initial?: string }) {
   const s = useGame();
-  const [tab, setTab] = useState<Tab>((initial as Tab) ?? "chamber");
+  const [tab, setTab] = useHist<Tab>("lab.tab", (initial as Tab) ?? "chamber");
   const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0);
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1>Lab</h1>
-          <p>Grow crystals from seeds, cut them into gems, and dissolve spares into rare essences.</p>
+          <p>Grow crystals from seeds, brew potions, cut gems, and dissolve spares into rare essences.</p>
         </div>
       </div>
       <div className="tabs-scroll">
         <Seg value={tab} onChange={setTab} options={[
           { id: "chamber", label: "Growth chamber" }, { id: "seeds", label: `Seeds${seedN ? ` (${seedN})` : ""}` },
+          { id: "potions", label: "Potions" },
           { id: "cutting", label: `Cutting${s.x.gems.length ? ` (${s.x.gems.length})` : ""}` }, { id: "alchemy", label: "Alchemy" },
         ]} />
       </div>
       {tab === "chamber" && <Chambers />}
       {tab === "seeds" && <SeedBook />}
+      {tab === "potions" && <Brewery />}
       {tab === "cutting" && <Cutting />}
       {tab === "alchemy" && <Alchemy />}
     </div>
@@ -154,7 +157,7 @@ function SeedBook() {
   const [kind, setKind] = useState<"all" | "family" | "trace" | "habit" | "fusion" | "special">("all");
   const list = SEEDS.filter((x) => kind === "all" || x.kind === kind);
   const found = SEEDS.filter((x) => s.x.seedFirst[x.id]).length;
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useHist<number | null>("lab.seed", null);
   const forms = Object.values(s.x.sf).reduce((n, a) => n + a.length, 0);
   return (
     <>
@@ -206,7 +209,7 @@ function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
         <>
           <div className="label" style={{ marginTop: 12 }}>Recent harvests</div>
           <div className="thumb-row">
-            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => { onClose(); ui.inspect(h[2], h[3]); }} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
+            {hs.slice(-12).reverse().map((h, i) => <button key={i} className="mini plain" onClick={() => ui.inspect(h[2], h[3])} title={crystal(h[2]).name}><Thumb id={h[2]} variant={h[3]} mut={h[4]} size={52} /></button>)}
           </div>
         </>
       )}
