@@ -2073,3 +2073,18 @@ button.ing-chip:hover { border-color: var(--hair-2); }
   .hbar { grid-template-columns: minmax(96px, 40%) 1fr auto; }
 }
 @media (max-width: 560px) { .cl-cell small { display: none; } .cl-cell { max-width: 150px; } }
+
+/* ---------- v10d: everything tappable ---------- */
+.hbar.click { cursor: pointer; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; }
+.hbar.click:hover { background: var(--surface-2); }
+.hb-chev { margin-left: 6px; color: var(--faint); font-weight: 400; }
+button.cl-tile { appearance: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; display: block; width: 100%; }
+button.cl-tile:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 6%, var(--surface-2)); }
+.cl-tile-more { display: block; margin-top: 8px; font-size: 11.5px; color: var(--faint); }
+button.cl-tile:hover .cl-tile-more { color: var(--c); }
+.cl-table tr.click { cursor: pointer; }
+.stat-btn { appearance: none; display: block; width: 100%; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.stat-btn .stat { height: 100%; }
+.stat-btn:hover .stat { border-color: var(--hair-2); background: var(--surface-2); }
+.cl-grid { margin-top: 12px; }
+.cl-grid .catalog > .row:first-child .grow { max-width: none; }

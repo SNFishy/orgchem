@@ -96,6 +96,7 @@ export interface BarRow {
   sub?: ReactNode;
   right?: ReactNode;
   compare?: number; // ghost marker (e.g. expected)
+  onClick?: () => void;
 }
 
 export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) => string; max?: number }) {
@@ -105,13 +106,13 @@ export function HBars({ rows, fmtV, max }: { rows: BarRow[]; fmtV?: (v: number) 
   return (
     <div className="hbars">
       {rows.map((r, i) => (
-        <div key={i} className="hbar">
+        <div key={i} className={`hbar ${r.onClick ? "click" : ""}`} onClick={r.onClick} role={r.onClick ? "button" : undefined} tabIndex={r.onClick ? 0 : undefined}>
           <div className="hb-label">{r.label}{r.sub && <span className="hb-sub">{r.sub}</span>}</div>
           <div className="hb-track">
             <span className="hb-fill" style={{ width: `${(r.value / m) * 100}%`, background: r.color ?? "var(--accent)" }} />
             {r.compare !== undefined && <i className="hb-cmp" style={{ left: `${(r.compare / m) * 100}%` }} title={`Expected ${f(r.compare)}`} />}
           </div>
-          <div className="hb-val">{r.right ?? f(r.value)}</div>
+          <div className="hb-val">{r.right ?? f(r.value)}{r.onClick && <span className="hb-chev">›</span>}</div>
         </div>
       ))}
     </div>

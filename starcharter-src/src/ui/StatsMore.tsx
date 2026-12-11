@@ -1,8 +1,8 @@
 // Detailed statistics: the "All totals" tab, the tables behind it, and the detail popup for each Discoveries card.
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ARCHETYPES, CODEX, CODEX_BY_ID, STARS, STRAINS, TIERS, TRAITS, VARIANTS } from "../gen/catalog";
-import { getGalaxies, getSystem } from "../gen/universe";
-import { CREATURES, MINERALS, MINIS_PER_SEED, MOON_TYPES, MUTATIONS, MUTATION_ODDS, MYTHS, RING_STYLES, SEASONAL, HYBRIDS, SEEDS, FRAMES, rarityColor, rarityName } from "../gen/collect";
+import { getGalaxies, getPlanet, getSystem } from "../gen/universe";
+import { type SimpleItem, CREATURES, MINERALS, MINIS_PER_SEED, MOON_TYPES, MUTATIONS, MUTATION_ODDS, MYTHS, RING_STYLES, SEASONAL, HYBRIDS, SEEDS, FRAMES, rarityColor, rarityName } from "../gen/collect";
 import { LIMITED, PETS, RIFTS } from "../gen/multi";
 import { ITEM_BY_ID, indexCount } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/economy";
@@ -12,11 +12,15 @@ import type { SaveData } from "../game/types";
 import { Modal, Seg, Stat, dateStr, dur, fmt } from "./common";
 import { HBars, LineChart } from "./charts";
 import { Glyph, Ico } from "./icons";
+import { CatalogGrid, type CatItem } from "./Catalog";
+import { openDetail } from "./Detail";
+import { useGame, worldName } from "../game/store";
 
-export interface Row { key: string; name: string; color?: string; sub?: string; vals: (number | string)[] }
-export interface Section { id: string; title: string; group: string; cols: string[]; rows: Row[]; note?: string; total?: boolean; limit?: number; hideZero?: boolean; tiles?: boolean }
+export interface Row { key: string; name: string; color?: string; sub?: string; vals: (number | string)[]; ref?: string }
+export interface Section { id: string; title: string; group: string; cols: string[]; rows: Row[]; note?: string; total?: boolean; limit?: number; hideZero?: boolean; tiles?: boolean; grid?: { items: CatItem[]; unit: string } }
 
 const popcount = (n: number) => { let c = 0; for (let b = n >>> 0; b; b &= b - 1) c++; return c; };
+const MUT_FAMILY = new Map(MUTATIONS.filter((m) => m.mod === 0).map((m) => [m.base, m.name] as const));
 const MODE_NAMES = ["Minigame", "Quick scan", "Probe volley", "Rescan", "Expedition", "Autopilot"];
 const CHAPTER_NAMES: Record<string, string> = { planets: "Planet types", colossal: "Colossal worlds", anomalies: "Anomalies", stars: "Star classes", phenomena: "Phenomena" };
 
@@ -82,8 +86,9 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
   const k = s.counters;
   const minisGrown = (id: number) => (c.minis[id] ?? []).reduce((a, w) => a + popcount(w), 0);
 
-  const simple = (id: string, title: string, group: string, list: { id: number; name: string; rarity: number }[], rec: Record<number, number>, note: string): Section => ({
+  const simple = (id: string, title: string, group: string, list: SimpleItem[], rec: Record<number, number>, note: string, kind: string): Section => ({
     id, title, group, cols: ["Found", "Rarity"], hideZero: true, limit: 10,
+    grid: { unit: title.toLowerCase(), items: list.map((x) => ({ ref: `${kind}:${x.id}`, name: x.name, rarity: x.rarity, have: rec[x.id] ?? 0, blurb: x.blurb, color: x.color, group: x.where ? `${x.where[0].toUpperCase()}${x.where.slice(1)} worlds` : `${list[x.base]?.name ?? "Other"} family` })) },
     note: `${fmt(Object.keys(rec).length)} of ${fmt(list.length)} kinds. ${note}`,
     rows: list.filter((x) => rec[x.id]).map((x) => ({ key: `${id}${x.id}`, name: x.name, color: rarityColor(x.rarity), vals: [rec[x.id], rarityName(x.rarity)] })),
   });
@@ -96,12 +101,13 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
       rows: [0, 1, 2, 3, 4, 5, 6, 7].map((v) => vRow(v, [seedsHeld[v], seedForms[v], miniForms[v], specials[v]])) },
     { id: "tiers", title: "Planets by rarity", group: "Rarity", total: true, cols: ["Scanned", "Codex", "Of"],
       rows: TIERS.map((t) => ({ key: `t${t.id}`, name: t.name, color: t.color, vals: [tierFinds[t.id], CODEX.filter((e) => e.tier === t.id && s.found[e.id]).length, CODEX.filter((e) => e.tier === t.id).length] })) },
-    { id: "mutrar", title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
+    { id: "mutrar", tiles: true, title: "Mutations by rarity", group: "Mutations", total: true, cols: ["Kinds seen", "Of", "Times seen"],
       rows: [0, 1, 2, 3, 4, 5].map((r) => {
         const ms = MUTATIONS.filter((m) => Math.min(5, m.rarity) === r);
         return { key: `mr${r}`, name: rarityName(r), color: rarityColor(r), vals: [ms.filter((m) => c.mutsSeen[m.id]).length, ms.length, ms.reduce((a, m) => a + (c.mutsSeen[m.id] ?? 0), 0)] };
       }) },
     { id: "muts", title: "Every mutation", group: "Mutations", cols: ["Seen", "Forms", "Rarity", "First seen"], limit: 25,
+      grid: { unit: "mutations", items: MUTATIONS.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: c.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family`, sub: `seen ${fmt(c.mutsSeen[m.id] ?? 0)}× · ${fmt(mutForms.get(m.id) ?? 0)} form${mutForms.get(m.id) === 1 ? "" : "s"}` })) },
       note: `${fmt(Object.keys(c.mutsSeen).length)} of ${fmt(MUTATIONS.length)} mutations seen. Search to find any of them.`,
       rows: MUTATIONS.map((m) => ({ key: `m${m.id}`, name: m.name, color: m.color, vals: [c.mutsSeen[m.id] ?? 0, mutForms.get(m.id) ?? 0, rarityName(m.rarity), mutFirst.has(m.id) ? dateStr(mutFirst.get(m.id)!) : "—"] })).sort((a, b) => (b.vals[0] as number) - (a.vals[0] as number)) },
     { id: "strains", title: "Colour forms", group: "Forms", total: true, cols: ["Entries", "Of"], note: "How many Codex entries you own in each colour form.",
@@ -119,15 +125,16 @@ export function buildSections(s: SaveData, sourceNames: Record<string, string> =
       rows: gals.map((g, i) => ({ key: `g${i}`, name: g.name, sub: s.unlocked.includes(i) ? ((s.frontier?.[i] ?? 0) ? `${s.frontier![i]} frontier wave${s.frontier![i] === 1 ? "" : "s"}` : undefined) : "Locked",
         vals: [galSys[i] ?? 0, g.systemCount, galPlanets[i] ?? 0, (c.hallTier[i] ?? 0) ? HALL_TIERS[(c.hallTier[i] ?? 1) - 1]?.name ?? "—" : "—"] })) },
     { id: "seeds", title: "Seeds", group: "Seeds and minis", total: true, cols: ["Held", "Forms", "Minis grown"], hideZero: true, limit: 10,
+      grid: { unit: "seeds", items: SEEDS.map((sd) => { const f = c.combos[`s:${sd.id}`]?.length ?? 0; return { ref: `seed:${sd.id}`, name: sd.name, rarity: sd.rarity, have: f, blurb: sd.blurb, color: sd.color, sub: `${fmt(f)} form${f === 1 ? "" : "s"} · ${fmt(minisGrown(sd.id))} minis` }; }) },
       note: `${fmt(Object.keys(c.combos).filter((x) => x[0] === "s").length)} of ${fmt(SEEDS.length)} seeds discovered. Each grows ${fmt(MINIS_PER_SEED)} different minis.`,
       rows: SEEDS.map((sd) => {
         const held = Object.entries(c.sbag).filter(([key]) => Number(key.split(":")[0]) === sd.id).reduce((a, [, n]) => a + n, 0);
         return { key: `sd${sd.id}`, name: sd.name, color: sd.color, vals: [held, c.combos[`s:${sd.id}`]?.length ?? 0, minisGrown(sd.id)] };
       }).filter((r) => r.vals.some((v) => v)).sort((a, b) => (b.vals[2] as number) - (a.vals[2] as number) || (b.vals[0] as number) - (a.vals[0] as number)) },
-    simple("moons", "Moon types", "Life and moons", MOON_TYPES, c.moons, "Times seen on charted worlds."),
-    simple("creatures", "Life forms", "Life and moons", CREATURES, c.creatures, "Times spotted."),
-    simple("minerals", "Minerals", "Life and moons", MINERALS, c.minerals, "Deposits found."),
-    simple("rings", "Ring styles", "Life and moons", RING_STYLES, c.rings, "Times seen."),
+    simple("moons", "Moon types", "Life and moons", MOON_TYPES, c.moons, "Times seen on charted worlds.", "moon"),
+    simple("creatures", "Life forms", "Life and moons", CREATURES, c.creatures, "Times spotted.", "cr"),
+    simple("minerals", "Minerals", "Life and moons", MINERALS, c.minerals, "Deposits found.", "min"),
+    simple("rings", "Ring styles", "Life and moons", RING_STYLES, c.rings, "Times seen.", "ring"),
     { id: "consts", title: "Constellations", group: "Life and moons", cols: ["Named"], hideZero: true, limit: 10, note: `${fmt(Object.keys(c.consts).length)} charted.`,
       rows: Object.entries(c.consts).map(([id, t]) => ({ key: `c${id}`, name: c.constNames[Number(id)] ?? `Constellation ${Number(id) + 1}`, vals: [dateStr(t)] })) },
     { id: "myths", title: "Mythic worlds", group: "Legends", cols: ["Found"], hideZero: true, limit: 10, note: `${Object.keys(c.myths).length} of ${MYTHS.length}.`,
@@ -213,24 +220,27 @@ export function StatTable({ sec, query = "", bare }: { sec: Section; query?: str
   if (q && !rows.length) return null;
   const totals = sec.total && rows.length > 1 ? sec.cols.map((c, i) => (c !== "Of" && rows.every((r) => isNum(r.vals[i])) ? rows.reduce((a, r) => a + (r.vals[i] as number), 0) : null)) : null;
   const totalLine = totals && <div className="cl-total">{sec.cols.map((c, i) => (totals[i] === null ? null : <span key={c}><b>{fmt(totals[i]!)}</b> {c.toLowerCase()}</span>))}</div>;
-  const mode = sec.tiles ? "tiles" : !sec.limit && rows.length <= 20 && rows.every((r) => isNum(r.vals[0])) ? "bars" : "table";
+  const mode = sec.grid && !bare ? "grid" : sec.tiles ? "tiles" : !sec.limit && rows.length <= 20 && rows.every((r) => isNum(r.vals[0])) ? "bars" : "table";
   const limit = sec.limit ?? 25;
   const shown = all || q || mode !== "table" ? rows : rows.slice(0, limit);
 
   let body: ReactNode;
-  if (mode === "tiles") {
+  if (mode === "grid") {
+    body = <div className="cl-grid"><CatalogGrid items={sec.grid!.items} unit={sec.grid!.unit} /></div>;
+  } else if (mode === "tiles") {
     body = (
       <div className="cl-tiles">
         {shown.map((r) => {
           const f = facts(sec, r);
           return (
-            <div key={r.key} className="cl-tile" style={{ ["--c" as string]: r.color ?? "var(--accent)" }}>
+            <button key={r.key} className="cl-tile plain" style={{ ["--c" as string]: r.color ?? "var(--accent)" }} onClick={() => openRow(sec, r)}>
               <div className="cl-tile-name">{r.name}</div>
               <div className="cl-tile-big">{f[0].value}</div>
               <div className="cl-tile-lab">{f[0].label}</div>
               {f.length > 1 && <div className="cl-tile-facts">{f.slice(1).map((x) => <span key={x.label}>{x.label} <b>{x.value}</b></span>)}</div>}
               {r.sub && <div className="cl-tile-sub">{r.sub}</div>}
-            </div>
+              <span className="cl-tile-more">Details ›</span>
+            </button>
           );
         })}
       </div>
@@ -248,6 +258,7 @@ export function StatTable({ sec, query = "", bare }: { sec: Section; query?: str
             sub: [r.sub, rest].filter(Boolean).join(" · ") || undefined,
             value: fr ? f[0].frac ?? 0 : (r.vals[0] as number),
             right: f[0].value,
+            onClick: () => openRow(sec, r),
           };
         })}
       />
@@ -260,7 +271,7 @@ export function StatTable({ sec, query = "", bare }: { sec: Section; query?: str
             <thead><tr><th>Name</th>{sec.cols.map((c, i) => <th key={i} className={rows.some((r) => isNum(r.vals[i])) ? "r" : ""}>{c}</th>)}</tr></thead>
             <tbody>
               {shown.map((r) => (
-                <tr key={r.key} className={r.vals[0] === 0 ? "faint" : ""}>
+                <tr key={r.key} className={`click ${r.vals[0] === 0 ? "faint" : ""}`} onClick={() => openRow(sec, r)}>
                   <td><span className="cl-cell"><Dot c={r.color} /><span className="ellipsis">{r.name}</span>{r.sub && <small>{r.sub}</small>}</span></td>
                   {r.vals.map((v, i) => <td key={i} className={isNum(v) ? "r num" : "muted"}>{show(v)}</td>)}
                 </tr>
@@ -280,7 +291,7 @@ export function StatTable({ sec, query = "", bare }: { sec: Section; query?: str
           <h3>{sec.title}</h3>
           {totalLine}
         </div>
-        {mode === "table" && rows.length > 3 && <Seg value={az} onChange={setAz} options={[{ id: "most", label: `Most ${sec.cols[0].toLowerCase()}` }, { id: "az", label: "A–Z" }]} />}
+        {mode === "table" && rows.length > 3 && !sec.grid && <Seg value={az} onChange={setAz} options={[{ id: "most", label: rows.every((r) => isNum(r.vals[0])) ? `Most ${sec.cols[0].toLowerCase()}` : "Default" }, { id: "az", label: "A–Z" }]} />}
       </div>
       {sec.note && <p className="small muted stat-note">{sec.note}</p>}
       {body}
@@ -290,7 +301,7 @@ export function StatTable({ sec, query = "", bare }: { sec: Section; query?: str
 }
 
 // ---------------------------------------------------------------- headline numbers per topic
-export interface StatBox { label: string; value: string; sub?: string; accent?: string }
+export interface StatBox { label: string; value: string; sub?: string; accent?: string; ref?: string }
 function groupStats(s: SaveData, g: string): StatBox[] {
   const c = s.col;
   const finds = s.log.finds.filter((f) => f[5] !== 3);
@@ -300,7 +311,7 @@ function groupStats(s: SaveData, g: string): StatBox[] {
     return [
       { label: "Variant planets", value: fmt(v), sub: `${finds.length ? ((v / finds.length) * 100).toFixed(1) : 0}% of finds` },
       { label: "Shiny planets", value: fmt(sh), sub: "1 in 250 base odds" },
-      { label: "Rarest variant", value: VARIANTS.find((x) => x.odds === best)?.name ?? "Normal", sub: best > 1 ? `1 in ${fmt(best)}` : "none yet" },
+      { label: "Rarest variant", value: VARIANTS.find((x) => x.odds === best)?.name ?? "Normal", sub: best > 1 ? `1 in ${fmt(best)}` : "none yet", ref: `v:${VARIANTS.find((x) => x.odds === best)?.id ?? 0}` },
       { label: "Copies in vault", value: fmt(Object.values(s.inv).reduce((a, inv) => a + inv.reduce((x, y) => x + y, 0), 0)) },
     ];
   }
@@ -311,7 +322,7 @@ function groupStats(s: SaveData, g: string): StatBox[] {
       { label: "Mutations found", value: `${fmt(seen)} / ${fmt(MUTATIONS.length)}`, sub: `${((seen / MUTATIONS.length) * 100).toFixed(1)}%` },
       { label: "Mutated finds", value: fmt(times), sub: `base chance 1 in ${MUTATION_ODDS} per find` },
       { label: "Your mutation rate", value: times ? `1 in ${fmt(Math.round(finds.length / times))}` : "—", sub: "of all planets catalogued" },
-      { label: "Rarest found", value: rarest?.name ?? "—", sub: rarest ? rarityName(rarest.rarity) : "none yet" },
+      { label: "Rarest found", value: rarest?.name ?? "—", sub: rarest ? rarityName(rarest.rarity) : "none yet", ref: rarest ? `mut:${rarest.id}` : undefined },
     ];
   }
   if (g === "Worlds") return [
@@ -328,6 +339,11 @@ function groupStats(s: SaveData, g: string): StatBox[] {
     ];
   }
   return [];
+}
+
+function StatTile({ b }: { b: StatBox }) {
+  const st = <Stat label={b.label} value={b.value} sub={b.sub} accent={b.accent} />;
+  return b.ref ? <button className="plain stat-btn" onClick={() => openRef(b.ref!)}>{st}</button> : st;
 }
 
 // ---------------------------------------------------------------- "All totals" tab
@@ -362,7 +378,7 @@ export function AllTotals({ s, sourceNames }: { s: SaveData; sourceNames: Record
       </aside>
       <div className="cl-body">
         <div className="cl-title">{searching ? <>{fmt(hits)} result{hits === 1 ? "" : "s"} for “{q.trim()}”</> : grp}</div>
-        {boxes.length > 0 && <div className="stat-grid cl-stats">{boxes.map((b) => <Stat key={b.label} label={b.label} value={b.value} sub={b.sub} accent={b.accent} />)}</div>}
+        {boxes.length > 0 && <div className="stat-grid cl-stats">{boxes.map((b) => <StatTile key={b.label} b={b} />)}</div>}
         {shown.map((x) => <StatTable key={`${x.id}:${grp}`} sec={x} query={q} />)}
         {searching && hits === 0 && <div className="card small muted">Nothing matches that. Try a mutation, variant, galaxy or counter name.</div>}
       </div>
@@ -377,7 +393,7 @@ export function InfoPopup({ title, icon, stats, blurb, children, onClose, footer
 }) {
   return (
     <Modal onClose={onClose} wide className="cat-modal" title={<span className="row gap-s">{icon && <Ico i={icon} size={18} />}{title}</span>}>
-      <div className="stat-grid cl-stats">{stats.map((b) => <Stat key={b.label} label={b.label} value={b.value} sub={b.sub} accent={b.accent} />)}</div>
+      <div className="stat-grid cl-stats">{stats.map((b) => <StatTile key={b.label} b={b} />)}</div>
       {blurb && <div className="cat-blurb">{blurb}</div>}
       <div className="cat-body">{children}</div>
       {footer && <div className="row" style={{ marginTop: 14 }}>{footer}</div>}
@@ -431,5 +447,173 @@ export function CatDetail({ cat, s, steps, goName, onGo, onClose, sourceNames }:
       {secs.map((x) => <StatTable key={x.id} sec={x} />)}
       {cat.key === "lore" && <div className="card small">You've collected {fmt(s.col.lore)} lore pages. Read them in the Codex under Legends.</div>}
     </InfoPopup>
+  );
+}
+
+// ---------------------------------------------------------------- tap anything: refs and popups
+const DETAIL_KINDS = new Set(["mut", "seed", "moon", "cr", "min", "ring", "strain", "arch", "badge", "myth", "season", "hybrid", "codex"]);
+const SEC_REF: Record<string, (k: string) => string> = {
+  variants: (k) => `v:${k.slice(1)}`, garden: (k) => `v:${k.slice(1)}`, tiers: (k) => `tier:${k.slice(1)}`, mutrar: (k) => `mutrar:${k.slice(2)}`,
+  muts: (k) => `mut:${k.slice(1)}`, strains: (k) => `strain:${k.slice(2)}`, chapters: (k) => `chapter:${k}`, arch: (k) => `arch:${k}`,
+  starsys: (k) => `star:${k}`, galaxies: (k) => `gal:${k.slice(1)}`, seeds: (k) => `seed:${k.slice(2)}`,
+  moons: (k) => `moon:${k.slice(5)}`, creatures: (k) => `cr:${k.slice(9)}`, minerals: (k) => `min:${k.slice(8)}`, rings: (k) => `ring:${k.slice(5)}`,
+  myths: (k) => `myth:${k.slice(2)}`, seasonal: (k) => `season:${k.slice(2)}`, hybrids: (k) => `hybrid:${k.slice(2)}`, badges: (k) => `badge:${k.slice(1)}`,
+};
+const refFor = (sec: Section, r: Row) => r.ref ?? (sec.id.startsWith("ch:") || sec.id === "missing" ? `codex:${r.key}` : SEC_REF[sec.id]?.(r.key));
+
+interface Pop { ref: string; sec?: Section; row?: Row }
+let pops: Pop[] = [];
+const psubs = new Set<() => void>();
+const pemit = () => psubs.forEach((f) => f());
+/** Open a stats popup for a ref like "v:3", "tier:2", "gal:0", "star:G", "chapter:planets" or "mutrar:4". Detail-sheet refs (mut:, seed:, codex: …) open the game's own sheet. */
+export function openRef(ref: string, sec?: Section, row?: Row) {
+  if (DETAIL_KINDS.has(ref.split(":")[0])) { openDetail(ref); return; }
+  pops = [...pops, { ref, sec, row }];
+  pemit();
+}
+function closePop() { pops = pops.slice(0, -1); pemit(); }
+export function openRow(sec: Section, r: Row) { openRef(refFor(sec, r) ?? `row:${r.key}`, sec, r); }
+
+export function StatPopupHost() {
+  const st = useSyncExternalStore((f) => { psubs.add(f); return () => psubs.delete(f); }, () => pops);
+  const s = useGame();
+  if (!st.length) return null;
+  const p = st[st.length - 1];
+  return <PopBody key={st.length} p={p} s={s} />;
+}
+
+function PopBody({ p, s }: { p: Pop; s: SaveData }) {
+  const [k, ...rest] = p.ref.split(":");
+  const a = rest.join(":");
+  const finds = s.log.finds.filter((f) => f[5] !== 3);
+  const back = pops.length > 1 ? <button className="btn sm ghost" onClick={closePop}>Back</button> : null;
+  const T = (x: ReactNode) => <span className="row gap-s">{back}{x}</span>;
+  if (k === "v") {
+    const v = +a, V = VARIANTS[v];
+    const fv = finds.filter((f) => (f[10] ?? 0) === v);
+    let forms = 0;
+    for (const [key, arr] of Object.entries(s.col.combos)) if (key[0] === "p") for (const x of arr) if (decodePlanet(x).v === v) forms++;
+    const entries = Object.values(s.vars).filter((m) => m & (1 << v)).length;
+    const vault = Object.values(s.inv).reduce((x, inv) => x + (inv[v] ?? 0), 0);
+    const expected = finds.length / V.odds;
+    const byArch = new Map<string, number>();
+    for (const f of fv) { const ar = CODEX_BY_ID[f[2]]?.archetype; if (ar) byArch.set(ar, (byArch.get(ar) ?? 0) + 1); }
+    const list: Section = { id: "vlist", title: `Your ${V.name} planets`, group: "", cols: ["Rarity", "Found"], limit: 20,
+      rows: fv.slice().reverse().map((f, i) => ({ key: `${f[1]}:${i}`, ref: `codex:${f[2]}`, name: getPlanet(s.seed, f[1]) ? worldName(s, getPlanet(s.seed, f[1])!) : f[1], color: TIERS[f[3]].color, sub: CODEX_BY_ID[f[2]]?.name, vals: [TIERS[f[3]].name, dateStr(f[0])] })) };
+    return (
+      <InfoPopup title={T(<span style={{ color: V.color }}>{V.name} planets</span>)} onClose={closePop}
+        stats={[
+          { label: "Scanned", value: fmt(fv.length), sub: v ? `expected about ${expected < 10 ? expected.toFixed(1) : fmt(Math.round(expected))}` : `${finds.length ? Math.round((fv.length / finds.length) * 100) : 0}% of finds` },
+          { label: "Codex entries", value: `${fmt(entries)} / ${fmt(CODEX.length)}` },
+          { label: "Forms owned", value: fmt(forms), sub: "colour and mutation combos" },
+          { label: "In your vault", value: fmt(vault) },
+          { label: "Odds", value: v ? `1 in ${fmt(V.odds)}` : "Usual form", sub: v ? "per planet, before luck" : undefined },
+        ]}
+        blurb={<p className="small muted" style={{ margin: 0 }}>{v === 0 ? "The ordinary form every planet starts as." : v >= 4 ? "Shiny variants sparkle and are worth far more Stardust." : `${V.name} planets have a ${V.name.toLowerCase()} finish and are worth more Stardust.`} Tap a planet below to open its Codex page.</p>}>
+        <div className="two-col">
+          <div className="card"><h3>By rarity</h3><HBars rows={TIERS.map((t) => ({ label: t.name, value: fv.filter((f) => f[3] === t.id).length, onClick: () => openRef(`tier:${t.id}`) }))} /></div>
+          <div className="card"><h3>By archetype</h3>{byArch.size ? <HBars rows={[...byArch.entries()].sort((x, y) => y[1] - x[1]).slice(0, 10).map(([ar, n]) => ({ label: ARCHETYPES.find((x) => x.id === ar)?.name ?? ar, value: n, onClick: () => openDetail(`arch:${ar}`) }))} /> : <div className="chart-empty">None yet.</div>}</div>
+        </div>
+        <StatTable sec={list} />
+      </InfoPopup>
+    );
+  }
+  if (k === "tier") {
+    const t = TIERS[+a];
+    const all = CODEX.filter((e) => e.tier === t.id);
+    const got = all.filter((e) => s.found[e.id]).length;
+    const n = finds.filter((f) => f[3] === t.id).length;
+    const chs = ["planets", "colossal", "anomalies", "stars", "phenomena"];
+    const sec: Section = { id: "tierlist", title: `Every ${t.name} entry`, group: "", cols: ["Found", "Chapter"], limit: 20,
+      rows: all.map((e) => ({ key: e.id, ref: `codex:${e.id}`, name: e.name, color: t.color, sub: e.group, vals: [s.found[e.id] ?? 0, CHAPTER_NAMES[e.chapter]] })).sort((x, y) => (y.vals[0] as number) - (x.vals[0] as number)) };
+    return (
+      <InfoPopup title={T(<span style={{ color: t.color }}>{t.name}</span>)} onClose={closePop}
+        stats={[
+          { label: "Planets scanned", value: fmt(n), sub: `${finds.length ? ((n / finds.length) * 100).toFixed(1) : 0}% of all finds` },
+          { label: "Codex entries", value: `${got} / ${all.length}`, sub: `${Math.round((got / Math.max(1, all.length)) * 100)}% complete` },
+          { label: "Still to find", value: fmt(all.length - got) },
+          { label: "Stardust each", value: fmt(t.dust), sub: "base value" },
+        ]}>
+        <div className="card"><h3>By chapter</h3><HBars max={1} rows={chs.map((ch) => { const x = all.filter((e) => e.chapter === ch); const g = x.filter((e) => s.found[e.id]).length; return { label: CHAPTER_NAMES[ch], value: x.length ? g / x.length : 0, right: `${g} / ${x.length}`, onClick: () => openRef(`chapter:${ch}`) }; }).filter((r) => r.right !== "0 / 0")} /></div>
+        <StatTable sec={sec} />
+      </InfoPopup>
+    );
+  }
+  if (k === "mutrar") {
+    const r = +a;
+    const ms = MUTATIONS.filter((m) => Math.min(5, m.rarity) === r);
+    const seen = ms.filter((m) => s.col.mutsSeen[m.id]).length;
+    const times = ms.reduce((x, m) => x + (s.col.mutsSeen[m.id] ?? 0), 0);
+    return (
+      <InfoPopup title={T(<span style={{ color: rarityColor(r) }}>{rarityName(r)} mutations</span>)} onClose={closePop}
+        stats={[
+          { label: "Kinds found", value: `${seen} / ${ms.length}`, sub: `${((seen / Math.max(1, ms.length)) * 100).toFixed(1)}%` },
+          { label: "Times seen", value: fmt(times) },
+          { label: "Value", value: `×${ms[0]?.mult ?? 1}`, sub: "Stardust multiplier" },
+        ]}>
+        <CatalogGrid unit={`${rarityName(r).toLowerCase()} mutations`} items={ms.map((m) => ({ ref: `mut:${m.id}`, name: m.name, rarity: m.rarity, have: s.col.mutsSeen[m.id] ?? 0, blurb: m.blurb, color: m.color, group: `${MUT_FAMILY.get(m.base)} family` }))} />
+      </InfoPopup>
+    );
+  }
+  if (k === "gal") {
+    const i = +a;
+    const g = getGalaxies(s.seed)[i];
+    const sysKeys = Object.keys(s.scanned).filter((x) => x.startsWith(`${i}-`));
+    const gf = finds.filter((f) => f[1].startsWith(`${i}-`));
+    const stars = new Map<string, number>();
+    for (const x of sysKeys) { const sy = getSystem(s.seed, i, Number(x.split("-")[1])); if (sy) stars.set(sy.star, (stars.get(sy.star) ?? 0) + 1); }
+    const hall = s.col.hallTier[i] ?? 0;
+    return (
+      <InfoPopup title={T(g.name)} icon="g:galaxy" onClose={closePop}
+        stats={[
+          { label: "Systems charted", value: `${fmt(sysKeys.length)} / ${fmt(g.systemCount)}`, sub: `${Math.round((sysKeys.length / Math.max(1, g.systemCount)) * 100)}%` },
+          { label: "Planets catalogued", value: fmt(gf.length) },
+          { label: "Frontier waves", value: fmt(s.frontier?.[i] ?? 0), sub: "a new wave opens at 60% charted" },
+          { label: "Museum hall", value: hall ? HALL_TIERS[hall - 1]?.name ?? "—" : "Not started" },
+        ]}
+        blurb={!s.unlocked.includes(i) ? <p className="small muted" style={{ margin: 0 }}>This galaxy is still locked. Warp further out from the Map to open it.</p> : undefined}>
+        <div className="two-col">
+          <div className="card"><h3>Rarity of finds here</h3><HBars rows={TIERS.map((t) => ({ label: t.name, value: gf.filter((f) => f[3] === t.id).length, onClick: () => openRef(`tier:${t.id}`) }))} /></div>
+          <div className="card"><h3>Stars charted here</h3>{stars.size ? <HBars rows={STARS.filter((x) => stars.has(x.id)).map((x) => ({ label: x.name, value: stars.get(x.id)!, onClick: () => openRef(`star:${x.id}`) })).sort((x, y) => y.value - x.value)} /> : <div className="chart-empty">Nothing charted yet.</div>}</div>
+        </div>
+      </InfoPopup>
+    );
+  }
+  if (k === "star") {
+    const st = STARS.find((x) => x.id === a);
+    let sys = 0;
+    const planets: string[] = [];
+    for (const key of Object.keys(s.scanned)) { const [g, si] = key.split("-").map(Number); const sy = getSystem(s.seed, g, si); if (sy?.star === a) { sys++; planets.push(`${g}-${si}-`); } }
+    const sf = finds.filter((f) => planets.some((pre) => f[1].startsWith(pre)));
+    return (
+      <InfoPopup title={T(st?.name ?? a)} icon="g:sun" onClose={closePop}
+        stats={[
+          { label: "Systems charted", value: fmt(sys), sub: `${Object.keys(s.scanned).length ? ((sys / Object.keys(s.scanned).length) * 100).toFixed(1) : 0}% of your systems` },
+          { label: "Planets found here", value: fmt(sf.length) },
+          { label: "Rare or better", value: fmt(sf.filter((f) => f[3] >= 2).length) },
+        ]}
+        footer={CODEX_BY_ID[`star.${a}`] ? <button className="btn" onClick={() => openDetail(`codex:star.${a}`)}>Open its Codex page</button> : undefined}>
+        <div className="card"><h3>Rarity of planets around these stars</h3><HBars rows={TIERS.map((t) => ({ label: t.name, value: sf.filter((f) => f[3] === t.id).length, onClick: () => openRef(`tier:${t.id}`) }))} /></div>
+      </InfoPopup>
+    );
+  }
+  if (k === "chapter") {
+    const all = CODEX.filter((e) => e.chapter === a);
+    const got = all.filter((e) => s.found[e.id]).length;
+    return (
+      <InfoPopup title={T(CHAPTER_NAMES[a] ?? a)} icon="g:book" onClose={closePop}
+        stats={[{ label: "Found", value: `${got} / ${all.length}`, sub: `${Math.round((got / Math.max(1, all.length)) * 100)}%` }, { label: "Still to find", value: fmt(all.length - got) }]}>
+        <div className="card"><h3>By rarity</h3><HBars max={1} rows={TIERS.map((t) => { const x = all.filter((e) => e.tier === t.id); const g2 = x.filter((e) => s.found[e.id]).length; return { label: t.name, value: x.length ? g2 / x.length : 0, right: `${g2} / ${x.length}`, onClick: () => openRef(`tier:${t.id}`) }; }).filter((r) => r.right !== "0 / 0")} /></div>
+        <StatTable sec={chapterSection(s, a)} />
+      </InfoPopup>
+    );
+  }
+  // anything else: the row's own numbers, laid out as tiles
+  const sec = p.sec, r = p.row;
+  const f = sec && r ? facts(sec, r) : [];
+  return (
+    <InfoPopup title={T(r?.name ?? "Details")} onClose={closePop}
+      stats={f.map((x) => ({ label: x.label || "Value", value: x.value, sub: x.frac !== undefined ? `${(x.frac * 100).toFixed(1)}% complete` : undefined }))}
+      blurb={<p className="small muted" style={{ margin: 0 }}>{r?.sub && <><b style={{ color: "var(--text)" }}>{r.sub}.</b> </>}Part of <b style={{ color: "var(--text)" }}>{sec?.title}</b>{sec?.group ? ` in ${sec.group}` : ""}.{sec?.note ? ` ${sec.note}` : ""}</p>} />
   );
 }

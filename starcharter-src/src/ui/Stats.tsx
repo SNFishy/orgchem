@@ -16,7 +16,7 @@ import { MINI_TOTAL, SEEDS } from "../gen/collect";
 import { STRAINS } from "../gen/catalog";
 import { Columns, HBars, Heatmap, LineChart, StackBar } from "./charts";
 import { Seg, Stat, TierBadge, dateStr, dateTime, dur, fmt, fmt1, pct } from "./common";
-import { AllTotals, CatDetail } from "./StatsMore";
+import { AllTotals, CatDetail, StatPopupHost } from "./StatsMore";
 import { Possible } from "./StatsPossible";
 
 type Tab = "journal" | "totals" | "possible" | "overview" | "discoveries" | "variants" | "scanning" | "economy" | "galaxies" | "worlds" | "time" | "luck";
@@ -315,6 +315,7 @@ export function Stats({ onInspect, onNav }: { onInspect: (pid: string, v?: numbe
       {tab === "journal" && <Discoveries onInspect={onInspect} onNav={onNav} />}
       {tab === "totals" && <AllTotals s={s} sourceNames={SOURCE_NAMES} />}
       {tab === "possible" && <Possible s={s} />}
+      <StatPopupHost />
 
       {tab === "overview" && (
         <>
