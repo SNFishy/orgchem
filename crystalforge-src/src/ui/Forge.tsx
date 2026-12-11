@@ -246,7 +246,7 @@ export function Forge({ initial }: { initial?: string }) {
               ))}
             </div>
             <details style={{ marginTop: 14 }}>
-              <summary className="small muted" style={{ cursor: "pointer" }}>Shape odds{showName ? ` for ${m.name}` : ""}</summary>
+              <summary className="small muted" style={{ cursor: "var(--cur-ptr, pointer)" }}>Shape odds{showName ? ` for ${m.name}` : ""}</summary>
               <div className="kv" style={{ marginTop: 10, gridTemplateColumns: "1fr auto 1fr auto" }}>
                 {HABITS.map((h) => {
                   const p = s.focus.habit >= 0 ? (s.focus.habit === h.id ? 1 : 0) : hw[h.id] / hsum;
@@ -381,7 +381,7 @@ function ForgeSide({ onRecipe, onOpen, onPotions }: { onRecipe: (r: Partial<Reci
         {recent.length === 0 ? <div className="small muted">Your crystals will appear here.</div> : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
             {recent.map((f, i) => (
-              <button key={i} onClick={() => onOpen(f[1], f[2])} style={{ padding: 0, border: 0, background: "none", cursor: "pointer" }} title={crystal(f[1]).name}>
+              <button key={i} onClick={() => onOpen(f[1], f[2])} style={{ padding: 0, border: 0, background: "none", cursor: "var(--cur-ptr, pointer)" }} title={crystal(f[1]).name}>
                 <Thumb id={f[1]} variant={f[2]} salt={f[5]} size={52} className="recent-thumb" />
               </button>
             ))}

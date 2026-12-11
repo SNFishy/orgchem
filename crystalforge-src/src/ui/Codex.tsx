@@ -589,7 +589,7 @@ export function Recipes({ onOpen }: { onOpen: (m: number) => void }) {
               const known = (deep ? !!s.minerals[m.id] : !!s.recipes[k]) || s.up.assay >= 2;
               const fam = s.up.assay >= 1;
               return (
-                <span key={b.id} className={`rt-cell ${known ? "" : "unknown"}`} title={known ? `${m.name} · forged ${s.recipes[k] ?? 0}×` : ""} onClick={() => known && onOpen(m.id)} style={known ? { cursor: "pointer" } : undefined}>
+                <span key={b.id} className={`rt-cell ${known ? "" : "unknown"}`} title={known ? `${m.name} · forged ${s.recipes[k] ?? 0}×` : ""} onClick={() => known && onOpen(m.id)} style={known ? { cursor: "var(--cur-ptr, pointer)" } : undefined}>
                   {known ? <b>{m.name}</b> : <span>{fam ? FAMILIES[m.family].short : "?"}</span>}
                   {known && s.recipes[k] ? <span className="faint">×{fmt(s.recipes[k])}</span> : null}
                 </span>

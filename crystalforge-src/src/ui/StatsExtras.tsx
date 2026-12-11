@@ -112,7 +112,7 @@ export function MutationStats() {
             <tbody>{rows.map((m) => {
               const n = s.x.mut[m.id] ?? 0;
               return (
-                <tr key={m.id} className={n ? "" : "faint"} style={{ cursor: "pointer" }} onClick={() => ui.nav("codex", "mutations")}>
+                <tr key={m.id} className={n ? "" : "faint"} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.nav("codex", "mutations")}>
                   <td>{n ? <MutTag mut={m.id} /> : <span>{m.name}</span>}</td>
                   <td><TierBadge tier={m.tier} /></td>
                   <td className="muted">{m.only ? m.only.replace("season:", "Season: ").replace(/^./, (c) => c.toUpperCase()) : "Anywhere"}</td>
@@ -185,7 +185,7 @@ export function LabStats() {
             <table className="table">
               <thead><tr><th>When</th><th>Seed</th><th>Crystal</th><th>Variant</th><th>Mutation</th><th className="r">Size</th><th className="r">Clarity</th></tr></thead>
               <tbody>{[...h].reverse().slice(0, 60).map((x, i) => (
-                <tr key={i} style={{ cursor: "pointer" }} onClick={() => ui.inspect(x[2], x[3])}>
+                <tr key={i} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(x[2], x[3])}>
                   <td className="muted nowrap">{dateTime(x[0])}</td>
                   <td><span className="row gap-s"><SeedIcon seed={x[1]} size={16} />{SEEDS[x[1]]?.name}</span></td>
                   <td>{crystal(x[2]).name}</td>
@@ -252,7 +252,7 @@ export function MuseumStats() {
             <table className="table">
               <thead><tr><th>Mineral</th><th>Tier</th><th className="r">Found</th><th className="r">Next</th></tr></thead>
               <tbody>{close.map(({ m, n }) => (
-                <tr key={m.id} style={{ cursor: "pointer" }} onClick={() => ui.nav("codex", `m:${m.id}`)}>
+                <tr key={m.id} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.nav("codex", `m:${m.id}`)}>
                   <td>{m.name}</td>
                   <td>{n.tier >= 0 ? <span className="row gap-s"><i className="swatch" style={{ background: MASTERY[n.tier].color, width: 9, height: 9 }} />{MASTERY[n.tier].name}</span> : "None"}</td>
                   <td className="r">{fmt(d.perMineral[m.id])}</td>

@@ -218,7 +218,7 @@ function Overview() {
       <Timelapse />
       {rarest && (
         <Card title="Rarest find in your recent log">
-          <div className="row gap-l wrap" style={{ cursor: "pointer" }} onClick={() => ui.inspect(rarest[1], rarest[2])}>
+          <div className="row gap-l wrap" style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(rarest[1], rarest[2])}>
             <Thumb id={rarest[1]} variant={rarest[2]} salt={rarest[5]} size={96} />
             <div>
               <div className="row gap-s"><TierBadge tier={crystal(rarest[1]).tier} /><VariantTag v={rarest[2]} /></div>
@@ -358,7 +358,7 @@ function Records() {
       <table className="table">
         <thead><tr><th>#</th><th>Crystal</th>{cols.map(([h]) => <th key={h} className="r">{h}</th>)}</tr></thead>
         <tbody>{ids.map((id, i) => (
-          <tr key={id} style={{ cursor: "pointer" }} onClick={() => ui.inspect(id, s.best[id]?.[3] ?? 0)}>
+          <tr key={id} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(id, s.best[id]?.[3] ?? 0)}>
             <td className="faint">{i + 1}</td>
             <td><span className="row gap-s"><i className="swatch" style={{ background: crystal(id).tint.hex, width: 9, height: 9 }} />{crystal(id).name}</span></td>
             {cols.map(([h, f]) => <td key={h} className="r">{f(id)}</td>)}
@@ -404,7 +404,7 @@ function Records() {
             <table className="table">
               <thead><tr><th>#</th><th>Mineral</th><th>Family</th><th className="r">Found</th><th className="r">Entries</th></tr></thead>
               <tbody>{firsts.map(([m, t], i) => (
-                <tr key={m} style={{ cursor: "pointer" }} onClick={() => ui.nav("codex", `m:${m}`)}>
+                <tr key={m} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.nav("codex", `m:${m}`)}>
                   <td className="faint">{i + 1}</td><td>{MINERALS[m].name}</td><td className="muted">{FAMILIES[MINERALS[m].family].name}</td>
                   <td className="r muted">{dateStr(t)}</td><td className="r">{d.perMineral[m]}</td>
                 </tr>
@@ -749,7 +749,7 @@ function FindLog() {
             {rows.map((f, i) => {
               const c = crystal(f[1]);
               return (
-                <tr key={i} style={{ cursor: "pointer" }} onClick={() => ui.inspect(f[1], f[2])}>
+                <tr key={i} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(f[1], f[2])}>
                   <td className="muted nowrap">{dateTime(f[0])}</td>
                   <td><span className="row gap-s"><i className="swatch" style={{ background: c.tint.hex, width: 9, height: 9 }} />{c.name}</span></td>
                   <td><TierBadge tier={c.tier} /></td>

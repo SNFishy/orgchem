@@ -275,7 +275,7 @@ function HallMap({ hall, setHall, mineral, setMineral }: { hall: number; setHall
               const px = G + (x - minX) * (R + G), py = G + (y - minY) * (R + G);
               const c = t >= 0 ? MASTERY[t].color : "#2a2e37";
               return (
-                <g key={m.id} className={`room ${sel === m.id ? "on" : ""}`} onClick={() => setMineral(m.id)} style={{ cursor: "pointer" }}>
+                <g key={m.id} className={`room ${sel === m.id ? "on" : ""}`} onClick={() => setMineral(m.id)} style={{ cursor: "var(--cur-ptr, pointer)" }}>
                   <title>{known ? m.name : "Undiscovered"}{t >= 0 ? ` · ${MASTERY[t].name}` : ""}</title>
                   <rect x={px} y={py} width={R} height={R} rx={5} fill={known ? c : "#1a1d24"} fillOpacity={known ? (t >= 0 ? 0.32 : 0.12) : 1} stroke={sel === m.id ? "#fff" : known ? c : "#2a2e37"} strokeWidth={sel === m.id ? 2 : 1} />
                   <text x={px + R / 2} y={py + R / 2 + 4} textAnchor="middle" fontSize="11" fill={known ? "#e9ecf2" : "#4a4f5a"}>{known ? m.name.slice(0, 3) : "?"}</text>
