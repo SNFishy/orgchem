@@ -64,6 +64,9 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: "settings", label: "Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z" },
 ];
 
+/** The four tabs a phone keeps in its bottom bar; everything else lives under More. */
+const PHONE_TABS: Tab[] = ["map", "atlas", "market", "goals"];
+
 const NAV_GROUP: Partial<Record<Tab, string>> = { map: "Explore", garden: "Collect", workshop: "Make", shipyard: "Ship and beyond", online: "Players", profile: "You" };
 
 (window as unknown as { __sc?: unknown }).__sc = { store, actions, features, universe, collect, ops };
@@ -99,12 +102,16 @@ function Game() {
   const [goto, setGoto] = useState<{ g: number; s: number; n: number } | null>(null);
   const [huntFor, setHuntFor] = useState<string | null>(null);
   const [dailyOpen, setDailyOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const cc = claimableCounts(s);
   const contractsDone = s.contracts.items.filter((c) => c.done && !c.claimed).length + (s.contracts.bounty?.done && !s.contracts.bounty.claimed ? 1 : 0);
   const daily = dailyState(s);
   const goalsBadge = contractsDone + cc.sets + (daily.claimable ? 1 : 0);
   const labReady = labRequests(s, dayKey()).items.filter((r) => r.progress >= r.target && !r.claimed).length;
   const theme = THEMES.find((t) => t.id === s.theme) ?? THEMES[0];
+
+  const badgeOf = (id: Tab) => id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : id === "goals" ? goalsBadge : id === "vault" ? cc.index : id === "workshop" ? labReady : id === "multiverse" ? mvClaimable(s) : id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+  const moreBadge = NAV.filter((n) => !PHONE_TABS.includes(n.id)).reduce((a, n) => a + badgeOf(n.id), 0);
 
   const hist = useRef<{ tab: Tab; sub?: string }[]>([]);
   const nav: Nav = (t, sb) => {
@@ -118,6 +125,7 @@ function Game() {
   };
   /** One step back: close the top overlay, then step out of the map, then return to the last screen. */
   const goBack = () => {
+    if (moreOpen) { setMoreOpen(false); return; }
     if (document.querySelector(".modal-back, .overlay .modal")) { dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); return; }
     if (inspect) { setInspect(null); return; }
     if (tab === "map" && mapNav.back()) return;
@@ -150,7 +158,10 @@ function Game() {
   }, [s.pending?.id]);
 
   useEffect(() => {
-    if (s.tutorial >= 1 && daily.claimable && !store.readOnly) {
+    // pops up by itself once a day at most; after that the glowing gift button waits
+    const today = dayKey();
+    if (s.tutorial >= 1 && daily.claimable && !store.readOnly && localStorage.getItem("sc-daily-pop") !== today) {
+      localStorage.setItem("sc-daily-pop", today);
       const t = setTimeout(() => setDailyOpen(true), 900);
       return () => clearTimeout(t);
     }
@@ -182,8 +193,8 @@ function Game() {
       <nav className="nav">
         {NAV.map((n, i) => {
           const secondary = n.id === "stats" || n.id === "settings";
-          const phoneHide = n.id === "online" || n.id === "frontier" || n.id === "shipyard" || n.id === "goals" || n.id === "vault" || n.id === "multiverse";
-          const badge = n.id === "garden" ? s.col.plots.filter((p) => p && Date.now() >= p.end).length : n.id === "goals" ? goalsBadge : n.id === "vault" ? cc.index : n.id === "workshop" ? labReady : n.id === "multiverse" ? mvClaimable(s) : n.id === "market" ? (s.items.c_basic ?? 0) + (s.items.c_deep ?? 0) + (s.items.c_void ?? 0) : 0;
+          const phoneHide = !PHONE_TABS.includes(n.id);
+          const badge = badgeOf(n.id);
           const head = NAV_GROUP[n.id];
           return (
             <Fragment key={n.id}>
@@ -196,6 +207,11 @@ function Game() {
             </Fragment>
           );
         })}
+        <button className={`nav-b ph-only ${moreOpen || !PHONE_TABS.includes(tab) ? "on" : ""}`} onClick={() => setMoreOpen(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v6h-7V5ZM4 13h7v6H4v-6Zm9 0h7v6h-7v-6Z" /></svg>
+          <span>More</span>
+          {moreBadge > 0 && <em className="badge">{moreBadge}</em>}
+        </button>
         <NavFoot onNav={() => nav("online")} />
       </nav>
       <main className="main">
@@ -235,6 +251,25 @@ function Game() {
       )}
       <Toasts />
       {s.tutorial === 0 && <Welcome />}
+      {moreOpen && (
+        <div className="more-back" onClick={() => setMoreOpen(false)}>
+          <div className="more-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="more-grip" />
+            <div className="more-grid">
+              {NAV.filter((n) => !PHONE_TABS.includes(n.id)).map((n) => {
+                const b = badgeOf(n.id);
+                return (
+                  <button key={n.id} className={`more-b ${tab === n.id ? "on" : ""}`} onClick={() => { setMoreOpen(false); nav(n.id); }}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={n.icon} /></svg>
+                    <span>{n.label}</span>
+                    {b > 0 && <em className="badge">{b}</em>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
       {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
     </div>
   );
