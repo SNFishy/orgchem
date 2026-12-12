@@ -2,7 +2,6 @@
 // boulders, the Crystal of the Day, customers, the trading post, alchemy, prestige, pets, cosmetics,
 // the radar and the weekly challenge. State lives in `save.x`.
 import { realmBonus, type BonusKey } from "./realms-data";
-import { newBay, ownMask, sweptArr } from "./sweep-core";
 import { Rng, hash32 } from "../gen/rng";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, COLOURS, TRACES, VARIANTS, crystal, crystalId, decode, pairKey, pairsFor, recipeOf,
@@ -41,7 +40,7 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, mseeds: {}, swept: {}, bay: newBay(), sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
+    mf: {}, mseeds: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
     potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
@@ -80,14 +79,11 @@ export function addForm(rec: Record<number, number[]>, key: number, code: number
 export const FORMS_PER = 8 * 51; // 8 variants × (no mutation + 50 mutations)
 /** Forms found of one crystal: its plain variants plus every mutated form. */
 export const crystalForms = (s: SaveData, id: number) => {
-  const mk = ownMask(s, id);
+  const mk = s.own[id] ?? 0;
   let n = 0;
   for (let v = 0; v < 8; v++) if (mk & (1 << v)) n++;
   const codes = s.x.mf[id] ?? [];
   n += codes.length;
-  // a swept mutation block charts the Normal form of that mutation
-  const sw = sweptArr(s), m = Math.floor(id / PER_MINERAL);
-  for (let b = 1; b < 51; b++) if (sw[m * 51 + b] && !codes.includes((b - 1) * 8)) n++;
   return n;
 };
 
@@ -98,7 +94,6 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   out.boulder = { ...b.boulder, ...(x?.boulder ?? {}) };
   out.cotd = { ...b.cotd, ...(x?.cotd ?? {}) };
   out.look = { ...b.look, ...(x?.look ?? {}) };
-  out.bay = { ...b.bay, ...(x?.bay ?? {}) };
   while (out.chambers.length < 1) out.chambers.push(null);
   while (out.exps.length < out.crews) out.exps.push(null);
   if (!x?.mf) { out.mf = {}; for (const sp of out.mutSpecs) addForm(out.mf, sp[1], sp[3] * 8 + sp[2]); }

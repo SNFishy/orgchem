@@ -8,7 +8,7 @@ import { WORLD_META, tierOfId } from "../gen/catalog";
 import { REALMS, WORLDS } from "../gen/worlds";
 import { openBlock } from "../game/mines";
 import { mineSummaries } from "../game/mines";
-import { crystalsGrown, grownOf, mineralTiers, plainSweptMinerals, sweptAgg, sweptCount, sweptIn } from "../game/sweep-core";
+import { grownOf } from "../game/grown";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -188,7 +188,7 @@ function Overview() {
       <div className="stats-row">
         <Stat onClick={() => go("possible")} label="Codex" value={fmt(d.codex + mutIndex(s).total)} sub={`${pct(d.codex + mutIndex(s).total, ALL_FORMS, 4)} of ${fmt(ALL_FORMS)} forms`} />
         <Stat onClick={() => go("minerals")} label="Minerals" value={`${d.minerals} / ${MINERALS.length}`} sub={`${Object.keys(s.recipes).length} of 136 ore pairs tried`} />
-        <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(crystalsGrown(s))} sub={sweptCount(s) ? `${fmt(s.counters.crystals)} forged · ${fmt(crystalsGrown(s) - s.counters.crystals)} by the sweeper` : `${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
+        <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(s.counters.crystals)} sub={`${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
         <Stat onClick={() => go("forging")} label="New-entry rate" value={pct(s.agg.outcome[0], s.agg.outcome.reduce((a, b) => a + b, 0), 1)} sub="of crystals were new to the Codex" />
         <Stat onClick={() => go("forecast")} label="This week" value={`+${fmt(newWeek)}`} sub={`new entries · ${fmt(sumDays(s, week, 1))} grown`} />
         <Stat onClick={() => go("forecast")} label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
@@ -247,19 +247,12 @@ function Collection() {
     const tint = new Array(TINTS.length).fill(0);
     const habit = new Array(HABITS.length).fill(0);
     const copies = new Array(8).fill(0);
-    const swM = new Set(plainSweptMinerals(s));
     for (const k in s.own) {
-      if (!s.own[+k] || swM.has(Math.floor(+k / PER_MINERAL))) continue;
-      const c = crystal(+k);
-      fam[c.mineral.family]++;
-      tint[c.tint.id]++;
-      habit[c.habit.id]++;
-    }
-    // swept minerals count all 8,000 crystals
-    for (const m of swM) {
-      fam[MINERALS[m].family] += PER_MINERAL;
-      for (let h = 0; h < HABITS.length; h++) habit[h] += TINTS.length;
-      for (let t = 0; t < TINTS.length; t++) tint[t] += HABITS.length;
+      if (!s.own[+k]) continue;
+      const id = +k, r = id % PER_MINERAL;
+      fam[MINERALS[Math.floor(id / PER_MINERAL)].family]++;
+      tint[r % TINTS.length]++;
+      habit[Math.floor(r / TINTS.length)]++;
     }
     for (const k in s.inv) s.inv[k].forEach((n, v) => (copies[v] += n));
     return { fam, tint, habit, copies };
@@ -495,7 +488,7 @@ function Forging() {
           )}
         </Card>
         <Card title="Shapes grown">
-          {(() => { const g = (h: number) => (s.agg.habit[h] ?? 0) + sweptAgg(s).habit[h]; const all = crystalsGrown(s); return <HBars rows={[...HABITS].sort((a, b) => g(b.id) - g(a.id)).map((h) => ({ label: h.name, value: g(h.id), color: "#8b92a3", right: `${fmt(g(h.id))} · ${pct(g(h.id), all, 1)}` }))} />; })()}
+          {(() => { const g = (h: number) => s.agg.habit[h] ?? 0; const all = s.counters.crystals; return <HBars rows={[...HABITS].sort((a, b) => g(b.id) - g(a.id)).map((h) => ({ label: h.name, value: g(h.id), color: "#8b92a3", right: `${fmt(g(h.id))} · ${pct(g(h.id), all, 1)}` }))} />; })()}
         </Card>
       </div>
     </>
@@ -839,26 +832,17 @@ function CompareMines() {
     const vars = [0, 0, 0, 0, 0, 0, 0, 0], tiers = [0, 0, 0, 0, 0, 0];
     let codex = 0;
     const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
-    const swM = new Set(Object.keys(x.swept ?? {}).map(Number).filter((m) => x.swept![m].includes(0)));
-    const normalIn: Record<number, number> = {};
     for (const k in own) {
       const m = own[+k];
       if (!m) continue;
       for (let v = 0; v < 8; v++) if (m & (1 << v)) vars[v]++;
-      const mi = Math.floor(+k / PER_MINERAL);
-      if (swM.has(mi)) { if (m & 1) normalIn[mi] = (normalIn[mi] ?? 0) + 1; continue; }
       codex++;
       tiers[tierOfId(+k)]++;
     }
-    for (const mi of swM) {
-      codex += PER_MINERAL;
-      vars[0] += PER_MINERAL - (normalIn[mi] ?? 0);
-      mineralTiers(mi).forEach((n, t) => (tiers[t] += n));
-    }
     return {
       w, open: w.id === 0 || (s.opened ?? [0]).includes(w.id), codex, vars, tiers,
-      minerals: Object.keys(d?.minerals ?? {}).length, crystals: (d?.counters?.crystals ?? 0) + sweptIn(x.swept).crystals, forges: d?.counters?.forges ?? 0,
-      shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0) + sweptIn(x.swept).mutated, mutKinds: Object.keys(x.mutFirst ?? {}).length,
+      minerals: Object.keys(d?.minerals ?? {}).length, crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
+      shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0), mutKinds: Object.keys(x.mutFirst ?? {}).length,
       seeds: Object.keys(x.seedFirst ?? {}).length, gems: (x.gems ?? []).length, ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? 0,
       melted: d?.counters?.melted ?? 0, taps: d?.counters?.taps ?? 0,
       bosses: s.x.bossWins?.[w.id] ?? 0, quests: x.quests?.done ?? 0, chests: x.quests?.chests ?? 0, sets: Object.keys(d?.sets ?? {}).length,

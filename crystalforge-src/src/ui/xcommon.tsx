@@ -1,5 +1,4 @@
 // Small shared pieces for the newer screens.
-import { grownOf, mineralBlocks, mutSwept, ownMask } from "../game/sweep-core";
 import { MUTATIONS, CUTS, GRADES } from "../game/extras-data";
 import { HabitIcon, MutIcon, SeedGlyph } from "./icons";
 import { HABITS, MINERALS, TINTS, VARIANTS, crystal, crystalId } from "../gen/catalog";
@@ -84,12 +83,11 @@ export function CellHover({ children }: { mid?: number; view?: number; children:
 function CellCard({ cid, style }: { cid: number; style: CSSProperties }) {
   const s = useGame();
   const c = crystal(cid);
-  const mask = ownMask(s, cid);
+  const mask = s.own[cid] ?? 0;
   const inv = s.inv[cid] ?? [];
   const muts = new Map<number, number[]>();
   for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); muts.set(m, [...(muts.get(m) ?? []), code % 8]); }
-  for (let m = 0; m < MUTATIONS.length; m++) if (mutSwept(s, cid, m)) muts.set(m, [...(muts.get(m) ?? []), 0]);
-  const found = grownOf(s, cid) - (s.cnt[cid] ?? 0) + (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
+  const found = (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
   return (
     <div className="cellcard" style={style} role="tooltip">
       <div className="row gap-s"><i className="swatch" style={{ background: c.tint.hex }} /><b className="grow">{c.name}</b></div>
@@ -113,12 +111,13 @@ function CellCard({ cid, style }: { cid: number; style: CSSProperties }) {
       {muts.size > 0 && (
         <div className="cc-muts">
           <div className="label" style={{ margin: "8px 0 4px" }}>Mutations owned</div>
-          {[...muts.entries()].map(([m, vs]) => (
+          {[...muts.entries()].slice(0, 8).map(([m, vs]) => (
             <span key={m} className="cc-mut" style={{ ["--c" as string]: MUTATIONS[m].color }}>
               <MutIcon mut={m} size={12} /><b>{MUTATIONS[m].name}</b>
               <span className="faint small">{[...new Set(vs)].map((v) => VARIANTS[v].name).join(", ")}</span>
             </span>
           ))}
+          {muts.size > 8 && <span className="faint small">and {muts.size - 8} more</span>}
         </div>
       )}
     </div>
@@ -136,7 +135,7 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
   let best: number | null = null, bestN = 0;
   for (let t = 0; t < TINTS.length; t++) {
     const cid = crystalId(mid, h, t);
-    const mk = ownMask(s, cid);
+    const mk = s.own[cid] ?? 0;
     if (mk) {
       found++;
       for (let v = 0; v < 8; v++) if (mk & (1 << v)) {
@@ -145,10 +144,9 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
         if (n > bestN) { bestN = n; best = cid * 8 + v; }
       }
     }
-    grown += (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0) + mineralBlocks(s, mid);
-    for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); if (!mutSwept(s, cid, m)) muts.set(m, (muts.get(m) ?? 0) + 1); }
+    grown += (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
+    for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); muts.set(m, (muts.get(m) ?? 0) + 1); }
   }
-  for (let m = 0; m < MUTATIONS.length; m++) if (mutSwept(s, crystalId(mid, h, 0), m)) muts.set(m, (muts.get(m) ?? 0) + TINTS.length);
   const nx = toNext(found, SHAPE_SIZE);
   const tier = nx.tier >= 0 ? MASTERY[nx.tier] : null;
   return (

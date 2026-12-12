@@ -11,7 +11,7 @@ import { Bar } from "./xcommon";
 import { sfx } from "./sfx";
 import { MutIcon } from "./icons";
 import { MutationDetail } from "./MutationDetail";
-import { mutTimesAll } from "../game/sweep-core";
+import { mutTimesAll } from "../game/grown";
 
 export function MutationBook() {
   const s = useGame();
@@ -20,7 +20,7 @@ export function MutationBook() {
   const times = mutTimesAll(s);
   const found = MUTATIONS.filter((m) => times[m.id] > 0).length;
   const list = MUTATIONS.filter((m) => tier < 0 || m.tier === tier);
-  // forms of each mutation in this mine's Codex: crystals you've found with it, plus whole swept blocks
+  // forms of each mutation in this mine's Codex: crystals you've found with it
   const forms = mutFormsBy(s);
   const totalForms = forms.reduce((a, b) => a + b, 0);
   return (

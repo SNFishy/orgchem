@@ -1,6 +1,6 @@
 // Cloud save: the conflict prompt (shown anywhere) and the Settings card.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { crystalsGrown } from "../game/sweep-core";
+import { crystalsGrown } from "../game/grown";
 import { cloudState, cloudWanted, keepLocal, pullCheck, pushNow, setCloudWanted, startCloud, subscribeCloud, useCloud } from "../online/cloud";
 import { hasStoredSession, signInAccount, signOut } from "../online/online";
 import { onlineConfigured } from "../online/config";

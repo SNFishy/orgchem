@@ -2,7 +2,7 @@
 // and a guard so two open tabs can't overwrite each other.
 import { migrateRealm } from "./realms-data";
 import { hash32 } from "../gen/rng";
-import { WORLD } from "../gen/catalog";
+import { FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, WORLD, tierOfId } from "../gen/catalog";
 import { WORLD_KEY } from "../gen/worlds";
 import { SAVE_VERSION, type SaveData } from "./types";
 import { newSave, newAgg, store, startSession, tickPlay, ensureCommissions, checkAchievements, catchUp, HALL_SIZE } from "./store";
@@ -184,7 +184,80 @@ export function migrate(raw: unknown): SaveData {
   while (g.length < out.halls * HALL_SIZE) g.push(null);
   out.gallery = g;
   backfillFound(out);
+  removeSweeper(out, d);
+  // tallies use this mine's catalogue, so other mines are rebuilt when you next go there
+  if ((out.world ?? 0) === WORLD) reconcileCounts(out);
   return out;
+}
+
+/**
+ * Crystals from geodes, harvests, chambers, expeditions and chests used to skip the grown totals and the
+ * tier, shape, colour, family and variant tallies (only forged ones counted), so the stats didn't add up.
+ * Now every crystal counts; this rebuilds older saves' tallies once from the per-crystal records.
+ */
+function reconcileCounts(s: SaveData) {
+  if ((s.agg.fixed ?? 0) >= 2) return;
+  // times grown and times found are one count: older saves filled in the per-variant records from what they owned
+  for (const k in s.x?.fc ?? {}) { const id = +k, f = s.x.fc[id].reduce((a, b) => a + b, 0); if (f > (s.cnt[id] ?? 0)) s.cnt[id] = f; }
+  const tier = new Array(6).fill(0), habit = new Array(HABITS.length).fill(0), tint = new Array(TINTS.length).fill(0), family = new Array(FAMILIES.length).fill(0);
+  let total = 0;
+  for (const k in s.cnt) {
+    const id = +k, n = s.cnt[id];
+    if (!n) continue;
+    const r = id % PER_MINERAL;
+    total += n;
+    tier[tierOfId(id)] += n; habit[Math.floor(r / TINTS.length)] += n; tint[r % TINTS.length] += n; family[MINERALS[Math.floor(id / PER_MINERAL)].family] += n;
+  }
+  if (total > s.counters.crystals) {
+    s.counters.crystals = total;
+    s.agg.tier = tier; s.agg.habit = habit; s.agg.tint = tint; s.agg.family = family;
+    // variants: the special ones from the per-variant records, the rest Normal
+    const fv = new Array(8).fill(0);
+    for (const k in s.x?.fc ?? {}) s.x.fc[+k].forEach((n, v) => (fv[v] += n));
+    const variant = (s.agg.variant ?? []).slice(0, 8);
+    while (variant.length < 8) variant.push(0);
+    for (let v = 1; v < 8; v++) variant[v] = Math.max(variant[v], fv[v]);
+    variant[0] = Math.max(0, total - variant.slice(1).reduce((a, b) => a + b, 0));
+    s.agg.variant = variant;
+  }
+  s.agg.fixed = 2;
+}
+
+/**
+ * The Codex sweeper was taken out of the game. Saves that used it lose every charted block, and get back
+ * every shard spent on it (building it, slots, speed and each sweep), so the save is as it would have been
+ * without it. Runs on every load, so cloud saves, backups and imports are cleaned the same way.
+ */
+const SWEEP_BUILD = 100_000;
+const SWEEP_SLOTS = [0, 250_000, 600_000, 1_500_000, 3_500_000, 8_000_000, 18_000_000, 40_000_000];
+const SWEEP_SPEED = [0, 300_000, 900_000, 2_500_000, 7_000_000, 20_000_000];
+interface OldBay { open?: boolean; slots?: unknown[]; speed?: number; spent?: number }
+/** Saves that were just cleaned, and what they got back (shown once, when that save is loaded). */
+export const sweeperRefund = new WeakMap<SaveData, { shards: number; blocks: number }>();
+function removeSweeper(out: SaveData, d: Partial<SaveData>) {
+  let shards = 0, blocks = 0;
+  const strip = (x: Record<string, unknown> | undefined, counters: { shardsSpent?: number } | undefined) => {
+    if (!x || !("swept" in x || "bay" in x)) return;
+    const bay = (x.bay ?? {}) as OldBay;
+    let back = 0;
+    if (bay.open) {
+      back += SWEEP_BUILD;
+      for (let i = 1; i < Math.min(SWEEP_SLOTS.length, bay.slots?.length ?? 1); i++) back += SWEEP_SLOTS[i];
+      for (let i = 1; i <= Math.min(SWEEP_SPEED.length - 1, bay.speed ?? 0); i++) back += SWEEP_SPEED[i];
+      back += Math.max(0, bay.spent ?? 0); // every sweep, running ones included
+    }
+    for (const k in (x.swept ?? {}) as Record<string, number[]>) blocks += ((x.swept as Record<string, number[]>)[k] ?? []).length;
+    delete x.swept; delete x.bay;
+    if (counters && back) counters.shardsSpent = Math.max(0, (counters.shardsSpent ?? 0) - back);
+    shards += back;
+  };
+  strip(out.x as unknown as Record<string, unknown>, out.counters);
+  for (const w of Object.values(out.worlds ?? {}) as Partial<SaveData>[]) strip(w?.x as unknown as Record<string, unknown>, w?.counters);
+  if (shards || blocks) {
+    out.shards += shards;
+    sweeperRefund.set(out, { shards, blocks });
+  }
+  void d;
 }
 
 function unwrap(w: Wrapped | undefined): SaveData | null {
@@ -324,6 +397,8 @@ export async function loadSlot(slot: number, newSession = true): Promise<{ resto
   store.loaded = true;
   store.dirty = true;
   store.emit();
+  const refund = sweeperRefund.get(s);
+  if (refund) { store.toast({ kind: "info", title: "The Codex sweeper has been removed", body: `Everything it charted is gone${refund.shards ? `, and the ${refund.shards.toLocaleString()} shards you spent on it are back` : ""}.` }); store.dirty = true; }
   if (restored) store.toast({ kind: "warn", title: "Save restored from backup", body: "The latest save was damaged, so the newest good backup was loaded." });
   return { restored };
 }

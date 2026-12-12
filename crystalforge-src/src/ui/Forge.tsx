@@ -469,6 +469,8 @@ function outcomeLabel(o: number) {
   return o === 0 ? "New" : o === 1 ? "New variant" : o === 3 ? "Melted" : o === 4 ? "Donated" : "";
 }
 
+/** A big crucible makes up to 2,000 crystals: the reveal shows the best of them. */
+const REVEAL_MAX = 60;
 function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose: () => void; onAgain: () => void; canAgain: boolean }) {
   const s = useGame();
   const ui = useUI();
@@ -520,7 +522,7 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
       )}
       {res.finds.length > 1 && (
         <div className="reveal-grid" style={{ marginTop: 16 }}>
-          {sorted.map((f, i) => {
+          {sorted.slice(0, REVEAL_MAX).map((f, i) => {
             const d = crystal(f.id);
             return (
               <button key={i} className="ccard rcard" style={{ animationDelay: `${Math.min(i, 30) * 25}ms` }} onClick={() => ui.inspect(f.id, f.variant)}>
@@ -533,6 +535,7 @@ function Reveal({ res, onClose, onAgain, canAgain }: { res: ForgeResult; onClose
           })}
         </div>
       )}
+      {sorted.length > REVEAL_MAX && <p className="small muted" style={{ marginTop: 8 }}>Showing the best {REVEAL_MAX} of {sorted.length.toLocaleString()}. The rest are in your Inventory and the Codex.</p>}
       <div className="reveal-sum">
         <span className="small muted">{TIERS.map((t, i) => { const n = res.finds.filter((f) => crystal(f.id).tier === i).length; return n ? `${n} ${t.name}` : null; }).filter(Boolean).join(" · ")}</span>
         <div className="row gap">

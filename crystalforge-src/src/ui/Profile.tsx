@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { crystalsGrown } from "../game/sweep-core";
+import { crystalsGrown } from "../game/grown";
 import { CODEX_SIZE, MINERALS, crystal } from "../gen/catalog";
 import { TITLES, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";

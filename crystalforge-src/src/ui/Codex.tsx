@@ -8,24 +8,22 @@ import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
 import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame, codexRev, useSlowKey } from "../game/store";
-import { BLOCKS, mineralBlocks, ownMask, sweptArr } from "../game/sweep-core";
 import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
 import { GroupSelect, Grouped, SavedViews, SortSelect, ViewChips, sectionOf, type GroupBy } from "./Sorting";
 import { MutationBook, Notebook } from "./CodexExtras";
 import { RarityTab } from "./Rarity";
-import { Sweeper } from "./Sweeper";
 import { MUTATIONS } from "../game/extras-data";
 import { Empty, Progress, Seg, Thumb, TierBadge, VariantPips, VirtualGrid, fmt, pct } from "./common";
 
-type Tab = "minerals" | "all" | "wish" | "mutations" | "rarity" | "sweeper";
+type Tab = "minerals" | "all" | "wish" | "mutations" | "rarity";
 
 export function Codex({ initial }: { initial?: string }) {
   const s = useGame();
   const d = derived(s);
   const deep = initial?.startsWith("m:") ? +initial.slice(2) : null;
-  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations", "rarity", "sweeper"].includes(initial ?? "") ? "minerals" : (initial as Tab));
+  const [tab, setTab] = useHist<Tab>("codex.tab", deep !== null || !["minerals", "all", "wish", "mutations", "rarity"].includes(initial ?? "") ? "minerals" : (initial as Tab));
   const ui = useUI();
   const [help, setHelp] = useState(false);
   const mineral = deep;
@@ -38,7 +36,7 @@ export function Codex({ initial }: { initial?: string }) {
       {mineral === null && <CodexHero />}
       <div className="tabs-scroll">
         <Seg value={tab} onChange={(t) => { if (mineral !== null) ui.nav("codex", t); else setTab(t); }} options={[
-          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` }, { id: "rarity", label: "Rarity" }, { id: "sweeper", label: s.x.bay.open ? `Sweeper ${s.x.bay.slots.filter(Boolean).length}/${s.x.bay.slots.length}` : "Sweeper" },
+          { id: "minerals", label: "Minerals" }, { id: "all", label: "All crystals" }, { id: "mutations", label: `Mutations ${Object.keys(s.x.mut).length}/${MUTATIONS.length}` }, { id: "rarity", label: "Rarity" },
           { id: "wish", label: `Wishlist${s.wish.length ? ` (${s.wish.length})` : ""}` },
         ]} />
       </div>
@@ -47,7 +45,6 @@ export function Codex({ initial }: { initial?: string }) {
       {tab === "wish" && <Wishlist />}
       {tab === "mutations" && <MutationBook />}
       {tab === "rarity" && <RarityTab />}
-      {tab === "sweeper" && <Sweeper />}
       {help && <Glossary onClose={() => setHelp(false)} />}
     </div>
   );
@@ -282,17 +279,6 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
-  // blocks charted by the sweeper count as fully found, and as one grown crystal each
-  const sw = sweptArr(s), mi = Math.floor(lo / PER_MINERAL);
-  const nb = mineralBlocks(s, mi);
-  if (nb) { found += nb * PER_MINERAL; for (let h = 0; h < habitFound.length; h++) habitFound[h] += nb * TINTS.length; }
-  if (sw[mi * BLOCKS]) {
-    perHabit.fill(TINTS.length);
-    perColour.fill(PER_MINERAL / perColour.length);
-    perTone.fill(PER_MINERAL / perTone.length);
-  }
-  for (let mu = 0; mu < mutN.length; mu++) if (sw[mi * BLOCKS + mu + 1]) mutN[mu] = PER_MINERAL;
-  mutTotal = mutN.reduce((a, b) => a + b, 0);
   return { perHabit, vcount, perColour, perTone, habitFound, found, mutN, mutCells, mutOwn, mutTotal };
 }
 
@@ -309,11 +295,9 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const o = useMemo(() => mineralOwn(s, id), [id, codexRev(s), slow]); // eslint-disable-line react-hooks/exhaustive-deps
   const sis = sisterOf(id);
   const vmap = view >= 0 ? o.mutOwn[view] : null;
-  const swV = view >= 0 && sweptArr(s)[id * BLOCKS + view + 1] === 1;
-  const maskOf = (cid: number) => (vmap ? vmap.get(cid) ?? (swV ? 1 : 0) : ownMask(s, cid));
+  const maskOf = (cid: number) => (vmap ? vmap.get(cid) ?? 0 : s.own[cid] ?? 0);
   const perHabitV = useMemo(() => {
     if (!vmap) return o.perHabit;
-    if (swV) return new Array(HABITS.length).fill(TINTS.length);
     const a = new Array(HABITS.length).fill(0);
     vmap.forEach((_, cid) => { a[Math.floor((cid - id * PER_MINERAL) / TINTS.length)]++; });
     return a;
@@ -433,7 +417,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
 function MineralMutations({ o, name, normal, view, setView }: { o: ReturnType<typeof mineralOwn>; name: string; normal: number; view: number; setView: (v: number) => void }) {
   const s = useGame();
   const all = PER_MINERAL * MUTATIONS.length;
-  // mutN counts crystals with each mutation, and a whole swept block as all 8,000
+  // mutN counts crystals with each mutation
   const done = o.mutN.filter((n) => n >= PER_MINERAL).length;
   const chip = (v: number, label: ReactNode, icon: ReactNode, n: number, color: string, known = true) => (
     <button key={v} className={`mm ${n ? "on" : ""} ${view === v ? "sel" : ""} ${n >= PER_MINERAL ? "done" : ""}`} style={{ ["--c" as string]: color }} onClick={() => setView(v)} aria-pressed={view === v} title={known ? undefined : "Not found anywhere yet"}>
@@ -481,7 +465,7 @@ function AllCrystals() {
   const [mineral, setMineral] = useState(-1);
   const [sort, setSort] = useState<"id" | "rarity" | "recent" | "most" | "fewest" | "name">("rarity");
   const [group, setGroup] = useState<GroupBy>("none");
-  const total = (id: number) => (s.x.fc[id] ?? [0]).reduce((a, b) => a + b, 0) + mineralBlocks(s, Math.floor(id / PER_MINERAL));
+  const total = (id: number) => (s.x.fc[id] ?? [0]).reduce((a, b) => a + b, 0);
   const slowAll = useSlowKey(sort === "most" || sort === "fewest" || sort === "recent" ? s.counters.crystals : 0);
   const ids = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
