@@ -1879,3 +1879,11 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .trk-row .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
 .trk-row .vp.sh { box-shadow: 0 0 0 1px #0b0d12cc, 0 0 0 2.5px #ffe16b; }
 .idx-help-h { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; }
+.sd-mseeds { align-items: center; gap: 4px; }
+.sd-ms-label { margin-right: 2px; }
+.sd-mseed { padding: 1px 5px; gap: 3px; }
+.sd-mseed b { margin-left: 0; font-size: 10.5px; }
+.sd-mseed .vp, .seed-form .vp { width: 8px; height: 8px; border-radius: 50%; }
+.sd-mseed .vp.m0 { background: #a7b0bf; } .sd-mseed .vp.m1 { background: #eef2f8; } .sd-mseed .vp.m2 { background: #ffd35a; }
+.sd-mseed .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
+.sd-mseed .vp.sh { box-shadow: 0 0 0 1.5px #ffe16b; }

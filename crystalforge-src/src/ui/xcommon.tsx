@@ -9,6 +9,10 @@ import { TierBadge, VariantTag } from "./common";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+/** A special seed's form: its variant and/or mutation, and how many you hold. */
+export function SeedFormTag({ v, mut, n }: { v: number; mut: number; n?: number }) {
+  return <span className="row gap-s small nowrap seed-form">{v ? <VariantTag v={v} /> : null}{mut >= 0 ? <MutTag mut={mut} /> : null}{n && n > 1 ? <span className="muted">×{n}</span> : null}</span>;
+}
 export function MutTag({ mut }: { mut: number }) {
   if (mut < 0) return null;
   const m = MUTATIONS[mut];

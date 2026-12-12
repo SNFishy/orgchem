@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { ITEMS, ITEM_BY_ID } from "../game/defs";
 import { CUTS, GRADES, MUTATIONS, SEEDS } from "../game/extras-data";
-import { FORMS_PER, gemValue, seedsHeld, sellGem, sellGems } from "../game/extras";
+import { FORMS_PER, gemValue, seedsHeld, sellGem, sellGems, specialSeeds } from "../game/extras";
 import { FUSE_NEED, crackGeode, derived, fuse, isLocked, isSpecLocked, meltMany, meltSpares, meltValue, setLock, setSpecLock, store, useBoost, useGame, type Loot } from "../game/store";
 import type { MutSpec } from "../game/types";
 import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, VirtualGrid, carats, dur, fmt } from "./common";
-import { CardTags, GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { CardTags, GemLabel, SeedFormTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { Shard, Icon, MutIcon } from "./icons";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
@@ -370,7 +370,7 @@ function SeedsTab() {
       <span className="ic-big"><SeedIcon seed={x.id} size={34} /></span>
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="row between gap-s"><b className="ellipsis">{x.name}</b><span className="pill">×{seedsHeld(s, x.id)}</span></div>
-        {Object.keys(s.x.mseeds[x.id] ?? {}).length > 0 && <div className="row gap-s wrap" style={{ margin: "3px 0" }}>{Object.entries(s.x.mseeds[x.id]).map(([m, n]) => <span key={m} className="row gap-s small"><MutTag mut={+m} /><span className="muted">×{n}</span></span>)}</div>}
+        {specialSeeds(s, x.id).length > 0 && <div className="row gap-s wrap" style={{ margin: "3px 0" }}>{specialSeeds(s, x.id).slice(0, 8).map((f) => <SeedFormTag key={`${f.mut}:${f.v}`} v={f.v} mut={f.mut} n={f.n} />)}{specialSeeds(s, x.id).length > 8 && <span className="small faint">+{specialSeeds(s, x.id).length - 8} more</span>}</div>}
         <div className="small muted">{dur(x.grow * 60_000)} to grow · <span style={{ color: TIERS[Math.min(5, x.tier)].color }}>{TIERS[Math.min(5, x.tier)].name}</span> · {s.x.sf[x.id]?.length ?? 0} / {FORMS_PER} forms</div>
         <div className="small muted">{x.blurb}</div>
         <button className="btn sm" style={{ marginTop: 8 }} onClick={() => ui.nav("lab", "chamber")}>Plant in the Lab</button>

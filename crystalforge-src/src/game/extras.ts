@@ -40,7 +40,7 @@ export function newExtras(): Extras {
     look: { accent: "ac_violet", pedestal: "pd_basalt", frame: "fr_none" },
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
-    mf: {}, mseeds: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
+    mf: {}, mseeds: {}, vseeds: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
     potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
@@ -105,6 +105,8 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   // seeds you own (or have owned) count in the seed index, mutated seeds as their mutation
   for (const k in out.seedFirst ?? {}) addForm(out.sf, +k, 0);
   for (const k in out.mseeds ?? {}) for (const m in out.mseeds[+k]) addForm(out.sf, +k, (+m + 1) * 8);
+  if (!out.vseeds) out.vseeds = {};
+  for (const k in out.vseeds) for (const c in out.vseeds[+k]) addForm(out.sf, +k, +c);
   return out;
 }
 
@@ -249,23 +251,54 @@ export function chamberState(s: SaveData, i: number, t = now()) {
   const seed = SEEDS[c.seed];
   const ms = seedGrowMs(s, seed);
   const f = (t - c.at) / ms;
-  return { seed, mut: c.mut ?? -1, frac: Math.min(1, f), over: Math.min(OVERGROW, f), ready: f >= 1, msLeft: Math.max(0, ms - (t - c.at)), msFull: ms };
+  return { seed, mut: c.mut ?? -1, v: c.v ?? 0, frac: Math.min(1, f), over: Math.min(OVERGROW, f), ready: f >= 1, msLeft: Math.max(0, ms - (t - c.at)), msFull: ms };
 }
-/** Seeds of one kind in the bag, plain plus mutated. */
-export const seedsHeld = (s: SaveData, seed: number) => (s.x.seeds[seed] ?? 0) + Object.values(s.x.mseeds[seed] ?? {}).reduce((a, b) => a + b, 0);
-export const mutSeedCount = (s: SaveData) => { let n = 0; for (const k in s.x.mseeds) for (const m in s.x.mseeds[+k]) n += s.x.mseeds[+k][+m]; return n; };
+const sumRec = (r: Record<number, number> | undefined) => { let n = 0; for (const k in r ?? {}) n += r![+k]; return n; };
+/** Seeds of one kind in the bag: plain, mutated and variant. */
+export const seedsHeld = (s: SaveData, seed: number) => (s.x.seeds[seed] ?? 0) + sumRec(s.x.mseeds[seed]) + sumRec(s.x.vseeds?.[seed]);
+export const mutSeedCount = (s: SaveData) => { let n = 0; for (const k in s.x.mseeds) n += sumRec(s.x.mseeds[+k]); return n; };
+export const varSeedCount = (s: SaveData) => { let n = 0; for (const k in s.x.vseeds ?? {}) n += sumRec(s.x.vseeds[+k]); return n; };
+/** Every special seed of one kind in the bag (mutated and/or a variant), best first. */
+export interface SpecialSeed { seed: number; mut: number; v: number; n: number }
+export function specialSeeds(s: SaveData, seed?: number): SpecialSeed[] {
+  const out: SpecialSeed[] = [];
+  const add = (k: number) => {
+    for (const m in s.x.mseeds[k] ?? {}) if (s.x.mseeds[k][+m] > 0) out.push({ seed: k, mut: +m, v: 0, n: s.x.mseeds[k][+m] });
+    for (const c in s.x.vseeds?.[k] ?? {}) if (s.x.vseeds[k][+c] > 0) out.push({ seed: k, mut: Math.floor(+c / 8) - 1, v: +c % 8, n: s.x.vseeds[k][+c] });
+  };
+  if (seed !== undefined) add(seed);
+  else for (const k of new Set([...Object.keys(s.x.mseeds), ...Object.keys(s.x.vseeds ?? {})].map(Number))) add(k);
+  const vRank = (v: number) => (v & 3) * 2 + (v >= 4 ? 1 : 0);
+  return out.sort((a, b) => vRank(b.v) - vRank(a.v) || (b.mut >= 0 ? MUTATIONS[b.mut].tier : -1) - (a.mut >= 0 ? MUTATIONS[a.mut].tier : -1) || a.seed - b.seed);
+}
+/** A variant seed (v ≥ 1), optionally mutated too. It always grows at least its variant. */
+export function grantVarSeed(s: SaveData, seed: number, v: number, mut = -1, n = 1) {
+  if (!v) { if (mut >= 0) grantMutSeed(s, seed, mut, n); else grantSeed(s, seed, n); return; }
+  if (!s.x.vseeds) s.x.vseeds = {};
+  const r = s.x.vseeds[seed] ?? (s.x.vseeds[seed] = {});
+  const code = (mut + 1) * 8 + v;
+  r[code] = (r[code] ?? 0) + n;
+  if (!s.x.seedFirst[seed]) s.x.seedFirst[seed] = now();
+  addForm(s.x.sf, seed, code); // owning a variant seed puts that form in the seed index
+}
 export function grantMutSeed(s: SaveData, seed: number, mut: number, n = 1) {
   const r = s.x.mseeds[seed] ?? (s.x.mseeds[seed] = {});
   r[mut] = (r[mut] ?? 0) + n;
   if (!s.x.seedFirst[seed]) s.x.seedFirst[seed] = now();
   addForm(s.x.sf, seed, (mut + 1) * 8); // owning a mutated seed puts that mutation (Normal) in the seed index
 }
-/** Plant a seed. A mutated seed (mut ≥ 0) always grows a crystal with its mutation. */
-export function plantSeed(chamber: number, seed: number, mut = -1): boolean {
+/** Plant a seed. A mutated seed (mut ≥ 0) always grows a crystal with its mutation; a variant seed (v ≥ 1) always grows at least its variant. */
+export function plantSeed(chamber: number, seed: number, mut = -1, v = 0): boolean {
   if (!guard()) return false;
   const s = store.save;
   if (s.x.chambers[chamber]) return false;
-  if (mut >= 0) {
+  if (v > 0) {
+    const r = s.x.vseeds?.[seed];
+    const code = (mut + 1) * 8 + v;
+    if (!r || (r[code] ?? 0) < 1) return false;
+    if (!--r[code]) delete r[code];
+    if (!Object.keys(r).length) delete s.x.vseeds[seed];
+  } else if (mut >= 0) {
     const r = s.x.mseeds[seed];
     if (!r || (r[mut] ?? 0) < 1) return false;
     if (!--r[mut]) delete r[mut];
@@ -275,7 +308,7 @@ export function plantSeed(chamber: number, seed: number, mut = -1): boolean {
     s.x.seeds[seed]--;
     if (!s.x.seeds[seed]) delete s.x.seeds[seed];
   }
-  s.x.chambers[chamber] = mut >= 0 ? { seed, at: now(), mut } : { seed, at: now() };
+  s.x.chambers[chamber] = { seed, at: now(), ...(mut >= 0 ? { mut } : {}), ...(v > 0 ? { v } : {}) };
   s.x.planted++;
   store.emit();
   return true;
@@ -339,7 +372,9 @@ export function harvest(chamber: number): Harvest | null {
   const r = rngFor(s, "harvest", s.x.planted);
   const id = seedCrystal(s, seed, r);
   const L = luckOf(s);
-  const v = rollVariant(r, { ...L, variant: L.variant * seed.variantBoost * 1.5 });
+  let v = rollVariant(r, { ...L, variant: L.variant * seed.variantBoost * 1.5 });
+  // a variant seed grows at least its own metal, and keeps any shine it has (or rolls)
+  if (st.v) v = Math.max(st.v & 3, v & 3) | ((st.v | v) & 4);
   const cracked = st.over >= OVERGROW * 0.8 && r.chance(0.3);
   let mut = cracked ? MUTATIONS.find((m) => m.key === "chambertwin")!.id : r.chance(seedMutChance(s, seed, st.over)) ? pickSeedMutation(s, r, seed.id) : -1;
   if (mut < 0 && cracked) mut = MUTATIONS.find((m) => m.key === "twinned")!.id;
@@ -761,6 +796,19 @@ export function buyWithTokens(id: number, sure = false): number | null {
 /** Buy a seed with tokens. It may come mutated (TRADE_MUT_CHANCE); `sure` pays TRADE_MUT_PRICE× to guarantee it.
  * Mutations this seed hasn't grown yet are favoured. Returns the seed's mutation (−1 for none), or null if it couldn't be bought. */
 export function buySeedWithTokens(seed: number, sure = false): number | null {
+  return buySeed(seed, sure)?.mut ?? null;
+}
+/** Chances a seed bought at the trading post comes as a variant: Silver, Gold, Rainbow, and (separately) Shiny. */
+export const TRADE_SEED_VARIANT = { silver: 0.15, gold: 0.05, rainbow: 0.015, shiny: 0.04 };
+/** Roll the variant of a bought seed (0 = Normal). */
+export function rollSeedVariant(r: Rng): number {
+  const x = r.next();
+  const T = TRADE_SEED_VARIANT;
+  const metal = x < T.rainbow ? 3 : x < T.rainbow + T.gold ? 2 : x < T.rainbow + T.gold + T.silver ? 1 : 0;
+  return metal | (r.chance(T.shiny) ? 4 : 0);
+}
+/** Buy a seed with tokens: it may come mutated and/or as a variant (Silver, Gold, Rainbow, Shiny). */
+export function buySeed(seed: number, sure = false): { mut: number; v: number } | null {
   if (!guard()) return null;
   const s = store.save;
   const sd = SEEDS[seed];
@@ -771,10 +819,12 @@ export function buySeedWithTokens(seed: number, sure = false): number | null {
   s.x.traded++;
   const r = rngFor(s, "tradeseed", s.x.traded);
   const mut = sure || r.chance(TRADE_MUT_CHANCE) ? pickSeedMutation(s, r, seed) : -1;
-  if (mut >= 0) grantMutSeed(s, seed, mut);
+  const v = rollSeedVariant(r);
+  if (v) grantVarSeed(s, seed, v, mut);
+  else if (mut >= 0) grantMutSeed(s, seed, mut);
   else grantSeed(s, seed);
   store.emit();
-  return mut;
+  return { mut, v };
 }
 
 // ---------- alchemy ----------
