@@ -1869,3 +1869,11 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
   .install-b { white-space: nowrap; padding: 0 9px; }
   .install-b .ib-t { display: none; }
 }
+@media (max-width: 560px) {
+  /* big Codex and shard numbers: the mine name shortens instead of sliding under them */
+  .topbar > .row { flex: 1 1 auto; min-width: 0; }
+  .topbar .mine-sw { flex: 0 1 auto; min-width: 0; }
+  .topbar .mine-sw-b { max-width: 100%; min-width: 0; }
+  .topbar .mine-sw-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .top-stats { flex: none; }
+}
