@@ -13,7 +13,8 @@ import { sfx } from "./sfx";
 import { useUI, useHist } from "../App";
 import { PhotoMode } from "./PhotoMode";
 import { CUTS, GRADES, MUTATIONS } from "../game/extras-data";
-import { FORMS_PER, setPet } from "../game/extras";
+import { FORMS_PER, crystalForms, setPet } from "../game/extras";
+import { mutSwept, ownMask } from "../game/sweep-core";
 import { FormsMap } from "./Collection";
 import { isLocked, isSpecLocked, setLock, setSpecLock, store } from "../game/store";
 import { Thumb } from "./common";
@@ -28,11 +29,14 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const specs = s.x.mutSpecs.filter((x) => x[1] === id);
   const gems = s.x.gems.filter((g) => g[1] === id);
   const d = crystal(id);
-  const mask = s.own[id] ?? 0;
+  const own = s.own[id] ?? 0;
+  // what counts in the Codex: grown by hand, or charted by the Codex sweeper
+  const mask = ownMask(s, id);
   const best = s.best[id];
   const [v, setV] = useState<number>(() => variant ?? (best ? best[3] : 0));
   const inv = s.inv[id] ?? [0, 0, 0, 0, 0, 0, 0, 0];
-  const owned = !!mask;
+  const owned = !!own;
+  const charted = !owned && !!mask;
   const salt = best ? best[2] : 1;
   const knownPairs = pairsFor(d.mineral.id).filter(([a, b]) => s.recipes[pairKey(a, b)] || s.up.assay >= 2);
   const p = knownPairs[0];
@@ -44,9 +48,9 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const show = s.showcase.some(([a, b]) => a === id && b === v);
   const [pane, setPane] = useHist<"overview" | "forms" | "copies">("insp.pane", "overview");
   const copiesN = inv.reduce((a, b) => a + b, 0);
-  const formsN = [0, 1, 2, 3, 4, 5, 6, 7].filter((x) => mask & (1 << x)).length + (s.x.mf[id]?.length ?? 0);
+  const formsN = crystalForms(s, id);
   const mutOf = (x: number) => { let n = 0; const r = s.x.mfc[id] ?? {}; for (const k in r) if (+k % 8 === x) n += r[+k]; return n; };
-  const canView = (x: number) => !!(mask & (1 << x)) || x === 0;
+  const canView = (x: number) => !!(own & (1 << x)) || x === 0;
   const suggest = suggestPotions(s, id);
 
   return (
@@ -89,7 +93,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <RarityPill id={id} v={mutView ? mutView[2] : v} mut={mutView ? mutView[3] : -1} />
           </div>
           <div className="ins-sub">
-            <span>{owned ? `Grown ${fmt(s.cnt[id] ?? 0)} time${(s.cnt[id] ?? 0) === 1 ? "" : "s"}` : "Not collected"}</span>
+            <span>{owned ? `Grown ${fmt(s.cnt[id] ?? 0)} time${(s.cnt[id] ?? 0) === 1 ? "" : "s"}` : charted ? "Charted by the Codex sweeper" : "Not collected"}</span>
             {best && <span>· best {carats(best[1])}, clarity {best[0]}</span>}
           </div>
           <div className="ins-tabs"><Seg value={pane} onChange={setPane} options={[{ id: "overview", label: "Overview" }, { id: "forms", label: `Forms ${formsN}/${FORMS_PER}` }, { id: "copies", label: `Copies${copiesN ? ` (${copiesN})` : ""}` }]} /></div>
@@ -151,7 +155,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           </>)}
           {pane === "forms" && (<>
           <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
-            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
+            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x) || (x === 0 && mutSwept(s, id, mut)))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
           </div>
           <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
           </>)}
