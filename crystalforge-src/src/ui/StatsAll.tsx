@@ -12,7 +12,8 @@ import { BONUS_NAME, COLLECTIONS, COLL_TOTAL, PARTS, RAR, RESEARCH, collTier } f
 import { RECORDS, recFmt } from "../game/records";
 import { THEMES, setBonusPct, theme } from "../game/quests";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
-import { ALL_FORMS, FORM_MULT, derived, luckOf, mutIndex, useGame, variantProbs } from "../game/store";
+import { ALL_FORMS, FORM_MULT, derived, luckOf, mutFormsBy, mutIndex, useGame, variantProbs } from "../game/store";
+import { mineralTiers, plainSweptMinerals, sweptCount } from "../game/sweep-core";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
 import { HBars } from "./charts";
@@ -32,20 +33,29 @@ function useIndex(s: SaveData) {
     const famFound = FAMILIES.map(() => 0);
     const hFound = HABITS.map(() => 0), tFound = TINTS.map(() => 0);
     const held = [0, 0, 0, 0, 0, 0, 0, 0];
+    const swM = new Set(plainSweptMinerals(s));
     for (const k in s.own) {
       const id = +k;
-      if (!s.own[id]) continue;
+      if (!s.own[id] || swM.has(Math.floor(id / PER_MINERAL))) continue;
       const c = crystal(id);
       famTier[c.mineral.family][c.tier]++;
       famFound[c.mineral.family]++;
       hFound[c.habit.id]++;
       tFound[c.tint.id]++;
     }
+    // a swept mineral counts all 8,000 of its crystals
+    for (const m of swM) {
+      const f = MINERALS[m].family, mt = mineralTiers(m);
+      famFound[f] += PER_MINERAL;
+      for (let t = 0; t < 6; t++) famTier[f][t] += mt[t];
+      for (let h = 0; h < HABITS.length; h++) hFound[h] += TINTS.length;
+      for (let t = 0; t < TINTS.length; t++) tFound[t] += HABITS.length;
+    }
     for (const k in s.inv) s.inv[+k].forEach((n, v) => (held[v] += n));
     const specVar = [0, 0, 0, 0, 0, 0, 0, 0];
     for (const sp of s.x.mutSpecs) specVar[sp[2]]++;
     return { famTier, famFound, hFound, tFound, held, specVar };
-  }, [d.codex, s.counters.crystals, s.x.mutSpecs.length]);
+  }, [d.codex, s.counters.crystals, s.x.mutSpecs.length, sweptCount(s)]);
 }
 
 function Tile({ label, value, sub, color, onClick, big }: { label: ReactNode; value: ReactNode; sub?: ReactNode; color?: string; onClick?: () => void; big?: boolean }) {
@@ -97,6 +107,8 @@ export function EverythingStats() {
   const d = derived(s);
   const ix = useIndex(s);
   const mi = mutIndex(s);
+  const mf = mutFormsBy(s);
+  const isSweptAny = (m: number) => Object.values(s.x.swept).some((bs) => bs.includes(m + 1));
   const [pop, setPop] = useState<Pop | null>(null);
   const open: Open = setPop;
   const L = luckOf(s);
@@ -155,6 +167,7 @@ export function EverythingStats() {
           <KV rows={[
             ["Rarity", TIER_NAMES[mu.tier] ?? "—"],
             ["Times it happened", fmt(s.x.mut[m] ?? 0)],
+            ["Forms in the Codex", `${fmt(mf[m])} of ${fmt(CODEX_SIZE)}${isSweptAny(m) ? " (includes sweeps)" : ""}`],
             ["Share of all mutations", pct(s.x.mut[m] ?? 0, mutTotal, 1)],
             ["First seen", s.x.mutFirst[m] ? dateTime(s.x.mutFirst[m]) : "Not yet"],
             ["Specimens you hold", fmt(specs.length)],
@@ -187,7 +200,9 @@ export function EverythingStats() {
     title: <span className="row gap-s"><HabitIcon habit={h} size={18} />{HABITS[h].name}</span>,
     body: () => {
       const per = new Map<number, number>();
-      for (const k in s.own) { const id = +k; if (s.own[id] && Math.floor((id % PER_MINERAL) / TINTS.length) === h) { const m = Math.floor(id / PER_MINERAL); per.set(m, (per.get(m) ?? 0) + 1); } }
+      const swM = new Set(plainSweptMinerals(s));
+      for (const k in s.own) { const id = +k; const m = Math.floor(id / PER_MINERAL); if (s.own[id] && !swM.has(m) && Math.floor((id % PER_MINERAL) / TINTS.length) === h) per.set(m, (per.get(m) ?? 0) + 1); }
+      for (const m of swM) per.set(m, TINTS.length);
       const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       return (
         <>
@@ -246,7 +261,7 @@ export function EverythingStats() {
         {TIERS.map((t) => <Tile key={t.id} label={t.name} value={fmt(d.tiers[t.id] + mi.tier[t.id])} sub={`of ${fmt(TIER_TOTALS[t.id] * FORM_MULT)} · ${fmt(s.agg.tier[t.id] ?? 0)} grown`} color={t.color} onClick={() => open(tierPop(t.id))} />)}
       </Section>
       <Section title="Mutations" count={`${Object.keys(x.mutFirst).length} / ${MUTATIONS.length} found · ${fmt(mutTotal)} total`}>
-        {MUTATIONS.map((m) => <Tile key={m.id} label={m.name} value={fmt(x.mut[m.id] ?? 0)} sub={x.mutFirst[m.id] ? TIER_NAMES[m.tier] : `${TIER_NAMES[m.tier]} · not found`} color={x.mut[m.id] ? m.color : undefined} onClick={() => open(mutPop(m.id))} />)}
+        {MUTATIONS.map((m) => <Tile key={m.id} label={m.name} value={fmt(x.mut[m.id] ?? 0)} sub={x.mutFirst[m.id] || mf[m.id] ? `${TIER_NAMES[m.tier]} · ${fmt(mf[m.id])} forms in the Codex` : `${TIER_NAMES[m.tier]} · not found`} color={x.mut[m.id] || mf[m.id] ? m.color : undefined} onClick={() => open(mutPop(m.id))} />)}
       </Section>
       <Section title="Families" count={`${FAMILIES.length}`}>
         {FAMILIES.map((f) => <Tile key={f.id} label={f.name} value={fmt(ix.famFound[f.id])} sub={`${MINERALS.filter((m) => m.family === f.id && s.minerals[m.id]).length} / ${MINERALS.filter((m) => m.family === f.id).length} minerals`} color={f.color} onClick={() => open(famPop(f.id))} />)}
@@ -352,6 +367,8 @@ export function PossibleStats() {
   const d = derived(s);
   const ix = useIndex(s);
   const mi = mutIndex(s);
+  const mf = mutFormsBy(s);
+  const isSweptAny = (m: number) => Object.values(s.x.swept).some((bs) => bs.includes(m + 1));
   const [pop, setPop] = useState<Pop | null>(null);
   const open: Open = setPop;
   const sums = mineSummaries(s);
@@ -365,7 +382,8 @@ export function PossibleStats() {
   };
   const famTotals = useMemo(() => FAMILIES.map((f) => { const out = [0, 0, 0, 0, 0, 0]; for (const m of MINERALS) if (m.family === f.id) tierTotalsOf(m.id).forEach((n, t) => (out[t] += n)); return out; }), []);
   const variantFound = d.variantsOwned.reduce((a, b) => a + b, 0);
-  const mutPairs = useMemo(() => new Set(s.x.mutSpecs.map((x) => `${x[1]}:${x[3]}`)).size, [s.x.mutSpecs.length]);
+  // crystal and mutation pairs in the Codex, swept blocks included
+  const mutPairs = mi.total;
   const gemForms = useMemo(() => new Set(s.x.gems.map((g) => `${g[1]}:${g[3]}`)).size, [s.x.gems.length]);
   const detail = (title: ReactNode, possible: number, found: number, extra: [ReactNode, ReactNode][] = [], more?: () => ReactNode, note?: string): Pop => ({
     title,
@@ -394,7 +412,7 @@ export function PossibleStats() {
         <div className="ehero-side">
           <Tile big label={`Across all ${WORLDS.length} mines`} value={fmt(ALL_FORMS * WORLDS.length)} sub={`${fmt(sums.reduce((a, m) => a + m.forms, 0))} found`} color="#7affc8" onClick={() => open(detail("Every form in every mine", ALL_FORMS * WORLDS.length, sums.reduce((a, m) => a + m.forms, 0), [], () => <><PopH>By mine</PopH><HBars rows={sums.map((m) => ({ label: `${WORLDS[m.world].name}${m.open ? "" : " (locked)"}`, value: m.codex, color: WORLDS[m.world].color }))} /></>))} />
           <Tile big label="With every variant" value={fmt(CODEX_SIZE * 8)} sub={`${fmt(variantFound)} variant entries found`} color="#ffc451" onClick={() => open(detail("Every crystal in every variant", CODEX_SIZE * 8, variantFound, [["Formula", `${fmt(CODEX_SIZE)} crystals × 8 variants`]], () => <><PopH>By variant</PopH><HBars rows={VARIANTS.map((v) => ({ label: v.name, value: d.variantsOwned[v.id], color: v.color }))} /></>))} />
-          <Tile big label="With every mutation" value={fmt(CODEX_SIZE * MUTATIONS.length)} sub={`${fmt(mutPairs)} crystal and mutation pairs held`} color="#ff6b93" onClick={() => open(detail("Every crystal with every mutation", CODEX_SIZE * MUTATIONS.length, mutPairs, [["Formula", `${fmt(CODEX_SIZE)} crystals × ${MUTATIONS.length} mutations`], ["Mutation kinds found", `${Object.keys(s.x.mutFirst).length} of ${MUTATIONS.length}`]]))} />
+          <Tile big label="With every mutation" value={fmt(CODEX_SIZE * MUTATIONS.length)} sub={`${fmt(mutPairs)} crystal and mutation pairs found`} color="#ff6b93" onClick={() => open(detail("Every crystal with every mutation", CODEX_SIZE * MUTATIONS.length, mutPairs, [["Formula", `${fmt(CODEX_SIZE)} crystals × ${MUTATIONS.length} mutations`], ["Mutation kinds found", `${Object.keys(s.x.mutFirst).length} of ${MUTATIONS.length}`]], () => <><PopH>Forms of each mutation (of {fmt(CODEX_SIZE)})</PopH><HBars rows={MUTATIONS.map((m) => ({ label: m.name, value: mf[m.id], color: m.color }))} max={CODEX_SIZE} /></>))} />
           <Tile big label="As cut gems" value={fmt(CODEX_SIZE * CUTS.length)} sub={`${fmt(gemForms)} crystal and cut pairs`} color="#5aa9ff" onClick={() => open(detail("Every crystal in every gem cut", CODEX_SIZE * CUTS.length, gemForms, [["Formula", `${fmt(CODEX_SIZE)} crystals × ${CUTS.length} cuts`]], () => <><PopH>Cuts</PopH><HBars rows={CUTS.map((c, i) => ({ label: c.name, value: s.x.gems.filter((g) => g[3] === i).length }))} /></>))} />
         </div>
       </div>

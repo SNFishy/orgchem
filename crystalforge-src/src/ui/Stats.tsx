@@ -8,6 +8,7 @@ import { WORLD_META } from "../gen/catalog";
 import { REALMS, WORLDS } from "../gen/worlds";
 import { openBlock } from "../game/mines";
 import { mineSummaries } from "../game/mines";
+import { mineralTiers, plainSweptMinerals, sweptCount } from "../game/sweep-core";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -15,7 +16,7 @@ import {
 import { DRILL_MAX, TITLES, UP_BY_ID, drillRate, layerOres, oreCap, rankOf, type UpId } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
 import {
-  ALL_FORMS, FORM_MULT, mutIndex, CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
+  ALL_FORMS, FORM_MULT, mutIndex, mutatedCount, CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
 } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI, useHist } from "../App";
@@ -197,7 +198,7 @@ function Overview() {
         <Stat onClick={() => go("collection")} label="Sets" value={`${d.setsDone}`} sub={`${d.setsClaimable} ready to claim`} />
         <Stat onClick={() => go("everything")} label="Achievements" value={`${Object.keys(s.ach).length} / ${ACHIEVEMENTS.length}`} sub={pct(Object.keys(s.ach).length, ACHIEVEMENTS.length, 0)} />
         <Stat onClick={() => go("luck")} label="Shiny found" value={fmt(s.counters.shiny)} sub={`${d.rainbow} Rainbow entries`} />
-        <Stat onClick={() => go("mutations")} label="Mutations" value={`${Object.keys(s.x.mutFirst).length} / ${MUTATIONS.length}`} sub={`${fmt(Object.values(s.x.mut).reduce((a, b) => a + b, 0))} mutated crystals`} />
+        <Stat onClick={() => go("mutations")} label="Mutations" value={`${Object.keys(s.x.mutFirst).length} / ${MUTATIONS.length}`} sub={`${fmt(mutatedCount(s))} mutated forms in the Codex`} />
         <Stat onClick={() => go("museum")} label="Museum" value={fmt(Object.keys(s.x.museum).length)} sub={`exhibits · ${fmt(s.x.donations)} donations`} />
       </div>
       <div className="grid2">
@@ -245,15 +246,23 @@ function Collection() {
     const tint = new Array(TINTS.length).fill(0);
     const habit = new Array(HABITS.length).fill(0);
     const copies = new Array(8).fill(0);
+    const swM = new Set(plainSweptMinerals(s));
     for (const k in s.own) {
+      if (!s.own[+k] || swM.has(Math.floor(+k / PER_MINERAL))) continue;
       const c = crystal(+k);
       fam[c.mineral.family]++;
       tint[c.tint.id]++;
       habit[c.habit.id]++;
     }
+    // swept minerals count all 8,000 crystals
+    for (const m of swM) {
+      fam[MINERALS[m].family] += PER_MINERAL;
+      for (let h = 0; h < HABITS.length; h++) habit[h] += TINTS.length;
+      for (let t = 0; t < TINTS.length; t++) tint[t] += HABITS.length;
+    }
     for (const k in s.inv) s.inv[k].forEach((n, v) => (copies[v] += n));
     return { fam, tint, habit, copies };
-  }, [d.codex, s.counters.crystals]);
+  }, [d.codex, s.counters.crystals, sweptCount(s)]);
   const mi = mutIndex(s);
   const FPM = PER_MINERAL * FORM_MULT;
   const all = d.codex + mi.total;
@@ -826,14 +835,23 @@ function CompareMines() {
     const own = d?.own ?? {};
     const vars = [0, 0, 0, 0, 0, 0, 0, 0], tiers = [0, 0, 0, 0, 0, 0];
     let codex = 0;
+    const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
+    const swM = new Set(Object.keys(x.swept ?? {}).map(Number).filter((m) => x.swept![m].includes(0)));
+    const normalIn: Record<number, number> = {};
     for (const k in own) {
       const m = own[+k];
       if (!m) continue;
+      for (let v = 0; v < 8; v++) if (m & (1 << v)) vars[v]++;
+      const mi = Math.floor(+k / PER_MINERAL);
+      if (swM.has(mi)) { if (m & 1) normalIn[mi] = (normalIn[mi] ?? 0) + 1; continue; }
       codex++;
       tiers[crystal(+k).tier]++;
-      for (let v = 0; v < 8; v++) if (m & (1 << v)) vars[v]++;
     }
-    const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
+    for (const mi of swM) {
+      codex += PER_MINERAL;
+      vars[0] += PER_MINERAL - (normalIn[mi] ?? 0);
+      mineralTiers(mi).forEach((n, t) => (tiers[t] += n));
+    }
     return {
       w, open: w.id === 0 || (s.opened ?? [0]).includes(w.id), codex, vars, tiers,
       minerals: Object.keys(d?.minerals ?? {}).length, crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,

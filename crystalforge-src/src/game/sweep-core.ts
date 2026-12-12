@@ -39,6 +39,8 @@ export function sweptArr(s: Pick<SaveData, "x">): Uint8Array {
   return a;
 }
 export const sweptCount = (s: Pick<SaveData, "x">) => { let n = 0; for (const k in s.x?.swept ?? {}) n += s.x.swept[+k].length; return n; };
+/** Minerals whose plain block is swept, so all 8,000 crystals count as found. */
+export const plainSweptMinerals = (s: Pick<SaveData, "x">) => Object.keys(s.x?.swept ?? {}).map(Number).filter((m) => s.x.swept[m].includes(0));
 export const isSwept = (s: SaveData, m: number, b: number) => sweptArr(s)[m * BLOCKS + b] === 1;
 /** Plain form of a crystal charted by a sweep. */
 export const plainSwept = (s: SaveData, id: number) => sweptArr(s)[Math.floor(id / PER_MINERAL) * BLOCKS] === 1;

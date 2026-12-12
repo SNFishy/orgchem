@@ -1,4 +1,5 @@
 // Discoveries: a journal of everything there is to find, with % complete per category and milestones.
+import { BLOCKS, plainSweptMinerals, sweptArr } from "../game/sweep-core";
 import { useMemo, useState } from "react";
 import { BASE_COUNT, CODEX_SIZE, COLOURS, FAMILIES, HABITS, MINERALS, PAIRS, PER_MINERAL, TIERS, TIER_TOTALS, TINTS, TONES, VARIANTS, crystal } from "../gen/catalog";
 import { SETS } from "../game/defs";
@@ -48,7 +49,15 @@ export function Discoveries() {
     }
     const deepFound = MINERALS.filter((m) => m.deep && s.minerals[m.id]).length;
     const varForms = d.variantsOwned.reduce((a, b) => a + b, 0);
-    const mutForms = Object.values(s.x.mf).reduce((a, b) => a + b.length, 0);
+    // a swept mutation block charts the Normal form of that mutation on all 8,000 crystals
+    const sw = sweptArr(s);
+    let mutForms = 0;
+    for (const k in s.x.mf) {
+      const m = Math.floor(+k / PER_MINERAL);
+      for (const c of s.x.mf[+k]) if (!(c % 8 === 0 && sw[m * BLOCKS + c / 8 + 1])) mutForms++;
+    }
+    for (const k in s.x.swept) for (const bl of s.x.swept[+k]) if (bl > 0) mutForms += PER_MINERAL;
+    if (plainSweptMinerals(s).length) { HABITS.forEach((_, h) => habits.add(h)); for (let t = 0; t < TINTS.length; t++) { tints.add(t); colours.add(Math.floor(t / TONES.length)); tones.add(t % TONES.length); } }
     const seedForms = Object.values(s.x.sf).reduce((a, b) => a + b.length, 0);
     const cuts = new Set(s.x.gems.map((g) => g[3])).size;
     const hf = hallFound(d.perMineral);
@@ -73,7 +82,7 @@ export function Discoveries() {
       { key: "halls", name: "Museum halls", icon: "museum", group: "Museum", found: hf.filter((n, f) => tierOf(n, hallSize(f)) >= 0).length, total: FAMILIES.length, blurb: "Halls with at least Bronze mastery.", go: ["museum", "map"] },
       { key: "mastery", name: "Mineral mastery", icon: "star", group: "Museum", found: mineralTiers, total: MINERALS.length * MASTERY.length, blurb: "Every mineral up to Prismatic: ten tiers each.", go: ["museum", "index"] },
     ];
-  }, [d.codex, d.minerals, d.setsDone, s.x.gems.length, Object.keys(s.ach).length, Object.keys(s.x.mut).length, s.x.harvests.length]);
+  }, [d.codex, d.minerals, d.setsDone, s.x.gems.length, Object.keys(s.ach).length, Object.keys(s.x.mut).length, s.x.harvests.length, mi.total, Object.keys(s.x.swept).length]);
   // overall: the average completion of the finite categories (forms are too big to count fairly)
   const fair = cats.filter((c) => c.total <= 20000);
   const overall = fair.reduce((a, c) => a + c.found / c.total, 0) / fair.length;

@@ -239,7 +239,7 @@ export function derived(s: SaveData = store.save): Derived {
   const nSets = Object.keys(s.sets).length;
   const nSw = sweptCount(s);
   if (dCache && dRev === colRev && dSave === s && dSets === nSets && dSw === nSw) return dCache;
-  const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length), raw = zeros(MINERALS.length);
+  const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length), raw = zeros(MINERALS.length), normalIn = zeros(MINERALS.length);
   const sw = sweptArr(s);
   let codex = 0, copies = 0;
   for (const k in s.own) {
@@ -249,6 +249,7 @@ export function derived(s: SaveData = store.save): Derived {
     const m = Math.floor(id / PER_MINERAL);
     raw[m]++;
     for (let v = 0; v < 8; v++) if (mask & (1 << v)) vo[v]++;
+    if (mask & 1) normalIn[m]++;
     if (sw[m * BLOCKS]) continue; // counted as a whole block below
     codex++;
     tiers[crystal(id).tier]++;
@@ -257,6 +258,7 @@ export function derived(s: SaveData = store.save): Derived {
   for (let m = 0; m < MINERALS.length; m++) {
     if (!sw[m * BLOCKS]) continue;
     codex += BLOCK_SIZE; pm[m] = BLOCK_SIZE;
+    vo[0] += BLOCK_SIZE - normalIn[m]; // a swept block charts the Normal form of every crystal
     const mt = mineralTiers(m);
     for (let t = 0; t < 6; t++) tiers[t] += mt[t];
   }
@@ -321,6 +323,22 @@ export function mutIndex(s: SaveData): MutIndex {
 }
 /** Distinct mutated forms found (crystal × mutation). */
 export const mutatedCount = (s: SaveData) => mutIndex(s).total;
+/** Codex forms of each mutation in this mine: crystals found with it, plus whole swept blocks. */
+let mfKey = "", mfVal: number[] = [];
+export function mutFormsBy(s: SaveData): number[] {
+  const key = `${s.counters.crystals}|${Object.keys(s.x.mf).length}|${s.seed}|${sweptCount(s)}`;
+  if (key === mfKey) return mfVal;
+  const out = new Array(MUT_COUNT).fill(0);
+  const sw = sweptArr(s);
+  for (const k in s.x.mf) {
+    const m = Math.floor(+k / PER_MINERAL), seen = new Set<number>();
+    for (const c of s.x.mf[+k]) seen.add(Math.floor(c / 8));
+    for (const mu of seen) if (mu < MUT_COUNT && !sw[m * BLOCKS + mu + 1]) out[mu]++;
+  }
+  for (const k in s.x.swept) for (const b of s.x.swept[+k]) if (b > 0 && b <= MUT_COUNT) out[b - 1] += BLOCK_SIZE;
+  mfKey = key; mfVal = out;
+  return out;
+}
 
 // ---------- small helpers ----------
 export const dayKey = (t = Date.now()) => {
