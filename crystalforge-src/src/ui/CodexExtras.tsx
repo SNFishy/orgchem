@@ -10,17 +10,19 @@ import { Empty, Seg, Thumb, TierBadge, fmt, odds } from "./common";
 import { Bar } from "./xcommon";
 import { sfx } from "./sfx";
 import { MutIcon } from "./icons";
+import { MutationDetail } from "./MutationDetail";
+import { mutTimesAll } from "../game/sweep-core";
 
 export function MutationBook() {
   const s = useGame();
-  const ui = useUI();
   const [tier, setTier] = useState(-1);
-  const found = Object.keys(s.x.mut).length;
+  const [pick, setPick] = useState<number | null>(null);
+  const times = mutTimesAll(s);
+  const found = MUTATIONS.filter((m) => times[m.id] > 0).length;
   const list = MUTATIONS.filter((m) => tier < 0 || m.tier === tier);
   // forms of each mutation in this mine's Codex: crystals you've found with it, plus whole swept blocks
   const forms = mutFormsBy(s);
   const totalForms = forms.reduce((a, b) => a + b, 0);
-  const latest = (mid: number) => { for (let i = s.x.mutSpecs.length - 1; i >= 0; i--) if (s.x.mutSpecs[i][3] === mid) return s.x.mutSpecs[i]; return null; };
   return (
     <>
       <div className="row between wrap gap" style={{ marginBottom: 12 }}>
@@ -29,19 +31,19 @@ export function MutationBook() {
       </div>
       <div className="mut-grid">
         {list.map((m) => {
-          const n = (s.x.mut[m.id] ?? 0) || (forms[m.id] ? 1 : 0);
-          const sp = latest(m.id);
+          const n = times[m.id] || (forms[m.id] ? 1 : 0);
           return (
-            <button key={m.id} className={`mut-card ${n ? "" : "unseen"}`} style={{ ["--c" as string]: m.color }} onClick={() => sp && ui.inspect(sp[1], sp[2])}>
+            <button key={m.id} className={`mut-card ${n ? "" : "unseen"}`} style={{ ["--c" as string]: m.color }} onClick={() => setPick(m.id)}>
               <div className={`mut-ph ${n ? "found" : ""}`}><MutIcon mut={m.id} size={n ? 40 : 30} /></div>
               <div className="mut-name">{n ? m.name : "???"}</div>
-              <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{s.x.mut[m.id] ? ` · found ${s.x.mut[m.id]}×` : ""}</div>
+              <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{times[m.id] ? ` · ${fmt(times[m.id])} grown` : ""}</div>
               {n > 0 && <div className="small"><b>{fmt(forms[m.id])}</b> <span className="muted">of {fmt(CODEX_SIZE)} forms</span><Bar value={forms[m.id]} max={CODEX_SIZE} /></div>}
               <div className="small muted">{n ? m.blurb : m.only?.startsWith("season") ? `Only in ${m.only.split(":")[1]}.` : m.only === "expedition" ? "Only from expeditions." : m.only === "chamber" ? "Only from a cracked growth chamber." : m.only === "alchemy" ? "Only with Quintessence." : m.only === "boulder" ? "Only from boulders." : "Not found yet."}</div>
             </button>
           );
         })}
       </div>
+      {pick !== null && <MutationDetail mut={pick} onClose={() => setPick(null)} />}
     </>
   );
 }

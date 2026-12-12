@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { VARIANTS, crystal } from "../gen/catalog";
 import { MUTATIONS } from "../game/extras-data";
-import { RARITY_BANDS, oneIn, rarityBand, useGame } from "../game/store";
+import { RARITY_BANDS, oneIn, rarityBand, useGame, codexRev } from "../game/store";
 import { useUI } from "../App";
 import { Seg, Thumb, fmt } from "./common";
 import { CardTags, RarityPill, fmtOneIn } from "./xcommon";
@@ -24,7 +24,7 @@ export function RarityTab() {
       for (const c of s.x.mf[id] ?? []) out.push({ id, v: c % 8, mut: Math.floor(c / 8), n: oneIn(id, c % 8, Math.floor(c / 8)) });
     }
     return out;
-  }, [s.counters.crystals, Object.keys(s.own).length]);
+  }, [codexRev(s)]); // eslint-disable-line react-hooks/exhaustive-deps
   const bands = useMemo(() => {
     const c = RARITY_BANDS.map(() => 0);
     for (const f of finds) c[rarityBand(f.n)]++;

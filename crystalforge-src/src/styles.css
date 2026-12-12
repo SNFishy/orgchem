@@ -1877,3 +1877,7 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
   .topbar .mine-sw-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .topbar .top-stats { flex: none; }
 }
+
+/* "a new version is ready" banner */
+.update-b { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 12px; background: var(--surface-2, #1a1d26); border: 1px solid var(--line, #2a2f3a); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 13.5px; max-width: calc(100vw - 24px); }
+@media (max-width: 560px) { .update-b { bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 12.5px; } }

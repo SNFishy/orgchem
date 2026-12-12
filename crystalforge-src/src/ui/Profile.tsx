@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { crystalsGrown } from "../game/sweep-core";
 import { CODEX_SIZE, MINERALS, crystal } from "../gen/catalog";
 import { TITLES, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
@@ -37,7 +38,7 @@ export function Profile() {
           <div className="kv" style={{ minWidth: 220 }}>
             <span>Codex</span><span>{fmt(d.codex + mutatedCount(s))} ({pct(d.codex + mutatedCount(s), ALL_FORMS, 4)})</span>
             <span>Minerals</span><span>{d.minerals} / {MINERALS.length}</span>
-            <span>Crystals grown</span><span>{fmt(s.counters.crystals)}</span>
+            <span>Crystals grown</span><span>{fmt(crystalsGrown(s))}</span>
             <span>Achievements</span><span>{Object.keys(s.ach).length} / {ACHIEVEMENTS.length}</span>
           </div>
         </div>

@@ -1,5 +1,6 @@
 // Cloud save: the conflict prompt (shown anywhere) and the Settings card.
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { crystalsGrown } from "../game/sweep-core";
 import { cloudState, cloudWanted, keepLocal, pullCheck, pushNow, setCloudWanted, startCloud, subscribeCloud, useCloud } from "../online/cloud";
 import { hasStoredSession, signInAccount, signOut } from "../online/online";
 import { onlineConfigured } from "../online/config";
@@ -36,7 +37,7 @@ export function CloudPrompt() {
         <button className="cloud-opt" disabled={busy} onClick={async () => { setBusy(true); await keepLocal(); setBusy(false); }}>
           <span className="label">This device</span>
           <b>{s.name}</b>
-          <span className="small muted">{fmt(codexHere)} in the Codex · {fmt(s.counters.crystals)} crystals · {dur(s.playMs)} played</span>
+          <span className="small muted">{fmt(codexHere)} in the Codex · {fmt(crystalsGrown(s))} crystals · {dur(s.playMs)} played</span>
           <span className="small faint">{WORLDS[s.world ?? 0]?.name} · now</span>
         </button>
       </div>

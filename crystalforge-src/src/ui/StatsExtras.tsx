@@ -7,13 +7,15 @@ import {
 } from "../game/extras-data";
 import { bonuses, gemValue, mutChance, repLevel } from "../game/extras";
 import { MASTERY, hallFound, hallSize, hallTiers, tierOf, toNext } from "../game/museum";
-import { derived, mutatedCount, mutFormsBy, store, useGame } from "../game/store";
+import { derived, mutIndex, mutatedCount, mutFormsBy, store, useGame } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
 import { HBars, LineChart, StackBar } from "./charts";
 import { Empty, Seg, Stat, Thumb, TierBadge, VariantTag, carats, dateStr, dateTime, fmt, fmt1, odds, pct } from "./common";
 import { GemLabel, MutTag, SeedIcon } from "./xcommon";
 import { Shard } from "./icons";
+import { MutationDetail } from "./MutationDetail";
+import { mutTimesAll } from "../game/sweep-core";
 
 const DAY = 86400_000;
 function Card({ title, right, children, note }: { title: ReactNode; right?: ReactNode; children: ReactNode; note?: ReactNode }) {
@@ -58,32 +60,36 @@ export function MutationStats() {
   const ui = useUI();
   const [sort, setSort] = useState<"count" | "tier" | "first">("tier");
   const found = Object.keys(s.x.mutFirst).length;
-  const total = sum(s.x.mut);
+  const [pick, setPick] = useState<number | null>(null);
+  const mt = mutTimesAll(s);
+  const forged = sum(s.x.mut);
+  const total = mt.reduce((a, b) => a + b, 0);
   const mf = mutFormsBy(s);
-  const rate = total / Math.max(1, s.counters.crystals);
+  // your luck at the forge: forged mutations per forged crystal (sweeps aside)
+  const rate = forged / Math.max(1, s.counters.crystals);
   const byTier = TIERS.map((t) => ({ t, all: MUTATIONS.filter((m) => m.tier === t.id).length, got: MUTATIONS.filter((m) => m.tier === t.id && s.x.mutFirst[m.id]).length }));
-  const rarest = MUTATIONS.filter((m) => s.x.mutFirst[m.id]).sort((a, b) => b.tier - a.tier || (s.x.mut[a.id] ?? 0) - (s.x.mut[b.id] ?? 0))[0];
+  const rarest = MUTATIONS.filter((m) => s.x.mutFirst[m.id]).sort((a, b) => b.tier - a.tier || mt[a.id] - mt[b.id])[0];
   const bySource = useMemo(() => {
     const c: Record<string, number> = {};
     for (const f of s.log) if (f[9] != null && f[9] >= 0) { const k = SOURCE_NAMES[f[8]] ?? "Forge"; c[k] = (c[k] ?? 0) + 1; }
     return Object.entries(c).sort((a, b) => b[1] - a[1]);
   }, [s.log.length, s.counters.crystals]);
   const rows = [...MUTATIONS].sort((a, b) =>
-    sort === "count" ? (s.x.mut[b.id] ?? 0) - (s.x.mut[a.id] ?? 0) :
+    sort === "count" ? mt[b.id] - mt[a.id] :
     sort === "first" ? (s.x.mutFirst[a.id] ?? Infinity) - (s.x.mutFirst[b.id] ?? Infinity) :
     a.tier - b.tier || a.id - b.id);
-  const exportMuts = () => download("crystal-forge-mutations.csv", csv([["mutation", "rarity", "effect", "source", "times", "first found"],
-    ...MUTATIONS.map((m) => [m.name, TIERS[m.tier].name, m.fx, m.only ?? "any", s.x.mut[m.id] ?? 0, s.x.mutFirst[m.id] ? new Date(s.x.mutFirst[m.id]).toISOString() : ""])]));
+  const exportMuts = () => download("crystal-forge-mutations.csv", csv([["mutation", "rarity", "effect", "source", "times grown", "forged", "by sweeper", "forms in codex", "first found"],
+    ...MUTATIONS.map((m) => [m.name, TIERS[m.tier].name, m.fx, m.only ?? "any", mt[m.id], s.x.mut[m.id] ?? 0, mt[m.id] - (s.x.mut[m.id] ?? 0), mf[m.id], s.x.mutFirst[m.id] ? new Date(s.x.mutFirst[m.id]).toISOString() : ""])]));
   const growth = useMemo(() => cumulative(Object.values(s.x.mutFirst)), [found]);
   return (
     <>
       <div className="stats-row">
         <Stat label="Mutations found" value={`${found} / ${MUTATIONS.length}`} sub={pct(found, MUTATIONS.length, 0)} />
-        <Stat label="Mutated crystals" value={fmt(total)} sub={`${fmt(s.x.mutSpecs.length)} specimens kept`} />
+        <Stat label="Mutated crystals" value={fmt(total)} sub={total !== forged ? `${fmt(forged)} forged · ${fmt(total - forged)} by the sweeper` : `${fmt(s.x.mutSpecs.length)} specimens kept`} />
         <Stat label="Mutated forms in the Codex" value={fmt(mutatedCount(s))} sub={`of ${fmt(CODEX_SIZE * MUTATIONS.length)} · sweeps included`} />
-        <Stat label="Your mutation rate" value={total ? `1 in ${fmt(1 / rate)}` : "—"} sub="of all crystals grown" />
+        <Stat label="Your mutation rate" value={forged ? `1 in ${fmt(1 / rate)}` : "—"} sub="of crystals you forged" />
         <Stat label="Chance right now" value={odds(mutChance(s))} sub={`per crystal · ${seasonOf().name} season`} />
-        <Stat label="Rarest found" value={rarest ? rarest.name : "—"} sub={rarest ? `${TIERS[rarest.tier].name} · ${fmt(s.x.mut[rarest.id] ?? 0)}×` : "none yet"} />
+        <Stat label="Rarest found" value={rarest ? rarest.name : "—"} sub={rarest ? `${TIERS[rarest.tier].name} · ${fmt(mt[rarest.id])} grown` : "none yet"} />
         <Stat label="Source-only" value={`${MUTATIONS.filter((m) => m.only && s.x.mutFirst[m.id]).length} / ${MUTATIONS.filter((m) => m.only).length}`} sub="from seasons, chambers, expeditions, alchemy" />
       </div>
       <div className="grid2">
@@ -98,28 +104,27 @@ export function MutationStats() {
         <Card title="Where mutated crystals came from" note="From your recent find log.">
           {bySource.length ? <HBars rows={bySource.map(([k, v]) => ({ label: k, value: v }))} fmtV={fmt} /> : <div className="chart-empty">No mutated finds in the log yet.</div>}
         </Card>
-        <Card title="Most mutated minerals">
+        <Card title="Most mutated minerals" note="Mutated forms in the Codex, sweeps included.">
           {(() => {
-            const c: Record<number, number> = {};
-            for (const m of s.x.mutSpecs) { const mi = crystal(m[1]).mineral.id; c[mi] = (c[mi] ?? 0) + 1; }
-            const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8);
-            return top.length ? <HBars rows={top.map(([k, v]) => ({ label: MINERALS[+k].name, value: v, color: FAMILIES[MINERALS[+k].family].color }))} fmtV={fmt} /> : <div className="chart-empty">Nothing kept yet.</div>;
+            const per = mutIndex(s).mineral;
+            const top = MINERALS.filter((m) => per[m.id] > 0).sort((a, b) => per[b.id] - per[a.id]).slice(0, 8);
+            return top.length ? <HBars rows={top.map((m) => ({ label: m.name, value: per[m.id], color: FAMILIES[m.family].color }))} fmtV={fmt} /> : <div className="chart-empty">No mutated forms yet.</div>;
           })()}
         </Card>
       </div>
       <Card title="All 50 mutations" right={<div className="row gap-s"><Seg value={sort} onChange={setSort} options={[{ id: "tier", label: "Rarity" }, { id: "count", label: "Most found" }, { id: "first", label: "First found" }]} /><button className="btn sm" onClick={exportMuts}>Export CSV</button></div>}>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Mutation</th><th>Rarity</th><th>Source</th><th className="r">Found</th><th className="r">In Codex</th><th className="r">Share</th><th>First found</th></tr></thead>
+            <thead><tr><th>Mutation</th><th>Rarity</th><th>Source</th><th className="r">Grown</th><th className="r">In Codex</th><th className="r">Share</th><th>First found</th></tr></thead>
             <tbody>{rows.map((m) => {
-              const n = s.x.mut[m.id] ?? 0;
+              const n = mt[m.id];
               const fm = mf[m.id];
               return (
-                <tr key={m.id} className={n || fm ? "" : "faint"} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.nav("codex", "mutations")}>
+                <tr key={m.id} className={n || fm ? "" : "faint"} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => setPick(m.id)}>
                   <td>{n ? <MutTag mut={m.id} /> : <span>{m.name}</span>}</td>
                   <td><TierBadge tier={m.tier} /></td>
                   <td className="muted">{m.only ? m.only.replace("season:", "Season: ").replace(/^./, (c) => c.toUpperCase()) : "Anywhere"}</td>
-                  <td className="r">{fmt(n)}</td>
+                  <td className="r" title={n !== (s.x.mut[m.id] ?? 0) ? `${fmt(s.x.mut[m.id] ?? 0)} forged, ${fmt(n - (s.x.mut[m.id] ?? 0))} by the sweeper` : undefined}>{fmt(n)}</td>
                   <td className="r" title={`${fmt(fm)} of ${fmt(CODEX_SIZE)} forms`}>{fmt(fm)}</td>
                   <td className="r">{total ? pct(n, total, 1) : "—"}</td>
                   <td className="muted nowrap">{s.x.mutFirst[m.id] ? dateStr(s.x.mutFirst[m.id]) : "—"}</td>
@@ -129,6 +134,7 @@ export function MutationStats() {
           </table>
         </div>
       </Card>
+      {pick !== null && <MutationDetail mut={pick} onClose={() => setPick(null)} />}
     </>
   );
 }
@@ -254,7 +260,7 @@ export function MuseumStats() {
         {close.length ? (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Mineral</th><th>Tier</th><th className="r">Found</th><th className="r">Next</th></tr></thead>
+              <thead><tr><th>Mineral</th><th>Tier</th><th className="r">Grown</th><th className="r">Next</th></tr></thead>
               <tbody>{close.map(({ m, n }) => (
                 <tr key={m.id} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.nav("codex", `m:${m.id}`)}>
                   <td>{m.name}</td>

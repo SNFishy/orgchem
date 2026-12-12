@@ -1,5 +1,5 @@
 // Small shared pieces for the newer screens.
-import { ownMask } from "../game/sweep-core";
+import { grownOf, mineralBlocks, mutSwept, ownMask } from "../game/sweep-core";
 import { MUTATIONS, CUTS, GRADES } from "../game/extras-data";
 import { HabitIcon, MutIcon, SeedGlyph } from "./icons";
 import { HABITS, MINERALS, TINTS, VARIANTS, crystal, crystalId } from "../gen/catalog";
@@ -88,7 +88,8 @@ function CellCard({ cid, style }: { cid: number; style: CSSProperties }) {
   const inv = s.inv[cid] ?? [];
   const muts = new Map<number, number[]>();
   for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); muts.set(m, [...(muts.get(m) ?? []), code % 8]); }
-  const found = (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
+  for (let m = 0; m < MUTATIONS.length; m++) if (mutSwept(s, cid, m)) muts.set(m, [...(muts.get(m) ?? []), 0]);
+  const found = grownOf(s, cid) - (s.cnt[cid] ?? 0) + (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
   return (
     <div className="cellcard" style={style} role="tooltip">
       <div className="row gap-s"><i className="swatch" style={{ background: c.tint.hex }} /><b className="grow">{c.name}</b></div>
@@ -144,9 +145,10 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
         if (n > bestN) { bestN = n; best = cid * 8 + v; }
       }
     }
-    grown += (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
-    for (const code of s.x.mf[cid] ?? []) muts.set(Math.floor(code / 8), (muts.get(Math.floor(code / 8)) ?? 0) + 1);
+    grown += (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0) + mineralBlocks(s, mid);
+    for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); if (!mutSwept(s, cid, m)) muts.set(m, (muts.get(m) ?? 0) + 1); }
   }
+  for (let m = 0; m < MUTATIONS.length; m++) if (mutSwept(s, crystalId(mid, h, 0), m)) muts.set(m, (muts.get(m) ?? 0) + TINTS.length);
   const nx = toNext(found, SHAPE_SIZE);
   const tier = nx.tier >= 0 ? MASTERY[nx.tier] : null;
   return (

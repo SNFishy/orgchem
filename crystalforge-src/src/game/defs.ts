@@ -224,7 +224,26 @@ interface OwnIndex {
   mhAny: Set<number>; // mineral*1000 + habit
 }
 let idxCache: { own: Record<number, number>; n: number; idx: OwnIndex } | null = null;
+// While pinned (checking every set in one go), the index is trusted without recounting the collection each time.
+let pinned: Record<number, number> | null = null;
+/** Pin the index for a batch of set checks. `verify` recounts the collection first; leave it off right after ownIndexAdd. */
+export function pinOwnIndex(own: Record<number, number>, verify = true) {
+  pinned = null;
+  if (verify || idxCache?.own !== own) ownIndex(own);
+  pinned = own;
+}
+export function unpinOwnIndex() { pinned = null; }
+/** One more crystal owned: update the cached index instead of rebuilding it. */
+export function ownIndexAdd(own: Record<number, number>, id: number) {
+  if (!idxCache || idxCache.own !== own) return;
+  const idx = idxCache.idx, { m, h, t } = decode(id), c = Math.floor(t / 5);
+  const add = (mp: Map<number, Set<number>>, k: number, v: number) => { let x = mp.get(k); if (!x) mp.set(k, (x = new Set())); x.add(v); };
+  add(idx.mh, m, h); add(idx.cm, c, m); add(idx.hm, h, m); add(idx.mc, m, c);
+  idx.mineral.add(m); idx.mhAny.add(m * 1000 + h);
+  idxCache.n++;
+}
 function ownIndex(own: Record<number, number>): OwnIndex {
+  if (pinned === own && idxCache?.own === own) return idxCache.idx;
   const keys = Object.keys(own);
   if (idxCache && idxCache.own === own && idxCache.n === keys.length) return idxCache.idx;
   const idx: OwnIndex = { mh: new Map(), cm: new Map(), hm: new Map(), mc: new Map(), mineral: new Set(), mhAny: new Set() };

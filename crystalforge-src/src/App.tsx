@@ -18,6 +18,7 @@ import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
 import { voyageEnds } from "./game/realms";
 import { onlineConfigured } from "./online/config";
+import { reloadToUpdate, useUpdateReady } from "./update";
 import { canPrompt, installed, isElectron, isIOS, promptInstall, subscribeInstall } from "./install";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
@@ -318,6 +319,7 @@ function Game() {
           </Modal>
         )}
         <Toasts />
+        <UpdateBanner />
         {s.tutorial === 0 && <Welcome />}
         {s.tutorial >= 1 && away && <AwayModal onClose={() => { store.away = null; setAway(null); }} />}
         {dailyOpen && <DailyModal onClose={() => setDailyOpen(false)} />}
@@ -569,5 +571,19 @@ function Welcome() {
         <button className="btn primary big block" onClick={close}>Light the forge</button>
       </div>
     </Modal>
+  );
+}
+
+/** A newer version of the game is out: offer to reload into it (the game saves first). */
+function UpdateBanner() {
+  const ready = useUpdateReady();
+  const [hide, setHide] = useState(false);
+  if (!ready || hide) return null;
+  return (
+    <div className="update-b" role="status">
+      <span>A new version of Crystal Forge is ready.</span>
+      <button className="btn sm primary" onClick={() => void reloadToUpdate()}>Update now</button>
+      <button className="icon-btn" aria-label="Later" onClick={() => setHide(true)}><Icon name="close" size={12} /></button>
+    </div>
   );
 }

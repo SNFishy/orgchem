@@ -766,6 +766,11 @@ export function pointsToTier(p: number): Tier {
 const CAT_PREFIX = ["CF", "FD", "ER", "AT", "CM", "SS", "WR", "SD", "BF", "QL", "CE", "WC"][WORLD] ?? "CF";
 export const WORLD_META = WORLDS[WORLD];
 const defCache = new Map<number, CrystalDef>();
+/** A crystal's rarity tier without building its full description (cheap enough for loops over the whole Codex). */
+export function tierOfId(id: number): number {
+  const rest = id % PER_MINERAL;
+  return pointsToTier(MINERALS[Math.floor(id / PER_MINERAL)].rar + HABITS[Math.floor(rest / TINT_COUNT)].rar + TINTS[rest % TINT_COUNT].rar);
+}
 export function crystal(id: number): CrystalDef {
   let d = defCache.get(id);
   if (d) return d;

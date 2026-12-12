@@ -1,8 +1,9 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { MINERALS, PER_MINERAL } from "./gen/catalog";
-import { ALL_FORMS, derived, mutFormsBy, mutIndex, newSave, store } from "./game/store";
-import { BAY_COST, BLOCKS, formsWithSweeps, ownMask } from "./game/sweep-core";
+import { ALL_FORMS, bumpCol, derived, forge, mutFormsBy, mutIndex, newSave, store } from "./game/store";
+import { RECIPE, pairKey } from "./gen/catalog";
+import { BAY_COST, BLOCKS, crystalsGrown, formsWithSweeps, grownOf, grownPerMineral, mutTimesAll, ownMask, sweptIn } from "./game/sweep-core";
 import { blockCost, buildBay, candidates, setAuto, sweepTick } from "./game/sweep";
 
 describe("Codex sweeps", () => {
@@ -57,5 +58,32 @@ describe("Codex sweeps", () => {
     const mf = mutFormsBy(s);
     expect(mf[2]).toBe(PER_MINERAL);
     expect(mf[0]).toBe(0);
+  });
+  it("keeps Codex numbers right while forging, without recounting everything", () => {
+    store.save = newSave(11);
+    const s = store.save;
+    s.ores[0] = s.ores[1] = 1_000_000;
+    s.up.crucible = 10;
+    forge({ a: 0, b: 1, trace: 0, heat: 0, batch: 40 }, 0.6);
+    s.x.swept[RECIPE[pairKey(0, 1)]] = [0];
+    derived(s);
+    for (let i = 0; i < 80; i++) forge({ a: 0, b: 1, trace: 0, heat: 0, batch: 40 }, 0.6);
+    const fast = derived(s);
+    bumpCol();
+    const full = derived(s);
+    expect(fast).toEqual(full);
+  });
+  it("counts swept crystals as grown", () => {
+    const s = newSave(12);
+    s.cnt[5] = 3; s.counters.crystals = 3;
+    s.x.mut[2] = 4;
+    s.x.swept[0] = [0, 3];
+    expect(grownOf(s, 5)).toBe(5);
+    expect(grownOf(s, 6)).toBe(2);
+    expect(grownOf(s, PER_MINERAL + 1)).toBe(0);
+    expect(crystalsGrown(s)).toBe(3 + 2 * PER_MINERAL);
+    expect(grownPerMineral(s)[0]).toBe(3 + 2 * PER_MINERAL);
+    expect(mutTimesAll(s)[2]).toBe(4 + PER_MINERAL);
+    expect(sweptIn(s.x.swept)).toEqual({ crystals: 2 * PER_MINERAL, mutated: PER_MINERAL });
   });
 });
