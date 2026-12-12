@@ -1803,3 +1803,61 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .sd-held small { font-size: 10px; opacity: .75; font-weight: 600; }
 /* phones: the top bar clipped the mine menu (it hung below the bar and was cut off). Clip sideways only. */
 @media (max-width: 820px) { .topbar { overflow: visible; overflow-x: clip; } }
+
+/* ---------- Worlds tab ---------- */
+.mine-realm-h { display: flex; flex-direction: column; gap: 1px; margin: 12px 2px 6px; padding-left: 8px; border-left: 3px solid var(--c); }
+.mine-realm-h:first-of-type { margin-top: 4px; }
+.wl-totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.wl-realm { border-color: color-mix(in srgb, var(--c) 35%, var(--hair)); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, transparent), transparent 55%), var(--surface); }
+.wl-realm-h { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.wl-how { margin-top: 6px; display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--text); }
+.wl-realm-stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0; font-size: 13px; color: var(--muted); }
+.wl-realm-stats b { color: var(--text); }
+.wl-mines { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.wl-mine { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--surface-2, var(--surface)); border: 1px solid var(--hair); }
+.wl-mine.here { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.wl-mine.shut { opacity: .85; }
+.wl-mine .btn { width: 100%; margin-top: auto; }
+.wl-bonus { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-intro { border-color: color-mix(in srgb, var(--c) 35%, var(--hair)); }
+.wl-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.wl-part { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--hair)); }
+.wl-part b { font-size: 18px; }
+.wl-ships { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.wl-ship { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px; }
+.wl-ship.away { border-color: color-mix(in srgb, #9fe3ff 35%, var(--hair)); }
+.wl-ship.add { border-style: dashed; justify-content: space-between; }
+.wl-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.wl-site { display: flex; flex-direction: column; gap: 4px; text-align: left; margin: 0; padding: 12px; font: inherit; color: var(--text); cursor: var(--cur-ptr, pointer); }
+.wl-site.on { border-color: #9fe3ff; background: color-mix(in srgb, #9fe3ff 9%, var(--surface)); }
+.wl-site.shut { opacity: .55; cursor: default; }
+.wl-bridges { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.wl-bridge { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px; }
+.wl-bridge.built { border-color: color-mix(in srgb, var(--c) 50%, var(--hair)); background: color-mix(in srgb, var(--c) 7%, var(--surface)); }
+.wl-insight { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; background: color-mix(in srgb, #e0b25a 15%, transparent); border: 1px solid color-mix(in srgb, #e0b25a 40%, transparent); }
+.wl-insight b { font-size: 20px; }
+.wl-tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wl-node { display: flex; flex-direction: column; gap: 5px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--hair); min-width: 0; }
+.wl-node.gate { border-width: 2px; }
+.wl-node.ready { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+.wl-node.done { border-color: color-mix(in srgb, var(--c) 50%, var(--hair)); background: color-mix(in srgb, var(--c) 9%, var(--surface)); }
+.wl-node.shut { opacity: .7; }
+.wl-node .btn { margin-top: auto; }
+.wl-slot { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px dashed var(--hair-2, var(--hair)); background: var(--surface-2, var(--surface)); color: var(--muted); }
+.wl-slot.shut { opacity: .45; }
+.wl-colls { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.wl-coll { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 14px; font: inherit; color: var(--text); cursor: var(--cur-ptr, pointer); text-align: left; border-color: color-mix(in srgb, var(--c) 30%, var(--hair)); }
+.wl-coll:hover { background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+.wl-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.wl-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.wl-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 10px 8px; border-radius: 12px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 30%, var(--hair)); }
+.wl-item.shut { opacity: .55; border-color: var(--hair); }
+.wl-item.eq { box-shadow: 0 0 0 2px var(--c); }
+@media (max-width: 560px) {
+  .wl-tree { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .wl-node { padding: 8px; }
+  .wl-node .small.muted { display: none; }
+  .wl-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .wl-intro > .row { flex-direction: column; align-items: stretch; } }
+.ios-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }

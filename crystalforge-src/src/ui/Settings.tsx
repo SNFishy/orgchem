@@ -1,4 +1,5 @@
-import { canPrompt, installed, isIOS, promptInstall, subscribeInstall } from "../install";
+import { DESKTOP_URL, canPrompt, installed, isElectron, isIOS, promptInstall, subscribeInstall } from "../install";
+import { IosInstall } from "../App";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CloudCard } from "./Cloud";
 import { PageHead } from "./PageHead";
@@ -192,9 +193,17 @@ function Appearance() {
 function InstallRow() {
   const can = useSyncExternalStore(subscribeInstall, canPrompt);
   const done = installed();
+  const [ios, setIos] = useState(false);
   return (
+    <>
+    <Row label="Desktop app" desc={isElectron() ? "You're playing in the desktop app." : "Download Crystal Forge for Windows or Mac. It runs in its own window, works offline and uses the same cloud saves."}>
+      {!isElectron() && <a className="btn sm" href={DESKTOP_URL} target="_blank" rel="noreferrer">Windows and Mac downloads</a>}
+    </Row>
+    {isIOS() && !done && <Row label="iPhone and iPad" desc="Add it to your home screen to play full screen, offline, like any other app."><button className="btn sm primary" onClick={() => setIos(true)}>Show me how</button></Row>}
+    {ios && <IosInstall onClose={() => setIos(false)} />}
     <Row label="Crystal Forge app" desc={done ? "You're playing in the installed app." : can ? "Install it as its own app with its own icon, separate from OrgChem." : isIOS() ? "In Safari, tap Share, then Add to Home Screen." : "Use your browser's menu and choose Install Crystal Forge (or Add to Home screen)."}>
       {!done && can ? <button className="btn sm primary" onClick={() => void promptInstall()}>Install app</button> : <span className="small muted">{done ? "Installed" : ""}</span>}
     </Row>
+    </>
   );
 }

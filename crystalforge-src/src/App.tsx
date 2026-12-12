@@ -16,8 +16,9 @@ import { extrasTick, lookColor } from "./game/extras";
 import { sweepTick } from "./game/sweep";
 import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
+import { voyageEnds } from "./game/realms";
 import { onlineConfigured } from "./online/config";
-import { canPrompt, installed, promptInstall, subscribeInstall } from "./install";
+import { canPrompt, installed, isElectron, isIOS, promptInstall, subscribeInstall } from "./install";
 
 // Pages load on demand, so the Forge opens without waiting for every other screen
 const Mine = lazy(() => import("./ui/Mine").then((m) => ({ default: m.Mine })));
@@ -33,13 +34,15 @@ const Friends = lazy(() => import("./ui/Friends").then((m) => ({ default: m.Frie
 const Stats = lazy(() => import("./ui/Stats").then((m) => ({ default: m.Stats })));
 const Settings = lazy(() => import("./ui/Settings").then((m) => ({ default: m.Settings })));
 const Lab = lazy(() => import("./ui/Lab").then((m) => ({ default: m.Lab })));
+const Worlds = lazy(() => import("./ui/Worlds").then((m) => ({ default: m.Worlds })));
 const Museum = lazy(() => import("./ui/Museum").then((m) => ({ default: m.Museum })));
 const Inspector = lazy(() => import("./ui/Inspector").then((m) => ({ default: m.Inspector })));
 
-export type Tab = "forge" | "mine" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "friends" | "stats" | "settings";
+export type Tab = "forge" | "mine" | "worlds" | "codex" | "lab" | "museum" | "vault" | "gallery" | "market" | "goals" | "workshop" | "profile" | "friends" | "stats" | "settings";
 const ICONS: Record<Tab, string> = {
   forge: "M12 2c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-1.5.6-2.6 1.4-3.5C9.6 8 10 9 11 9.5 10.6 6.7 11 4 12 2ZM5 14h14l-1.5 8h-11L5 14Z",
   mine: "M14.7 3.3 20.7 9.3l-1.4 1.4-1.6-1.6-9.9 9.9-2.8-2.8 9.9-9.9-1.6-1.6 1.4-1.4ZM4 19l1.5-1.5 1 1L5 20H4v-1Z",
+  worlds: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3a15 15 0 0 0-1.4-4A8 8 0 0 1 18.9 8ZM12 4c.8 1.1 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.9 1.9-4ZM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3Zm.8 2h3c.3 1.5.8 2.8 1.4 4A8 8 0 0 1 5.1 16Zm3-8h-3a8 8 0 0 1 4.4-4c-.6 1.2-1.1 2.5-1.4 4ZM12 20c-.8-1.1-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.9-1.9 4Zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4Zm.2 5.9c.6-1.2 1.1-2.5 1.4-3.9h3a8 8 0 0 1-4.4 3.9Zm1.8-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4Z",
   codex: "M5 3h11a3 3 0 0 1 3 3v15H7a2 2 0 0 1-2-2V3Zm2 2v12h10V6a1 1 0 0 0-1-1H7Zm5 1.5 3 3-3 4.5-3-4.5 3-3Z",
   lab: "M9 2h6v2h-1v5.2l5.6 9.4A2 2 0 0 1 17.9 22H6.1a2 2 0 0 1-1.7-3.4L10 9.2V4H9V2Zm3 9.3-2.6 4.7h5.2L12 11.3Z",
   museum: "M12 2 2 7v2h20V7L12 2Zm0 2.3L17.6 7H6.4L12 4.3ZM4 10h3v8H4v-8Zm6.5 0h3v8h-3v-8ZM17 10h3v8h-3v-8ZM2 19h20v3H2v-3Z",
@@ -53,10 +56,10 @@ const ICONS: Record<Tab, string> = {
   stats: "M4 20V10h3v10H4Zm6.5 0V4h3v16h-3ZM17 20v-7h3v7h-3Z",
   settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.9 2.6-2-.4a7 7 0 0 0-.7-1.6l1.2-1.7-1.9-1.9-1.7 1.2a7 7 0 0 0-1.6-.7l-.4-2h-2.6l-.4 2a7 7 0 0 0-1.6.7L5.5 5l-1.9 1.9 1.2 1.7a7 7 0 0 0-.7 1.6l-2 .4v2.8l2 .4c.2.6.4 1.1.7 1.6l-1.2 1.7L5.5 19l1.7-1.2c.5.3 1 .5 1.6.7l.4 2h2.6l.4-2c.6-.2 1.1-.4 1.6-.7l1.7 1.2 1.9-1.9-1.2-1.7c.3-.5.5-1 .7-1.6l2-.4v-2.8Z",
 };
-const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Inventory", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", friends: "Friends", stats: "Stats", settings: "Settings" };
-const DESK: Tab[] = ["forge", "mine", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "friends", "stats", "settings"];
-const PHONE: Tab[] = ["forge", "mine", "codex", "museum", "goals"];
-const MORE: Tab[] = ["lab", "vault", "gallery", "market", "workshop", "profile", "friends", "stats", "settings"];
+const LABEL: Record<Tab, string> = { forge: "Forge", mine: "Mine", worlds: "Worlds", codex: "Codex", lab: "Lab", museum: "Collection", vault: "Inventory", gallery: "Gallery", market: "Market", goals: "Goals", workshop: "Workshop", profile: "Profile", friends: "Friends", stats: "Stats", settings: "Settings" };
+const DESK: Tab[] = ["forge", "mine", "worlds", "codex", "lab", "museum", "vault", "gallery", "market", "goals", "workshop", "profile", "friends", "stats", "settings"];
+const PHONE: Tab[] = ["forge", "mine", "worlds", "codex", "goals"];
+const MORE: Tab[] = ["museum", "lab", "vault", "gallery", "market", "workshop", "profile", "friends", "stats", "settings"];
 
 (window as unknown as { __cf?: unknown }).__cf = { store, actions, extras };
 
@@ -135,6 +138,7 @@ function Game() {
     lab: s.x.chambers.some((c, i) => c && (extras.chamberState(s, i)?.ready ?? false)),
     market: marketReady(s),
     mine: s.x.exps.some((e) => e && Date.now() >= extras.expEnds(e)),
+    worlds: (s.realm?.ships ?? []).some((sh) => sh && Date.now() >= voyageEnds(sh)),
   };
 
   // Every screen change, opened panel and in-page tab goes into the browser history,
@@ -283,6 +287,7 @@ function Game() {
           <Suspense fallback={<div className="page-loading" />}>
           {tab === "forge" && <Forge key={sub ?? ""} initial={sub} />}
           {tab === "mine" && <Mine />}
+          {tab === "worlds" && <Worlds key={sub ?? ""} initial={sub} />}
           {tab === "codex" && <Codex key={sub ?? ""} initial={sub} />}
           {tab === "vault" && <Vault key={sub ?? ""} initial={sub} />}
           {tab === "gallery" && <Gallery />}
@@ -337,7 +342,7 @@ function TopBar({ onNav, onDaily, onBack }: { onNav: (t: Tab) => void; onDaily: 
           <div className="brand-s">Rank {r.rank} · {title}</div>
         </div>
       </button>
-      <MineSwitch />
+      <MineSwitch onWorlds={() => onNav("worlds")} />
       </div>
       <PetFloater />
       <div className="top-stats">
@@ -384,8 +389,31 @@ function Counter({ title, label, value, onClick, suffix, icon }: { title: string
 /** "Install app" when the browser offers it, so Crystal Forge gets its own icon and window. */
 function InstallBtn() {
   const can = useSyncExternalStore(subscribeInstall, canPrompt);
-  if (!can || installed()) return null;
+  const [ios, setIos] = useState(false);
+  if (installed() || isElectron()) return null;
+  if (!can && isIOS()) return (
+    <>
+      <button className="gift install-b" onClick={() => setIos(true)} title="Put Crystal Forge on your home screen"><Icon name="download" size={13} /> Get the app</button>
+      {ios && <IosInstall onClose={() => setIos(false)} />}
+    </>
+  );
+  if (!can) return null;
   return <button className="gift install-b" onClick={() => void promptInstall()} title="Install Crystal Forge as its own app"><Icon name="download" size={13} /> Install</button>;
+}
+
+/** iPhone and iPad can't install from a button, so show the three taps it takes in Safari. */
+export function IosInstall({ onClose }: { onClose: () => void }) {
+  return (
+    <Modal title="Put Crystal Forge on your home screen" onClose={onClose}>
+      <p className="muted" style={{ marginTop: 0 }}>It then opens full screen like any other app, with its own icon and splash screen, and works offline.</p>
+      <ol className="ios-steps">
+        <li>In <b>Safari</b>, tap the <b>Share</b> button <svg viewBox="0 0 24 24" width="18" height="18" style={{ verticalAlign: "-3px" }} aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> (at the bottom, or the top on iPad).</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+        <li>Tap <b>Add</b>. Crystal Forge appears on your home screen.</li>
+      </ol>
+      <p className="small faint">Your save stays the same. If you use cloud saves, sign in once inside the app.</p>
+    </Modal>
+  );
 }
 
 /** Fullscreen on and off (also the F key). */

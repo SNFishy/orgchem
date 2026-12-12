@@ -5,7 +5,8 @@ import { PotionStats } from "./Potions";
 import { EverythingStats, PersonalBests, PossibleStats } from "./StatsAll";
 import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
 import { WORLD_META } from "../gen/catalog";
-import { WORLDS } from "../gen/worlds";
+import { REALMS, WORLDS } from "../gen/worlds";
+import { openBlock } from "../game/mines";
 import { mineSummaries } from "../game/mines";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
@@ -785,8 +786,11 @@ function AllMines() {
         <Stat label="Crystals grown" value={fmt(tot.crystals)} />
         <Stat label="Mines open" value={`${sums.filter((m) => m.open).length} / ${WORLDS.length}`} />
       </div>
-      <div className="all-mines" style={{ marginTop: 14 }}>
-        {sums.map((m) => {
+      {REALMS.map((rm) => (
+      <div key={rm.id}>
+      <div className="mine-realm-h" style={{ ["--c" as string]: rm.color, marginTop: 18 }}><b>World {rm.id + 1}: {rm.name}</b><span className="small faint">{rm.how}</span></div>
+      <div className="all-mines" style={{ marginTop: 8 }}>
+        {rm.mines.map((i) => sums[i]).map((m) => {
           const w = WORLDS[m.world];
           return (
             <div key={m.world} className="card" style={{ ["--c" as string]: w.color }}>
@@ -802,11 +806,13 @@ function AllMines() {
                   <dt>Ore mined</dt><dd>{fmt(m.ore)}</dd>
                   <dt>Layers open</dt><dd>{m.layers} / 6</dd>
                 </dl>
-              ) : <p className="small muted" style={{ marginBottom: 0 }}>Locked. Opens at rank {w.rank} for {fmt(w.cost)} shards, from the mine menu at the top.</p>}
+              ) : <p className="small muted" style={{ marginBottom: 0 }}>{w.realm === 0 ? <>Locked. Opens at rank {w.rank} for {fmt(w.cost)} shards, from the mine menu at the top.</> : <>Locked. {openBlock(s, w.id)}</>}</p>}
             </div>
           );
         })}
       </div>
+      </div>
+      ))}
       <CompareMines />
     </>
   );

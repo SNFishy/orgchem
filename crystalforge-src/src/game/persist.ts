@@ -1,5 +1,6 @@
 // Saving: IndexedDB (localStorage fallback), checksums, migrations, rolling backups, export/import,
 // and a guard so two open tabs can't overwrite each other.
+import { migrateRealm } from "./realms-data";
 import { hash32 } from "../gen/rng";
 import { WORLD } from "../gen/catalog";
 import { WORLD_KEY } from "../gen/worlds";
@@ -152,6 +153,7 @@ export function migrate(raw: unknown): SaveData {
     counters: { ...base.counters, ...(d.counters ?? {}) },
     agg: { ...newAgg(), ...(d.agg ?? {}) },
     x: migrateExtras(d.x),
+    realm: migrateRealm(d.realm),
     daily: { ...base.daily, ...(d.daily ?? {}) },
     market: { ...base.market, ...(d.market ?? {}) },
     commissions: { ...base.commissions, ...(d.commissions ?? {}) },
@@ -166,6 +168,14 @@ export function migrate(raw: unknown): SaveData {
     drills: fit(d.drills, base.drills.length),
     v: SAVE_VERSION,
   } as SaveData;
+  if (!d.realm) {
+    // a one-off starting grant of Insight for everything discovered before the Clockwork Depths existed
+    const ws = [d, ...Object.values(d.worlds ?? {})] as Partial<SaveData>[];
+    const codex = ws.reduce((a, w) => a + Object.keys(w.own ?? {}).length, 0);
+    const mins = ws.reduce((a, w) => a + Object.keys(w.minerals ?? {}).length, 0);
+    const v = Math.min(3000, Math.round(codex * 0.05 + mins * 2));
+    out.realm!.insight = out.realm!.insightEarned = v;
+  }
   out.agg.outcome = fit(out.agg.outcome, newAgg().outcome.length);
   if ((out.settings.extras as string) === "donate") out.settings.extras = "melt";
   out.agg.habit = fit(out.agg.habit, newAgg().habit.length);

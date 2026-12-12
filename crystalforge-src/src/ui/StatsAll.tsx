@@ -5,8 +5,10 @@ import {
 } from "../gen/catalog";
 import { ITEMS, POTIONS, SETS, rankOf } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
-import { WORLDS } from "../gen/worlds";
+import { REALMS, WORLDS } from "../gen/worlds";
 import { mineSummaries } from "../game/mines";
+import { realmOf } from "../game/realms";
+import { BONUS_NAME, COLLECTIONS, COLL_TOTAL, PARTS, RAR, RESEARCH, collTier } from "../game/realms-data";
 import { RECORDS, recFmt } from "../game/records";
 import { THEMES, setBonusPct, theme } from "../game/quests";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
@@ -353,6 +355,7 @@ export function PossibleStats() {
   const [pop, setPop] = useState<Pop | null>(null);
   const open: Open = setPop;
   const sums = mineSummaries(s);
+  const rl = realmOf(s);
   const N = MINERALS.length, H = HABITS.length, T = TINTS.length;
   const pace = (() => { let t = 0; for (let k = 0; k < 7; k++) t += s.agg.days[keyOfDay(Date.now() - k * 86400_000)]?.[2] ?? 0; return t / 7; })();
   // a part of the Codex fills at the share of new finds it has had so far
@@ -389,7 +392,7 @@ export function PossibleStats() {
           <div className="meter-b" style={{ marginTop: 10, height: 8 }}><span style={{ width: `${Math.max(0.6, ((d.codex + mi.total) / ALL_FORMS) * 100)}%`, background: "#a99bff" }} /></div>
         </button>
         <div className="ehero-side">
-          <Tile big label="Across all 4 mines" value={fmt(ALL_FORMS * WORLDS.length)} sub={`${fmt(sums.reduce((a, m) => a + m.forms, 0))} found`} color="#7affc8" onClick={() => open(detail("Every form in every mine", ALL_FORMS * WORLDS.length, sums.reduce((a, m) => a + m.forms, 0), [], () => <><PopH>By mine</PopH><HBars rows={sums.map((m) => ({ label: `${WORLDS[m.world].name}${m.open ? "" : " (locked)"}`, value: m.codex, color: WORLDS[m.world].color }))} /></>))} />
+          <Tile big label={`Across all ${WORLDS.length} mines`} value={fmt(ALL_FORMS * WORLDS.length)} sub={`${fmt(sums.reduce((a, m) => a + m.forms, 0))} found`} color="#7affc8" onClick={() => open(detail("Every form in every mine", ALL_FORMS * WORLDS.length, sums.reduce((a, m) => a + m.forms, 0), [], () => <><PopH>By mine</PopH><HBars rows={sums.map((m) => ({ label: `${WORLDS[m.world].name}${m.open ? "" : " (locked)"}`, value: m.codex, color: WORLDS[m.world].color }))} /></>))} />
           <Tile big label="With every variant" value={fmt(CODEX_SIZE * 8)} sub={`${fmt(variantFound)} variant entries found`} color="#ffc451" onClick={() => open(detail("Every crystal in every variant", CODEX_SIZE * 8, variantFound, [["Formula", `${fmt(CODEX_SIZE)} crystals × 8 variants`]], () => <><PopH>By variant</PopH><HBars rows={VARIANTS.map((v) => ({ label: v.name, value: d.variantsOwned[v.id], color: v.color }))} /></>))} />
           <Tile big label="With every mutation" value={fmt(CODEX_SIZE * MUTATIONS.length)} sub={`${fmt(mutPairs)} crystal and mutation pairs held`} color="#ff6b93" onClick={() => open(detail("Every crystal with every mutation", CODEX_SIZE * MUTATIONS.length, mutPairs, [["Formula", `${fmt(CODEX_SIZE)} crystals × ${MUTATIONS.length} mutations`], ["Mutation kinds found", `${Object.keys(s.x.mutFirst).length} of ${MUTATIONS.length}`]]))} />
           <Tile big label="As cut gems" value={fmt(CODEX_SIZE * CUTS.length)} sub={`${fmt(gemForms)} crystal and cut pairs`} color="#5aa9ff" onClick={() => open(detail("Every crystal in every gem cut", CODEX_SIZE * CUTS.length, gemForms, [["Formula", `${fmt(CODEX_SIZE)} crystals × ${CUTS.length} cuts`]], () => <><PopH>Cuts</PopH><HBars rows={CUTS.map((c, i) => ({ label: c.name, value: s.x.gems.filter((g) => g[3] === i).length }))} /></>))} />
@@ -418,7 +421,17 @@ export function PossibleStats() {
       </Section>
 
       <Section title="By mine" count={`${WORLDS.length} mines`}>
-        {sums.map((m) => <Tile key={m.world} label={WORLDS[m.world].name} value={fmt(ALL_FORMS)} sub={m.open ? `${fmt(m.forms)} found · ${m.minerals}/250 minerals` : `Locked · rank ${WORLDS[m.world].rank}`} color={WORLDS[m.world].color} onClick={() => open(detail(WORLDS[m.world].name, ALL_FORMS, m.forms, [["Minerals", `${m.minerals} of 250`], ["Mutations found", `${m.mutations} of 50`], ["Seeds found", `${m.seeds} of 50`], ["Layers open", `${m.layers} of 6`]], undefined, WORLDS[m.world].blurb))} />)}
+        {sums.map((m) => <Tile key={m.world} label={WORLDS[m.world].name} value={fmt(ALL_FORMS)} sub={m.open ? `${fmt(m.forms)} found · ${m.minerals}/250 minerals` : WORLDS[m.world].realm === 0 ? `Locked · rank ${WORLDS[m.world].rank}` : WORLDS[m.world].realm === 1 ? "Locked · needs its bridge" : "Locked · needs research"} color={WORLDS[m.world].color} onClick={() => open(detail(WORLDS[m.world].name, ALL_FORMS, m.forms, [["Minerals", `${m.minerals} of 250`], ["Mutations found", `${m.mutations} of 50`], ["Seeds found", `${m.seeds} of 50`], ["Layers open", `${m.layers} of 6`]], undefined, WORLDS[m.world].blurb))} />)}
+      </Section>
+
+      <Section title="By world" count={`${REALMS.length} worlds`}>
+        {REALMS.map((rm) => { const ms = rm.mines.map((w) => sums[w]); const f = ms.reduce((a, m) => a + m.forms, 0); return <Tile key={rm.id} label={`World ${rm.id + 1}: ${rm.name}`} value={fmt(ALL_FORMS * 4)} sub={`${ms.filter((m) => m.open).length}/4 mines · ${fmt(f)} found`} color={rm.color} onClick={() => open(detail(rm.name, ALL_FORMS * 4, f, [["Mines open", `${ms.filter((m) => m.open).length} of 4`], ["Minerals", `${ms.reduce((a, m) => a + m.minerals, 0)} of 1,000`], ["Crystals grown", fmt(ms.reduce((a, m) => a + m.crystals, 0))], ["Ore mined", fmt(ms.reduce((a, m) => a + m.ore, 0))], ["How mines open", rm.how]], () => <><PopH>By mine</PopH><HBars rows={ms.map((m) => ({ label: `${WORLDS[m.world].name}${m.open ? "" : " (locked)"}`, value: m.forms, color: WORLDS[m.world].color }))} /></>, rm.blurb))} />; })}
+        <Tile label="Bridges built" value={`${rl.bridges.length} / 4`} sub={`${fmt(rl.voyages)} airship voyages · ${fmt(rl.partsEarned)} parts`} color={REALMS[1].color} onClick={() => open(detail("Skyreach bridges", 4, rl.bridges.length, [["Airships", `${rl.ships.length} of 3`], ["Voyages", fmt(rl.voyages)], ["Parts brought back", fmt(rl.partsEarned)], ...PARTS.map((p) => [p.name, fmt(rl.parts[p.key])] as [ReactNode, ReactNode])]))} />
+        <Tile label="Research" value={`${rl.research.length} / ${RESEARCH.length}`} sub={`${fmt(rl.insight)} Insight · ${fmt(rl.insightEarned)} earned`} color={REALMS[2].color} onClick={() => open(detail("Clockwork research", RESEARCH.length, rl.research.length, [["Insight now", fmt(rl.insight)], ["Insight earned", fmt(rl.insightEarned)], ["Insight spent", fmt(RESEARCH.filter((n) => rl.research.includes(n.id)).reduce((a, n) => a + n.cost, 0))]], () => <><PopH>Not researched yet</PopH><p className="small muted">{RESEARCH.filter((n) => !rl.research.includes(n.id)).map((n) => n.name).join(", ") || "None. The tree is complete."}</p></>))} />
+      </Section>
+
+      <Section title="Collections" count={`${COLLECTIONS.length} collections · ${COLL_TOTAL} items`}>
+        {COLLECTIONS.map((c) => { const u = Object.keys(rl.coll[c.key] ?? {}).length; const n = Object.values(rl.coll[c.key] ?? {}).reduce((a, b) => a + b, 0); return <Tile key={c.key} label={c.name} value={`${u} / ${c.items.length}`} sub={`${fmt(n)} found in all`} color={c.color} onClick={() => open(detail(c.name, c.items.length, u, [["Found in all", fmt(n)], ["Duplicates", fmt(n - u)], ["Where", c.from], ["Set bonus now", collTier(rl, c.key) ? `+${c.tiers[collTier(rl, c.key) - 1]}% ${BONUS_NAME[c.bonus]}` : "None yet"]], () => <><PopH>By rarity</PopH><HBars rows={RAR.map((r, i) => ({ label: `${r.name} (${c.items.filter((it, j) => it.rar === i && rl.coll[c.key]?.[j]).length}/${c.items.filter((it) => it.rar === i).length})`, value: c.items.reduce((a, it, j) => a + (it.rar === i ? rl.coll[c.key]?.[j] ?? 0 : 0), 0), color: r.color }))} /></>, c.blurb))} />; })}
       </Section>
 
       <Section title="Other things to collect">

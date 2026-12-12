@@ -1,0 +1,27 @@
+{
+  "name": "crystal-forge-desktop",
+  "productName": "Crystal Forge",
+  "version": "1.0.0",
+  "description": "Crystal Forge for Windows and Mac",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.snfishy.crystalforge",
+    "productName": "Crystal Forge",
+    "files": ["main.cjs", "icon.png", "app/**/*"],
+    "icon": "icon.png",
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": true, "artifactName": "Crystal-Forge-Setup.${ext}", "shortcutName": "Crystal Forge" },
+    "portable": { "artifactName": "Crystal-Forge-Portable.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.games", "artifactName": "Crystal-Forge-Mac.${ext}", "identity": null },
+    "linux": { "target": ["AppImage"], "category": "Game", "artifactName": "Crystal-Forge-Linux.${ext}" }
+  }
+}

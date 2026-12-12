@@ -182,7 +182,7 @@ export async function removeFriend(other: string) {
 /** Attach an email so the account can be signed into on another device. */
 export async function linkEmail(email: string) {
   const c = await sb();
-  const { error } = await c.auth.updateUser({ email }, { emailRedirectTo: location.origin + location.pathname });
+  const { error } = await c.auth.updateUser({ email }, { emailRedirectTo: siteUrl() });
   fail(error);
 }
 /** Set a password (for guests who linked an email). */
@@ -204,7 +204,9 @@ export async function leaveOnline() {
   if (session) await c.from("cf_profiles").delete().eq("id", session.user.id);
   localStorage.removeItem(ON_KEY);
 }
-export const inviteLink = (code: string) => `${location.origin}${location.pathname}#friend=${code}`;
+/** the website address, also from inside the desktop app (which runs from app://) */
+const siteUrl = () => (location.protocol === "app:" ? "https://snfishy.github.io/orgchem/crystalforge/" : location.origin + location.pathname);
+export const inviteLink = (code: string) => `${siteUrl()}#friend=${code}`;
 
 /** Background sync: keep your public stats fresh while you play. */
 export function startOnlineSync() {
