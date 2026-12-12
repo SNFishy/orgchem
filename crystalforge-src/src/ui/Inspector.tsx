@@ -14,7 +14,7 @@ import { useUI, useHist } from "../App";
 import { PhotoMode } from "./PhotoMode";
 import { CUTS, GRADES, MUTATIONS } from "../game/extras-data";
 import { FORMS_PER, crystalForms, setPet } from "../game/extras";
-import { mutSwept, ownMask } from "../game/sweep-core";
+import { grownOf, mutSwept, ownMask, plainSwept } from "../game/sweep-core";
 import { FormsMap } from "./Collection";
 import { isLocked, isSpecLocked, setLock, setSpecLock, store } from "../game/store";
 import { Thumb } from "./common";
@@ -36,7 +36,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
   const [v, setV] = useState<number>(() => variant ?? (best ? best[3] : 0));
   const inv = s.inv[id] ?? [0, 0, 0, 0, 0, 0, 0, 0];
   const owned = !!own;
-  const charted = !owned && !!mask;
+  const grown = grownOf(s, id), byBay = grown - (s.cnt[id] ?? 0);
   const salt = best ? best[2] : 1;
   const knownPairs = pairsFor(d.mineral.id).filter(([a, b]) => s.recipes[pairKey(a, b)] || s.up.assay >= 2);
   const p = knownPairs[0];
@@ -93,7 +93,7 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
             <RarityPill id={id} v={mutView ? mutView[2] : v} mut={mutView ? mutView[3] : -1} />
           </div>
           <div className="ins-sub">
-            <span>{owned ? `Grown ${fmt(s.cnt[id] ?? 0)} time${(s.cnt[id] ?? 0) === 1 ? "" : "s"}` : charted ? "Charted by the Codex sweeper" : "Not collected"}</span>
+            <span>{grown ? `Grown ${fmt(grown)} time${grown === 1 ? "" : "s"}${byBay ? ` (${fmt(byBay)} by the Codex sweeper)` : ""}` : "Not collected"}</span>
             {best && <span>· best {carats(best[1])}, clarity {best[0]}</span>}
           </div>
           <div className="ins-tabs"><Seg value={pane} onChange={setPane} options={[{ id: "overview", label: "Overview" }, { id: "forms", label: `Forms ${formsN}/${FORMS_PER}` }, { id: "copies", label: `Copies${copiesN ? ` (${copiesN})` : ""}` }]} /></div>
@@ -155,13 +155,14 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           </>)}
           {pane === "forms" && (<>
           <div className="card tight" style={{ marginTop: 14, background: "var(--surface-2)" }}>
-            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x) || (x === 0 && mutSwept(s, id, mut)))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) : s.x.mfc[id]?.[mut * 8 + x] ?? 0)} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
+            <FormsMap has={(mut, x) => (mut < 0 ? !!(mask & (1 << x)) : (s.x.mf[id] ?? []).includes(mut * 8 + x) || (x === 0 && mutSwept(s, id, mut)))} count={(mut, x) => (mut < 0 ? Math.max(0, (s.x.fc[id]?.[x] ?? 0) - mutOf(x)) + (x === 0 && plainSwept(s, id) ? 1 : 0) : (s.x.mfc[id]?.[mut * 8 + x] ?? 0) + (x === 0 && mutSwept(s, id, mut) ? 1 : 0))} title="Every form of this crystal" note="8 variants (Silver, Gold, Rainbow and their Shinies) × 51 (plain + 50 mutations)." />
           </div>
           <div className="small faint" style={{ marginTop: 10 }}>{HABITS.length} shapes × {TINTS.length} colours = {PER_MINERAL.toLocaleString()} crystals of {d.mineral.name}, each with {FORMS_PER} forms.</div>
           </>)}
           {pane === "copies" && (<>
           <div className="kv" style={{ marginBottom: 12 }}>
-            <span>Total found</span><span>{fmt(s.cnt[id] ?? 0)}</span>
+            <span>Total grown</span><span>{fmt(grown)}</span>
+            {byBay > 0 && <><span>Charted by the sweeper</span><span>{fmt(byBay)}</span></>}
             <span>Held now</span><span>{fmt(copiesN)}</span>
             <span>Mutated specimens</span><span>{fmt(specs.length)}</span>
             <span>Gems cut</span><span>{fmt(gems.length)}</span>

@@ -1,8 +1,8 @@
 // The deeper Stats pages: every mineral, every shape and colour, play sessions and a forecast of what's next.
 import { useMemo, useState, type ReactNode } from "react";
 import { COLOURS, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, TONES, TRACES, VARIANTS, pairsFor, pairKey } from "../gen/catalog";
-import { CODEX_MILESTONES, FORM_MULT, derived, mutIndex, useGame } from "../game/store";
-import { plainSweptMinerals, sweptCount } from "../game/sweep-core";
+import { CODEX_MILESTONES, FORM_MULT, codexRev, derived, mutIndex, useGame, useSlowKey } from "../game/store";
+import { grownPerMineral, plainSweptMinerals } from "../game/sweep-core";
 import { MASTERY, toNext } from "../game/museum";
 import { rankOf } from "../game/defs";
 import type { SaveData } from "../game/types";
@@ -39,8 +39,9 @@ const lastDays = (s: SaveData, n: number, i: number) => { let t = 0; for (let k 
 interface Breakdown { mFound: number[]; mGrown: number[]; mVar: number[]; hFound: number[]; hMin: Set<number>[]; tFound: number[]; tMin: Set<number>[] }
 function useBreakdown(s: SaveData): Breakdown {
   const d = derived(s);
+  const slow = useSlowKey(s.counters.crystals);
   return useMemo(() => {
-    const mFound = d.perMineral, mGrown = new Array(MINERALS.length).fill(0), mVar = new Array(MINERALS.length).fill(0);
+    const mFound = d.perMineral, mGrown = grownPerMineral(s), mVar = new Array(MINERALS.length).fill(0);
     const hFound = new Array(HABITS.length).fill(0), tFound = new Array(TINTS.length).fill(0);
     const hMin = HABITS.map(() => new Set<number>()), tMin = TINTS.map(() => new Set<number>());
     const swM = new Set(plainSweptMinerals(s));
@@ -58,9 +59,8 @@ function useBreakdown(s: SaveData): Breakdown {
       for (let h = 0; h < HABITS.length; h++) { hFound[h] += TINTS.length; hMin[h].add(m); }
       for (let t = 0; t < TINTS.length; t++) { tFound[t] += HABITS.length; tMin[t].add(m); }
     }
-    for (const k in s.cnt) mGrown[Math.floor(+k / PER_MINERAL)] += s.cnt[+k];
     return { mFound, mGrown, mVar, hFound, hMin, tFound, tMin };
-  }, [d.codex, s.counters.crystals, sweptCount(s)]);
+  }, [codexRev(s), slow]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 const bestVar = (mask: number) => { for (let v = 7; v >= 0; v--) if (mask & (1 << v)) return v; return -1; };
 

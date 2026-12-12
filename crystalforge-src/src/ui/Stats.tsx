@@ -4,11 +4,11 @@ import { PageHead } from "./PageHead";
 import { PotionStats } from "./Potions";
 import { EverythingStats, PersonalBests, PossibleStats } from "./StatsAll";
 import { ForecastStats, MineralStats, SessionStats, ShapeColourStats } from "./StatsMore";
-import { WORLD_META } from "../gen/catalog";
+import { WORLD_META, tierOfId } from "../gen/catalog";
 import { REALMS, WORLDS } from "../gen/worlds";
 import { openBlock } from "../game/mines";
 import { mineSummaries } from "../game/mines";
-import { mineralTiers, plainSweptMinerals, sweptCount } from "../game/sweep-core";
+import { crystalsGrown, grownOf, mineralTiers, plainSweptMinerals, sweptAgg, sweptCount, sweptIn } from "../game/sweep-core";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   CODEX_SIZE, FAMILIES, PER_MINERAL, HABITS, HEATS, LAYERS, MINERALS, ORES, TIERS, TIER_TOTALS, TINTS, TRACES, VARIANTS, crystal, recipeOf,
@@ -16,7 +16,7 @@ import {
 import { DRILL_MAX, TITLES, UP_BY_ID, drillRate, layerOres, oreCap, rankOf, type UpId } from "../game/defs";
 import { ACHIEVEMENTS } from "../game/achievements";
 import {
-  ALL_FORMS, FORM_MULT, mutIndex, mutatedCount, CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs,
+  ALL_FORMS, FORM_MULT, mutIndex, mutatedCount, CARAT_LABELS, CODEX_MILESTONES, MINERAL_MILESTONES, dayKey, derived, luckOf, store, useGame, variantProbs, codexRev, useSlowKey,
 } from "../game/store";
 import type { SaveData } from "../game/types";
 import { useUI, useHist } from "../App";
@@ -188,7 +188,7 @@ function Overview() {
       <div className="stats-row">
         <Stat onClick={() => go("possible")} label="Codex" value={fmt(d.codex + mutIndex(s).total)} sub={`${pct(d.codex + mutIndex(s).total, ALL_FORMS, 4)} of ${fmt(ALL_FORMS)} forms`} />
         <Stat onClick={() => go("minerals")} label="Minerals" value={`${d.minerals} / ${MINERALS.length}`} sub={`${Object.keys(s.recipes).length} of 136 ore pairs tried`} />
-        <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(s.counters.crystals)} sub={`${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
+        <Stat onClick={() => go("everything")} label="Crystals grown" value={fmt(crystalsGrown(s))} sub={sweptCount(s) ? `${fmt(s.counters.crystals)} forged · ${fmt(crystalsGrown(s) - s.counters.crystals)} by the sweeper` : `${fmt(s.counters.forges)} forges · ${fmt1(s.counters.crystals / Math.max(1, s.counters.forges))} per forge`} />
         <Stat onClick={() => go("forging")} label="New-entry rate" value={pct(s.agg.outcome[0], s.agg.outcome.reduce((a, b) => a + b, 0), 1)} sub="of crystals were new to the Codex" />
         <Stat onClick={() => go("forecast")} label="This week" value={`+${fmt(newWeek)}`} sub={`new entries · ${fmt(sumDays(s, week, 1))} grown`} />
         <Stat onClick={() => go("forecast")} label="Pace" value={pace >= 1 ? (left ? `${fmt(Math.ceil(left / pace))} days` : "Done") : "—"} sub={pace >= 1 ? "to fill the Codex at this week's rate" : "forge a little to see your pace"} />
@@ -240,6 +240,7 @@ function Overview() {
 function Collection() {
   const s = useGame();
   const d = derived(s);
+  const slow = useSlowKey(store.rev);
   const ui = useUI();
   const data = useMemo(() => {
     const fam = new Array(FAMILIES.length).fill(0);
@@ -262,7 +263,7 @@ function Collection() {
     }
     for (const k in s.inv) s.inv[k].forEach((n, v) => (copies[v] += n));
     return { fam, tint, habit, copies };
-  }, [d.codex, s.counters.crystals, sweptCount(s)]);
+  }, [codexRev(s), slow]); // eslint-disable-line react-hooks/exhaustive-deps
   const mi = mutIndex(s);
   const FPM = PER_MINERAL * FORM_MULT;
   const all = d.codex + mi.total;
@@ -274,7 +275,7 @@ function Collection() {
     for (const k of Object.keys(s.own).map(Number).sort((a, b) => a - b)) {
       const c = crystal(k), b = s.best[k];
       const vs = VARIANTS.filter((v) => s.own[k] & (1 << v.id)).map((v) => v.name).join(" / ");
-      rows.push([c.no, c.name, c.mineral.name, c.habit.name, c.tint.name, TIERS[c.tier].name, vs, (s.inv[k] ?? []).reduce((a, x) => a + x, 0), s.cnt[k] ?? 0, b?.[0] ?? "", b ? (b[1] / 100).toFixed(2) : ""]);
+      rows.push([c.no, c.name, c.mineral.name, c.habit.name, c.tint.name, TIERS[c.tier].name, vs, (s.inv[k] ?? []).reduce((a, x) => a + x, 0), grownOf(s, k), b?.[0] ?? "", b ? (b[1] / 100).toFixed(2) : ""]);
     }
     download("crystal-forge-collection.csv", csv(rows));
   };
@@ -336,6 +337,7 @@ function Collection() {
 function Records() {
   const s = useGame();
   const d = derived(s);
+  const slow = useSlowKey(store.rev);
   const ui = useUI();
   const rec = useMemo(() => {
     const ids = Object.keys(s.best).map(Number);
@@ -345,9 +347,9 @@ function Records() {
     const copies = (id: number) => (s.inv[id] ?? []).reduce((a, b) => a + b, 0);
     return {
       biggest: by((id) => s.best[id][1]), clearest: by((id) => s.best[id][0] * 1000 + s.best[id][1] / 100), rarest: by(rareScore),
-      grown: [...Object.keys(s.cnt).map(Number)].sort((a, b) => s.cnt[b] - s.cnt[a]).slice(0, 10), copies: by(copies), copiesOf: copies, variantOf,
+      grown: [...Object.keys(s.cnt).map(Number)].sort((a, b) => grownOf(s, b) - grownOf(s, a)).slice(0, 10), copies: by(copies), copiesOf: copies, variantOf,
     };
-  }, [d.codex, s.counters.crystals]);
+  }, [codexRev(s), slow]); // eslint-disable-line react-hooks/exhaustive-deps
   const pairs = Object.entries(s.recipes).sort((a, b) => b[1] - a[1]);
   const top = (id: number | undefined, label: string, value: ReactNode) => id === undefined ? null : (
     <button className="rec" onClick={() => ui.inspect(id, s.best[id]?.[3] ?? 0)}>
@@ -387,7 +389,7 @@ function Records() {
         {top(rec.biggest[0], "Biggest crystal", carats(s.best[rec.biggest[0]][1]))}
         {top(rec.clearest[0], "Clearest crystal", `clarity ${s.best[rec.clearest[0]][0]}`)}
         {top(rec.rarest[0], "Rarest owned", <>{TIERS[crystal(rec.rarest[0]).tier].name}{rec.variantOf(rec.rarest[0]) ? ` · ${VARIANTS[rec.variantOf(rec.rarest[0])].name}` : ""}</>)}
-        {top(rec.grown[0], "Grown most often", `${fmt(s.cnt[rec.grown[0]])} times`)}
+        {top(rec.grown[0], "Grown most often", `${fmt(grownOf(s, rec.grown[0]))} times`)}
         {top(rec.copies[0], "Most copies held", fmt(rec.copiesOf(rec.copies[0])))}
       </div>
       <div className="stats-row">
@@ -493,7 +495,7 @@ function Forging() {
           )}
         </Card>
         <Card title="Shapes grown">
-          <HBars rows={[...HABITS].sort((a, b) => s.agg.habit[b.id] - s.agg.habit[a.id]).map((h) => ({ label: h.name, value: s.agg.habit[h.id], color: "#8b92a3", right: `${fmt(s.agg.habit[h.id])} · ${pct(s.agg.habit[h.id], s.counters.crystals, 1)}` }))} />
+          {(() => { const g = (h: number) => (s.agg.habit[h] ?? 0) + sweptAgg(s).habit[h]; const all = crystalsGrown(s); return <HBars rows={[...HABITS].sort((a, b) => g(b.id) - g(a.id)).map((h) => ({ label: h.name, value: g(h.id), color: "#8b92a3", right: `${fmt(g(h.id))} · ${pct(g(h.id), all, 1)}` }))} />; })()}
         </Card>
       </div>
     </>
@@ -830,6 +832,7 @@ function AllMines() {
 /** Side-by-side numbers for every mine. Rarity uses the same rules in every mine, so it can be worked out from any mine's ids. */
 function CompareMines() {
   const s = useGame();
+  const slowCmp = useSlowKey(store.rev, 3000);
   const rows = useMemo(() => WORLDS.map((w) => {
     const d = (w.id === WORLD_META.id ? s : s.worlds?.[w.id]) as Partial<SaveData> | undefined;
     const own = d?.own ?? {};
@@ -845,7 +848,7 @@ function CompareMines() {
       const mi = Math.floor(+k / PER_MINERAL);
       if (swM.has(mi)) { if (m & 1) normalIn[mi] = (normalIn[mi] ?? 0) + 1; continue; }
       codex++;
-      tiers[crystal(+k).tier]++;
+      tiers[tierOfId(+k)]++;
     }
     for (const mi of swM) {
       codex += PER_MINERAL;
@@ -854,14 +857,14 @@ function CompareMines() {
     }
     return {
       w, open: w.id === 0 || (s.opened ?? [0]).includes(w.id), codex, vars, tiers,
-      minerals: Object.keys(d?.minerals ?? {}).length, crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
-      shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0), mutKinds: Object.keys(x.mutFirst ?? {}).length,
+      minerals: Object.keys(d?.minerals ?? {}).length, crystals: (d?.counters?.crystals ?? 0) + sweptIn(x.swept).crystals, forges: d?.counters?.forges ?? 0,
+      shiny: d?.counters?.shiny ?? 0, mutTotal: Object.values(x.mut ?? {}).reduce((a, b) => a + b, 0) + sweptIn(x.swept).mutated, mutKinds: Object.keys(x.mutFirst ?? {}).length,
       seeds: Object.keys(x.seedFirst ?? {}).length, gems: (x.gems ?? []).length, ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? 0,
       melted: d?.counters?.melted ?? 0, taps: d?.counters?.taps ?? 0,
       bosses: s.x.bossWins?.[w.id] ?? 0, quests: x.quests?.done ?? 0, chests: x.quests?.chests ?? 0, sets: Object.keys(d?.sets ?? {}).length,
       commissions: d?.counters?.commissions ?? 0, achs: Object.keys(d?.ach ?? {}).length,
     };
-  }), [store.rev]);
+  }), [slowCmp]); // eslint-disable-line react-hooks/exhaustive-deps
   const best = (vals: number[]) => Math.max(...vals);
   const line = (label: ReactNode, get: (r: (typeof rows)[number]) => number, color?: string) => {
     const vals = rows.map(get);

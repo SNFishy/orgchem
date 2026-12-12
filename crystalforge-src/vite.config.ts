@@ -18,9 +18,14 @@ function precache() {
       const list = files.filter((f) => f !== "sw.js" && !f.startsWith("splash/") && !f.endsWith(".map")).sort();
       const h = createHash("sha1");
       for (const f of list) h.update(f).update(readFileSync(join(out, f)));
+      const build = h.digest("hex").slice(0, 10);
       const sw = join(out, "sw.js");
-      const src = readFileSync(sw, "utf8").replace('const CACHE = "cf-v3";', `const CACHE = "cf-${h.digest("hex").slice(0, 10)}";`).replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(["./", ...list])};`);
+      const src = readFileSync(sw, "utf8").replace('const CACHE = "cf-v3";', `const CACHE = "cf-${build}";`).replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(["./", ...list])};`);
       writeFileSync(sw, src);
+      // the running game knows its own build (meta tag) and checks version.json now and then for a newer one
+      const index = join(out, "index.html");
+      writeFileSync(index, readFileSync(index, "utf8").replace("<head>", `<head>\n    <meta name="cf-build" content="${build}" />`));
+      writeFileSync(join(out, "version.json"), JSON.stringify({ build, at: new Date().toISOString() }) + "\n");
     },
   };
 }

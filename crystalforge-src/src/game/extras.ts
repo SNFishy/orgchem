@@ -16,7 +16,7 @@ import {
   seasonOf, type Cosmetic, type Seed,
 } from "./extras-data";
 import {
-  addCopy, addShards, addXp, isLocked, isSpecLocked, afterChange, bumpCol, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
+  addCopy, addShards, addXp, isLocked, isSpecLocked, afterChange, bumpCol, bumpMf, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
   oddsCtx, potionMult, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
 import type { Extras, MutSpec, Order, SaveData } from "./types";
@@ -197,7 +197,7 @@ export function keepMutation(s: SaveData, mut: number, id: number, v: number, cl
   x.mut[mut] = (x.mut[mut] ?? 0) + 1;
   if (isNew) x.mutFirst[mut] = t;
   x.mutSpecs.push([t, id, v, mut, clarity, carats, salt]);
-  addForm(x.mf, id, mut * 8 + v);
+  if (addForm(x.mf, id, mut * 8 + v)) bumpMf();
   bump(x.mfc, id, mut * 8 + v);
   if (x.mutSpecs.length > 3000) x.mutSpecs.splice(0, x.mutSpecs.length - 3000);
   const m = MUTATIONS[mut];

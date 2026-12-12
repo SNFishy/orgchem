@@ -14,6 +14,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const u = new URL(req.url);
   if (u.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return;
+  if (u.pathname.endsWith("/version.json")) return; // always asked of the network: it says whether an update is out
   const isPage = req.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith(".html");
   if (isPage) {
     // pages: fresh when online, the cached copy when not

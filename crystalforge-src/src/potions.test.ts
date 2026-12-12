@@ -80,7 +80,7 @@ describe("potions", () => {
   });
 });
 
-import { fuse, melt, meltSpares, setLock, saveView, deleteView, derived } from "./game/store";
+import { fuse, melt, meltSpares, setLock, saveView, deleteView, derived, bumpCol } from "./game/store";
 import { checkGoals, goalState, pinGoal } from "./game/goals";
 import { thresholds } from "./game/museum";
 import { PER_MINERAL } from "./gen/catalog";
@@ -116,8 +116,8 @@ describe("locks, views, goals and the potion log", () => {
     for (let i = 0; i < need; i++) s.own[crystalId(0, 0, i)] = 1;
     s.own[crystalId(0, 1, 0)] = 1;
     const shards = s.shards;
-    // derived() caches by a revision counter: nudge it
-    addCopy(s, crystalId(0, 0, 0), 0, 0);
+    // derived() caches by a revision counter: tell it the collection changed
+    bumpCol();
     expect(goalState(s, s.x.goals[0]).found).toBe(derived(s).perMineral[0]);
     checkGoals(s);
     expect(s.shards).toBeGreaterThan(shards);

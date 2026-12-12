@@ -4,7 +4,7 @@ import { WORLD } from "../gen/catalog";
 import { WORLDS, WORLD_KEY } from "../gen/worlds";
 import type { SaveData } from "./types";
 import { derived, mutatedCount, newSave, store } from "./store";
-import { formsWithSweeps } from "./sweep-core";
+import { formsWithSweeps, sweptIn } from "./sweep-core";
 
 import { rankOf } from "./defs";
 import { saveNow } from "./persist";
@@ -74,14 +74,22 @@ export async function switchWorld(w: number) {
 
 /** A short summary of each mine for the All mines view. */
 export interface MineSummary { world: number; open: boolean; codex: number; /** normal crystals plus mutated forms */ forms: number; minerals: number; crystals: number; forges: number; mutations: number; seeds: number; ore: number; layers: number }
+// other mines don't change while you're away from them, so their Codex counts are worked out once
+const otherForms = new WeakMap<object, number>();
+function formsOf(d: Partial<SaveData> | undefined, x: Partial<SaveData["x"]>): number {
+  if (!d) return 0;
+  let n = otherForms.get(d);
+  if (n === undefined) otherForms.set(d, (n = formsWithSweeps(d.own, x.mf, x.swept)));
+  return n;
+}
 export function mineSummaries(s: SaveData): MineSummary[] {
   return WORLDS.map((m) => {
     const d = (m.id === WORLD ? s : s.worlds?.[m.id]) as Partial<SaveData> | undefined;
     const x = (d?.x ?? {}) as Partial<SaveData["x"]>;
     return {
       world: m.id, open: isOpen(s, m.id),
-      codex: m.id === WORLD ? derived(s).codex : Object.keys(d?.own ?? {}).length, forms: m.id === WORLD ? derived(s).codex + mutatedCount(s) : formsWithSweeps(d?.own, x.mf, x.swept), minerals: Object.keys(d?.minerals ?? {}).length,
-      crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
+      codex: m.id === WORLD ? derived(s).codex : Object.keys(d?.own ?? {}).length, forms: m.id === WORLD ? derived(s).codex + mutatedCount(s) : formsOf(d, x), minerals: Object.keys(d?.minerals ?? {}).length,
+      crystals: (d?.counters?.crystals ?? 0) + sweptIn(x.swept).crystals, forges: d?.counters?.forges ?? 0,
       mutations: Object.keys(x.mut ?? {}).length, seeds: Object.keys(x.seedFirst ?? {}).length,
       ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? (isOpen(s, m.id) ? 1 : 0),
     };

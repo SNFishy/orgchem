@@ -7,8 +7,8 @@ import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
-import { ALL_FORMS, FORM_MULT, derived, mutIndex, mutatedCount, store, toggleWish, useGame } from "../game/store";
-import { BLOCKS, ownMask, sweptArr, sweptCount } from "../game/sweep-core";
+import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame, codexRev, useSlowKey } from "../game/store";
+import { BLOCKS, mineralBlocks, ownMask, sweptArr } from "../game/sweep-core";
 import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
@@ -159,7 +159,7 @@ function Minerals({ onOpen }: { onOpen: (m: number) => void }) {
   const ui = useUI();
   const hf = hallFound(d.perMineral);
   const covers = useMemo(() => allCovers(s), [d.codex]);
-  const mutPer = useMemo(() => mutatedPerMineral(s), [d.codex, s.counters.crystals]);
+  const mutPer = useMemo(() => mutatedPerMineral(s), [codexRev(s)]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = MINERALS.filter((m) => {
     if (press !== "all" && (press === "deep") !== m.deep) return false;
     const found = !!s.minerals[m.id];
@@ -282,8 +282,10 @@ function mineralOwn(s: ReturnType<typeof useGame>, mid: number) {
     perTone[t % TONES.length]++;
     for (let v = 0; v < 8; v++) if (mk & (1 << v)) vcount[v]++;
   }
-  // blocks charted by the sweeper count as fully found
+  // blocks charted by the sweeper count as fully found, and as one grown crystal each
   const sw = sweptArr(s), mi = Math.floor(lo / PER_MINERAL);
+  const nb = mineralBlocks(s, mi);
+  if (nb) { found += nb * PER_MINERAL; for (let h = 0; h < habitFound.length; h++) habitFound[h] += nb * TINTS.length; }
   if (sw[mi * BLOCKS]) {
     perHabit.fill(TINTS.length);
     perColour.fill(PER_MINERAL / perColour.length);
@@ -303,7 +305,8 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const [shape, setShape] = useState(0);
   const [view, setView] = useState(-1); // -1 normal crystals, otherwise a mutation id
   const pairs = pairsFor(id).filter(([a, b]) => s.recipes[pairKey(a, b)]);
-  const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals, sweptCount(s), mutatedCount(s)]);
+  const slow = useSlowKey(s.counters.crystals);
+  const o = useMemo(() => mineralOwn(s, id), [id, codexRev(s), slow]); // eslint-disable-line react-hooks/exhaustive-deps
   const sis = sisterOf(id);
   const vmap = view >= 0 ? o.mutOwn[view] : null;
   const swV = view >= 0 && sweptArr(s)[id * BLOCKS + view + 1] === 1;
@@ -468,7 +471,6 @@ const SEARCH_CAP = 3000;
 function AllCrystals() {
   const s = useGame();
   const ui = useUI();
-  const d = derived(s);
   const [q, setQ] = useState("");
   const [own, setOwn] = useState<"owned" | "missing" | "all">("owned");
   const [tier, setTier] = useState(-1);
@@ -479,7 +481,8 @@ function AllCrystals() {
   const [mineral, setMineral] = useState(-1);
   const [sort, setSort] = useState<"id" | "rarity" | "recent" | "most" | "fewest" | "name">("rarity");
   const [group, setGroup] = useState<GroupBy>("none");
-  const total = (id: number) => (s.x.fc[id] ?? [0]).reduce((a, b) => a + b, 0);
+  const total = (id: number) => (s.x.fc[id] ?? [0]).reduce((a, b) => a + b, 0) + mineralBlocks(s, Math.floor(id / PER_MINERAL));
+  const slowAll = useSlowKey(sort === "most" || sort === "fewest" || sort === "recent" ? s.counters.crystals : 0);
   const ids = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const out: number[] = [];
@@ -522,7 +525,7 @@ function AllCrystals() {
     else if (sort === "name") out.sort((a, b) => crystal(a).name.localeCompare(crystal(b).name));
     else out.sort((a, b) => a - b);
     return out;
-  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, d.codex, s.counters.crystals]);
+  }, [q, own, tier, fam, trace, habit, vf, mineral, sort, codexRev(s), slowAll]); // eslint-disable-line react-hooks/exhaustive-deps
   const preset = (o: typeof own, so: typeof sort) => { setOwn(o); setSort(so); };
   const applyView = (v: Record<string, unknown>) => {
     const n = (k: string) => (typeof v[k] === "number" ? (v[k] as number) : -1);
