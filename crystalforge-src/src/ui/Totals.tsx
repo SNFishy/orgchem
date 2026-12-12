@@ -1,9 +1,9 @@
 // Total found: how many of everything you've ever grown, by variant, colour, tone, shape, mutation, mineral and more.
 import { useMemo, useState } from "react";
-import { COLOURS, FAMILIES, HABITS, MINERALS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, VARIANTS, crystal } from "../gen/catalog";
+import { COLOURS, FAMILIES, HABITS, MINERALS, PER_MINERAL, TIERS, TINTS, TONES, TRACES, VARIANTS, crystal, tierOfId } from "../gen/catalog";
 import { MUTATIONS } from "../game/extras-data";
 import { useGame, useSlowKey } from "../game/store";
-import { mineralTiers, mutTimesAll, sweptCount } from "../game/sweep-core";
+import { mutTimesAll } from "../game/grown";
 import { useUI } from "../App";
 import { HBars } from "./charts";
 import { Seg, Stat, fmt } from "./common";
@@ -34,20 +34,10 @@ export function Totals() {
       tone[ti % TONES.length] += n;
       trace[TINTS[ti].trace] += n;
       family[MINERALS[m].family] += n;
-      tier[crystal(id).tier] += n;
-    }
-    // the Codex sweeper: each swept block is one Normal of every crystal in that mineral
-    for (const k in s.x.swept) {
-      const m = +k, nb = s.x.swept[m].length;
-      if (!nb) continue;
-      const n = nb * PER_MINERAL;
-      total += n; variant[0] += n; mineral[m] += n; family[MINERALS[m].family] += n;
-      for (let h = 0; h < HABITS.length; h++) shape[h] += nb * TINTS.length;
-      TINTS.forEach((tn, ti) => { colour[Math.floor(ti / TONES.length)] += nb * HABITS.length; tone[ti % TONES.length] += nb * HABITS.length; trace[tn.trace] += nb * HABITS.length; });
-      mineralTiers(m).forEach((c, ti) => (tier[ti] += c * nb));
+      tier[tierOfId(id)] += n;
     }
     return { total, variant, colour, tone, shape, mineral, trace, family, tier };
-  }, [slow, sweptCount(s)]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [slow]); // eslint-disable-line react-hooks/exhaustive-deps
   const muts = mutTimesAll(s);
   const mutTotal = muts.reduce((a, b) => a + b, 0);
   const sorted = <T,>(rows: (T & { value: number })[]) => [...rows].sort((a, b) => b.value - a.value);
@@ -65,7 +55,7 @@ export function Totals() {
   return (
     <>
       <div className="stats-row">
-        <Stat label="Total found" value={fmt(t.total)} sub={sweptCount(s) ? "grown, cracked, harvested or charted by the sweeper" : "every crystal ever grown, cracked or harvested"} />
+        <Stat label="Total found" value={fmt(t.total)} sub="every crystal ever grown, cracked or harvested" />
         <Stat label="Silver · Gold · Rainbow" value={`${fmt(t.variant[1] + t.variant[5])} · ${fmt(t.variant[2] + t.variant[6])} · ${fmt(t.variant[3] + t.variant[7])}`} sub="shinies included" />
         <Stat label="Shiny" value={fmt(shiny)} sub={t.total ? `1 in ${fmt(Math.round(t.total / Math.max(1, shiny)))}` : undefined} />
         <Stat label="Mutated" value={fmt(mutTotal)} sub={`${Object.keys(s.x.mut).length} of ${MUTATIONS.length} kinds`} />

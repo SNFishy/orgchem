@@ -4,7 +4,6 @@ import { WORLD } from "../gen/catalog";
 import { WORLDS, WORLD_KEY } from "../gen/worlds";
 import type { SaveData } from "./types";
 import { derived, mutatedCount, newSave, store } from "./store";
-import { formsWithSweeps, sweptIn } from "./sweep-core";
 
 import { rankOf } from "./defs";
 import { saveNow } from "./persist";
@@ -79,7 +78,12 @@ const otherForms = new WeakMap<object, number>();
 function formsOf(d: Partial<SaveData> | undefined, x: Partial<SaveData["x"]>): number {
   if (!d) return 0;
   let n = otherForms.get(d);
-  if (n === undefined) otherForms.set(d, (n = formsWithSweeps(d.own, x.mf, x.swept)));
+  if (n === undefined) {
+    n = 0;
+    for (const k in d.own ?? {}) if (d.own![+k]) n++;
+    for (const k in x.mf ?? {}) n += new Set(x.mf![+k].map((c) => Math.floor(c / 8))).size;
+    otherForms.set(d, n);
+  }
   return n;
 }
 export function mineSummaries(s: SaveData): MineSummary[] {
@@ -89,7 +93,7 @@ export function mineSummaries(s: SaveData): MineSummary[] {
     return {
       world: m.id, open: isOpen(s, m.id),
       codex: m.id === WORLD ? derived(s).codex : Object.keys(d?.own ?? {}).length, forms: m.id === WORLD ? derived(s).codex + mutatedCount(s) : formsOf(d, x), minerals: Object.keys(d?.minerals ?? {}).length,
-      crystals: (d?.counters?.crystals ?? 0) + sweptIn(x.swept).crystals, forges: d?.counters?.forges ?? 0,
+      crystals: d?.counters?.crystals ?? 0, forges: d?.counters?.forges ?? 0,
       mutations: Object.keys(x.mut ?? {}).length, seeds: Object.keys(x.seedFirst ?? {}).length,
       ore: (d?.oreMined ?? []).reduce((a, b) => a + b, 0), layers: d?.layers ?? (isOpen(s, m.id) ? 1 : 0),
     };

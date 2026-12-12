@@ -13,7 +13,7 @@ import { RECORDS, recFmt } from "../game/records";
 import { THEMES, setBonusPct, theme } from "../game/quests";
 import { CUTS, MUTATIONS, SEEDS } from "../game/extras-data";
 import { ALL_FORMS, FORM_MULT, codexRev, store, useSlowKey, derived, luckOf, mutFormsBy, mutIndex, useGame, variantProbs } from "../game/store";
-import { crystalsGrown, mineralTiers, mutTimesAll, plainSweptMinerals, sweptAgg } from "../game/sweep-core";
+import { mutTimesAll } from "../game/grown";
 import type { SaveData } from "../game/types";
 import { useUI } from "../App";
 import { MutationDetail } from "./MutationDetail";
@@ -34,23 +34,14 @@ function useIndex(s: SaveData) {
     const famFound = FAMILIES.map(() => 0);
     const hFound = HABITS.map(() => 0), tFound = TINTS.map(() => 0);
     const held = [0, 0, 0, 0, 0, 0, 0, 0];
-    const swM = new Set(plainSweptMinerals(s));
     for (const k in s.own) {
       const id = +k;
-      if (!s.own[id] || swM.has(Math.floor(id / PER_MINERAL))) continue;
+      if (!s.own[id]) continue;
       const m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL, f = MINERALS[m].family;
       famTier[f][tierOfId(id)]++;
       famFound[f]++;
       hFound[Math.floor(r / TINTS.length)]++;
       tFound[r % TINTS.length]++;
-    }
-    // a swept mineral counts all 8,000 of its crystals
-    for (const m of swM) {
-      const f = MINERALS[m].family, mt = mineralTiers(m);
-      famFound[f] += PER_MINERAL;
-      for (let t = 0; t < 6; t++) famTier[f][t] += mt[t];
-      for (let h = 0; h < HABITS.length; h++) hFound[h] += TINTS.length;
-      for (let t = 0; t < TINTS.length; t++) tFound[t] += HABITS.length;
     }
     for (const k in s.inv) s.inv[+k].forEach((n, v) => (held[v] += n));
     const specVar = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -114,7 +105,7 @@ export function EverythingStats() {
   const open: Open = setPop;
   const L = luckOf(s);
   const vp = variantProbs(L);
-  const mt = mutTimesAll(s), sa = sweptAgg(s), grownAll = crystalsGrown(s), bySweeper = grownAll - s.counters.crystals;
+  const mt = mutTimesAll(s), grownAll = s.counters.crystals;
   const mutTotal = mt.reduce((a, b) => a + b, 0);
   const forgeRolls = s.agg.forgeVar.reduce((a, b) => a + b, 0);
   const recent = (pred: (f: SaveData["log"][number]) => boolean) => s.log.filter(pred).slice(-8).reverse().map((f) => ({ id: f[1], v: f[2], salt: f[5], t: f[0], mut: f[9] }));
@@ -147,7 +138,7 @@ export function EverythingStats() {
           ["Codex forms", `${fmt(d.tiers[t] + mi.tier[t])} of ${fmt(TIER_TOTALS[t] * FORM_MULT)}`],
           ["Normal / mutated", `${fmt(d.tiers[t])} / ${fmt(mi.tier[t])}`],
           ["Complete", pct(d.tiers[t] + mi.tier[t], TIER_TOTALS[t] * FORM_MULT, 3)],
-          ["Crystals grown in this tier", fmt((s.agg.tier[t] ?? 0) + (sa.tier[t] ?? 0))],
+          ["Crystals grown in this tier", fmt(s.agg.tier[t] ?? 0)],
           ["Expected from the odds", fmt1(s.agg.expTier[t] ?? 0)],
           ["Shards for a new one", fmt(TIERS[t].shards)],
         ]} />
@@ -166,7 +157,7 @@ export function EverythingStats() {
       body: () => (
         <>
           <p className="muted" style={{ marginTop: 0 }}>{FAMILIES[f].blurb}</p>
-          <KV rows={[["Minerals found", `${ms.filter((m) => s.minerals[m.id]).length} of ${ms.length}`], ["Codex forms", `${fmt(ix.famFound[f] + mi.family[f])} of ${fmt(ms.length * PER_MINERAL * FORM_MULT)}`], ["Normal / mutated", `${fmt(ix.famFound[f])} / ${fmt(mi.family[f])}`], ["Crystals grown", fmt((s.agg.family[f] ?? 0) + sa.family[f])], ["Of every form", pct(ix.famFound[f] + mi.family[f], ms.length * PER_MINERAL * FORM_MULT, 3)]]} />
+          <KV rows={[["Minerals found", `${ms.filter((m) => s.minerals[m.id]).length} of ${ms.length}`], ["Codex forms", `${fmt(ix.famFound[f] + mi.family[f])} of ${fmt(ms.length * PER_MINERAL * FORM_MULT)}`], ["Normal / mutated", `${fmt(ix.famFound[f])} / ${fmt(mi.family[f])}`], ["Crystals grown", fmt(s.agg.family[f] ?? 0)], ["Of every form", pct(ix.famFound[f] + mi.family[f], ms.length * PER_MINERAL * FORM_MULT, 3)]]} />
           <PopH>By rarity</PopH>
           <HBars rows={TIERS.map((t) => ({ label: t.name, value: ix.famTier[f][t.id], color: t.color }))} />
           <PopH>Minerals</PopH>
@@ -179,14 +170,12 @@ export function EverythingStats() {
     title: <span className="row gap-s"><HabitIcon habit={h} size={18} />{HABITS[h].name}</span>,
     body: () => {
       const per = new Map<number, number>();
-      const swM = new Set(plainSweptMinerals(s));
-      for (const k in s.own) { const id = +k; const m = Math.floor(id / PER_MINERAL); if (s.own[id] && !swM.has(m) && Math.floor((id % PER_MINERAL) / TINTS.length) === h) per.set(m, (per.get(m) ?? 0) + 1); }
-      for (const m of swM) per.set(m, TINTS.length);
+      for (const k in s.own) { const id = +k; const m = Math.floor(id / PER_MINERAL); if (s.own[id] && Math.floor((id % PER_MINERAL) / TINTS.length) === h) per.set(m, (per.get(m) ?? 0) + 1); }
       const top = [...per.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       return (
         <>
           <p className="muted" style={{ marginTop: 0 }}>{HABITS[h].blurb}</p>
-          <KV rows={[["Rarity", TIER_NAMES[HABITS[h].rar]], ["Codex forms", `${fmt(ix.hFound[h] + mi.habit[h])} of ${fmt(MINERALS.length * TINTS.length * FORM_MULT)}`], ["Normal / mutated", `${fmt(ix.hFound[h])} / ${fmt(mi.habit[h])}`], ["Crystals grown", fmt((s.agg.habit[h] ?? 0) + sa.habit[h])], ["Minerals seen in this shape", per.size]]} />
+          <KV rows={[["Rarity", TIER_NAMES[HABITS[h].rar]], ["Codex forms", `${fmt(ix.hFound[h] + mi.habit[h])} of ${fmt(MINERALS.length * TINTS.length * FORM_MULT)}`], ["Normal / mutated", `${fmt(ix.hFound[h])} / ${fmt(mi.habit[h])}`], ["Crystals grown", fmt(s.agg.habit[h] ?? 0)], ["Minerals seen in this shape", per.size]]} />
           <PopH>Most found minerals in this shape</PopH>
           <HBars rows={top.map(([m, n]) => ({ label: MINERALS[m].name, value: n, color: FAMILIES[MINERALS[m].family].color }))} />
         </>
@@ -197,7 +186,7 @@ export function EverythingStats() {
     title: <span className="row gap-s"><i className="vdot" style={{ background: COLOURS[c].hex }} />{COLOURS[c].name}</span>,
     body: () => (
       <>
-        <KV rows={[["Trace element", TRACES[COLOURS[c].trace].name], ["Codex entries", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + ix.tFound[c * 5 + k], 0))], ["Crystals grown", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + (s.agg.tint[c * 5 + k] ?? 0) + sa.tint[c * 5 + k], 0))]]} />
+        <KV rows={[["Trace element", TRACES[COLOURS[c].trace].name], ["Codex entries", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + ix.tFound[c * 5 + k], 0))], ["Crystals grown", fmt([0, 1, 2, 3, 4].reduce((a, k) => a + (s.agg.tint[c * 5 + k] ?? 0), 0))]]} />
         <PopH>By tone</PopH>
         <HBars rows={TONES.map((t) => ({ label: TINTS[c * 5 + t.id].name, value: ix.tFound[c * 5 + t.id], color: TINTS[c * 5 + t.id].hex }))} />
       </>
@@ -220,10 +209,10 @@ export function EverythingStats() {
     <>
       {rangeBar}
       <div className="ehero">
-        <button className="ehero-main" onClick={() => open(simple("Crystals grown", [["All crystals ever grown", fmt(grownAll)], ["Forged", fmt(c.crystals)], ["Charted by the Codex sweeper", fmt(bySweeper)], ["Forges", fmt(c.forges)], ["Average per forge", fmt1(c.crystals / Math.max(1, c.forges))], ["Auto-Kiln forges", fmt(c.autoForges)], ["Kept as copies", fmt(s.agg.outcome[2] ?? 0)], ["Melted", fmt(c.melted)], ["New to the Codex", fmt(s.agg.outcome[0] ?? 0)]]))}>
+        <button className="ehero-main" onClick={() => open(simple("Crystals grown", [["All crystals ever grown", fmt(grownAll)], ["Forges", fmt(c.forges)], ["Average per forge", fmt1(c.crystals / Math.max(1, c.forges))], ["Auto-Kiln forges", fmt(c.autoForges)], ["Kept as copies", fmt(s.agg.outcome[2] ?? 0)], ["Melted", fmt(c.melted)], ["New to the Codex", fmt(s.agg.outcome[0] ?? 0)]]))}>
           <span className="etile-l">Crystals grown, all time</span>
           <b className="ehero-n">{fmt(grownAll)}</b>
-          <span className="etile-s">{bySweeper ? `${fmt(c.crystals)} forged · ${fmt(bySweeper)} by the sweeper` : `${fmt(c.forges)} forges · ${dur(s.playMs)} played`}</span>
+          <span className="etile-s">{fmt(c.forges)} forges · {dur(s.playMs)} played</span>
         </button>
         <div className="ehero-side">
           <Tile big label="In your Codex" value={fmt(d.codex + mi.total)} sub={`${pct(d.codex + mi.total, ALL_FORMS, 4)} of ${fmt(ALL_FORMS)} forms`} color="#a99bff" onClick={() => open({ title: "Your Codex", body: () => <><KV rows={[["Forms found", fmt(d.codex + mi.total)], ["Of", fmt(ALL_FORMS)], ["Normal crystals", `${fmt(d.codex)} of ${fmt(CODEX_SIZE)}`], ["Mutated forms", `${fmt(mi.total)} of ${fmt(ALL_FORMS - CODEX_SIZE)}`], ["Minerals", `${d.minerals} of ${MINERALS.length}`]]} /><PopH>By rarity</PopH><HBars rows={TIERS.map((t) => ({ label: t.name, value: d.tiers[t.id], color: t.color }))} /></> })} />
@@ -237,7 +226,7 @@ export function EverythingStats() {
         {VARIANTS.map((v) => <Tile key={v.id} label={v.name} value={fmt(d.variantsOwned[v.id])} sub={`${fmt(ix.held[v.id])} held · ${fmt(s.agg.forgeVar[v.id] ?? 0)} rolled`} color={v.color} onClick={() => open(variantPop(v.id))} />)}
       </Section>
       <Section title="Rarity tiers" count={`${TIERS.length}`}>
-        {TIERS.map((t) => <Tile key={t.id} label={t.name} value={fmt(d.tiers[t.id] + mi.tier[t.id])} sub={`of ${fmt(TIER_TOTALS[t.id] * FORM_MULT)} · ${fmt((s.agg.tier[t.id] ?? 0) + (sa.tier[t.id] ?? 0))} grown`} color={t.color} onClick={() => open(tierPop(t.id))} />)}
+        {TIERS.map((t) => <Tile key={t.id} label={t.name} value={fmt(d.tiers[t.id] + mi.tier[t.id])} sub={`of ${fmt(TIER_TOTALS[t.id] * FORM_MULT)} · ${fmt(s.agg.tier[t.id] ?? 0)} grown`} color={t.color} onClick={() => open(tierPop(t.id))} />)}
       </Section>
       <Section title="Mutations" count={`${Object.keys(x.mutFirst).length} / ${MUTATIONS.length} found · ${fmt(mutTotal)} total`}>
         {MUTATIONS.map((m) => <Tile key={m.id} label={m.name} value={fmt(mt[m.id])} sub={x.mutFirst[m.id] || mf[m.id] ? `${TIER_NAMES[m.tier]} · ${fmt(mf[m.id])} forms in the Codex` : `${TIER_NAMES[m.tier]} · not found`} color={mt[m.id] || mf[m.id] ? m.color : undefined} onClick={() => setMutPick(m.id)} />)}
@@ -246,7 +235,7 @@ export function EverythingStats() {
         {FAMILIES.map((f) => <Tile key={f.id} label={f.name} value={fmt(ix.famFound[f.id])} sub={`${MINERALS.filter((m) => m.family === f.id && s.minerals[m.id]).length} / ${MINERALS.filter((m) => m.family === f.id).length} minerals`} color={f.color} onClick={() => open(famPop(f.id))} />)}
       </Section>
       <Section title="Shapes" count={`${ix.hFound.filter((n) => n).length} / ${HABITS.length}`} start={false}>
-        {HABITS.map((h) => <Tile key={h.id} label={<span className="row gap-s"><HabitIcon habit={h.id} size={14} />{h.name}</span>} value={fmt(ix.hFound[h.id])} sub={`${fmt((s.agg.habit[h.id] ?? 0) + sa.habit[h.id])} grown · ${TIER_NAMES[h.rar]}`} onClick={() => open(shapePop(h.id))} />)}
+        {HABITS.map((h) => <Tile key={h.id} label={<span className="row gap-s"><HabitIcon habit={h.id} size={14} />{h.name}</span>} value={fmt(ix.hFound[h.id])} sub={`${fmt(s.agg.habit[h.id] ?? 0)} grown · ${TIER_NAMES[h.rar]}`} onClick={() => open(shapePop(h.id))} />)}
       </Section>
       <Section title="Colours" count={`${ix.tFound.filter((n) => n).length} / ${TINTS.length} tints`} start={false}>
         {COLOURS.map((cl) => <Tile key={cl.id} label={cl.name} value={fmt([0, 1, 2, 3, 4].reduce((a, k) => a + ix.tFound[cl.id * 5 + k], 0))} sub={TRACES[cl.trace].name} color={cl.hex} onClick={() => open(colourPop(cl.id))} />)}
@@ -361,7 +350,7 @@ export function PossibleStats() {
   };
   const famTotals = useMemo(() => FAMILIES.map((f) => { const out = [0, 0, 0, 0, 0, 0]; for (const m of MINERALS) if (m.family === f.id) tierTotalsOf(m.id).forEach((n, t) => (out[t] += n)); return out; }), []);
   const variantFound = d.variantsOwned.reduce((a, b) => a + b, 0);
-  // crystal and mutation pairs in the Codex, swept blocks included
+  // crystal and mutation pairs in the Codex
   const mutPairs = mi.total;
   const gemForms = useMemo(() => new Set(s.x.gems.map((g) => `${g[1]}:${g[3]}`)).size, [s.x.gems.length]);
   const detail = (title: ReactNode, possible: number, found: number, extra: [ReactNode, ReactNode][] = [], more?: () => ReactNode, note?: string): Pop => ({

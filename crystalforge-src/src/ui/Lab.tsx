@@ -4,14 +4,14 @@ import { useMemo, useState } from "react";
 import { LAYERS, TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
-  FORMS_PER, seedsHeld, mutSeedCount, buyChamber, chamberState, seedMutChance, seedGrowMs, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
+  FORMS_PER, seedsHeld, mutSeedCount, varSeedCount, specialSeeds, buyChamber, chamberState, seedMutChance, seedGrowMs, cutCost, cutGem, gemValue, harvest, plantSeed, sellGem, transmute, useQuint, type AlchemyResult, type Harvest,
 } from "../game/extras";
 import { store, useGame } from "../game/store";
 import { Viewer } from "../three/Viewer";
 import { pickQuality } from "../three/specimen";
 import { useUI, useHist } from "../App";
 import { Empty, Modal, Seg, Thumb, TierBadge, VariantTag, carats, countdown, dur, fmt, useNow } from "./common";
-import { Bar, CardTags, GemLabel, MutTag, SeedIcon } from "./xcommon";
+import { Bar, CardTags, GemLabel, MutTag, SeedFormTag, SeedIcon } from "./xcommon";
 import { sfx } from "./sfx";
 import { MutIcon, Shard } from "./icons";
 import { FormsMap } from "./Collection";
@@ -22,7 +22,7 @@ type Tab = "chamber" | "seeds" | "potions" | "cutting" | "alchemy";
 export function Lab({ initial }: { initial?: string }) {
   const s = useGame();
   const [tab, setTab] = useHist<Tab>("lab.tab", (initial as Tab) ?? "chamber");
-  const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0) + mutSeedCount(s);
+  const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0) + mutSeedCount(s) + varSeedCount(s);
   return (
     <div className="page">
       <PageHead icon="alchemy" color="#6fe0c8" title="Lab" sub={<>Grow crystals from seeds, brew potions, cut gems, and dissolve spares into rare essences.</>} />
@@ -48,6 +48,7 @@ function Chambers() {
   const now = useNow(1000);
   const [plant, setPlant] = useState<number | null>(null);
   const [res, setRes] = useState<Harvest | null>(null);
+  const seedN = Object.values(s.x.seeds).reduce((a, b) => a + b, 0) + mutSeedCount(s) + varSeedCount(s);
   const ev = eventOf();
   const next = s.x.chambers.length;
   return (
@@ -66,8 +67,8 @@ function Chambers() {
               {!c || !st ? (
                 <div className="col gap" style={{ alignItems: "center", padding: "18px 0" }}>
                   <div className="chamber-empty" />
-                  <button className="btn primary" disabled={!Object.keys(s.x.seeds).length && !Object.keys(s.x.mseeds).length} onClick={() => setPlant(i)}>Plant a seed</button>
-                  {!Object.keys(s.x.seeds).length && !Object.keys(s.x.mseeds).length && <span className="small muted">No seeds yet. They drop from forging, expeditions, boulders, customers and the Market.</span>}
+                  <button className="btn primary" disabled={!seedN} onClick={() => setPlant(i)}>Plant a seed</button>
+                  {!seedN && <span className="small muted">No seeds yet. They drop from forging, expeditions, boulders, customers and the Market.</span>}
                 </div>
               ) : (
                 <div className="col gap">
@@ -76,6 +77,7 @@ function Chambers() {
                     <div className="grow">
                       <b>{st.seed.name}</b>
                       <div className="small muted">{st.ready ? `Size ×${(0.8 + st.over * 1.2).toFixed(1)} · keeps growing for ${dur(Math.max(0, st.msFull * OVERGROW - (now - c.at)))}` : `Ready in ${countdown(st.msLeft)}`}</div>
+                      {st.v > 0 && <div className="small row gap-s" style={{ marginTop: 2 }}><VariantTag v={st.v} /><span className="muted">at least this variant, guaranteed</span></div>}
                       {st.mut >= 0 ? <div className="small row gap-s" style={{ marginTop: 2 }}><MutTag mut={st.mut} /><span className="muted">guaranteed</span></div> : <div className="small" style={{ color: "#c9a8ff" }}>Mutation chance {Math.round(seedMutChance(s, st.seed, st.ready ? st.over : 1) * 100)}%{st.over < OVERGROW ? ` · up to ${Math.round(seedMutChance(s, st.seed, OVERGROW) * 100)}% if left to overgrow` : ""}</div>}
                     </div>
                   </div>
@@ -109,28 +111,26 @@ function Chambers() {
           </div>
         </div>
       )}
-      {plant !== null && <SeedPicker onClose={() => setPlant(null)} onPick={(id, mut) => { if (plantSeed(plant, id, mut)) sfx.tap(); setPlant(null); }} />}
+      {plant !== null && <SeedPicker onClose={() => setPlant(null)} onPick={(id, mut, v) => { if (plantSeed(plant, id, mut, v)) sfx.tap(); setPlant(null); }} />}
       {res && <HarvestModal h={res} onClose={() => setRes(null)} />}
     </>
   );
 }
 
-function SeedPicker({ onClose, onPick }: { onClose: () => void; onPick: (id: number, mut: number) => void }) {
+function SeedPicker({ onClose, onPick }: { onClose: () => void; onPick: (id: number, mut: number, v: number) => void }) {
   const s = useGame();
   const owned = SEEDS.filter((x) => (s.x.seeds[x.id] ?? 0) > 0);
-  const muts: [number, number, number][] = [];
-  for (const k in s.x.mseeds) for (const m in s.x.mseeds[+k]) if (s.x.mseeds[+k][+m] > 0) muts.push([+k, +m, s.x.mseeds[+k][+m]]);
-  muts.sort((a, b) => MUTATIONS[b[1]].tier - MUTATIONS[a[1]].tier || a[0] - b[0]);
+  const special = specialSeeds(s);
   return (
     <Modal onClose={onClose} title="Choose a seed">
-      {muts.length > 0 && (
+      {special.length > 0 && (
         <>
-          <div className="label" style={{ marginTop: 0 }}>Mutated seeds · always grow their mutation</div>
+          <div className="label" style={{ marginTop: 0 }}>Special seeds · always grow their variant or mutation</div>
           <div className="seed-list" style={{ marginBottom: 12 }}>
-            {muts.map(([id, m, n]) => (
-              <button key={`${id}:${m}`} className="seed-row mutseed" style={{ ["--c" as string]: MUTATIONS[m].color }} onClick={() => onPick(id, m)}>
+            {special.map(({ seed: id, mut: m, v, n }) => (
+              <button key={`${id}:${m}:${v}`} className="seed-row mutseed" style={{ ["--c" as string]: m >= 0 ? MUTATIONS[m].color : ["#a7b0bf", "#eef2f8", "#ffd35a", "#ff7aa0"][v & 3] }} onClick={() => onPick(id, m, v)}>
                 <SeedIcon seed={id} />
-                <div className="grow" style={{ textAlign: "left" }}><b>{SEEDS[id].name}</b> <span className="muted">×{n}</span><div className="small"><MutTag mut={m} /></div></div>
+                <div className="grow" style={{ textAlign: "left" }}><b>{SEEDS[id].name}</b> <span className="muted">×{n}</span><div className="small"><SeedFormTag v={v} mut={m} /></div></div>
                 <span className="small muted nowrap">{dur(SEEDS[id].grow * 60_000)}</span>
               </button>
             ))}
@@ -140,7 +140,7 @@ function SeedPicker({ onClose, onPick }: { onClose: () => void; onPick: (id: num
       )}
       <div className="seed-list">
         {owned.map((x) => (
-          <button key={x.id} className="seed-row" onClick={() => onPick(x.id, -1)}>
+          <button key={x.id} className="seed-row" onClick={() => onPick(x.id, -1, 0)}>
             <SeedIcon seed={x.id} />
             <div className="grow" style={{ textAlign: "left" }}><b>{x.name}</b> <span className="muted">×{s.x.seeds[x.id]}</span><div className="small muted">{x.blurb}</div></div>
             <span className="small muted nowrap">{dur(x.grow * 60_000)}</span>
@@ -232,18 +232,16 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
           <p className="small muted" style={{ margin: 0 }}>{x.blurb}</p>
         </div>
       </div>
-      {Object.keys(s.x.mseeds[id] ?? {}).length > 0 && (
+      {specialSeeds(s, id).length > 0 && (
         <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Mutated seeds in your bag · each always grows its mutation</div>
-          <div className="seedp-muts">
-            {Object.entries(s.x.mseeds[id]).filter(([, n]) => n > 0).map(([m, n]) => (
-              <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[+m].color }} title={MUTATIONS[+m].blurb}><MutIcon mut={+m} size={13} />{MUTATIONS[+m].name}<b>×{n}</b></span>
-            ))}
+          <div className="label" style={{ marginTop: 0 }}>Special seeds in your bag · each always grows its variant or mutation</div>
+          <div className="row gap-s wrap">
+            {specialSeeds(s, id).map(({ mut: m, v, n }) => <SeedFormTag key={`${m}:${v}`} v={v} mut={m} n={n} />)}
           </div>
         </div>
       )}
       <div className="stat-strip" style={{ marginTop: 12 }}>
-        <div><b>{seedsHeld(s, id)}</b><span>in your bag{Object.keys(s.x.mseeds[id] ?? {}).length ? ` (${seedsHeld(s, id) - (s.x.seeds[id] ?? 0)} mutated)` : ""}</span></div>
+        <div><b>{seedsHeld(s, id)}</b><span>in your bag{seedsHeld(s, id) > (s.x.seeds[id] ?? 0) ? ` (${seedsHeld(s, id) - (s.x.seeds[id] ?? 0)} special)` : ""}</span></div>
         <div><b>{fmt(grown)}</b><span>harvested</span></div>
         <div><b>{fmt(mutated)}</b><span>mutated{grown ? ` (${Math.round((mutated / grown) * 100)}%)` : ""}</span></div>
         <div><b>{codes.length}<small className="faint">/{FORMS_PER}</small></b><span>forms</span></div>

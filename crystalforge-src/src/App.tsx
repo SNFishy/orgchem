@@ -13,7 +13,6 @@ import * as extras from "./game/extras";
 import { PetFloater } from "./ui/Pet";
 import { syncMusic } from "./ui/music";
 import { extrasTick, lookColor } from "./game/extras";
-import { sweepTick } from "./game/sweep";
 import { Shard, Icon } from "./ui/icons";
 import { MineSwitch } from "./ui/MineSwitch";
 import { voyageEnds } from "./game/realms";
@@ -225,7 +224,6 @@ function Game() {
       tickMine(store.save, now, false);
       kilnTick(now - last);
       extrasTick(store.save, now - last);
-      sweepTick(store.save, now);
       last = now;
       // re-render for timers, but don't mark the save dirty: background ticks are saved every 15s and on close,
       // so we no longer serialise the whole save every couple of seconds while idle

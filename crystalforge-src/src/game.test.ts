@@ -192,6 +192,7 @@ describe("saving", () => {
     old.inv = { 845: [1, 1, 0, 0, 0, 0, 0, 0] };
     old.wish = [845];
     old.agg.tint = new Array(40).fill(0); old.agg.tint[5] = 7;
+    old.agg.fixed = 2; // keep the hand-made tallies (this test is about renumbering)
     const m = migrate(old);
     const nid = 1 * 8000 + 1 * 200 + 25;
     expect(m.own[nid]).toBe(3);

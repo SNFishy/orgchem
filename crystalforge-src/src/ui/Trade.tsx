@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { MINERALS, PER_MINERAL, TIERS, VARIANTS, crystal } from "../gen/catalog";
 import { MUTATIONS, REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT } from "../game/extras-data";
 import {
-  TRADE_MUT_CHANCE, TRADE_MUT_PRICE, buySeedWithTokens, buyWithTokens, canServe, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
+  TRADE_MUT_CHANCE, TRADE_MUT_PRICE, TRADE_SEED_VARIANT, buySeed, buyWithTokens, canServe, candidates, dismissOrder, fulfil, nextOrderIn, repLevel, spareTokens, tokenPrice, tradeInSpares,
 } from "../game/extras";
 import { ITEM_BY_ID } from "../game/defs";
 import { store, useGame } from "../game/store";
@@ -95,6 +95,7 @@ export function TradingPost() {
             <input type="checkbox" checked={seedSure} onChange={(e) => setSeedSure(e.target.checked)} />
             <span><b>Guarantee a mutated seed</b> <span className="muted">· costs {TRADE_MUT_PRICE}× tokens. Otherwise each seed has a {Math.round(TRADE_MUT_CHANCE * 100)}% chance to come mutated. A mutated seed always grows a crystal with its mutation.</span></span>
           </label>
+          <p className="small muted" style={{ margin: "0 0 10px" }}>Every seed can also come as a <b>variant seed</b>: Silver {Math.round(TRADE_SEED_VARIANT.silver * 100)}%, Gold {Math.round(TRADE_SEED_VARIANT.gold * 100)}%, Rainbow {(TRADE_SEED_VARIANT.rainbow * 100).toFixed(1)}%, and {Math.round(TRADE_SEED_VARIANT.shiny * 100)}% to be Shiny on top. A variant seed always grows at least that variant.</p>
           <div className="seed-list compact">
             {SEEDS.filter((x) => !x.only && x.tier <= 3).slice(0, 40).map((x) => {
               const c = SEED_TOKEN_COST(x.tier) * (seedSure ? TRADE_MUT_PRICE : 1);
@@ -103,10 +104,15 @@ export function TradingPost() {
                   <SeedIcon seed={x.id} size={22} />
                   <span className="grow small">{x.name}</span>
                   <button className="btn sm" disabled={s.x.tokens < c} onClick={() => {
-                    const mut = buySeedWithTokens(x.id, seedSure);
-                    if (mut === null) return;
+                    const got = buySeed(x.id, seedSure);
+                    if (!got) return;
                     sfx.coin();
-                    if (mut >= 0) store.toast({ kind: "variant", title: `Mutated seed: ${MUTATIONS[mut].name}`, body: `${x.name}. Plant it in the Lab to grow a ${MUTATIONS[mut].name} crystal.`, tier: MUTATIONS[mut].tier });
+                    const { mut, v } = got;
+                    const vName = v ? (v === 4 ? "Shiny" : v > 4 ? `Shiny ${VARIANTS[v & 3].name}` : VARIANTS[v].name) : "";
+                    if (v || mut >= 0) {
+                      const what = [vName, mut >= 0 ? MUTATIONS[mut].name : ""].filter(Boolean).join(" ");
+                      store.toast({ kind: "variant", title: `${what} seed!`, body: `${x.name}. Plant it in the Lab to grow a ${what} crystal.`, tier: Math.max(mut >= 0 ? MUTATIONS[mut].tier : 0, (v & 3) + (v >= 4 ? 1 : 0)) });
+                    }
                   }}>{c}</button>
                 </div>
               );

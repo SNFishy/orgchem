@@ -19,9 +19,10 @@ export interface Upgrade {
   blurb: string;
   effect: (lvl: number) => string;
 }
-export const BATCH = [1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40];
+/** Crystals per forge at each Crucible level: the first ten levels, then big crucibles up to 2,000. */
+export const BATCH = [1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40, 60, 80, 100, 150, 200, 300, 400, 500, 650, 800, 1000, 1250, 1500, 1750, 2000];
 export const UPGRADES: Upgrade[] = [
-  { id: "crucible", name: "Crucible", icon: "crucible", max: BATCH.length - 1, base: 120, growth: 2.3, rank: 1, blurb: "A bigger crucible grows more crystals in each forge.", effect: (l) => `Up to ${BATCH[l]} crystal${BATCH[l] === 1 ? "" : "s"} per forge` },
+  { id: "crucible", name: "Crucible", icon: "crucible", max: BATCH.length - 1, base: 120, growth: 2.3, rank: 1, blurb: "A bigger crucible grows more crystals in each forge.", effect: (l) => `Up to ${BATCH[l].toLocaleString("en-GB")} crystal${BATCH[l] === 1 ? "" : "s"} per forge` },
   { id: "bellows", name: "Bellows", icon: "bellows", max: 6, base: 200, growth: 3.2, rank: 2, blurb: "Hotter fires. Opens Hot and Blazing heats, then widens the temper zone.", effect: (l) => (l === 0 ? "Cool and Warm" : l === 1 ? "Opens Hot" : l === 2 ? "Opens Blazing" : `Temper zone +${(l - 2) * 8}%`) },
   { id: "attune", name: "Attunement", icon: "attune", max: 15, base: 300, growth: 1.75, rank: 3, blurb: "Tunes the forge towards rarer shapes and colours.", effect: (l) => `+${l * 12}% rare shape and colour odds` },
   { id: "resonator", name: "Resonator", icon: "resonator", max: 15, base: 500, growth: 1.8, rank: 4, blurb: "Rings at the frequency of precious metals. Better Silver, Gold and Rainbow odds.", effect: (l) => `+${l * 10}% variant odds` },
@@ -35,6 +36,8 @@ export const UP_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Re
 export const upgradeCost = (id: UpId, lvl: number) => {
   const u = UP_BY_ID[id];
   if (lvl >= u.max) return null;
+  // the big crucibles (past 40 a forge) climb more gently, or the last levels would cost billions
+  if (id === "crucible" && lvl >= 10) return Math.round((u.base * Math.pow(u.growth, 9) * Math.pow(1.6, lvl - 9)) / 1000) * 1000;
   return Math.round((u.base * Math.pow(u.growth, lvl)) / 5) * 5;
 };
 export const tapPower = (lvl: number) => 3 + lvl * 2 + Math.floor(lvl * lvl * 0.25);

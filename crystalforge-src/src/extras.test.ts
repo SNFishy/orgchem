@@ -159,3 +159,26 @@ describe("saves", () => {
     expect(part.chambers.length).toBeGreaterThan(0);
   });
 });
+
+describe("variant seeds", () => {
+  it("buying seeds can give variant seeds that grow at least their variant", async () => {
+    const { buySeed, specialSeeds } = await import("./game/extras");
+    const { store } = await import("./game/store");
+    const { SEEDS } = await import("./game/extras-data");
+    const s = store.save;
+    s.x.tokens = 1e9;
+    const sd = SEEDS.find((x) => !x.only && x.tier === 0)!;
+    let got: { mut: number; v: number } | null = null;
+    for (let i = 0; i < 2000 && !(got && got.v === 1); i++) got = buySeed(sd.id);
+    expect(got!.v).toBe(1);
+    const sp = specialSeeds(s, sd.id).find((f) => f.v === 1 && f.mut === got!.mut)!;
+    expect(sp.n).toBeGreaterThan(0);
+    expect(s.x.sf[sd.id]).toContain((got!.mut + 1) * 8 + 1);
+    s.x.chambers = [null];
+    expect(plantSeed(0, sd.id, got!.mut, 1)).toBe(true);
+    s.x.chambers[0]!.at = 0;
+    const h = harvest(0)!;
+    expect(h.v & 3).toBeGreaterThanOrEqual(1);
+    if (got!.mut >= 0) expect(h.mut).toBe(got!.mut);
+  });
+});

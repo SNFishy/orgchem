@@ -19,7 +19,6 @@ import { MUT_BASE, MUT_COUNT, MUT_TIER_W, MUTATIONS, eventOf } from "./extras-da
 import { logPotions, lootPotion } from "./potions";
 import { checkGoals } from "./goals";
 import { checkRecords } from "./records";
-import { BLOCKS, BLOCK_SIZE, mineralTiers, sweptArr, sweptCount } from "./sweep-core";
 import { SAVE_VERSION, type Agg, type Commission, type Find, type ForgeResult, type MutSpec, type Recipe, type SaveData } from "./types";
 
 const zeros = (n: number) => new Array<number>(n).fill(0);
@@ -202,8 +201,8 @@ export function useGame(): SaveData {
   useSyncExternalStore(store.subscribe, () => store.rev);
   return store.save;
 }
-/** Changes only when the Codex itself changes (new crystals or variants, mutated forms, sweeps, sets), not on every crystal grown. */
-export const codexRev = (s: SaveData) => `${colRev}|${mfRev}|${sweptCount(s)}|${Object.keys(s.sets).length}|${s.seed}`;
+/** Changes only when the Codex itself changes (new crystals or variants, mutated forms, sets), not on every crystal grown. */
+export const codexRev = (s: SaveData) => `${colRev}|${ownRev}|${mfRev}|${Object.keys(s.sets).length}|${s.seed}`;
 /**
  * A number that follows `key` but changes at most once every `ms`, for heavy stats that would otherwise
  * be recounted on every crystal grown. The last change always shows (a timer catches it up).
@@ -240,8 +239,8 @@ export interface Derived {
   codex: number;
   tiers: number[]; // owned entries per tier
   variantsOwned: number[]; // entries owning each variant
-  perMineral: number[]; // owned entries per mineral (a swept plain block counts as all 8,000)
-  rawPerMineral: number[]; // crystals actually found per mineral, sweeps aside
+  perMineral: number[]; // owned entries per mineral
+  rawPerMineral: number[]; // the same as perMineral (kept for older callers)
   minerals: number;
   shiny: number;
   rainbow: number;
@@ -256,93 +255,74 @@ export const bumpMf = () => mfRev++;
 /** Call whenever the collection (owned crystals, copies or sets) changes. */
 export const bumpCol = () => colRev++;
 let invRev = 0;
-let dRev = -1, dInv = -1, dSets = -1, dSw = -1;
+/** Bumped on every new crystal or variant (codexRev uses it). */
+let ownRev = 0;
+let dRev = -1, dInv = -1, dSets = -1;
 let dSave: SaveData | null = null, dOwn: unknown = null;
 let dCore: Omit<Derived, "copies"> | null = null;
 let dCopies = 0;
 let dCache: Derived | null = null;
-let dNormalIn: number[] = [];
-/**
- * A crystal's variant mask went from `before` to `after`. Updates the cached Codex numbers in place
- * (a forge in a big collection would otherwise recount every crystal you own).
- */
-function noteOwn(s: SaveData, id: number, before: number, after: number) {
-  if (before === after) return;
-  const ok = dCore && dRev === colRev && dSave === s && dOwn === s.own && dSw === sweptCount(s) && dSets === Object.keys(s.sets).length;
-  if (!ok) { colRev++; return; }
-  const c = dCore!;
-  const m = Math.floor(id / PER_MINERAL), swept = sweptArr(s)[m * BLOCKS] === 1;
-  const tiers = [...c.tiers], vo = [...c.variantsOwned], pm = [...c.perMineral], raw = [...c.rawPerMineral];
-  let codex = c.codex;
-  if (!before) {
-    raw[m]++;
-    if (!swept) { codex++; tiers[tierOfId(id)]++; pm[m]++; }
-    ownIndexAdd(s.own, id);
-  }
-  for (let v = 0; v < 8; v++) {
-    if (!(after & (1 << v)) || before & (1 << v)) continue;
-    if (v === 0 && swept) dNormalIn[m]++; // already counted as charted by the sweep
-    else vo[v]++;
-  }
+/** Set checks are redone lazily, once per read, not once per crystal grown. */
+let dSetsStale = false;
+function countSets(s: SaveData, verify: boolean) {
   let setsDone = 0, setsClaimable = 0;
-  pinOwnIndex(s.own, false);
+  pinOwnIndex(s.own, verify);
   try {
     for (const st of SETS) {
       if (s.sets[st.id]) setsDone++;
       else if (setProgress(st, s.own) >= st.need) setsClaimable++;
     }
   } finally { unpinOwnIndex(); }
-  dCore = { ...c, codex, tiers, variantsOwned: vo, perMineral: pm, rawPerMineral: raw, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7], setsDone, setsClaimable };
+  return { setsDone, setsClaimable };
+}
+/**
+ * A crystal's variant mask went from `before` to `after`. Updates the cached Codex numbers in place
+ * (a forge in a big collection would otherwise recount every crystal you own).
+ */
+function noteOwn(s: SaveData, id: number, before: number, after: number) {
+  if (before === after) return;
+  ownRev++;
+  const ok = dCore && dRev === colRev && dSave === s && dOwn === s.own && dSets === Object.keys(s.sets).length;
+  if (!ok) { colRev++; return; }
+  const c = dCore!;
+  const m = Math.floor(id / PER_MINERAL);
+  const tiers = [...c.tiers], vo = [...c.variantsOwned], pm = [...c.perMineral];
+  let codex = c.codex;
+  if (!before) {
+    codex++; tiers[tierOfId(id)]++; pm[m]++;
+    ownIndexAdd(s.own, id);
+    dSetsStale = true;
+  }
+  for (let v = 0; v < 8; v++) if (after & (1 << v) && !(before & (1 << v))) vo[v]++;
+  dCore = { ...c, codex, tiers, variantsOwned: vo, perMineral: pm, rawPerMineral: pm, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7] };
   dCache = null;
 }
 /**
  * Codex numbers worked out from the collection. The heavy pass over every owned crystal only runs when
- * the Codex itself changes (a new crystal or variant, a sweep, a set): growing another copy of something
- * you already have only recounts copies.
+ * something outside normal growing changes the collection: growing crystals updates the numbers in place,
+ * and growing another copy of something you already have only changes the copy count.
  */
 export function derived(s: SaveData = store.save): Derived {
   const nSets = Object.keys(s.sets).length;
-  const nSw = sweptCount(s);
-  const coreOk = dCore && dRev === colRev && dSave === s && dOwn === s.own && dSets === nSets && dSw === nSw;
-  if (coreOk && dInv === invRev && dCache) return dCache;
-  if (coreOk && dInv === invRev && !dCache) { dCache = { ...dCore!, copies: dCopies }; return dCache; }
+  const coreOk = dCore && dRev === colRev && dSave === s && dOwn === s.own && dSets === nSets;
+  if (coreOk && dInv === invRev && dCache && !dSetsStale) return dCache;
   if (!coreOk) {
-    const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length), raw = zeros(MINERALS.length), normalIn = zeros(MINERALS.length);
-    const sw = sweptArr(s);
+    const tiers = zeros(6), vo = zeros(8), pm = zeros(MINERALS.length);
     let codex = 0;
     for (const k in s.own) {
       const id = +k;
       const mask = s.own[id];
       if (!mask) continue;
-      const m = Math.floor(id / PER_MINERAL);
-      raw[m]++;
       for (let v = 0; v < 8; v++) if (mask & (1 << v)) vo[v]++;
-      if (mask & 1) normalIn[m]++;
-      if (sw[m * BLOCKS]) continue; // counted as a whole block below
       codex++;
       tiers[tierOfId(id)]++;
-      pm[m]++;
-    }
-    for (let m = 0; m < MINERALS.length; m++) {
-      if (!sw[m * BLOCKS]) continue;
-      codex += BLOCK_SIZE; pm[m] = BLOCK_SIZE;
-      vo[0] += BLOCK_SIZE - normalIn[m]; // a swept block charts the Normal form of every crystal
-      const mt = mineralTiers(m);
-      for (let t = 0; t < 6; t++) tiers[t] += mt[t];
+      pm[Math.floor(id / PER_MINERAL)]++;
     }
     const minerals = Object.keys(s.minerals).length;
-    let setsDone = 0, setsClaimable = 0;
-    pinOwnIndex(s.own);
-    try {
-      for (const st of SETS) {
-        if (s.sets[st.id]) setsDone++;
-        else if (setProgress(st, s.own) >= st.need) setsClaimable++;
-      }
-    } finally { unpinOwnIndex(); }
-    dCore = { codex, tiers, variantsOwned: vo, perMineral: pm, rawPerMineral: raw, minerals, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7], setsDone, setsClaimable };
-    dNormalIn = normalIn;
-    dRev = colRev; dSets = nSets; dSave = s; dOwn = s.own; dSw = nSw;
+    dCore = { codex, tiers, variantsOwned: vo, perMineral: pm, rawPerMineral: pm, minerals, shiny: vo[4] + vo[5] + vo[6] + vo[7], rainbow: vo[3] + vo[7], ...countSets(s, true) };
+    dRev = colRev; dSets = nSets; dSave = s; dOwn = s.own; dSetsStale = false;
   }
+  if (dSetsStale) { dCore = { ...dCore!, minerals: Object.keys(s.minerals).length, ...countSets(s, false) }; dSetsStale = false; dCache = null; }
   if (dInv !== invRev || !coreOk) {
     let copies = 0;
     for (const k in s.inv) for (const n of s.inv[+k]) copies += n;
@@ -357,60 +337,40 @@ export const FORM_MULT = MUT_COUNT + 1;
 /** Every form there is to find in a mine: 2,000,000 crystals × 51 = 102,000,000. */
 export const ALL_FORMS = CODEX_SIZE * FORM_MULT;
 /** Mutated forms found (distinct crystal × mutation), split the same ways as the Codex. */
-export interface MutIndex { total: number; mineral: number[]; habit: number[]; tint: number[]; tier: number[]; family: number[]; /** crystals actually found per mineral × mutation (mineral × 50 + mutation), sweeps aside */ raw: Int32Array }
+export interface MutIndex { total: number; mineral: number[]; habit: number[]; tint: number[]; tier: number[]; family: number[]; /** crystals found per mineral × mutation (mineral × 50 + mutation) */ raw: Int32Array }
 let miKey = "", miRef: unknown = null, miVal: MutIndex | null = null;
 export function mutIndex(s: SaveData): MutIndex {
   const mf = s.x?.mf ?? {};
-  const key = `${mfRev}|${s.seed}|${sweptCount(s)}`;
+  const key = `${mfRev}|${s.seed}`;
   if (key === miKey && miRef === mf && miVal) return miVal;
   const o: MutIndex = { total: 0, mineral: new Array(MINERALS.length).fill(0), habit: new Array(HABITS.length).fill(0), tint: new Array(TINTS.length).fill(0), tier: new Array(TIERS.length).fill(0), family: new Array(FAMILIES.length).fill(0), raw: new Int32Array(MINERALS.length * MUT_COUNT) };
-  const sw = sweptArr(s);
   for (const k in mf) {
     const list = mf[+k];
     if (!list?.length) continue;
     const id = +k, m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL;
     const seen = new Set<number>();
-    for (const c of list) {
-      const mu = Math.floor(c / 8);
-      if (seen.has(mu) || seen.has(-1 - mu)) continue;
-      o.raw[m * MUT_COUNT + mu]++;
-      seen.add(sw[m * BLOCKS + mu + 1] ? -1 - mu : mu); // swept blocks are counted whole below
-    }
-    let n = 0;
-    for (const mu of seen) if (mu >= 0) n++;
-    if (!n) continue;
+    for (const c of list) seen.add(Math.floor(c / 8));
+    for (const mu of seen) o.raw[m * MUT_COUNT + mu]++;
+    const n = seen.size;
     o.total += n; o.mineral[m] += n; o.habit[Math.floor(r / TINTS.length)] += n; o.tint[r % TINTS.length] += n;
     o.tier[tierOfId(id)] += n; o.family[MINERALS[m].family] += n;
-  }
-  for (let m = 0; m < MINERALS.length; m++) {
-    let nb = 0;
-    for (let b = 1; b < BLOCKS; b++) if (sw[m * BLOCKS + b]) nb++;
-    if (!nb) continue;
-    const add = nb * BLOCK_SIZE;
-    o.total += add; o.mineral[m] += add; o.family[MINERALS[m].family] += add;
-    for (let h = 0; h < HABITS.length; h++) o.habit[h] += nb * TINTS.length;
-    for (let t = 0; t < TINTS.length; t++) o.tint[t] += nb * HABITS.length;
-    const mt = mineralTiers(m);
-    for (let t = 0; t < 6; t++) o.tier[t] += nb * mt[t];
   }
   miKey = key; miRef = mf; miVal = o;
   return o;
 }
 /** Distinct mutated forms found (crystal × mutation). */
 export const mutatedCount = (s: SaveData) => mutIndex(s).total;
-/** Codex forms of each mutation in this mine: crystals found with it, plus whole swept blocks. */
+/** Codex forms of each mutation in this mine: distinct crystals found with it. */
 let mfKey = "", mfRef: unknown = null, mfVal: number[] = [];
 export function mutFormsBy(s: SaveData): number[] {
-  const key = `${mfRev}|${s.seed}|${sweptCount(s)}`;
+  const key = `${mfRev}|${s.seed}`;
   if (key === mfKey && mfRef === s.x.mf) return mfVal;
   const out = new Array(MUT_COUNT).fill(0);
-  const sw = sweptArr(s);
   for (const k in s.x.mf) {
-    const m = Math.floor(+k / PER_MINERAL), seen = new Set<number>();
+    const seen = new Set<number>();
     for (const c of s.x.mf[+k]) seen.add(Math.floor(c / 8));
-    for (const mu of seen) if (mu < MUT_COUNT && !sw[m * BLOCKS + mu + 1]) out[mu]++;
+    for (const mu of seen) if (mu < MUT_COUNT) out[mu]++;
   }
-  for (const k in s.x.swept) for (const b of s.x.swept[+k]) if (b > 0 && b <= MUT_COUNT) out[b - 1] += BLOCK_SIZE;
   mfKey = key; mfRef = s.x.mf; mfVal = out;
   return out;
 }
@@ -731,7 +691,6 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   for (let v = 0; v < 8; v++) s.agg.expVar[v] += vp[v] * n;
   for (let t = 0; t < 6; t++) s.agg.expTier[t] += tp[t] * n;
   s.agg.batch[r.batch] = (s.agg.batch[r.batch] ?? 0) + 1;
-  let varFound = 0;
   for (let i = 0; i < n; i++) {
     let mid = baseMineral;
     let fusion = false;
@@ -770,12 +729,9 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     shards += f.shards;
     xp += XP.crystal + (f.outcome === 0 ? XP.newEntry + XP.tier[crystal(id).tier] : 0) + (f.outcome <= 1 && variant ? XP.variant[variant] : 0);
     finds.push(f);
-    // aggregates
+    // forge-only aggregates (every crystal from any source is counted in commitCrystal)
     const d = crystal(id);
-    s.agg.tier[d.tier]++;
-    s.agg.variant[variant]++;
     s.agg.forgeVar[variant]++;
-    if (variant) varFound++;
     const mat = variant & 3;
     const hit = [mat >= 1, mat >= 2, mat === 3, variant >= 4];
     for (let j = 0; j < 4; j++) {
@@ -783,12 +739,8 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
       else s.agg.dry[j] = Math.max(s.agg.dry[j], ++s.agg.since[j]);
     }
     s.agg.trace[r.trace]++;
-    s.agg.habit[habit]++;
-    s.agg.tint[tint]++;
-    s.agg.family[m.family]++;
     const dt = new Date(now);
     s.agg.hourWeek[((dt.getDay() + 6) % 7) * 24 + dt.getHours()]++;
-    if (variant >= 4) s.counters.shiny++;
     if (variant && f.outcome <= 2) store.toast({ kind: "variant", title: `${["", "Silver", "Gold", "Rainbow", "Shiny", "Shiny Silver", "Shiny Gold", "Shiny Rainbow"][variant]}!`, body: d.name, variant, group: "variant", groupTitle: "{n} special finds" });
     progress(s, "forge", 1);
     progress(s, "trace", 1, r.trace);
@@ -800,20 +752,12 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   }
   s.agg.heat[r.heat]++;
   s.counters.forges++;
-  s.counters.crystals += n;
   if (auto) s.counters.autoForges++;
   progress(s, "heat", 1, r.heat);
   const da = dayAgg(s);
   da[0]++;
-  da[1] += n;
-  da[2] += finds.filter((f) => f.outcome === 0).length;
-  da[4] += varFound;
   const sess = s.sessions[s.sessions.length - 1];
-  if (sess) {
-    sess.forges++;
-    sess.crystals += n;
-    sess.newEntries += finds.filter((f) => f.outcome === 0).length;
-  }
+  if (sess) sess.forges++;
   s.forgeLog.push([now, r.a, r.b, r.trace, r.heat, r.batch, Math.round(temper * 100), auto ? 1 : 0]);
   if (s.forgeLog.length > 2000) s.forgeLog.splice(0, s.forgeLog.length - 2000);
   afterForge(s, rng, n);
@@ -848,6 +792,21 @@ export function commitCrystal(s: SaveData, id: number, v: number, clarity: numbe
   noteOwn(s, id, mask, s.own[id]);
   s.cnt[id] = (s.cnt[id] ?? 0) + 1;
   (s.x.fc[id] ?? (s.x.fc[id] = [0, 0, 0, 0, 0, 0, 0, 0]))[v]++;
+  // every crystal you get, from the forge or anywhere else, counts the same way in every stat
+  s.counters.crystals++;
+  const r = id % PER_MINERAL;
+  s.agg.tier[tierOfId(id)]++;
+  s.agg.variant[v]++;
+  s.agg.habit[Math.floor(r / TINTS.length)]++;
+  s.agg.tint[r % TINTS.length]++;
+  s.agg.family[MINERALS[Math.floor(id / PER_MINERAL)].family]++;
+  if (v >= 4) s.counters.shiny++;
+  const da = dayAgg(s);
+  da[1]++;
+  if (isNew) da[2]++;
+  if (v) da[4]++;
+  const sess = s.sessions[s.sessions.length - 1];
+  if (sess) { sess.crystals++; if (isNew) sess.newEntries++; }
   let outcome = isNew ? 0 : newVar ? 1 : 2;
   let shards = 0;
   if (isNew) {
@@ -1029,7 +988,6 @@ export function starshine(id: number, v: number): boolean {
   noteOwn(s, id, was, s.own[id]);
   addCopy(s, id, nv, 1);
   s.counters.shiny++;
-  s.agg.variant[nv]++;
   store.toast({ kind: "variant", title: "Shiny!", body: crystal(id).name, variant: nv });
   afterChange(s);
   store.emit();
@@ -1085,8 +1043,6 @@ export function crackGeode(id: string): Loot[] | null {
       const f = commitCrystal(s, cid, v, Math.round(r.range(55, 95)), Math.round(r.range(80, 400)), r.int(1, 9999), -1, -1, Date.now());
       if (!s.minerals[mid]) s.minerals[mid] = Date.now();
       addShards(s, f.shards, "geode");
-      if (v >= 4) s.counters.shiny++;
-      s.agg.variant[v]++;
       out.push({ kind: "crystal", label: crystal(cid).name, amount: 1, id: cid, variant: v, isNew: f.outcome === 0, color: crystal(cid).tint.hex, icon: "shard" });
       if (f.outcome === 0) progress(s, "new", 1);
     } else if (roll < 0.65) {

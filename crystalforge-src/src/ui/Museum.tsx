@@ -1,15 +1,16 @@
 // The Museum: an Index of every hall and mineral, and a Hall Map of each family's floor.
 // Mastery climbs from Bronze to Prismatic in ten tiers, purely from what you've found.
 import { PageHead } from "./PageHead";
-import { useMemo, useRef, useState } from "react";
-import { CODEX_SIZE, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, crystal, crystalId } from "../gen/catalog";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { CODEX_SIZE, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, VARIANTS, crystal, crystalId } from "../gen/catalog";
 import { WINGS } from "../game/extras-data";
 import { bonuses } from "../game/extras";
-import { MASTERY, SHAPE_SIZE, bestIn, hallFound, hallSize, mineralsOf, shapeCounts, thresholds, tierOf, toNext } from "../game/museum";
-import { derived, useGame } from "../game/store";
+import { MASTERY, SHAPE_SIZE, bestIn, hallFound, hallSize, mineralTracks, mineralsOf, shapeCounts, thresholds, tierOf, toNext } from "../game/museum";
+import { MUTATIONS } from "../game/extras-data";
+import { codexRev, derived, useGame } from "../game/store";
 import { useUI, useHist } from "../App";
 import { Seg, Thumb, fmt } from "./common";
-import { FamilyIcon, HabitIcon, Icon } from "./icons";
+import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { CellHover } from "./xcommon";
 import { SortSelect } from "./Sorting";
@@ -36,6 +37,7 @@ export function Museum({ initial }: { initial?: string }) {
       </div>
       {(view === "index" || view === "map") && <TierCard title="Museum mastery" found={d.codex} size={CODEX_SIZE} unit="crystals" />}
       {view === "journal" && <Discoveries />}
+      {view === "index" && <IndexHelp />}
       {view === "index" && <MuseumIndex hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
       {view === "map" && <HallMap hall={hall} setHall={(h) => { setHall(h); setMineral(null); }} mineral={mineral} setMineral={setMineral} />}
       {view === "totals" && <Totals />}
@@ -136,17 +138,41 @@ function MuseumIndex({ hall, setHall, mineral, setMineral }: { hall: number; set
   );
 }
 
+type Track = "any" | `v${number}` | `m${number}`;
+const trackName = (t: Track) => (t === "any" ? "Main (any variant)" : t[0] === "v" ? VARIANTS[+t.slice(1)].name : MUTATIONS[+t.slice(1)].name);
+
 function MineralDetail({ id }: { id: number }) {
   const s = useGame();
   const ui = useUI();
   const d = derived(s);
   const m = MINERALS[id];
   const found = !!s.minerals[id];
-  const n = d.perMineral[id];
+  const [track, setTrack] = useState<Track>("any");
+  const [allMuts, setAllMuts] = useState(false);
+  const key = codexRev(s);
+  const tr = useMemo(() => mineralTracks(s, id, MUTATIONS.length, key), [id, key]);
+  const pick = (t: Track) => (t[0] === "v" ? tr.variant[+t.slice(1)] : t[0] === "m" ? tr.mut[+t.slice(1)] : tr.any);
+  const pickShape = (h: number) => (track[0] === "v" ? tr.shapeVariant[h][+track.slice(1)] : track[0] === "m" ? tr.shapeMut[h][+track.slice(1)] : tr.shapeAny[h]);
+  const n = pick(track);
   const nx = toNext(n, PER_MINERAL);
   const th = thresholds(PER_MINERAL);
   const best = useMemo(() => bestIn(s, id * PER_MINERAL, (id + 1) * PER_MINERAL, (x) => crystal(x).points), [id, d.codex]);
-  const shapes = useMemo(() => shapeCounts(s, id), [id, d.codex]);
+  const mutOrder = useMemo(() => MUTATIONS.map((mu) => mu.id).filter((i) => tr.mut[i] > 0).sort((a, b) => tr.mut[b] - tr.mut[a]), [tr]);
+  const prismatic = [tr.any, ...tr.variant, ...tr.mut].filter((x) => x >= PER_MINERAL).length;
+  const trackRow = (t: Track, icon: ReactNode) => {
+    const c = pick(t);
+    const tt = tierOf(c, PER_MINERAL);
+    const nn = toNext(c, PER_MINERAL);
+    return (
+      <button key={t} className={`trk-row ${track === t ? "on" : ""} ${c ? "" : "none"}`} onClick={() => setTrack(t)} title={`${trackName(t)}: ${fmt(c)} of ${fmt(PER_MINERAL)} crystals`}>
+        <TierGem tier={tt} size={12} />
+        {icon}
+        <span className="trk-name ellipsis">{trackName(t)}</span>
+        <span className="trk-bar"><i style={{ width: `${(nn.next === null ? 1 : nn.frac) * 100}%`, background: nn.next !== null ? MASTERY[nn.next].color : MASTERY[9].color }} /></span>
+        <span className="trk-n small">{fmt(c)}</span>
+      </button>
+    );
+  };
   return (
     <div className="mdet">
       <div className="row gap">
@@ -156,14 +182,27 @@ function MineralDetail({ id }: { id: number }) {
         <div className="grow" style={{ minWidth: 0 }}>
           <div className="label" style={{ margin: 0 }}>{FAMILIES[m.family].name}{m.deep ? " · Deep Press" : ""}</div>
           <h3 style={{ margin: "2px 0" }}>{found ? m.name : "Undiscovered"}</h3>
-          <TierLabel tier={nx.tier} />
+          <TierLabel tier={tierOf(tr.any, PER_MINERAL)} />
           <div className="small muted" style={{ marginTop: 4 }}>{best ? <>Best on this slot: {crystal(best.id).name}</> : "Nothing found yet"}</div>
+          <div className="small muted">{prismatic} of {1 + VARIANTS.length + MUTATIONS.length} tracks at Prismatic</div>
         </div>
       </div>
-      <div className="mdet-next">
-        {nx.next !== null ? <>Next: <b style={{ color: MASTERY[nx.next].color }}>{MASTERY[nx.next].name}</b> at {fmt(th[nx.next])} found · {fmt(nx.need)} to go</> : <b>Prismatic: every crystal found</b>}
+
+      <div className="label" style={{ marginTop: 10 }}>Tracks · each one is out of {fmt(PER_MINERAL)} crystals · tap one to see its tiers</div>
+      <div className="trk-list">
+        {trackRow("any", <Icon name="museum" size={12} />)}
+        <div className="trk-head small faint">Variants · a crystal counts when you own it in that variant</div>
+        {VARIANTS.map((v) => trackRow(`v${v.id}`, <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />))}
+        <div className="trk-head small faint">Mutations · a crystal counts when you've had it with that mutation, in any variant · {mutOrder.length} of {MUTATIONS.length} started</div>
+        {(allMuts ? MUTATIONS.map((mu) => mu.id).sort((a, b) => tr.mut[b] - tr.mut[a] || a - b) : mutOrder.slice(0, 12)).map((i) => trackRow(`m${i}`, <MutIcon mut={i} size={12} />))}
+        {(allMuts || MUTATIONS.length > 12 || mutOrder.length > 12) && <button className="btn sm ghost" onClick={() => setAllMuts(!allMuts)}>{allMuts ? "Show fewer" : `Show all ${MUTATIONS.length} mutations`}</button>}
       </div>
-      <div className="label" style={{ marginTop: 10 }}>Mastery · tier {nx.tier + 1} / {MASTERY.length}</div>
+
+      <div className="mdet-next">
+        <b>{trackName(track)}</b>: {fmt(n)} of {fmt(PER_MINERAL)} found.{" "}
+        {nx.next !== null ? <>Next: <b style={{ color: MASTERY[nx.next].color }}>{MASTERY[nx.next].name}</b> at {fmt(th[nx.next])} · {fmt(nx.need)} to go</> : <b>Prismatic: every crystal found</b>}
+      </div>
+      <div className="label" style={{ marginTop: 10 }}>{trackName(track)} · tier {nx.tier + 1} / {MASTERY.length}</div>
       <div className="mastery-list">
         {MASTERY.map((t, i) => {
           const from = i ? th[i - 1] : 0;
@@ -178,18 +217,41 @@ function MineralDetail({ id }: { id: number }) {
           );
         })}
       </div>
-      <div className="label" style={{ marginTop: 10 }}>Shapes · {shapes.filter(Boolean).length} / {HABITS.length}</div>
+      <div className="label" style={{ marginTop: 10 }}>Shapes · {trackName(track)} · {HABITS.filter((h) => pickShape(h.id)).length} / {HABITS.length} started · each out of {SHAPE_SIZE}</div>
       <CellHover><div className="mdet-shapes">
         {HABITS.map((h) => {
-          const t = tierOf(shapes[h.id], SHAPE_SIZE);
+          const c = pickShape(h.id);
+          const t = tierOf(c, SHAPE_SIZE);
           return (
-            <span key={h.id} className={`mds ${shapes[h.id] ? "" : "none"}`} data-shape={`${id}:${h.id}`} style={{ ["--c" as string]: t >= 0 ? MASTERY[t].color : "transparent" }}>
+            <span key={h.id} className={`mds ${c ? "" : "none"}`} data-shape={`${id}:${h.id}`} style={{ ["--c" as string]: t >= 0 ? MASTERY[t].color : "transparent" }}>
               <HabitIcon habit={h.id} size={16} />
             </span>
           );
         })}
       </div></CellHover>
       <button className="btn sm" style={{ marginTop: 12 }} onClick={() => ui.nav("codex", `m:${id}`)}>Open in Codex</button>
+    </div>
+  );
+}
+
+/** Plain explanation of how Index tiers are earned. */
+function IndexHelp() {
+  const [open, setOpenS] = useState(() => localStorage.getItem("cf.idxhelp") !== "0");
+  const setOpen = (v: boolean) => { setOpenS(v); try { localStorage.setItem("cf.idxhelp", v ? "1" : "0"); } catch { /* private mode */ } };
+  const th = thresholds(SHAPE_SIZE);
+  return (
+    <div className="card idx-help">
+      <button className="plain idx-help-h" onClick={() => setOpen(!open)}>
+        <b><Icon name="info" size={13} /> How the Index works</b><span className="small muted">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && (
+        <div className="small" style={{ marginTop: 8, lineHeight: 1.5 }}>
+          <p style={{ margin: "0 0 6px" }}>Every <b>shape</b> of a mineral has {SHAPE_SIZE} colours. Every <b>mineral</b> has {HABITS.length} shapes × {TINTS.length} colours = {fmt(PER_MINERAL)} crystals. A <b>hall</b> is all the minerals of one family.</p>
+          <p style={{ margin: "0 0 6px" }}><b>Main tier:</b> a crystal counts once you've found it in <i>any</i> variant, Normal or Silver or anything else. So a shape with all {SHAPE_SIZE} colours in Normal is already Prismatic on its main tier, even with no Silver at all.</p>
+          <p style={{ margin: "0 0 6px" }}><b>Tracks:</b> each variant and each mutation is its own ladder too. Prismatic Silver needs every crystal in Silver; Prismatic Frosted needs every crystal with the Frosted mutation ({fmt(PER_MINERAL)} for a mineral, {SHAPE_SIZE} for a shape).</p>
+          <p style={{ margin: 0 }}>The ten tiers sit at rising counts. For a shape: {MASTERY.map((t, i) => <span key={i} style={{ color: t.color, whiteSpace: "nowrap" }}>{t.name} {th[i]}{i < 9 ? ", " : ""}</span>)}.</p>
+        </div>
+      )}
     </div>
   );
 }
