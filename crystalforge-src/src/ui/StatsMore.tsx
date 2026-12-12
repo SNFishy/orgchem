@@ -2,6 +2,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { COLOURS, FAMILIES, HABITS, MINERALS, PER_MINERAL, TINTS, TONES, TRACES, VARIANTS, pairsFor, pairKey } from "../gen/catalog";
 import { CODEX_MILESTONES, FORM_MULT, derived, mutIndex, useGame } from "../game/store";
+import { plainSweptMinerals, sweptCount } from "../game/sweep-core";
 import { MASTERY, toNext } from "../game/museum";
 import { rankOf } from "../game/defs";
 import type { SaveData } from "../game/types";
@@ -42,15 +43,24 @@ function useBreakdown(s: SaveData): Breakdown {
     const mFound = d.perMineral, mGrown = new Array(MINERALS.length).fill(0), mVar = new Array(MINERALS.length).fill(0);
     const hFound = new Array(HABITS.length).fill(0), tFound = new Array(TINTS.length).fill(0);
     const hMin = HABITS.map(() => new Set<number>()), tMin = TINTS.map(() => new Set<number>());
+    const swM = new Set(plainSweptMinerals(s));
     for (const k in s.own) {
       const id = +k, mask = s.own[id];
       if (!mask) continue;
       const m = Math.floor(id / PER_MINERAL), r = id % PER_MINERAL, h = Math.floor(r / TINTS.length), t = r % TINTS.length;
-      mVar[m] |= mask; hFound[h]++; tFound[t]++; hMin[h].add(m); tMin[t].add(m);
+      mVar[m] |= mask;
+      if (swM.has(m)) continue;
+      hFound[h]++; tFound[t]++; hMin[h].add(m); tMin[t].add(m);
+    }
+    // a swept mineral has every shape in every colour
+    for (const m of swM) {
+      mVar[m] |= 1;
+      for (let h = 0; h < HABITS.length; h++) { hFound[h] += TINTS.length; hMin[h].add(m); }
+      for (let t = 0; t < TINTS.length; t++) { tFound[t] += HABITS.length; tMin[t].add(m); }
     }
     for (const k in s.cnt) mGrown[Math.floor(+k / PER_MINERAL)] += s.cnt[+k];
     return { mFound, mGrown, mVar, hFound, hMin, tFound, tMin };
-  }, [d.codex, s.counters.crystals]);
+  }, [d.codex, s.counters.crystals, sweptCount(s)]);
 }
 const bestVar = (mask: number) => { for (let v = 7; v >= 0; v--) if (mask & (1 << v)) return v; return -1; };
 

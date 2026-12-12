@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { MINERALS, PER_MINERAL } from "./gen/catalog";
-import { ALL_FORMS, derived, mutIndex, newSave, store } from "./game/store";
+import { ALL_FORMS, derived, mutFormsBy, mutIndex, newSave, store } from "./game/store";
 import { BAY_COST, BLOCKS, formsWithSweeps, ownMask } from "./game/sweep-core";
 import { blockCost, buildBay, candidates, setAuto, sweepTick } from "./game/sweep";
 
@@ -45,5 +45,17 @@ describe("Codex sweeps", () => {
     expect(s.x.bay.done).toBe(4);
     expect(derived(s).codex + mutIndex(s).total).toBe(4 * PER_MINERAL);
     expect(s.x.bay.slots[0]).toBeNull();
+  });
+  it("stats count swept forms: Normal variant and each mutation", () => {
+    const s = newSave(4);
+    s.own[5] = 1; s.own[6] = 2; // one Normal, one Silver-only, in mineral 0
+    s.x.mf[9] = [2 * 8];
+    s.x.swept[0] = [0, 3];
+    const d = derived(s);
+    expect(d.variantsOwned[0]).toBe(PER_MINERAL);
+    expect(d.variantsOwned[1]).toBe(1);
+    const mf = mutFormsBy(s);
+    expect(mf[2]).toBe(PER_MINERAL);
+    expect(mf[0]).toBe(0);
   });
 });
