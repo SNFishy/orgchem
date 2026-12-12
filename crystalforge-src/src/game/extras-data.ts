@@ -215,7 +215,7 @@ const HOME_BOULDERS = [
   { name: "Magma Boulder", color: "#ff7a3d" },
   { name: "Meteor Boulder", color: "#c9a8ff" },
 ];
-const BOULDER_WORD = ["Boulder", "Ice Block", "Lava Bomb", "Reef Rock"][WORLD] ?? "Boulder";
+const BOULDER_WORD = ["Boulder", "Ice Block", "Lava Bomb", "Reef Rock", "Cloud Rock", "Storm Stone", "Fallen Pillar", "Star Rock", "Scrap Heap", "Slag Ball", "Engine Block", "Core Chunk"][WORLD] ?? "Boulder";
 export const BOULDERS = WD ? LAYERS.map((l) => ({ name: `${l.name.split(" ")[0]} ${BOULDER_WORD}`, color: l.color })) : HOME_BOULDERS;
 export const boulderHp = (layer: number, beaten: number) => Math.round((1500 + layer * 2500) * Math.pow(1.08, Math.min(60, beaten)));
 

@@ -22,7 +22,7 @@ export const MAX_SLOTS = SLOT_COSTS.length;
 export const SPEED_MIN = [60, 40, 25, 15, 10, 6];
 export const SPEED_COST = [0, 300_000, 900_000, 2_500_000, 7_000_000, 20_000_000];
 /** Shards per plain block in each mine; mutation blocks cost twice as much. */
-export const WORLD_BASE = [400, 1_500, 5_000, 15_000];
+export const WORLD_BASE = [400, 1_500, 5_000, 15_000, 30_000, 50_000, 80_000, 120_000, 180_000, 260_000, 380_000, 550_000];
 
 export const sweepMs = (b: Bay) => SPEED_MIN[Math.min(b.speed, SPEED_MIN.length - 1)] * 60_000;
 

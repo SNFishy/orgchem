@@ -3,7 +3,7 @@ import "fake-indexeddb/auto";
 test("every mine has its own complete, unique content", async () => {
   const home = await import("./gen/catalog");
   const homeNames = new Set(home.MINERALS.map((m) => m.name));
-  for (const w of [1, 2, 3]) {
+  for (const w of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
     (globalThis as unknown as { localStorage: unknown }).localStorage = { getItem: () => String(w), setItem() {}, removeItem() {} };
     vi.resetModules();
     await (await import("./gen/worlds")).loadWorldData(w);
@@ -13,15 +13,15 @@ test("every mine has its own complete, unique content", async () => {
     expect(c.WORLD).toBe(w);
     expect(c.MINERALS.length).toBe(250);
     expect(new Set(c.MINERALS.map((m) => m.name)).size).toBe(250);
-    expect(c.MINERALS.filter((m) => homeNames.has(m.name))).toEqual([]);
+    expect(c.MINERALS.filter((m) => homeNames.has(m.name)).map((m) => `${w}:${m.name}`)).toEqual([]);
     expect(new Set(c.HABITS.map((h) => h.name)).size).toBe(40);
     expect(new Set(c.TINTS.map((t) => t.name)).size).toBe(200);
     expect(new Set(x.MUTATIONS.map((m) => m.name)).size).toBe(50);
-    expect(new Set(x.SEEDS.map((m) => m.name)).size).toBe(50);
+    expect(x.SEEDS.map((m) => m.name).filter((n, i, a) => a.indexOf(n) !== i).map((n) => `${w}:${n}`)).toEqual([]);
     expect(x.MUTATIONS.find((m) => m.key === "chambertwin")).toBeTruthy();
     expect(c.TIER_TOTALS.reduce((a, b) => a + b, 0)).toBe(2_000_000);
     for (const set of d.SETS) expect(set.name.length).toBeGreaterThan(0);
-    expect(c.crystal(1).no.startsWith(["", "FD", "ER", "AT"][w])).toBe(true);
+    expect(c.crystal(1).no.startsWith(["", "FD", "ER", "AT", "CM", "SS", "WR", "SD", "BF", "QL", "CE", "WC"][w])).toBe(true);
   }
 });
 

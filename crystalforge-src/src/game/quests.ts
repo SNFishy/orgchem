@@ -15,6 +15,14 @@ export const THEMES: MineTheme[] = [
   { giver: "Bo", giverRole: "the Frostdeep ice-warden", heat: 0, boss: "Rimeheart", bossShort: "Rimeheart", bossBlurb: "A glacier with a frozen heart, grown back every week.", badge: "Rimebreaker", color: "#8fd8ff" },
   { giver: "Ignis", giverRole: "the Ember Rift smith", heat: 3, boss: "The Cinder Titan", bossShort: "Titan", bossBlurb: "A giant of cooling lava that wakes up hungry every week.", badge: "Titan Quencher", color: "#ff7a3d" },
   { giver: "Maren", giverRole: "the Abyssal diver", heat: 2, boss: "The Pressure King", bossShort: "King", bossBlurb: "A crushing knot of deep-sea rock that rises from the trench each week.", badge: "Kingsfall", color: "#3ad0c0" },
+  { giver: "Wren", giverRole: "the Cloudtop shepherd", heat: 0, boss: "The Cumulus Giant", bossShort: "Giant", bossBlurb: "A cloud the size of a castle that settles on the meadow each week.", badge: "Cloudburster", color: "#bfe9ff" },
+  { giver: "Volt", giverRole: "the Stormspire keeper", heat: 2, boss: "The Thunderhead", bossShort: "Thunderhead", bossBlurb: "A storm with a rocky heart that crashes into the spire every week.", badge: "Stormbreaker", color: "#8a9cff" },
+  { giver: "Sefa", giverRole: "the ruin explorer", heat: 1, boss: "The Stone Sentinel", bossShort: "Sentinel", bossBlurb: "An ancient temple guardian that wakes up every Monday.", badge: "Sentinel's End", color: "#d8c39a" },
+  { giver: "Lyra", giverRole: "the Stardust astronomer", heat: 3, boss: "The Fallen Star", bossShort: "Star", bossBlurb: "A burning meteor that lands on the isle once a week.", badge: "Starcatcher", color: "#ffd6ff" },
+  { giver: "Cogsworth", giverRole: "the Foundry foreman", heat: 3, boss: "The Iron Golem", bossShort: "Golem", bossBlurb: "A runaway furnace robot that rebuilds itself every week.", badge: "Golem Scrapper", color: "#e0b25a" },
+  { giver: "Mira", giverRole: "the Quicksilver ferry pilot", heat: 1, boss: "The Mercury Serpent", bossShort: "Serpent", bossBlurb: "A sea snake made of liquid metal that rises from the lake.", badge: "Serpent Tamer", color: "#c9d3dc" },
+  { giver: "Tesla", giverRole: "the Engine technician", heat: 2, boss: "The Overloaded Dynamo", bossShort: "Dynamo", bossBlurb: "A crystal generator that sparks out of control each week.", badge: "Circuit Breaker", color: "#7ef0d0" },
+  { giver: "Ember", giverRole: "the Core warden", heat: 3, boss: "The Heart of the World", bossShort: "Heart", bossBlurb: "A beating ball of core fire. Calm it down every week.", badge: "Heartcalmer", color: "#ff5a7a" },
 ];
 export const theme = (w = WORLD) => THEMES[w] ?? THEMES[0];
 
