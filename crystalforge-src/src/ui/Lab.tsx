@@ -218,6 +218,20 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
   const tier = TIERS[Math.min(5, x.tier)];
   const boosts = [x.mutBoost > 4 && `${x.mutBoost}× mutations`, x.variantBoost > 1 && `${x.variantBoost}× variants`, x.sizeBoost > 1 && `${x.sizeBoost}× size`, x.clarityBoost > 0 && `+${x.clarityBoost} clarity`].filter(Boolean) as string[];
   const empty = s.x.chambers.findIndex((c) => !c);
+  // special seeds grouped by variant, rarest first
+  const sp = specialSeeds(s, id);
+  const vRank = (v: number) => (v & 3) * 2 + (v >= 4 ? 1 : 0);
+  const bag = [...new Set(sp.map((f) => f.v))].sort((a, b) => vRank(b) - vRank(a)).map((v) => {
+    const fs = sp.filter((f) => f.v === v);
+    return { v, total: fs.reduce((a, f) => a + f.n, 0), plain: fs.filter((f) => f.mut < 0).reduce((a, f) => a + f.n, 0), muts: fs.filter((f) => f.mut >= 0).sort((a, b) => b.n - a.n).map((f) => [f.mut, f.n] as [number, number]) };
+  });
+  // seeds held per variant and per mutation (plain seeds count as Normal)
+  const vHeld = VARIANTS.map((v) => sp.filter((f) => f.v === v.id).reduce((a, f) => a + f.n, 0) + (v.id === 0 ? s.x.seeds[id] ?? 0 : 0));
+  const mHeld = new Map<number, number>();
+  for (const f of sp) if (f.mut >= 0) mHeld.set(f.mut, (mHeld.get(f.mut) ?? 0) + f.n);
+  const vTot = (v: number) => vHeld[v] + vGrown[v];
+  const mTot = (m: number) => (mHeld.get(m) ?? 0) + (mutGrown.get(m) ?? 0);
+  const mutList = [...new Set([...mutSeen, ...mHeld.keys()])].sort((a, b) => mTot(b) - mTot(a) || a - b);
   return (
     <Modal onClose={onClose} wide title={<span className="row gap-s"><SeedIcon seed={id} size={22} />{s.x.seedFirst[id] ? x.name : "Undiscovered seed"}</span>}>
       <div className="seedp-hero" style={{ ["--c" as string]: x.color }}>
@@ -232,12 +246,21 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
           <p className="small muted" style={{ margin: 0 }}>{x.blurb}</p>
         </div>
       </div>
-      {specialSeeds(s, id).length > 0 && (
+      {bag.length > 0 && (
         <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Special seeds in your bag · each always grows its variant or mutation</div>
-          <div className="row gap-s wrap">
-            {specialSeeds(s, id).map(({ mut: m, v, n }) => <SeedFormTag key={`${m}:${v}`} v={v} mut={m} n={n} />)}
+          <div className="label" style={{ marginTop: 0 }}>Special seeds in your bag · {fmt(bag.reduce((a, g) => a + g.total, 0))} · each always grows its variant or mutation</div>
+          <div className="seedp-bag">
+            {bag.map((g) => (
+              <div key={g.v} className="seedp-bagrow">
+                <span className="seedp-bagv">{g.v ? <VariantTag v={g.v} /> : <span className="small muted">Normal</span>}<b className="num">{fmt(g.total)}</b></span>
+                <span className="seedp-bagm">
+                  {g.plain > 0 && <span className="seedp-chip" title={`${g.plain} ${VARIANTS[g.v].name} seed${g.plain > 1 ? "s" : ""} with no mutation`}>plain <b>{g.plain}</b></span>}
+                  {g.muts.map(([m, n]) => <span key={m} className="seedp-chip" style={{ ["--c" as string]: MUTATIONS[m].color }} title={`${VARIANTS[g.v].name} ${MUTATIONS[m].name} seed ×${n}`}><MutIcon mut={m} size={12} />{n > 1 && <b>{n}</b>}</span>)}
+                </span>
+              </div>
+            ))}
           </div>
+          <div className="small faint" style={{ marginTop: 6 }}>Hover an icon for its mutation.</div>
         </div>
       )}
       <div className="stat-strip" style={{ marginTop: 12 }}>
@@ -252,30 +275,35 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
       </div>
       <div className="grid2" style={{ marginTop: 12 }}>
         <div className="card tight" style={{ background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Variants · {VARIANTS.filter((v) => vGrown[v.id] || codes.some((c) => c % 8 === v.id)).length} / 8</div>
+          <div className="label" style={{ marginTop: 0 }}>Variants · {VARIANTS.filter((v) => vTot(v.id) || codes.some((c) => c % 8 === v.id)).length} / 8 · {fmt(VARIANTS.reduce((a, v) => a + vTot(v.id), 0))} found</div>
           <div className="seedp-vars">
             {VARIANTS.map((v) => (
-              <div key={v.id} className={`seedp-var ${vGrown[v.id] || codes.includes(v.id) ? "on" : ""}`}>
+              <div key={v.id} className={`seedp-var ${vTot(v.id) || codes.includes(v.id) ? "on" : ""}`} title={`${v.name}: ${vHeld[v.id]} held as seeds, ${vGrown[v.id]} grown`}>
                 <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />
                 <span className="grow">{v.name}</span>
-                <b className="num">{vGrown[v.id] ? `×${vGrown[v.id]}` : codes.includes(v.id) ? <span className="muted">owned</span> : <span className="faint">not yet</span>}</b>
+                <span className="small faint">{vHeld[v.id] ? `${fmt(vHeld[v.id])} held` : ""}{vHeld[v.id] && vGrown[v.id] ? " · " : ""}{vGrown[v.id] ? `${fmt(vGrown[v.id])} grown` : ""}</span>
+                <b className="num">{vTot(v.id) ? fmt(vTot(v.id)) : <span className="faint">0</span>}</b>
               </div>
             ))}
           </div>
         </div>
         <div className="card tight" style={{ background: "var(--surface-2)" }}>
-          <div className="label" style={{ marginTop: 0 }}>Mutations · {mutSeen.length} / {MUTATIONS.length}</div>
-          {mutSeen.length ? (
-            <div className="seedp-muts">
-              {mutSeen.map((m) => (
-                <span key={m} className="seedp-mut" style={{ ["--c" as string]: MUTATIONS[m].color }} title={MUTATIONS[m].blurb}><MutIcon mut={m} size={13} />{MUTATIONS[m].name}<b>{mutGrown.get(m) ? `×${mutGrown.get(m)} grown` : "seed"}</b></span>
+          <div className="label" style={{ marginTop: 0 }}>Mutations · {mutList.length} / {MUTATIONS.length} · {fmt(mutList.reduce((a, m) => a + mTot(m), 0))} found</div>
+          {mutList.length ? (
+            <div className="seedp-mlist">
+              {mutList.map((m) => (
+                <div key={m} className="seedp-mrow" style={{ ["--c" as string]: MUTATIONS[m].color }} title={`${MUTATIONS[m].name}: ${mHeld.get(m) ?? 0} held as seeds, ${mutGrown.get(m) ?? 0} grown. ${MUTATIONS[m].blurb}`}>
+                  <MutIcon mut={m} size={12} />
+                  <span className="grow ellipsis">{MUTATIONS[m].name}</span>
+                  <b className="num">{fmt(mTot(m))}</b>
+                </div>
               ))}
             </div>
           ) : <p className="small muted" style={{ margin: 0 }}>None yet. Let it overgrow, or buy a mutated seed at the trading post.</p>}
         </div>
       </div>
       <div className="card tight" style={{ marginTop: 12, background: "var(--surface-2)" }}>
-        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Owning the seed adds its Normal form (a mutated seed adds that mutation); harvesting fills in the rest." />
+        <FormsMap has={(mut, v) => codes.includes((mut + 1) * 8 + v)} count={(mut, v) => (s.x.sfc[id]?.[(mut + 1) * 8 + v] ?? 0) + (v ? s.x.vseeds?.[id]?.[(mut + 1) * 8 + v] ?? 0 : mut >= 0 ? s.x.mseeds[id]?.[mut] ?? 0 : s.x.seeds[id] ?? 0)} title="Every form from this seed" note="8 variants × 51 (plain + 50 mutations). Counts are seeds held plus crystals harvested. Owning a seed adds its form; harvesting fills in the rest." />
       </div>
       {hs.length > 0 && (
         <>
