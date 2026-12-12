@@ -7,8 +7,8 @@ import { FamilyIcon, HabitIcon, Icon, MutIcon } from "./icons";
 import { TierGem, TierLabel } from "./Collection";
 import { Glossary } from "./Glossary";
 import { MASTERY, hallFound, hallSize, tierOf, toNext } from "../game/museum";
-import { ALL_FORMS, FORM_MULT, derived, mutIndex, store, toggleWish, useGame } from "../game/store";
-import { BLOCKS, ownMask, sweptArr } from "../game/sweep-core";
+import { ALL_FORMS, FORM_MULT, derived, mutIndex, mutatedCount, store, toggleWish, useGame } from "../game/store";
+import { BLOCKS, ownMask, sweptArr, sweptCount } from "../game/sweep-core";
 import { CardTags, CellHover } from "./xcommon";
 import { useUI, useHist } from "../App";
 import { MAX_GOALS, pinGoal } from "../game/goals";
@@ -303,7 +303,7 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
   const [shape, setShape] = useState(0);
   const [view, setView] = useState(-1); // -1 normal crystals, otherwise a mutation id
   const pairs = pairsFor(id).filter(([a, b]) => s.recipes[pairKey(a, b)]);
-  const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals]);
+  const o = useMemo(() => mineralOwn(s, id), [id, d.codex, s.counters.crystals, sweptCount(s), mutatedCount(s)]);
   const sis = sisterOf(id);
   const vmap = view >= 0 ? o.mutOwn[view] : null;
   const swV = view >= 0 && sweptArr(s)[id * BLOCKS + view + 1] === 1;
@@ -430,7 +430,8 @@ function MineralPage({ id, onBack, onOpen }: { id: number; onBack: () => void; o
 function MineralMutations({ o, name, normal, view, setView }: { o: ReturnType<typeof mineralOwn>; name: string; normal: number; view: number; setView: (v: number) => void }) {
   const s = useGame();
   const all = PER_MINERAL * MUTATIONS.length;
-  const done = o.mutOwn.filter((mm) => mm.size >= PER_MINERAL).length;
+  // mutN counts crystals with each mutation, and a whole swept block as all 8,000
+  const done = o.mutN.filter((n) => n >= PER_MINERAL).length;
   const chip = (v: number, label: ReactNode, icon: ReactNode, n: number, color: string, known = true) => (
     <button key={v} className={`mm ${n ? "on" : ""} ${view === v ? "sel" : ""} ${n >= PER_MINERAL ? "done" : ""}`} style={{ ["--c" as string]: color }} onClick={() => setView(v)} aria-pressed={view === v} title={known ? undefined : "Not found anywhere yet"}>
       <span className="mm-i">{icon}</span>
@@ -453,7 +454,7 @@ function MineralMutations({ o, name, normal, view, setView }: { o: ReturnType<ty
       <div className="mm-grid">
         {chip(-1, "Normal crystals", <Icon name="cluster" size={18} />, normal, "#8fb8ff")}
         {MUTATIONS.map((mt) => {
-          const n = o.mutOwn[mt.id].size;
+          const n = o.mutN[mt.id];
           const known = !!s.x.mutFirst[mt.id] || n > 0;
           return chip(mt.id, known ? mt.name : "???", <MutIcon mut={mt.id} size={18} />, n, mt.color, known);
         })}

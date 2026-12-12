@@ -1861,3 +1861,11 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 }
 @media (max-width: 560px) { .wl-intro > .row { flex-direction: column; align-items: stretch; } }
 .ios-steps { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; }
+/* phones: no room for the pet in the top bar, it covered the mine button (it's still on the Profile page) */
+@media (max-width: 560px) { .topbar .pet-float { display: none; } }
+@media (max-width: 560px) {
+  /* keep the rank ring whole: the mine button used to slide over it */
+  .topbar .brand { flex: none; }
+  .install-b { white-space: nowrap; padding: 0 9px; }
+  .install-b .ib-t { display: none; }
+}

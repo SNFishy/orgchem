@@ -393,7 +393,7 @@ function InstallBtn() {
   if (installed() || isElectron()) return null;
   if (!can && isIOS()) return (
     <>
-      <button className="gift install-b" onClick={() => setIos(true)} title="Put Crystal Forge on your home screen"><Icon name="download" size={13} /> Get the app</button>
+      <button className="gift install-b" onClick={() => setIos(true)} title="Put Crystal Forge on your home screen"><Icon name="download" size={13} /><span className="ib-t"> Get the app</span></button>
       {ios && <IosInstall onClose={() => setIos(false)} />}
     </>
   );

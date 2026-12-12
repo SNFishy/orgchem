@@ -4,6 +4,8 @@ import { FAMILIES, HEATS, MINERALS, ORES, TIERS, TRACES, crystal } from "../gen/
 import { LORE_STEPS, LORE_TITLES, MUTATIONS, lorePage } from "../game/extras-data";
 import { useRadar, type RadarHit } from "../game/extras";
 import { derived, store, useGame } from "../game/store";
+import { BLOCKS, BLOCK_SIZE, sweptArr, sweptCount } from "../game/sweep-core";
+import { CODEX_SIZE } from "../gen/catalog";
 import { useUI } from "../App";
 import { Empty, Seg, Thumb, TierBadge, fmt, odds } from "./common";
 import { Bar } from "./xcommon";
@@ -16,22 +18,36 @@ export function MutationBook() {
   const [tier, setTier] = useState(-1);
   const found = Object.keys(s.x.mut).length;
   const list = MUTATIONS.filter((m) => tier < 0 || m.tier === tier);
+  // forms of each mutation in this mine's Codex: crystals you've found with it, plus whole swept blocks
+  const forms = useMemo(() => {
+    const out = new Array(MUTATIONS.length).fill(0);
+    const sw = sweptArr(s);
+    for (const k in s.x.mf) {
+      const m = Math.floor(+k / BLOCK_SIZE), seen = new Set<number>();
+      for (const c of s.x.mf[+k]) seen.add(Math.floor(c / 8));
+      for (const mu of seen) if (mu < out.length && !sw[m * BLOCKS + mu + 1]) out[mu]++;
+    }
+    for (const k in s.x.swept) for (const b of s.x.swept[+k]) if (b > 0 && b - 1 < out.length) out[b - 1] += BLOCK_SIZE;
+    return out;
+  }, [s.counters.crystals, Object.keys(s.x.mf).length, sweptCount(s)]);
+  const totalForms = forms.reduce((a, b) => a + b, 0);
   const latest = (mid: number) => { for (let i = s.x.mutSpecs.length - 1; i >= 0; i--) if (s.x.mutSpecs[i][3] === mid) return s.x.mutSpecs[i]; return null; };
   return (
     <>
       <div className="row between wrap gap" style={{ marginBottom: 12 }}>
-        <div className="grow" style={{ maxWidth: 420 }}><span className="muted">{found} of {MUTATIONS.length} mutations found · {fmt(s.x.mutSpecs.length)} mutated specimens kept</span><Bar value={found} max={MUTATIONS.length} /></div>
+        <div className="grow" style={{ maxWidth: 420 }}><span className="muted">{found} of {MUTATIONS.length} mutations found · {fmt(totalForms)} mutated forms in the Codex · {fmt(s.x.mutSpecs.length)} specimens kept</span><Bar value={found} max={MUTATIONS.length} /></div>
         <Seg value={tier} onChange={setTier} options={[{ id: -1, label: "All" }, ...TIERS.map((t) => ({ id: t.id, label: t.name }))]} />
       </div>
       <div className="mut-grid">
         {list.map((m) => {
-          const n = s.x.mut[m.id] ?? 0;
+          const n = (s.x.mut[m.id] ?? 0) || (forms[m.id] ? 1 : 0);
           const sp = latest(m.id);
           return (
             <button key={m.id} className={`mut-card ${n ? "" : "unseen"}`} style={{ ["--c" as string]: m.color }} onClick={() => sp && ui.inspect(sp[1], sp[2])}>
               <div className={`mut-ph ${n ? "found" : ""}`}><MutIcon mut={m.id} size={n ? 40 : 30} /></div>
               <div className="mut-name">{n ? m.name : "???"}</div>
-              <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{n ? ` · found ${n}×` : ""}</div>
+              <div className="small"><span style={{ color: TIERS[m.tier].color }}>{TIERS[m.tier].name}</span>{s.x.mut[m.id] ? ` · found ${s.x.mut[m.id]}×` : ""}</div>
+              {n > 0 && <div className="small"><b>{fmt(forms[m.id])}</b> <span className="muted">of {fmt(CODEX_SIZE)} forms</span><Bar value={forms[m.id]} max={CODEX_SIZE} /></div>}
               <div className="small muted">{n ? m.blurb : m.only?.startsWith("season") ? `Only in ${m.only.split(":")[1]}.` : m.only === "expedition" ? "Only from expeditions." : m.only === "chamber" ? "Only from a cracked growth chamber." : m.only === "alchemy" ? "Only with Quintessence." : m.only === "boulder" ? "Only from boulders." : "Not found yet."}</div>
             </button>
           );
