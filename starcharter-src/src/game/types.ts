@@ -55,6 +55,8 @@ export interface Session {
 
 export interface PendingFind {
   pid: string;
+  /** variant forced to Gold by the pity counter */
+  pity?: boolean;
   quality: number;
   grade: number;
   traits: TraitId[];
@@ -204,6 +206,10 @@ export interface SaveData {
   inv: Record<string, number[]>;
   /** pid -> variant, for planets that rolled anything but normal */
   pv: Record<string, number>;
+  /** new planets charted since the last Gold-or-better (Gold is guaranteed at PITY_GOLD) */
+  pity?: number;
+  /** scan crate: systems charted toward the next crate, and crates opened from it */
+  crate?: { n: number; got: number };
   /** consumables: boosts, crates, shards */
   items: Record<string, number>;
   /** active boosts -> scans left */
