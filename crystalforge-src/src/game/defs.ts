@@ -247,6 +247,14 @@ const WORLD_SET_NAMES = [
   ["The Frozen Four", "Winter Calendar", "Aurora Lights", "Ice Cubes", "Comet-born", "Cold Steel", "Seven Frosts", "Ice Regalia", "Under the Ice", "The Aurora Family"],
   ["The Fire Four", "Volcano Calendar", "Lava Light", "Cinder Cubes", "Phoenix-born", "Molten Metal", "Seven Flames", "Fire Regalia", "Under the Magma", "The Ember Family"],
   ["The Pearl Four", "Tide Calendar", "Deep Glow", "Coral Cubes", "Leviathan-born", "Sunken Metal", "Seven Seas", "Sea Regalia", "Under the Trench", "The Reef Family"],
+  ["The Meadow Four", "Sky Calendar", "Sunbeam Light", "Cloud Cubes", "Kite-born", "Wind Metal", "Seven Breezes", "Sky Regalia", "Under the Clouds", "The Meadow Family"],
+  ["The Storm Four", "Thunder Calendar", "Lightning Glow", "Thunder Cubes", "Bolt-born", "Charged Metal", "Seven Storms", "Storm Regalia", "Under the Thunderhead", "The Spire Family"],
+  ["The Temple Four", "Glyph Calendar", "Lantern Light", "Brick Cubes", "Oracle-born", "Ancient Metal", "Seven Glyphs", "Temple Regalia", "Under the Ruins", "The Lost Family"],
+  ["The Star Four", "Constellation Calendar", "Starlight", "Comet Cubes", "Nova-born", "Meteor Metal", "Seven Stars", "Star Regalia", "Under the Sky", "The Starry Family"],
+  ["The Brass Four", "Factory Calendar", "Furnace Glow", "Gear Cubes", "Forge-born", "Rivet Metal", "Seven Gears", "Brass Regalia", "Under the Foundry", "The Cog Family"],
+  ["The Silver Four", "Lake Calendar", "Mirror Light", "Bead Cubes", "Droplet-born", "Liquid Metal", "Seven Mirrors", "Quicksilver Regalia", "Under the Lake", "The Mirror Family"],
+  ["The Engine Four", "Piston Calendar", "Resonant Glow", "Circuit Cubes", "Spark-born", "Wired Metal", "Seven Pistons", "Engine Regalia", "Under the Machines", "The Dynamo Family"],
+  ["The Core Four", "Heartbeat Calendar", "Core Light", "Magma Cubes", "Heart-born", "Iron Heart Metal", "Seven Cores", "Core Regalia", "Under Everything", "The Heart Family"],
 ];
 export const SETS: SetDef[] = [
   ...MINERALS.map<SetDef>((m) => ({

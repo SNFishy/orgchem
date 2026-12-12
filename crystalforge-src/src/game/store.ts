@@ -1,5 +1,6 @@
 // The game state and every action that changes it. Components read `store.save` and re-render
 // when `store.rev` changes (see useGame).
+import { realmProgress } from "./realms";
 import { useSyncExternalStore } from "react";
 import { Rng, hash32, newUniverseSeed } from "../gen/rng";
 import {
@@ -1282,6 +1283,7 @@ export function ensureCommissions(s: SaveData) {
 }
 export function progress(s: SaveData, kind: string, n: number, param?: number) {
   questProgress(s, kind, n, param);
+  realmProgress(s, kind, n);
   const all = [...s.commissions.items, ...(s.commissions.weekly ? [s.commissions.weekly] : [])];
   for (const c of all) {
     if (c.done || c.kind !== kind) continue;

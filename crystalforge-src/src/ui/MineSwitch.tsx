@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CODEX_SIZE, WORLD } from "../gen/catalog";
 import { MineEmblem, Meter } from "./MineArt";
-import { WORLDS } from "../gen/worlds";
+import { REALMS, WORLDS } from "../gen/worlds";
 import { ALL_FORMS, derived, mutatedCount, useGame } from "../game/store";
 import { fmtK, rankOf } from "../game/defs";
 import { isOpen, mineSummaries, openBlock, openWorld, switchWorld } from "../game/mines";
@@ -10,7 +10,7 @@ import { fmt } from "./common";
 import { Icon, Shard } from "./icons";
 import { sfx } from "./sfx";
 
-export function MineSwitch() {
+export function MineSwitch({ onWorlds }: { onWorlds?: () => void }) {
   const s = useGame();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(-1);
@@ -39,13 +39,17 @@ export function MineSwitch() {
       {open && (
         <div className="mine-menu" role="menu">
           <div className="mine-menu-h"><span>Mines</span><span className="faint">{sums.filter((m) => m.open).length} of {WORLDS.length} open</span></div>
+          {REALMS.map((rm) => (
+          <div key={rm.id}>
+          <div className="mine-realm-h" style={{ ["--c" as string]: rm.color }}><b>World {rm.id + 1}: {rm.name}</b><span className="small faint">{rm.how}</span></div>
           <div className="mine-cards">
-            {WORLDS.map((m) => {
+            {rm.mines.map((w) => WORLDS[w]).map((m) => {
               const here = m.id === WORLD;
               const ok = isOpen(s, m.id);
               const block = openBlock(s, m.id);
               const sum = sums[m.id];
               const prevShut = m.id > 1 && !isOpen(s, m.id - 1);
+              const special = m.realm > 0;
               return (
                 <div key={m.id} className={`mine-card ${here ? "here" : ""} ${ok ? "" : "shut"}`} style={{ ["--c" as string]: m.color }}>
                   <div className="row gap" style={{ alignItems: "flex-start" }}>
@@ -64,6 +68,8 @@ export function MineSwitch() {
                       <Meter label="Minerals" value={sum.minerals} max={250} right={`${sum.minerals}/250`} color={m.color} />
                       <Meter label="Layers" value={sum.layers} max={6} right={`${sum.layers}/6`} color={m.color} />
                     </div>
+                  ) : special ? (
+                    <div className="small faint" style={{ marginTop: 10 }}>{block}</div>
                   ) : prevShut ? (
                     <div className="small faint" style={{ marginTop: 10 }}>Open {WORLDS[m.id - 1].name} first. Then it needs rank {m.rank} and {fmt(m.cost)} shards.</div>
                   ) : (
@@ -72,7 +78,10 @@ export function MineSwitch() {
                       <Meter label="Shards" value={s.shards} max={m.cost} right={`${fmtK(Math.min(s.shards, m.cost))} / ${fmtK(m.cost)}`} color={m.color} />
                     </div>
                   )}
-                  {!here && (ok || !prevShut) && (
+                  {!here && !ok && special && !prevShut && onWorlds && (
+                    <div className="mine-card-act"><button className="btn sm" onClick={() => { setOpen(false); onWorlds(); }}>{m.realm === 1 ? "Go to bridges" : "Go to research"}</button></div>
+                  )}
+                  {!here && (ok || (!prevShut && !special)) && (
                     <div className="mine-card-act">
                       {ok ? (
                         <button className="btn sm primary" disabled={busy >= 0} onClick={() => go(m.id)}>{busy === m.id ? "Travelling" : `Travel to ${m.short}`}</button>
@@ -87,6 +96,8 @@ export function MineSwitch() {
               );
             })}
           </div>
+          </div>
+          ))}
           <div className="small faint mine-menu-f">Shards, rank, items, potions and Workshop upgrades come with you. Ores, drills, the Codex, seeds and mutations belong to each mine.</div>
         </div>
       )}

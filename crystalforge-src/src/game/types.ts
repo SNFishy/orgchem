@@ -1,4 +1,5 @@
 import type { UpId } from "./defs";
+import type { RealmState } from "./realms-data";
 
 export const SAVE_VERSION = 2;
 
@@ -319,4 +320,6 @@ export interface SaveData {
   opened?: number[];
   /** the per-mine progress of every mine that is not the current one */
   worlds?: Record<number, Partial<SaveData>>;
+  /** progress in Skyreach and Clockwork, plus the collections; shared by every mine */
+  realm?: RealmState;
 }

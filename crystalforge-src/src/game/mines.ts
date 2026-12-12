@@ -8,10 +8,11 @@ import { formsWithSweeps } from "./sweep-core";
 
 import { rankOf } from "./defs";
 import { saveNow } from "./persist";
+import { BRIDGES, RESEARCH } from "./realms-data";
 
 const SHARED_TOP = new Set([
   "v", "slot", "name", "seed", "created", "updated", "playMs", "shards", "xp", "rankPaid", "title", "items", "boosts", "up",
-  "daily", "ach", "settings", "tutorial", "halls", "world", "worlds", "opened",
+  "daily", "ach", "settings", "tutorial", "halls", "world", "worlds", "opened", "realm",
 ]);
 const SHARED_X = new Set(["potions", "brewed", "drunk", "look", "bossWins"]);
 
@@ -32,16 +33,18 @@ export function openBlock(s: SaveData, w: number): string | null {
   const m = WORLDS[w];
   if (isOpen(s, w)) return null;
   if (w > 1 && !isOpen(s, w - 1)) return `Open ${WORLDS[w - 1].name} first.`;
+  if (m.realm === 1) return `Build the ${BRIDGES[w]?.name ?? "bridge"} in Worlds.`;
+  if (m.realm === 2) return `Research ${RESEARCH.find((n) => n.mine === w)?.name ?? "the way down"} in Worlds.`;
   if (rankOf(s.xp).rank < m.rank) return `Reach rank ${m.rank}.`;
   if (s.shards < m.cost) return `Needs ${m.cost.toLocaleString()} shards.`;
   return null;
 }
 export function openWorld(w: number): boolean {
   const s = store.save;
-  if (openBlock(s, w)) return false;
+  if (openBlock(s, w) || WORLDS[w].realm !== 0) return false;
   s.shards -= WORLDS[w].cost;
   s.counters.shardsSpent += WORLDS[w].cost;
-  s.opened = [...openedOf(s), w].sort();
+  s.opened = [...openedOf(s), w].sort((a, b) => a - b);
   store.emit();
   return true;
 }

@@ -763,7 +763,7 @@ export function pointsToTier(p: number): Tier {
   if (p >= 2) return 1;
   return 0;
 }
-const CAT_PREFIX = ["CF", "FD", "ER", "AT"][WORLD] ?? "CF";
+const CAT_PREFIX = ["CF", "FD", "ER", "AT", "CM", "SS", "WR", "SD", "BF", "QL", "CE", "WC"][WORLD] ?? "CF";
 export const WORLD_META = WORLDS[WORLD];
 const defCache = new Map<number, CrystalDef>();
 export function crystal(id: number): CrystalDef {

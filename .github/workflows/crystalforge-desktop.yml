@@ -1,0 +1,63 @@
+# Builds the Crystal Forge desktop apps (Windows and Mac) and puts them on the "crystalforge-desktop" release.
+name: Crystal Forge desktop apps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["crystalforge/**", "crystalforge-desktop/**", ".github/workflows/crystalforge-desktop.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: crystalforge-desktop
+  cancel-in-progress: true
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: crystalforge-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy in the built game
+        shell: bash
+        run: rm -rf app && cp -R ../crystalforge app
+      - run: npm install --no-audit --no-fund
+      - name: Build
+        run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crystalforge-${{ matrix.os }}
+          path: |
+            crystalforge-desktop/dist/*.exe
+            crystalforge-desktop/dist/*.dmg
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: crystalforge-desktop
+          name: Crystal Forge for Windows and Mac
+          make_latest: false
+          body: |
+            The Crystal Forge desktop app, rebuilt every time the game updates.
+
+            **Windows:** download `Crystal-Forge-Setup.exe` and run it. If Windows SmartScreen appears, choose More info, then Run anyway. `Crystal-Forge-Portable.exe` runs without installing.
+            **Mac:** download `Crystal-Forge-Mac.dmg`, open it and drag Crystal Forge into Applications. The first time, right-click the app and choose Open.
+
+            Saves in the desktop app are separate from the browser. Use cloud saves to carry your progress between them.
+          files: out/*

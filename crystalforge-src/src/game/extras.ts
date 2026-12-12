@@ -1,6 +1,7 @@
 // The newer systems: mutations, seeds and the growth chamber, gem cutting, the museum, expeditions,
 // boulders, the Crystal of the Day, customers, the trading post, alchemy, prestige, pets, cosmetics,
 // the radar and the weekly challenge. State lives in `save.x`.
+import { realmBonus, type BonusKey } from "./realms-data";
 import { newBay, ownMask, sweptArr } from "./sweep-core";
 import { Rng, hash32 } from "../gen/rng";
 import {
@@ -137,24 +138,26 @@ export function bonuses(s: SaveData): Bonuses {
   const x = s.x;
   if (!x.mastery?.length) x.mastery = hallTiers(derived(s).perMineral);
   const sb = 1 + setBonusPct(Object.keys(s.sets).length) / 100;
-  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}:${sb}`;
+  const key = `${s.seed}:${x.mastery.join(",")}:${x.embers}:${x.pet?.lvl ?? 0}:${sb}:${s.realm?.bv ?? 0}:${s.realm?.research.length ?? 0}`;
   if (bCache && bCache.key === key) return bCache.b;
   const wingLevels = FAMILIES.map((_, f) => (x.mastery[f] ?? -1) + 1);
   const e = emberBonus(x.embers);
   const p = petBonus(x.pet?.lvl ?? 0);
   const L = wingLevels;
+  const rb = s.realm ? realmBonus(s.realm) : null;
+  const R = (k: BonusKey) => 1 + (rb ? rb[k] / 100 : 0);
   const b: Bonuses = {
-    shards: e.shards * p.shards * (1 + L[0] * 0.02) * sb,
-    ore: e.ore * (1 + L[1] * 0.03),
+    shards: e.shards * p.shards * (1 + L[0] * 0.02) * sb * R("shards"),
+    ore: e.ore * (1 + L[1] * 0.03) * R("ore"),
     attune: L[2] * 0.17,
-    melt: 1 + L[3] * 0.03,
-    variant: e.variant * (1 + L[4] * 0.02) * sb,
-    growth: 1 + L[5] * 0.04,
-    mut: e.mut * p.mut * (1 + L[6] * 0.03),
+    melt: (1 + L[3] * 0.03) * R("melt"),
+    variant: e.variant * (1 + L[4] * 0.02) * sb * R("variant"),
+    growth: (1 + L[5] * 0.04) * R("growth"),
+    mut: e.mut * p.mut * (1 + L[6] * 0.03) * R("mut"),
     newShard: 1 + L[7] * 0.02,
-    exp: 1 + L[8] * 0.03,
+    exp: (1 + L[8] * 0.03) * R("exp"),
     cust: 1 + L[9] * 0.02,
-    boulder: 1 + L[10] * 0.03,
+    boulder: (1 + L[10] * 0.03) * R("boulder"),
     wingLevels,
   };
   bCache = { key, b };
