@@ -87,3 +87,50 @@ export function bestIn(s: SaveData, lo: number, hi: number, points: (id: number)
   }
   return best;
 }
+
+// ---------- index tracks ----------
+// Besides the main tier (a crystal counts once you've found it in any variant), every variant and every
+// mutation is a track of its own: Prismatic Silver on a mineral needs all 8,000 of its crystals in Silver,
+// Prismatic Frosted needs all 8,000 with the Frosted mutation. Shapes work the same way out of 200.
+export interface Tracks {
+  /** crystals found in any variant: the main tier */
+  any: number;
+  /** crystals owned in each variant (8) */
+  variant: number[];
+  /** crystals found with each mutation */
+  mut: number[];
+  /** the same per shape: [shape][...] */
+  shapeAny: number[];
+  shapeVariant: number[][];
+  shapeMut: number[][];
+}
+const trCache = new Map<number, { key: string; t: Tracks }>();
+export function mineralTracks(s: SaveData, mid: number, mutCount: number, key: string): Tracks {
+  const hit = trCache.get(mid);
+  if (hit && hit.key === key) return hit.t;
+  const H = HABITS.length;
+  const t: Tracks = {
+    any: 0, variant: new Array(8).fill(0), mut: new Array(mutCount).fill(0),
+    shapeAny: new Array(H).fill(0), shapeVariant: Array.from({ length: H }, () => new Array(8).fill(0)), shapeMut: Array.from({ length: H }, () => new Array(mutCount).fill(0)),
+  };
+  const lo = mid * PER_MINERAL;
+  for (let r = 0; r < PER_MINERAL; r++) {
+    const id = lo + r, h = Math.floor(r / TINTS.length);
+    const mk = s.own[id];
+    if (mk) {
+      t.any++; t.shapeAny[h]++;
+      for (let v = 0; v < 8; v++) if (mk & (1 << v)) { t.variant[v]++; t.shapeVariant[h][v]++; }
+    }
+    const codes = s.x.mf[id];
+    if (codes?.length) {
+      const seen = new Set<number>();
+      for (const c of codes) seen.add(Math.floor(c / 8));
+      for (const mu of seen) if (mu < mutCount) { t.mut[mu]++; t.shapeMut[h][mu]++; }
+    }
+  }
+  trCache.set(mid, { key, t });
+  if (trCache.size > 300) trCache.clear();
+  return t;
+}
+/** How many tracks a mineral has reached each tier on (for summaries). */
+export const trackTiers = (t: Tracks, size: number) => [t.any, ...t.variant, ...t.mut].map((n) => tierOf(n, size));

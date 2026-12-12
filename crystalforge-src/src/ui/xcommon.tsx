@@ -2,7 +2,8 @@
 import { MUTATIONS, CUTS, GRADES } from "../game/extras-data";
 import { HabitIcon, MutIcon, SeedGlyph } from "./icons";
 import { HABITS, MINERALS, TINTS, VARIANTS, crystal, crystalId } from "../gen/catalog";
-import { MASTERY, SHAPE_SIZE, toNext } from "../game/museum";
+import { MASTERY, SHAPE_SIZE, tierOf, toNext } from "../game/museum";
+import { TierGem } from "./Collection";
 import { RARITY_BANDS, crystalBaseOdds, mutationBaseOdds, oneIn, rarityBand, useGame } from "../game/store";
 import { TierBadge, VariantTag } from "./common";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -145,7 +146,10 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
       }
     }
     grown += (s.x.fc[cid] ?? []).reduce((a: number, b: number) => a + b, 0);
-    for (const code of s.x.mf[cid] ?? []) { const m = Math.floor(code / 8); muts.set(m, (muts.get(m) ?? 0) + 1); }
+    // a mutation track counts each colour once, whatever variant it came in
+    const seen = new Set<number>();
+    for (const code of s.x.mf[cid] ?? []) seen.add(Math.floor(code / 8));
+    for (const m of seen) muts.set(m, (muts.get(m) ?? 0) + 1);
   }
   const nx = toNext(found, SHAPE_SIZE);
   const tier = nx.tier >= 0 ? MASTERY[nx.tier] : null;
@@ -154,10 +158,15 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
       <div className="row gap-s"><HabitIcon habit={h} size={16} /><b className="grow">{hab.name}</b><span className="small" style={{ color: tier?.color ?? "var(--faint)" }}>{tier ? tier.name : "No tier yet"}</span></div>
       <div className="small muted" style={{ margin: "4px 0 6px" }}>{MINERALS[mid].name} · {found} / {TINTS.length} colours · grown {fmtN(grown)}×</div>
       <div className="meter-b" style={{ marginBottom: 6 }}><span style={{ width: `${(found / TINTS.length) * 100}%`, background: tier?.color ?? "var(--accent)" }} /></div>
-      {nx.next !== null && <div className="small" style={{ marginBottom: 8 }}>Next: <b style={{ color: MASTERY[nx.next].color }}>{MASTERY[nx.next].name}</b> at {nx.to} · {nx.need} to go</div>}
+      <div className="small" style={{ marginBottom: 6 }}>
+        {tier ? <><b style={{ color: tier.color }}>{tier.name}</b> because {found} of {TINTS.length} colours are found in <i>any</i> variant.</> : "No colours found yet."}
+        {nx.next !== null && <> Next: <b style={{ color: MASTERY[nx.next].color }}>{MASTERY[nx.next].name}</b> at {nx.to} ({nx.need} to go).</>}
+      </div>
+      <div className="label" style={{ margin: "6px 0 4px" }}>Variant tracks · each needs all {TINTS.length} for Prismatic</div>
       <div className="cc-vars">
         {VARIANTS.map((v) => (
           <span key={v.id} className={`cc-var ${vHave[v.id] ? "on" : ""}`}>
+            <TierGem tier={tierOf(vHave[v.id], SHAPE_SIZE)} size={11} />
             <i className={`vp m${v.id & 3} ${v.id >= 4 ? "sh" : ""}`} />
             <span className="grow">{v.name}</span>
             <span className="num">{vHave[v.id] ? `${vHave[v.id]} / ${TINTS.length}` : <span className="faint">none</span>}</span>
@@ -166,11 +175,11 @@ function ShapeCard({ mid, h, style }: { mid: number; h: number; style: CSSProper
       </div>
       {muts.size > 0 && (
         <div className="cc-muts">
-          <div className="label" style={{ margin: "8px 0 4px" }}>Mutations owned</div>
-          {[...muts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, n]) => (
-            <span key={m} className="cc-mut" style={{ ["--c" as string]: MUTATIONS[m].color }}><MutIcon mut={m} size={12} /><b>{MUTATIONS[m].name}</b><span className="faint small">×{n}</span></span>
+          <div className="label" style={{ margin: "8px 0 4px" }}>Mutation tracks · colours with each, out of {TINTS.length}</div>
+          {[...muts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([m, n]) => (
+            <span key={m} className="cc-mut" style={{ ["--c" as string]: MUTATIONS[m].color }}><TierGem tier={tierOf(n, SHAPE_SIZE)} size={11} /><MutIcon mut={m} size={12} /><b>{MUTATIONS[m].name}</b><span className="faint small">{n} / {TINTS.length}</span></span>
           ))}
-          {muts.size > 6 && <span className="faint small">and {muts.size - 6} more</span>}
+          {muts.size > 8 && <span className="faint small">and {muts.size - 8} more</span>}
         </div>
       )}
       {best !== null && <div className="small muted" style={{ marginTop: 8 }}>Rarest: {VARIANTS[best % 8].id ? `${VARIANTS[best % 8].name} ` : ""}{crystal(Math.floor(best / 8)).name} <RarityPill id={Math.floor(best / 8)} n={bestN} /></div>}
