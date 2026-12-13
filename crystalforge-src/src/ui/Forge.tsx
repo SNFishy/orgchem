@@ -6,7 +6,7 @@ import { BATCH, ITEM_BY_ID, heatsOpen, kilnSeconds, oreCap, temperZone } from ".
 import { CODEX_SIZE, WORLD, WORLD_META } from "../gen/catalog";
 import { MineEmblem } from "./MineArt";
 import {
-  ALL_FORMS, mutatedCount, canAfford, derived, newCrystalChance, crystalOdds, dayKey, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
+  ALL_FORMS, mutatedCount, canAfford, derived, newCrystalChance, crystalOdds, dayKey, forge, habitWeights, maxBatch, oddsCtx, recipeCost, recordTemper, setFocus, store, tintWeights, updateSettings, useBoost, useGame, wildFusionChance, deepOpen, DEEP_RANK, toneWeights,
 } from "../game/store";
 import type { ForgeResult, Recipe } from "../game/types";
 import { ActivePotions, OddsNow, PotionShelf } from "./Potions";
@@ -353,6 +353,7 @@ function ForgeSide({ onRecipe, onOpen, onPotions }: { onRecipe: (r: Partial<Reci
               <div className="res-row">
                 <span className="grow row gap-s"><Icon name="kiln" size={13} /> Auto-Kiln</span>
                 <span className="muted small">{s.settings.autoKiln ? (canAfford(s, s.last) ? "Out of ore" : `next in ${countdown(ksec * 1000 - s.kiln.acc)}`) : "Off"}</span>
+                <button className={`btn sm ${s.settings.autoKiln ? "" : "primary"}`} onClick={() => updateSettings({ autoKiln: !s.settings.autoKiln })} title="The Auto-Kiln repeats your last recipe on its own, spending ore. Turn it off to stop that.">{s.settings.autoKiln ? "Turn off" : "Turn on"}</button>
               </div>
             )}
           </div>

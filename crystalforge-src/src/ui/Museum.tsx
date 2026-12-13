@@ -168,7 +168,9 @@ function MineralDetail({ id }: { id: number }) {
         <TierGem tier={tt} size={12} />
         {icon}
         <span className="trk-name ellipsis">{trackName(t)}</span>
-        <span className="trk-bar"><i style={{ width: `${(nn.next === null ? 1 : nn.frac) * 100}%`, background: nn.next !== null ? MASTERY[nn.next].color : MASTERY[9].color }} /></span>
+        <span className="trk-ladder" title={nn.next !== null ? `${MASTERY[nn.next].name} at ${fmt(thresholds(PER_MINERAL)[nn.next])} · ${fmt(nn.need)} to go` : "Prismatic"}>
+          {MASTERY.map((m, i) => <i key={i} style={{ ["--c" as string]: m.color, ["--f" as string]: `${(i <= tt ? 1 : i === nn.next ? nn.frac : 0) * 100}%` }} />)}
+        </span>
         <span className="trk-n small">{fmt(c)}</span>
       </button>
     );
