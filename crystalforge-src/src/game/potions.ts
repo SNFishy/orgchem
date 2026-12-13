@@ -1,7 +1,7 @@
 // Potions: brewed in the Lab from spare copies and shards, drunk to boost the odds for a number of forges.
 import { HABITS, MINERALS, TINTS, crystal, tintOf } from "../gen/catalog";
 import type { Rng } from "../gen/rng";
-import { ITEM_BY_ID, POTIONS, POTION_BY_KIND, STRENGTHS, potionId, parsePotion, variantOdds, type Luck, type PotionKind } from "./defs";
+import { DYE_CHANCE, ITEM_BY_ID, POTIONS, POTION_BY_KIND, STRENGTHS, potionId, parsePotion, variantOdds, type Luck, type PotionKind } from "./defs";
 import { MUTATIONS } from "./extras-data";
 import { addCopy, addShards, afterChange, give, guard, habitWeights, isLocked, isSpecLocked, store, take, tintWeights, toneWeights, type OddsCtx } from "./store";
 import { mutChance } from "./extras";
@@ -18,6 +18,7 @@ export function copyFits(kind: PotionKind, id: number, v: number): boolean {
     case "luck": return v === 0 && c.tier >= 2;
     case "shape": return v === 0 && c.habit.rar >= 2;
     case "colour": return v === 0 && c.tint.rar >= 2;
+    case "dye": return v === 0;
     default: return false;
   }
 }
@@ -96,6 +97,22 @@ export function brewPotion(kind: PotionKind, lvl: number, keepOne = true): boole
   afterChange(s);
   store.emit();
   return true;
+}
+
+/** Colours you can dye: any colour (with its tone) you've found on some crystal. */
+export const dyeable = (s: SaveData, t: number) => (s.agg.tint[t] ?? 0) > 0;
+export function setDye(t: number): boolean {
+  if (!guard()) return false;
+  const s = store.save;
+  if (t >= 0 && !dyeable(s, t)) return false;
+  s.x.dyeTint = t;
+  store.emit();
+  return true;
+}
+/** The dye working on forges right now: chance and tint, or null. */
+export function activeDye(s: SaveData): { p: number; t: number } | null {
+  const on = s.x.potions.dye;
+  return on && s.x.dyeTint >= 0 ? { p: DYE_CHANCE[on.lvl], t: s.x.dyeTint } : null;
 }
 
 /** Why a potion can't be drunk right now, or null. */
@@ -209,6 +226,14 @@ export function logPotions(s: SaveData, finds: Find[], L: Luck, ctx: OddsCtx, mi
       if (s.focus.habit >= 0) continue;
       hits = count((x) => crystal(x.id).habit.rar >= 2);
       exp = n * share(habitWeights(MINERALS[mineral], { ...ctx, shapeK: 1 }), (i) => HABITS[i].rar >= 2);
+    } else if (kind === "dye") {
+      const t = s.x.dyeTint;
+      if (t < 0) continue;
+      hits = count((x) => crystal(x.id).tint.id === t);
+      const tw = tintWeights(trace, ctx), nw = toneWeights(ctx);
+      const tt = tw.reduce((a, b) => a + b, 0), nt = nw.reduce((a, b) => a + b, 0);
+      const c = Math.floor(t / 5);
+      exp = Math.floor(c / 5) === trace ? n * (tw[c % 5] / tt) * (nw[t % 5] / nt) : 0;
     } else if (kind === "colour") {
       if (s.focus.tint >= 0) continue;
       hits = count((x) => crystal(x.id).tint.rar >= 2);

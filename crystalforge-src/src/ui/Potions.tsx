@@ -1,9 +1,9 @@
 // Potions: brewing in the Lab, the shelf you drink from, and what's working right now.
 import { useMemo, useState } from "react";
-import { crystal } from "../gen/catalog";
-import { ITEM_BY_ID, POTIONS, STRENGTHS, potionId, variantOdds, type PotionDef } from "../game/defs";
+import { COLOURS, TINTS, TONES, crystal } from "../gen/catalog";
+import { DYE_CHANCE, ITEM_BY_ID, POTIONS, STRENGTHS, parsePotion, potionId, variantOdds, type PotionDef } from "../game/defs";
 import { MUTATIONS } from "../game/extras-data";
-import { activePotions, brewPotion, drinkBlock, drinkPotion, ingredients } from "../game/potions";
+import { activePotions, brewPotion, drinkBlock, drinkPotion, dyeable, ingredients, setDye } from "../game/potions";
 import { luckOf, useGame } from "../game/store";
 import { mutChance } from "../game/extras";
 import { Modal, Thumb, fmt, odds } from "./common";
@@ -11,7 +11,47 @@ import { Icon, Shard } from "./icons";
 import { sfx } from "./sfx";
 
 const effect = (p: PotionDef, lvl: number) =>
-  p.kind === "shape" || p.kind === "colour" ? `${p.what} up a lot` : `${p.what} ×${STRENGTHS[lvl].mult}`;
+  p.kind === "dye" ? `${Math.round(DYE_CHANCE[lvl] * 100)}% of crystals dyed` : p.kind === "shape" || p.kind === "colour" ? `${p.what} up a lot` : `${p.what} ×${STRENGTHS[lvl].mult}`;
+
+/** Pick the colour a Colour Dye paints crystals. Only colours you've found can be picked. */
+export function DyePicker({ onClose, onPick }: { onClose: () => void; onPick?: (t: number) => void }) {
+  const s = useGame();
+  const [q, setQ] = useState("");
+  const found = TINTS.filter((t) => dyeable(s, t.id)).length;
+  const ql = q.trim().toLowerCase();
+  return (
+    <Modal onClose={onClose} title="Pick a dye colour" wide>
+      <p className="small muted" style={{ marginTop: 0 }}>While a Colour Dye works, each forged crystal has a chance to come out in this colour, whatever ore you use. You can dye any colour you've found ({found} of {TINTS.length}). Change it any time.</p>
+      <input className="input" placeholder="Search colours" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="dye-grid">
+        {COLOURS.filter((c) => !ql || TONES.some((tn) => TINTS[c.id * 5 + tn.id].name.toLowerCase().includes(ql))).map((c) => (
+          <div key={c.id} className="dye-row">
+            {TONES.map((tn) => {
+              const t = TINTS[c.id * 5 + tn.id];
+              const ok = dyeable(s, t.id);
+              return (
+                <button key={t.id} className={`dye-sw ${s.x.dyeTint === t.id ? "on" : ""}`} disabled={!ok} title={ok ? t.name : `${t.name}: not found yet`} style={{ ["--c" as string]: t.hex }}
+                  onClick={() => { if (setDye(t.id)) { sfx.tap(); onPick?.(t.id); onClose(); } }}>
+                  <i />{ok ? <span className="ellipsis">{t.name}</span> : <span className="faint">?</span>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+/** The chosen dye colour, as a small chip. */
+export function DyeChip({ onClick }: { onClick?: () => void }) {
+  const s = useGame();
+  const t = s.x.dyeTint >= 0 ? TINTS[s.x.dyeTint] : null;
+  return (
+    <button className="dye-chip" onClick={onClick} title="Change the dye colour">
+      {t ? <><i style={{ background: t.hex }} />{t.name}</> : <span className="muted">Pick a colour</span>}
+    </button>
+  );
+}
 
 export function PotionIcon({ id, size = 20 }: { id: string; size?: number }) {
   const it = ITEM_BY_ID[id];
@@ -22,15 +62,18 @@ export function PotionIcon({ id, size = 20 }: { id: string; size?: number }) {
 export function ActivePotions({ empty }: { empty?: string }) {
   const s = useGame();
   const on = activePotions(s);
+  const [pick, setPick] = useState(false);
   if (!on.length) return empty ? <div className="small muted">{empty}</div> : null;
   return (
     <div className="col gap-s">
       {on.map((p) => (
         <div key={p.def.kind} className="res-row">
           <span className="grow row gap-s" style={{ minWidth: 0 }}><PotionIcon id={potionId(p.def.kind, p.lvl)} size={14} /> <span className="ellipsis">{p.st.name} {p.def.name}</span></span>
+          {p.def.kind === "dye" && <DyeChip onClick={() => setPick(true)} />}
           <span className="muted small nowrap">{p.left} forges</span>
         </div>
       ))}
+      {pick && <DyePicker onClose={() => setPick(false)} />}
     </div>
   );
 }
@@ -39,6 +82,8 @@ export function ActivePotions({ empty }: { empty?: string }) {
 export function PotionShelf({ onDrink }: { onDrink?: () => void }) {
   const s = useGame();
   const held = POTIONS.flatMap((p) => STRENGTHS.map((_, lvl) => potionId(p.kind, lvl))).filter((id) => s.items[id] > 0);
+  const [dyeFor, setDyeFor] = useState<string | null>(null);
+  const drink = (id: string) => { if (drinkPotion(id)) { sfx.coin(); onDrink?.(); } };
   if (!held.length) return <div className="small muted">No potions yet. Brew them in the Lab, or find them in geodes, boulders and the Market.</div>;
   return (
     <div className="potion-shelf">
@@ -51,10 +96,11 @@ export function PotionShelf({ onDrink }: { onDrink?: () => void }) {
               <b className="ellipsis" style={{ display: "block" }}>{ITEM_BY_ID[id].name} <span className="muted">×{s.items[id]}</span></b>
               <span className="small muted">{block ?? ITEM_BY_ID[id].blurb}</span>
             </div>
-            <button className="btn sm" disabled={!!block} onClick={() => { if (drinkPotion(id)) { sfx.coin(); onDrink?.(); } }}>Drink</button>
+            <button className="btn sm" disabled={!!block} onClick={() => (parsePotion(id)?.kind === "dye" && s.x.dyeTint < 0 ? setDyeFor(id) : drink(id))}>Drink</button>
           </div>
         );
       })}
+      {dyeFor && <DyePicker onClose={() => setDyeFor(null)} onPick={() => drink(dyeFor)} />}
     </div>
   );
 }
@@ -64,6 +110,7 @@ export function Brewery() {
   const s = useGame();
   const [keepOne, setKeepOne] = useState(true);
   const [confirm, setConfirm] = useState<{ p: PotionDef; lvl: number } | null>(null);
+  const [dyePick, setDyePick] = useState(false);
   return (
     <div className="col gap">
       <div className="grid2" style={{ alignItems: "start" }}>
@@ -94,9 +141,10 @@ export function Brewery() {
               <PotionIcon id={potionId(p.kind, 2)} size={30} />
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ margin: 0 }}>{p.name}</h3>
-                <div className="small muted">Boosts {p.what}. Brewed from {p.needs}.</div>
+                <div className="small muted">{p.kind === "dye" ? "Dyes forged crystals one colour you pick." : `Boosts ${p.what}.`} Brewed from {p.needs}.</div>
               </div>
             </div>
+            {p.kind === "dye" && <div className="row gap-s" style={{ marginBottom: 8 }}><span className="small muted">Colour:</span><DyeChip onClick={() => setDyePick(true)} /></div>}
             {STRENGTHS.map((st, lvl) => {
               const ing = ingredients(s, p.kind, lvl, keepOne);
               const short = ing.have < ing.need ? `Need ${ing.need} ${p.needs}, you have ${fmt(ing.have)}` : s.shards < ing.shards ? "Not enough shards" : null;
@@ -105,7 +153,7 @@ export function Brewery() {
                 <div key={lvl} className="brew-row">
                   <PotionIcon id={id} size={18} />
                   <div className="grow" style={{ minWidth: 0 }}>
-                    <div><b>{st.name}</b> <span className="small muted">{p.kind === "shape" || p.kind === "colour" ? "much better odds" : `×${st.mult}`} · {st.forges} forges</span></div>
+                    <div><b>{st.name}</b> <span className="small muted">{p.kind === "dye" ? `${Math.round(DYE_CHANCE[lvl] * 100)}% dyed` : p.kind === "shape" || p.kind === "colour" ? "much better odds" : `×${st.mult}`} · {st.forges} forges</span></div>
                     <div className="small muted">{ing.need} {p.needs} · <Shard size={10} /> {fmt(ing.shards)}</div>
                   </div>
                   {s.items[id] > 0 && <span className="pill" title="Held">×{s.items[id]}</span>}
@@ -116,6 +164,7 @@ export function Brewery() {
           </div>
         ))}
       </div>
+      {dyePick && <DyePicker onClose={() => setDyePick(false)} />}
       {confirm && <BrewConfirm p={confirm.p} lvl={confirm.lvl} keepOne={keepOne} onClose={() => setConfirm(null)} />}
     </div>
   );
@@ -169,7 +218,7 @@ export function OddsNow() {
   );
 }
 
-const HIT: Record<string, string> = { silver: "Silvers", gold: "Golds", rainbow: "Rainbows", shiny: "Shinies", mutation: "Mutations", luck: "Silver, Gold or Rainbow", shape: "Rare shapes", colour: "Rare colours" };
+const HIT: Record<string, string> = { silver: "Silvers", gold: "Golds", rainbow: "Rainbows", shiny: "Shinies", mutation: "Mutations", luck: "Silver, Gold or Rainbow", shape: "Rare shapes", colour: "Rare colours", dye: "Dyed colour" };
 /** Stats: what each potion has actually got you, against what you'd expect without it. */
 export function PotionStats() {
   const s = useGame();

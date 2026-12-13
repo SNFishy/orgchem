@@ -217,6 +217,8 @@ export interface Extras {
   mastery: number[];
   /** potions being drunk: kind -> strength (0 Minor, 1 Strong, 2 Grand) and forges left */
   potions: Record<string, { lvl: number; left: number }>;
+  /** the colour (tint id) a Colour Dye paints crystals, −1 if none picked */
+  dyeTint: number;
   /** potions brewed and drunk, all time */
   brewed: number;
   drunk: number;

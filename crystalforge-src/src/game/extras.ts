@@ -41,7 +41,7 @@ export function newExtras(): Extras {
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
     mf: {}, mseeds: {}, vseeds: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
-    potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
+    potions: {}, dyeTint: -1, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
 

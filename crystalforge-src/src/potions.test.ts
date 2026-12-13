@@ -13,8 +13,8 @@ beforeEach(() => {
 });
 
 describe("potions", () => {
-  test("8 kinds × 3 strengths, all items", () => {
-    expect(POTIONS.length).toBe(8);
+  test("9 kinds × 3 strengths, all items", () => {
+    expect(POTIONS.length).toBe(9);
     for (const p of POTIONS) for (let l = 0; l < 3; l++) expect(ITEM_BY_ID[potionId(p.kind, l)].kind).toBe("potion");
     expect(STRENGTHS.map((s) => s.mult)).toEqual([1.5, 2, 3]);
   });
@@ -133,5 +133,27 @@ describe("locks, views, goals and the potion log", () => {
     expect(row[0]).toBe(1);
     expect(row[1]).toBeGreaterThanOrEqual(1);
     expect(row[3]).toBeGreaterThan(0);
+  });
+});
+
+describe("colour dye", () => {
+  test("a Grand dye paints about half of forged crystals the chosen colour", async () => {
+    const { setDye } = await import("./game/potions");
+    const s = store.save;
+    s.ores = s.ores.map(() => 1e9);
+    s.agg.tint[123] = 1; // found once, so it can be dyed
+    expect(setDye(150)).toBe(false); // never found: can't pick it
+    expect(setDye(123)).toBe(true);
+    s.items[potionId("dye", 2)] = 1;
+    expect(drinkPotion(potionId("dye", 2))).toBe(true);
+    let dyed = 0, n = 0;
+    s.x.potions.dye.left = 1000;
+    for (let i = 0; i < 120; i++) {
+      const res = forge({ ...s.last, batch: 1 }, 0.6, true);
+      for (const f of res?.finds ?? []) { n++; if (f.id % 200 === 123) dyed++; }
+    }
+    expect(n).toBeGreaterThan(100);
+    expect(dyed / n).toBeGreaterThan(0.3);
+    expect(dyed / n).toBeLessThan(0.7);
   });
 });

@@ -86,7 +86,7 @@ export const ITEMS: Item[] = [
 ];
 
 // ---------- potions ----------
-export type PotionKind = "silver" | "gold" | "rainbow" | "shiny" | "mutation" | "luck" | "shape" | "colour";
+export type PotionKind = "silver" | "gold" | "rainbow" | "shiny" | "mutation" | "luck" | "shape" | "colour" | "dye";
 export interface PotionDef {
   kind: PotionKind;
   name: string;
@@ -109,7 +109,10 @@ export const POTIONS: PotionDef[] = [
   { kind: "luck", name: "Fortune Brew", color: "#6fd39c", what: "Silver, Gold and Rainbow odds", needs: "Rare-or-better copies", count: [10, 30, 80], cost: 2 },
   { kind: "shape", name: "Shaper's Oil", color: "#a7d8ff", what: "rare-shape odds", needs: "copies in rare shapes", count: [8, 20, 50], cost: 1 },
   { kind: "colour", name: "Dyer's Tincture", color: "#ff9ad0", what: "rare-colour and tone odds", needs: "copies in rare colours", count: [8, 20, 50], cost: 1 },
+  { kind: "dye", name: "Colour Dye", color: "#ff5fae", what: "one colour you pick", needs: "Normal copies", count: [10, 25, 60], cost: 1.5 },
 ];
+/** Colour Dye: chance each forged crystal comes out in your chosen colour (Minor, Strong, Grand). */
+export const DYE_CHANCE = [0.15, 0.3, 0.5];
 export const POTION_BY_KIND = Object.fromEntries(POTIONS.map((p) => [p.kind, p])) as Record<PotionKind, PotionDef>;
 /** Minor, Strong, Grand. `mult` multiplies the odds; `k` is the rare-shape/colour heat factor; `forges` is how long it lasts. */
 export const STRENGTHS = [
@@ -124,7 +127,7 @@ export const parsePotion = (id: string): { kind: PotionKind; lvl: number } | nul
 };
 for (const p of POTIONS) {
   STRENGTHS.forEach((st, lvl) => {
-    const eff = p.kind === "shape" || p.kind === "colour" ? `much better ${p.what}` : `${p.what} ×${st.mult}`;
+    const eff = p.kind === "dye" ? `a ${Math.round(DYE_CHANCE[lvl] * 100)}% chance each crystal comes out in a colour you pick` : p.kind === "shape" || p.kind === "colour" ? `much better ${p.what}` : `${p.what} ×${st.mult}`;
     ITEMS.push({ id: potionId(p.kind, lvl), name: `${st.name} ${p.name}`, icon: lvl === 0 ? "potion" : `potion-${lvl + 1}`, kind: "potion", color: p.color, forges: st.forges, blurb: `Drink for ${eff} for ${st.forges} forges.` });
   });
 }
