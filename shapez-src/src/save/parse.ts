@@ -43,7 +43,37 @@ function looksText(b: Uint8Array) {
   return bad / Math.max(1, n) < 0.02;
 }
 
+/** Pull readable strings out of binary data (UTF-8 runs and UTF-16 runs), to find shape codes and names. */
+function binaryStrings(b: Uint8Array, limit = 4000): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (let i = 0; i < b.length && out.length < limit; i++) {
+    const c = b[i];
+    if (c >= 32 && c < 127) cur += String.fromCharCode(c);
+    else { if (cur.length >= 8) out.push(cur); cur = ""; }
+  }
+  if (cur.length >= 8) out.push(cur);
+  cur = "";
+  for (let i = 0; i + 1 < b.length && out.length < limit; i += 2) {
+    const c = b[i], z = b[i + 1];
+    if (z === 0 && c >= 32 && c < 127) cur += String.fromCharCode(c);
+    else { if (cur.length >= 8) out.push(cur); cur = ""; }
+  }
+  return out;
+}
+
 export async function readSave(file: Blob & { name?: string; lastModified?: number }): Promise<ParsedSave> {
+  const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  if (!(head[0] === 0x50 && head[1] === 0x4b)) {
+    // Not a zip: maybe a bare (gzipped) JSON file.
+    let bytes: Uint8Array = new Uint8Array(await file.arrayBuffer());
+    if (isGzip(bytes)) bytes = await gunzip(bytes);
+    const f: SaveFile = { path: file.name ?? "file", size: bytes.length, kind: "binary", gz: false };
+    if (looksText(bytes)) { const t = new TextDecoder().decode(bytes); try { f.json = JSON.parse(t); f.kind = "json"; } catch { f.kind = "text"; f.text = t.slice(0, 200000); } }
+    else f.text = binaryStrings(bytes).join("\n");
+    if (f.kind === "binary" && !f.text) throw new Error("this doesn't look like a shapez 2 save (it isn't a zip archive)");
+    return analyse(file.name ?? "savegame", file.lastModified ?? Date.now(), [f]);
+  }
   const zip = await JSZip.loadAsync(file);
   const files: SaveFile[] = [];
   for (const [path, entry] of Object.entries(zip.files)) {
@@ -55,6 +85,8 @@ export async function readSave(file: Blob & { name?: string; lastModified?: numb
     if (looksText(bytes)) {
       const text = new TextDecoder().decode(bytes);
       try { f.json = JSON.parse(text); f.kind = "json"; } catch { f.kind = "text"; f.text = text.slice(0, 200000); }
+    } else if (bytes.length < 8e6) {
+      f.text = binaryStrings(bytes).join("\n");
     }
     files.push(f);
   }
@@ -105,7 +137,7 @@ export function analyse(name: string, lastModified: number, files: SaveFile[]): 
   };
   for (const f of files) {
     if (f.kind === "json") walk(f.json, f.path);
-    else if (f.kind === "text" && f.text) for (const m of f.text.matchAll(SHAPE_CODE_RE)) if (parse(m[0]).ok) out.shapeHits.push({ code: m[0], path: f.path, numbers: {} });
+    else if (f.text) for (const m of f.text.matchAll(SHAPE_CODE_RE)) if (parse(m[0]).ok) out.shapeHits.push({ code: m[0], path: f.path, numbers: {} });
   }
   return out;
 }

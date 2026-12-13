@@ -9,7 +9,12 @@ export interface Snapshot {
   operatorLevel?: number; milestone?: number;
   lines: Record<string, LineState>;
   shapeCounts: Record<string, number>;
+  /** Goal lines copied from the previous update because the save didn't include them. They're left out of rates. */
+  carried?: string[];
 }
+
+/** Snapshots that really measured this goal line (not ones that just copied the old value forward). */
+export const measured = (snaps: Snapshot[], id: string) => snaps.filter(x => x.lines[id] && !x.carried?.includes(id));
 export interface LogEntry { id: string; t: number; code: string; amount: number }
 export interface State {
   v: 1; t: number;
@@ -201,7 +206,7 @@ export function lineRates(s: State): Record<string, number> {
   const snaps = s.snapshots.filter(x => x.scenario === s.scenario);
   const out: Record<string, number> = {};
   for (const def of SCENARIOS[s.scenario].lines) {
-    const has = snaps.filter(x => x.lines[def.id]);
+    const has = measured(snaps, def.id);
     if (has.length < 2) continue;
     const a = has[has.length - 2], b = has[has.length - 1];
     const mins = (b.t - a.t) / 60000;

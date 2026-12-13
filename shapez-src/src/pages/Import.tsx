@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { readSave, ParsedSave, guessCounts, guessStats, MAPPING, folderSupported, pickFolder, savedFolder, listSaves } from "../save/parse";
-import { useStore, setState, setStats, uid, latest, LineState, currentDifficulty, switchDifficulty } from "../store";
+import { readSave, ParsedSave, MAPPING, folderSupported, pickFolder, savedFolder, listSaves } from "../save/parse";
+import { useStore, setState, setStats, latest, LineState, Snapshot } from "../store";
 import { STATS } from "../data/stats";
-import { SCENARIOS, ScenarioId } from "../data/game";
-import { Card, Shape, fmt, ago, toast, go } from "../ui/common";
+import { SCENARIOS } from "../data/game";
+import { Card, Shape, fmt, ago, toast } from "../ui/common";
+import { autoImport, undoImport, ImportSummary } from "../live";
+import { MS_STAT } from "./Difficulty";
 
 export function Import() {
   const s = useStore(x => x);
-  const [busy, setBusy] = useState(false);
-  const [parsed, setParsed] = useState<ParsedSave | null>(null);
+  const [busy, setBusy] = useState("");
+  const [res, setRes] = useState<{ sum: ImportSummary; parsed: ParsedSave } | null>(null);
   const [err, setErr] = useState("");
   const [folderFiles, setFolderFiles] = useState<File[] | null>(null);
   const [drag, setDrag] = useState(false);
@@ -17,10 +19,10 @@ export function Import() {
   useEffect(() => { savedFolder().then(async d => { if (!d) return; try { setFolderFiles(await listSaves(d)); } catch { /* needs a click to re-grant */ } }); }, []);
 
   const open = async (f: File) => {
-    setBusy(true); setErr("");
-    try { setParsed(await readSave(f)); }
-    catch (e) { setErr(`Couldn't open ${f.name}: ${(e as Error).message}. Make sure it's a .spz2 file from the savegames folder.`); }
-    setBusy(false);
+    setBusy(f.name); setErr(""); setRes(null);
+    try { const parsed = await readSave(f); const sum = autoImport(parsed); setRes({ sum, parsed }); toast(`Loaded ${f.name}`); }
+    catch (e) { setErr(`Couldn't read ${f.name}: ${(e as Error).message}`); }
+    setBusy("");
   };
 
   const connect = async () => {
@@ -36,152 +38,122 @@ export function Import() {
     }
   };
 
+  const last = latest(s);
+
   return (
-    <div className="page">
-      <div className="page-h"><div><h1>Import progress</h1><p className="muted">Your save is read on this device and never uploaded. Only the numbers you confirm are saved and synced.</p></div></div>
+    <div className="page imp">
+      <div className="imp-head">
+        <h1>Load your save</h1>
+        <p className="muted">Drop a save and your progress updates straight away. The file is read on this device and never uploaded.</p>
+      </div>
 
-      {!parsed && (
-        <>
-          <div className={`drop ${drag ? "over" : ""}`} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-            onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) open(f); }} onClick={() => input.current?.click()} role="button" tabIndex={0}>
-            <div className="drop-ico">⬆</div>
-            <b>{busy ? "Reading…" : "Drop a .spz2 save here, or tap to choose"}</b>
-            <span className="muted small">Windows: %USERPROFILE%\AppData\LocalLow\tobspr Games\shapez 2\savegames</span>
-            <input ref={input} type="file" hidden onChange={e => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ""; }} />
-          </div>
-          {err && <p className="err">{err}</p>}
+      <div className={`imp-drop ${drag ? "over" : ""} ${busy ? "busy" : ""}`} onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+        onDrop={e => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) open(f); }} onClick={() => input.current?.click()}
+        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") input.current?.click(); }} role="button" tabIndex={0}>
+        <div className="imp-ico"><Shape code="CuCuCuCu:RcRcRcRc" size={56} /></div>
+        <b className="imp-title">{busy ? `Reading ${busy}…` : "Drop your .spz2 save here"}</b>
+        <span className="muted">{busy ? "This takes a second or two." : "or click to choose a file"}</span>
+        <input ref={input} type="file" accept=".spz2,.zip,application/zip" hidden onChange={e => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ""; }} />
+      </div>
+      {err && <div className="imp-err"><b>That didn't work.</b> {err}<div className="small muted">Pick a .spz2 file from the savegames folder (see “Where are my saves?” below).</div></div>}
 
-          <Card title="Auto-refresh from your saves folder">
-            {folderSupported() ? (
-              <>
-                <p>In Chrome or Edge on your PC, give this page read access to the savegames folder once. After that, one tap reads your newest save.</p>
-                <button className="btn primary" onClick={connect}>{folderFiles ? "Refresh from folder" : "Connect savegames folder"}</button>
-                {folderFiles && (
-                  <ul className="files">
-                    {folderFiles.map(f => (
-                      <li key={f.name}>
-                        <button className="linkbtn" onClick={() => open(f)}>{f.name}</button>
-                        <span className="muted small">{ago(f.lastModified)} · {fmt(f.size / 1024)} KB</span>
-                        {s.mainSave === f.name ? <span className="pill">Main</span> : <button className="linkbtn small" onClick={() => setState(st => ({ ...st, mainSave: f.name }))}>Set as main</button>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            ) : <p className="muted">This browser can't keep folder access (that needs Chrome or Edge on a computer). Drop the file in above instead. On a phone, use the sync on the Settings page to see what your PC imported.</p>}
-            <details>
-              <summary>Where are my saves?</summary>
-              <ul className="small">
-                <li>In game: Play → <b>Show Folder</b>.</li>
-                <li>Windows: <code>%USERPROFILE%\AppData\LocalLow\tobspr Games\shapez 2\savegames</code></li>
-                <li>macOS: <code>~/Library/Application Support/tobspr Games/shapez 2/savegames</code></li>
-                <li>Linux: <code>~/.config/unity3d/tobspr Games/shapez 2/savegames</code></li>
-              </ul>
-            </details>
-          </Card>
-        </>
+      {res && <Result sum={res.sum} parsed={res.parsed} onUndo={() => { undoImport(res.sum.snapshotId); setRes(null); toast("Import undone"); }} />}
+
+      {!res && last && (
+        <p className="muted small imp-last">Last loaded: <b>{last.saveName ?? "manual entry"}</b> · {ago(last.t)}</p>
       )}
 
-      {parsed && <Review parsed={parsed} onDone={() => { setParsed(null); go(""); }} onCancel={() => setParsed(null)} />}
+      <div className="imp-grid">
+        <section className="card">
+          <h3>Update automatically</h3>
+          {folderSupported() ? (
+            <>
+              <p className="muted small">In Chrome or Edge on your PC, connect the savegames folder once. After that, one click reads your newest save, and Live mode in Settings checks every minute.</p>
+              <button className="btn primary" onClick={connect}>{folderFiles ? "Load newest save" : "Connect savegames folder"}</button>
+              {folderFiles && folderFiles.length > 0 && (
+                <ul className="imp-files">
+                  {folderFiles.slice(0, 8).map(f => (
+                    <li key={f.name}>
+                      <button className="linkbtn" onClick={() => open(f)}>{f.name.replace(/\.spz2$/i, "")}</button>
+                      <span className="muted small">{ago(f.lastModified)}</span>
+                      {s.mainSave === f.name ? <span className="pill">Main</span> : <button className="linkbtn small" onClick={() => setState(st => ({ ...st, mainSave: f.name }))}>Make main</button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : <p className="muted small">This browser can't keep folder access (that needs Chrome or Edge on a computer). Drop the file above instead. On a phone, sign in under Settings to see what your PC loaded.</p>}
+        </section>
+        <section className="card">
+          <h3>Where are my saves?</h3>
+          <ul className="small imp-where">
+            <li>In game: <b>Play → Show Folder</b></li>
+            <li>Windows: <code>%USERPROFILE%\AppData\LocalLow\tobspr Games\shapez 2\savegames</code></li>
+            <li>macOS: <code>~/Library/Application Support/tobspr Games/shapez 2/savegames</code></li>
+            <li>Linux: <code>~/.config/unity3d/tobspr Games/shapez 2/savegames</code></li>
+          </ul>
+          <p className="muted small">No save handy? <a href="#/operator">Enter goal lines by hand</a>.</p>
+        </section>
+      </div>
     </div>
   );
 }
 
-function Review({ parsed, onDone, onCancel }: { parsed: ParsedSave; onDone: () => void; onCancel: () => void }) {
+function Result({ sum, parsed, onUndo }: { sum: ImportSummary; parsed: ParsedSave; onUndo: () => void }) {
   const s = useStore(x => x);
-  const guessScn = (): ScenarioId => {
-    const t = (parsed.scenario ?? "").toLowerCase();
-    return t.includes("insane") ? "insane" : t.includes("hex") ? "hexagonal" : t.includes("hard") ? "hard" : t.includes("regular") || t.includes("normal") ? "regular" : s.scenario;
-  };
-  const [scn, setScn] = useState<ScenarioId>(guessScn);
-  const counts = guessCounts(parsed);
-  const [useCounts, setUseCounts] = useState(true);
-  const prev = latest(s);
-  const [lines, setLines] = useState<Record<string, LineState>>(() => Object.fromEntries(SCENARIOS[scn].lines.map(l => [l.id, fromSave(parsed, l.shape) ?? prev?.lines[l.id] ?? { level: 0, progress: 0 }])));
-  const [opLevel, setOpLevel] = useState<string>(parsed.operatorLevel !== undefined ? String(parsed.operatorLevel) : "");
-  const [tab, setTab] = useState<"review" | "inspect">("review");
-  const statGuess = guessStats(parsed, STATS);
-  const [useStats, setUseStats] = useState<Record<string, boolean>>(() => Object.fromEntries(Object.keys(statGuess).map(k => [k, true])));
-
-  const save = () => {
-    if (scn !== currentDifficulty()) { switchDifficulty(scn); toast(`Switched to ${SCENARIOS[scn].name}`); }
-    setState(st => ({
-      ...st, scenario: scn, mainSave: st.mainSave ?? parsed.name,
-      snapshots: [...st.snapshots, { id: uid(), t: Date.now(), source: "save", saveName: parsed.name, gameVersion: parsed.version, scenario: scn,
-        operatorLevel: opLevel === "" ? undefined : Number(opLevel), milestone: parsed.milestone, lines, shapeCounts: useCounts ? counts : {} }],
-    }));
-    const picked = Object.fromEntries(Object.entries(statGuess).filter(([k]) => useStats[k]).map(([k, v]) => [k, v.value]));
-    if (opLevel !== "") picked.operatorLevel = Number(opLevel);
-    if (parsed.milestone !== undefined) picked.milestone = parsed.milestone;
-    setStats(picked, "save");
-    toast("Progress imported");
-    onDone();
-  };
-
+  const scn = sum.scenario;
+  const snap = s.snapshots.find(x => x.id === sum.snapshotId);
+  const [lvl, setLvl] = useState("");
+  const [ms, setMs] = useState("");
+  const [adv, setAdv] = useState(false);
+  const patchSnap = (p: Partial<Snapshot>) => setState(st => ({ ...st, snapshots: st.snapshots.map(x => x.id === sum.snapshotId ? { ...x, ...p } : x) }));
+  const saveLvl = () => { const n = parseInt(lvl, 10); if (!Number.isFinite(n) || n < 0) return; patchSnap({ operatorLevel: n }); setStats({ operatorLevel: n }, "manual"); toast("Operator level saved"); setLvl(""); };
+  const saveMs = () => { const n = parseInt(ms, 10); if (!Number.isFinite(n) || n < 0) return; patchSnap({ milestone: n }); setState(st => ({ ...st, stats: { ...st.stats, [MS_STAT[scn]]: { v: n, t: Date.now(), src: "manual" } } })); toast("Milestone saved"); setMs(""); };
+  const opLevel = snap?.operatorLevel;
+  const milestone = snap?.milestone ?? s.stats?.[MS_STAT[scn]]?.v;
+  const found = [
+    { k: "Difficulty", v: SCENARIOS[scn].name, ok: true },
+    { k: "Operator level", v: opLevel !== undefined ? fmt(opLevel) : "Not in save", ok: opLevel !== undefined },
+    { k: "Milestone", v: milestone !== undefined ? `#${milestone}` : "Not in save", ok: milestone !== undefined },
+    { k: "Goal lines", v: sum.linesFromSave ? `${sum.linesFromSave} from save` : sum.linesKept ? "Kept from before" : "None", ok: sum.linesFromSave > 0 },
+    { k: "Shape counts", v: sum.counts ? fmt(sum.counts) : "None", ok: sum.counts > 0 },
+    { k: "Shapes spotted", v: fmt(sum.shapesSeen), ok: sum.shapesSeen > 0 },
+  ];
+  const missing = opLevel === undefined || milestone === undefined || sum.linesFromSave === 0;
   return (
-    <>
-      <Card title={parsed.name} action={<div className="seg small"><button className={tab === "review" ? "on" : ""} onClick={() => setTab("review")}>Review</button><button className={tab === "inspect" ? "on" : ""} onClick={() => setTab("inspect")}>Save inspector</button></div>}>
-        <div className="row wrap gap-s small">
-          <span className="tag">{parsed.files.length} files inside</span>
-          {parsed.version && <span className="tag">version {parsed.version}</span>}
-          {parsed.seed && <span className="tag">seed {parsed.seed.slice(0, 16)}</span>}
-          <span className="tag">{parsed.shapeHits.length} shape codes found</span>
-          <span className="tag">saved {ago(parsed.lastModified)}</span>
+    <section className="imp-res">
+      <div className="imp-res-h">
+        <div className="imp-check">✓</div>
+        <div>
+          <h2>{sum.saveName.replace(/\.spz2$/i, "")} loaded</h2>
+          <p className="muted small">{SCENARIOS[scn].name} · {fmt(parsed.files.length)} files read{parsed.version ? ` · game ${parsed.version}` : ""}</p>
         </div>
-      </Card>
-
-      {tab === "review" ? (
-        <>
-          <Card title="1 · Check what was found">
-            <p className="small muted">shapez 2's save format isn't documented, so the reader looks for anything that resembles levels and shape counts. Check these numbers against the game's Operator tab and correct them before saving.</p>
-            <div className="row wrap gap">
-              <label className="field">Scenario<select value={scn} onChange={e => setScn(e.target.value as ScenarioId)}>{Object.values(SCENARIOS).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-              <label className="field">Operator Level<input type="number" value={opLevel} placeholder={parsed.levelHits.length ? "see inspector" : "from the game"} onChange={e => setOpLevel(e.target.value)} /></label>
-            </div>
-          </Card>
-          <Card title="2 · Goal lines (level and progress)">
-            <div className="lines-edit">
-              {SCENARIOS[scn].lines.map(l => {
-                const ls = lines[l.id] ?? { level: 0, progress: 0 };
-                return (
-                  <div key={l.id} className="row gap center">
-                    {l.shape ? <Shape code={l.shape} size={36} link={false} /> : <div className="ros small">?</div>}
-                    <span className="grow small">{l.name}</span>
-                    <input aria-label={`${l.name} level`} className="num-in s" type="number" min={0} value={ls.level} onChange={e => setLines(x => ({ ...x, [l.id]: { ...ls, level: Number(e.target.value) } }))} />
-                    <input aria-label={`${l.name} progress`} className="num-in" type="number" min={0} value={ls.progress} onChange={e => setLines(x => ({ ...x, [l.id]: { ...ls, progress: Number(e.target.value) } }))} />
-                  </div>
-                );
-              })}
-            </div>
-            <p className="muted small">Pre-filled from your last update. Level, then progress towards the next level.</p>
-          </Card>
-          <Card title={`3 · Shape counts (${Object.keys(counts).length})`} action={<label className="small"><input type="checkbox" checked={useCounts} onChange={e => setUseCounts(e.target.checked)} /> Include</label>}>
-            {Object.keys(counts).length ? (
-              <div className="shape-grid dense">
-                {Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 60).map(([c, v]) => <div key={c} className="tile"><Shape code={c} size={44} /><code>{c}</code><b>{fmt(v)}</b></div>)}
-              </div>
-            ) : <p className="muted small">No counts next to shape codes were found. You can still log shapes on the Totals page.</p>}
-          </Card>
-          <Card title={`4 · Other stats found (${Object.keys(statGuess).length})`}>
-            {Object.keys(statGuess).length ? (
-              <div className="lines-edit">
-                {Object.entries(statGuess).map(([k, g]) => (
-                  <label key={k} className="row gap-s center small">
-                    <input type="checkbox" checked={!!useStats[k]} onChange={e => setUseStats(u => ({ ...u, [k]: e.target.checked }))} />
-                    <span className="grow">{STATS.find(d => d.id === k)?.name ?? k} <span className="muted">· {g.path}</span></span>
-                    <b>{g.value.toLocaleString()}</b>
-                  </label>
-                ))}
-              </div>
-            ) : <p className="muted small">None matched. You can type any stat in on the Stats page.</p>}
-          </Card>
-          <div className="row gap end sticky-actions">
-            <button className="btn" onClick={onCancel}>Cancel</button>
-            <button className="btn primary" onClick={save}>Save this update</button>
+        <div className="imp-actions">
+          <a className="btn primary" href="#/progress">See progress</a>
+          <button className="btn ghost" onClick={onUndo}>Undo</button>
+        </div>
+      </div>
+      <div className="imp-found">
+        {found.map(f => <div key={f.k} className={`if ${f.ok ? "ok" : "no"}`}><span className="muted small">{f.k}</span><b>{f.v}</b></div>)}
+      </div>
+      {missing && (
+        <div className="imp-fix">
+          <p className="small"><b>Fill in what the save didn't include.</b> shapez 2 keeps most progress in binary island data, so some numbers have to come from you. It only takes a few seconds and they stick until your next load.</p>
+          <div className="imp-fix-row">
+            {opLevel === undefined && (
+              <label>Operator level<span><input inputMode="numeric" placeholder="e.g. 42" value={lvl} onChange={e => setLvl(e.target.value)} onKeyDown={e => e.key === "Enter" && saveLvl()} /><button className="btn" onClick={saveLvl} disabled={!lvl}>Save</button></span></label>
+            )}
+            {milestone === undefined && (
+              <label>Last finished milestone<span><input inputMode="numeric" placeholder="e.g. 6" value={ms} onChange={e => setMs(e.target.value)} onKeyDown={e => e.key === "Enter" && saveMs()} /><button className="btn" onClick={saveMs} disabled={!ms}>Save</button></span></label>
+            )}
+            {sum.linesFromSave === 0 && <a className="btn" href="#/operator">Set goal lines →</a>}
           </div>
-        </>
-      ) : <Inspector parsed={parsed} />}
-    </>
+        </div>
+      )}
+      {sum.stats.length > 0 && <p className="small muted">Updated stats: {sum.stats.map(k => STATS.find(x => x.id === k)?.name ?? k).join(", ")}</p>}
+      <button className="disclose" onClick={() => setAdv(a => !a)}>{adv ? "▾" : "▸"} Advanced: look inside the save</button>
+      {adv && <Inspector parsed={parsed} />}
+    </section>
   );
 }
 
