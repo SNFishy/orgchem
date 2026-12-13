@@ -18,8 +18,11 @@ export function Factory2D() {
     const T = () => 34 * Math.pow(2, cam.z);
     const fit = () => {
       const n = store.n, r = cv.getBoundingClientRect();
-      const t = Math.min(r.width, r.height) / (n + 2);
-      cam = { z: Math.log2(t / 34), x: r.width / 2 - (n * t) / 2, y: r.height / 2 - (n * t) / 2 };
+      // Keep the floor clear of the overlays: the life card (top left) and the toolbar (bottom).
+      const phone = r.width <= 600;
+      const top = phone ? 112 : 0, bot = phone ? 60 : 0, left = phone ? 0 : Math.min(330, r.width * 0.3);
+      const t = Math.min(r.width - left, r.height - top - bot) / (n + 1.2);
+      cam = { z: Math.log2(t / 34), x: left + (r.width - left) / 2 - (n * t) / 2, y: top + (r.height - top - bot) / 2 - (n * t) / 2 };
     };
     if (!localStorage.getItem("ss:cam2d")) setTimeout(fit, 0);
     const toTile = (px: number, py: number) => [Math.floor((px - cam.x) / T()), Math.floor((py - cam.y) / T())] as [number, number];

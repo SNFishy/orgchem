@@ -1,8 +1,8 @@
 // Smeltspire service worker. Scope is /orgchem/smeltspire/, separate from the other sites.
 // The build fills in PRECACHE with every file of the game, so it all works offline from the first launch,
 // and names the cache after the build so each update replaces the old files in one go.
-const CACHE = "cf-c602049a2e";
-const PRECACHE = ["./","apple-touch-icon.png","assets/dist-BLm7Vzq0.js","assets/index-3c2Cy7dq.js","assets/index-UWQMy5MR.css","assets/react-5FdOYYSF.js","assets/rolldown-runtime-Dl_DZoUm.js","assets/three-CwNr-r9a.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest","maskable-512.png"];
+const CACHE = "cf-d7b9745a38";
+const PRECACHE = ["./","apple-touch-icon.png","assets/dist-BLm7Vzq0.js","assets/index-BCkenUyu.js","assets/index-BqwTaN-z.css","assets/react-5FdOYYSF.js","assets/rolldown-runtime-Dl_DZoUm.js","assets/three-CwNr-r9a.js","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest","maskable-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {})))).then(() => self.skipWaiting()));
 });

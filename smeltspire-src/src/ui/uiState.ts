@@ -1,8 +1,8 @@
 // Screen state shared by the 2D and 3D views and the panels.
 export type Tool = { kind: "select" } | { kind: "place"; id: string } | { kind: "remove" };
-export type Tab = "build" | "rebirth" | "upgrades" | "foundry" | "stats" | "modes" | "awards" | "online" | "settings";
-interface UI { tool: Tool; rot: 0 | 1 | 2 | 3; selected: number | null; tab: Tab; panel: boolean; view: "2d" | "3d"; hover: { x: number; y: number } | null; moving: number | null; previewId: string | null }
-let ui: UI = { tool: { kind: "select" }, rot: 0, selected: null, tab: "build", panel: true, view: (localStorage.getItem("ss:view") as "2d" | "3d") || "2d", hover: null, moving: null, previewId: null };
+export type Tab = "factory" | "rebirth" | "upgrades" | "foundry" | "collection" | "stats" | "modes" | "awards" | "online" | "settings";
+interface UI { tool: Tool; rot: 0 | 1 | 2 | 3; selected: number | null; tab: Tab; dock: boolean; view: "2d" | "3d"; hover: { x: number; y: number } | null; moving: number | null; previewId: string | null }
+let ui: UI = { tool: { kind: "select" }, rot: 0, selected: null, tab: "factory", dock: typeof window === "undefined" || window.innerWidth > 820, view: (localStorage.getItem("ss:view") as "2d" | "3d") || "2d", hover: null, moving: null, previewId: null };
 const subs = new Set<() => void>();
 let ver = 0;
 export const uiState = () => ui;

@@ -578,6 +578,8 @@ class Store {
   }
 
   // ----- shops and the foundry -----
+  anyCraftable() { return RECIPES.some((r) => this.canCraft(r)); }
+  anyUpgradeAffordable() { return UPGRADES.some((u) => { const l = this.save.lv[u.id] ?? 0; return l < u.max && this.wallet(u.cur) >= upgCost(u, l) && this.wallet(u.cur) > 0; }); }
   wallet(cur: Currency) { return cur === "pp" ? this.save.pp : cur === "shards" ? this.save.shards : this.save.karma; }
   pay(cur: Currency, n: number) { if (cur === "pp") this.save.pp -= n; else if (cur === "shards") this.save.shards -= n; else this.save.karma -= n; }
   buyUpgrade(id: string): boolean {
