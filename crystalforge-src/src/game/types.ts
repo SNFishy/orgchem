@@ -157,6 +157,8 @@ export interface Extras {
   gems: Gem[];
   cutTotal: number;
   gemsSold: number;
+  /** lifetime cutting record (every gem ever cut, kept or sold) */
+  cuts: CutStats;
   // museum
   museum: Record<number, number>; // crystal id -> donation weight
   donations: number;
@@ -322,4 +324,21 @@ export interface SaveData {
   worlds?: Record<number, Partial<SaveData>>;
   /** progress in Skyreach and Clockwork, plus the collections; shared by every mine */
   realm?: RealmState;
+}
+
+export interface CutStats {
+  spent: number;
+  /** shards earned selling gems */
+  earned: number;
+  byCut: number[];
+  byGrade: number[];
+  byVariant: number[];
+  byTier: number[];
+  mutated: number;
+  /** total carats of gems cut (hundredths) */
+  carats: number;
+  /** most valuable gem ever cut: [value, id, v, cut, grade, carats, mut, time] */
+  best: number[] | null;
+  /** recent cuts: [time, id, v, cut, grade, carats, mut, cost, value] */
+  log: number[][];
 }

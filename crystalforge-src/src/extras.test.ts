@@ -182,3 +182,29 @@ describe("variant seeds", () => {
     if (got!.mut >= 0) expect(h.mut).toBe(got!.mut);
   });
 });
+
+describe("cutting stats", () => {
+  it("records every cut and sale, and backfills older saves from held gems", async () => {
+    const { cutGem, sellGem } = await import("./game/extras");
+    const s = store.save;
+    const id = crystalId(0, 0, 0);
+    addCopy(s, id, 1, 3);
+    s.own[id] = 3;
+    s.shards = 1e9;
+    expect(cutGem(id, 1, 2)).not.toBeNull();
+    expect(cutGem(id, 1, 0)).not.toBeNull();
+    const c = s.x.cuts;
+    expect(c.byCut[2]).toBe(1);
+    expect(c.byVariant[1]).toBe(2);
+    expect(c.byGrade.reduce((a, b) => a + b, 0)).toBe(2);
+    expect(c.spent).toBeGreaterThan(0);
+    expect(c.log.length).toBe(2);
+    expect(c.best![1]).toBe(id);
+    const v = sellGem(0);
+    expect(c.earned).toBe(v);
+    const x = migrateExtras({ gems: [[1, id, 2, 3, 4, 120, -1, 1]], cutTotal: 5 } as never);
+    expect(x.cuts.byCut[3]).toBe(1);
+    expect(x.cuts.byGrade[4]).toBe(1);
+    expect(x.cuts.byVariant[2]).toBe(1);
+  });
+});

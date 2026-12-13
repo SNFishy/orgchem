@@ -489,3 +489,103 @@ export function Timelapse() {
     </Card>
   );
 }
+
+// ---------- cutting ----------
+const GRADE_COLORS = ["#4a5060", "#8b92a3", "#c3c8d4", "#a99bff", "#ffc451"];
+const vName = (v: number) => (v === 4 ? "Shiny" : VARIANTS[v].name);
+export function CuttingStats() {
+  const s = useGame();
+  const ui = useUI();
+  const c = s.x.cuts;
+  const gems = s.x.gems;
+  const held = useMemo(() => gems.map((g, i) => ({ g, i, val: gemValue(s, g) })).sort((a, b) => b.val - a.val), [gems.length, store.rev]);
+  const heldVal = held.reduce((a, x) => a + x.val, 0);
+  const n = s.x.cutTotal;
+  const tracked = c ? c.byGrade.reduce((a, b) => a + b, 0) : 0;
+  const avgGrade = tracked ? c.byGrade.reduce((a, b, i) => a + b * i, 0) / tracked : 0;
+  const ideal = c?.byGrade[GRADES.length - 1] ?? 0;
+  const pairs = new Set(gems.map((g) => `${g[1]}:${g[3]}`)).size;
+  if (!c || !n) return <Empty title="No gems cut yet" body={<>Cut a crystal into a gem in the Lab. <button className="link" onClick={() => ui.nav("lab", "cutting")}>Open the cutting bench</button></>} />;
+  const log = [...c.log].reverse();
+  return (
+    <>
+      <div className="stats-row">
+        <Stat label="Gems cut" value={fmt(n)} sub={`${fmt(gems.length)} kept · ${fmt(s.x.gemsSold)} sold`} />
+        <Stat label="Shards spent cutting" value={fmt(c.spent)} sub={tracked === n ? `${fmt(Math.round(c.spent / Math.max(1, n)))} per cut` : "counted from this update on"} />
+        <Stat label="Shards from selling gems" value={fmt(c.earned)} sub={tracked === n ? `${c.earned - c.spent >= 0 ? "+" : ""}${fmt(c.earned - c.spent)} after cutting costs` : "counted from this update on"} />
+        <Stat label="Gems you hold are worth" value={fmt(heldVal)} sub={held[0] ? `shards · best: ${crystal(held[0].g[1]).name}` : "none held"} />
+        <Stat label="Average polish" value={tracked ? GRADES[Math.round(avgGrade)] : "—"} sub={`${fmt(ideal)} ${GRADES[GRADES.length - 1]} · ${tracked ? pct(ideal, tracked, 1) : "0%"}`} />
+        <Stat label="Mutated gems" value={fmt(c.mutated)} sub={tracked ? `${pct(c.mutated, tracked, 1)} of gems cut` : ""} />
+        <Stat label="Carats cut" value={carats(c.carats)} sub={tracked ? `${carats(Math.round(c.carats / tracked))} average` : ""} />
+        <Stat label="Crystal and cut pairs" value={fmt(pairs)} sub={`of ${fmt(CODEX_SIZE * CUTS.length)} possible (held gems)`} />
+      </div>
+      {c.best && (
+        <Card title="Most valuable gem ever cut">
+          <div className="row gap" style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(c.best![1], c.best![2])}>
+            <Thumb id={c.best[1]} variant={c.best[2]} mut={c.best[6]} cut={c.best[3]} size={72} />
+            <div>
+              <b>{crystal(c.best[1]).name}</b>
+              <div className="row gap-s wrap" style={{ marginTop: 4 }}><GemLabel cut={c.best[3]} grade={c.best[4]} /><VariantTag v={c.best[2]} />{c.best[6] >= 0 && <MutTag mut={c.best[6]} />}</div>
+              <div className="small muted" style={{ marginTop: 4 }}>{carats(c.best[5])} · worth {fmt(c.best[0])} shards · {dateStr(c.best[7])}</div>
+            </div>
+          </div>
+        </Card>
+      )}
+      <div className="grid2">
+        <Card title="Polish grades" note="Every gem you've cut, kept or sold.">
+          <StackBar parts={GRADES.map((g, i) => ({ label: g, value: c.byGrade[i], color: GRADE_COLORS[i] }))} />
+        </Card>
+        <Card title="Cuts used">
+          <HBars rows={CUTS.map((ct) => ({ label: ct.name, value: c.byCut[ct.id] }))} fmtV={fmt} />
+        </Card>
+      </div>
+      <div className="grid2">
+        <Card title="Variants cut">
+          <HBars rows={VARIANTS.map((v) => ({ label: vName(v.id), value: c.byVariant[v.id], color: v.color }))} fmtV={fmt} />
+        </Card>
+        <Card title="Rarity cut">
+          <HBars rows={TIERS.map((t) => ({ label: t.name, value: c.byTier[t.id] ?? 0, color: t.color }))} fmtV={fmt} />
+        </Card>
+      </div>
+      <Card title={`Gems you hold (${fmt(gems.length)})`} note="Most valuable first. Tap one to look at it.">
+        {held.length ? (
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Gem</th><th>Cut</th><th>Variant</th><th>Mutation</th><th className="r">Size</th><th className="r">Worth</th></tr></thead>
+              <tbody>{held.slice(0, 40).map(({ g, i, val }) => (
+                <tr key={i} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(g[1], g[2])}>
+                  <td>{crystal(g[1]).name}</td>
+                  <td><GemLabel cut={g[3]} grade={g[4]} /></td>
+                  <td>{g[2] ? <VariantTag v={g[2]} /> : <span className="faint">Normal</span>}</td>
+                  <td>{g[6] >= 0 ? <MutTag mut={g[6]} /> : <span className="faint">none</span>}</td>
+                  <td className="r">{carats(g[5])}</td>
+                  <td className="r"><Shard size={10} /> {fmt(val)}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <div className="chart-empty">You've sold every gem you cut.</div>}
+      </Card>
+      <Card title="Recent cuts">
+        {log.length ? (
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>When</th><th>Crystal</th><th>Cut</th><th>Variant</th><th>Mutation</th><th className="r">Cost</th><th className="r">Worth</th></tr></thead>
+              <tbody>{log.slice(0, 60).map((x, i) => (
+                <tr key={i} style={{ cursor: "var(--cur-ptr, pointer)" }} onClick={() => ui.inspect(x[1], x[2])}>
+                  <td className="muted nowrap">{dateTime(x[0])}</td>
+                  <td>{crystal(x[1]).name}</td>
+                  <td><GemLabel cut={x[3]} grade={x[4]} /></td>
+                  <td>{x[2] ? <VariantTag v={x[2]} /> : <span className="faint">Normal</span>}</td>
+                  <td>{x[6] >= 0 ? <MutTag mut={x[6]} /> : <span className="faint">none</span>}</td>
+                  <td className="r">{fmt(x[7])}</td>
+                  <td className="r">{fmt(x[8])}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        ) : <div className="chart-empty">Cuts from now on are listed here.</div>}
+      </Card>
+    </>
+  );
+}

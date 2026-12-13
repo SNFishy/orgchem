@@ -1,3 +1,4 @@
+import { cutRequest } from "./CopyPicker";
 import { useState } from "react";
 import { FAMILIES, HABITS, HEATS, ORES, PER_MINERAL, TINTS, TRACES, VARIANTS, crystal, pairsFor, pairKey } from "../gen/catalog";
 import { ITEM_BY_ID, POTION_BY_KIND, heatsOpen } from "../game/defs";
@@ -73,7 +74,13 @@ export function Inspector({ id, variant, onClose }: { id: number; variant?: numb
           <div className="row gap-s wrap" style={{ marginTop: 8 }}>
             <button className="btn sm" onClick={() => setPhoto(mutView ? { v: mutView[2], mut: mutView[3], salt: mutView[6], cut: -1 } : { v: canView(v) ? v : 0, mut: -1, salt, cut: -1 })}><Icon name="camera" size={13} /> Photo mode</button>
             {owned && <button className="btn sm" onClick={() => { setPet(id, mutView ? mutView[2] : v, mutView ? mutView[3] : -1, mutView ? mutView[6] : salt); store.toast({ kind: "good", title: "New pet", body: `${crystal(id).name} will follow you around.` }); }}>{s.x.pet?.id === id ? <><Icon name="heart" size={12} /> Your pet</> : "Make my pet"}</button>}
-            {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => { ui.nav("lab", "cutting"); }}>Cut into a gem</button>}
+            {owned && (inv.some((n) => n > 0) || specs.length > 0) && <button className="btn sm" onClick={() => {
+              // put this crystal on the bench: the mutated specimen being viewed, else the variant being viewed, else the best copy held
+              const vv = inv[v] > 0 && !isLocked(s, id, v) ? v : [7, 6, 5, 4, 3, 2, 1, 0].find((x) => inv[x] > 0 && !isLocked(s, id, x));
+              cutRequest.p = mutView ? { id, v: mutView[2], spec: mutView } : vv !== undefined ? { id, v: vv } : specs.length ? { id, v: specs[specs.length - 1][2], spec: specs[specs.length - 1] } : null;
+              ui.nav("lab", "cutting");
+              window.dispatchEvent(new Event("cf-cut"));
+            }}>Cut into a gem</button>}
           </div>
           {gems.length > 0 && (
             <div className="thumb-row" style={{ marginTop: 8 }}>
