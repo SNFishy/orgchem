@@ -10,7 +10,7 @@ import {
 import {
   BATCH, COM_TEMPLATES, DAILY, GEODE_PRICE, GEODE_RANK, ITEM_BY_ID, SETS, TITLES, XP, drillCost, drillRate, heatsOpen, kilnSeconds,
   layerOres, layerTraces, marketOffers, offlineHours, oreCap, rankOf, rankReward, rollVariant, setProgress, pinOwnIndex, unpinOwnIndex, ownIndexAdd, tapPower, upgradeCost,
-  POTION_BY_KIND, STRENGTHS, variantOdds, type Luck, type PotionKind, type UpId,
+  DYE_CHANCE, POTION_BY_KIND, STRENGTHS, variantOdds, type Luck, type PotionKind, type UpId,
 } from "./defs";
 import { ACHIEVEMENTS, type AchCtx } from "./achievements";
 import { questProgress } from "./quests";
@@ -686,6 +686,8 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
   s.recipes[pk] = (s.recipes[pk] ?? 0) + 1;
   const wild = wildFusionChance(s, r, temper);
   const cotd = ensureCotd(s);
+  const dyeOn = s.x.potions.dye;
+  const dye = dyeOn && s.x.dyeTint >= 0 ? { p: DYE_CHANCE[dyeOn.lvl], t: s.x.dyeTint } : null;
   const vp = variantProbs(L);
   const tp = tierProbs(s, baseMineral, r.trace, ctx);
   for (let v = 0; v < 8; v++) s.agg.expVar[v] += vp[v] * n;
@@ -701,7 +703,9 @@ function forgeCore(s: SaveData, r: Recipe, temper: number, auto: boolean): Forge
     }
     const m = MINERALS[mid];
     const habit = s.focus.habit >= 0 ? s.focus.habit : rng.weighted(HABITS, (h: Habit) => habitWeights(m, ctx)[h.id]).id;
-    const tint = rollTint(rng, r.trace, ctx, s.focus.tint);
+    let tint = rollTint(rng, r.trace, ctx, s.focus.tint);
+    // a Colour Dye paints some crystals the colour you picked, whatever the ore
+    if (dye && rng.chance(dye.p)) tint = dye.t;
     let id = crystalId(mid, habit, tint);
     // today's featured crystal pulls matching forges towards it
     if (cotd.id >= 0 && !fusion && crystal(cotd.id).mineral.id === mid && crystal(cotd.id).tint.trace === r.trace && rng.chance(COTD_PULL)) id = cotd.id;

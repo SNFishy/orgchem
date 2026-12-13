@@ -9,7 +9,7 @@ import {
 } from "../gen/catalog";
 import { ITEM_BY_ID, drillRate, layerOres, layerTraces, rankOf, rollVariant, tapPower } from "./defs";
 import {
-  ALCHEMY_TIER_POINTS, CHALLENGE_SIZE, CHAMBER_MAX, COSMETICS, CREW_MAX, CUSTOMER_NAMES, CUTS, EXPEDITIONS, MUTATIONS, MUT_BASE,
+  ALCHEMY_TIER_POINTS, CHALLENGE_SIZE, CHAMBER_MAX, COSMETICS, CREW_MAX, CUSTOMER_NAMES, CUTS, EXPEDITIONS, GRADES, MUTATIONS, MUT_BASE,
   MUT_TIER_W, ORDER_EVERY_MIN, ORDER_SLOTS, OVERGROW, PET_MAX, REFORGE_RANK, REP_LEVELS, SEEDS, SEED_TOKEN_COST, TOKEN_IN, TOKEN_OUT,
   WINGS, boulderHp, challengeFor, challengeMedal, chamberCost, crewCost, emberBonus, embersFor, eventOf, petBonus, petXpNeed,
   seasonOf, type Cosmetic, type Seed,
@@ -18,7 +18,7 @@ import {
   addCopy, addShards, addXp, isLocked, isSpecLocked, afterChange, bumpCol, bumpMf, commitCrystal, crystalOdds, dayKey, derived, give, guard, habitWeights, luckOf, rollTint, toneWeights, newSave,
   oddsCtx, potionMult, progress, store, take, tintWeights, weekKey, type OddsCtx,
 } from "./store";
-import type { Extras, MutSpec, Order, SaveData } from "./types";
+import type { CutStats, Extras, MutSpec, Order, SaveData } from "./types";
 import { MASTERY, hallTiers, tierOf } from "./museum";
 import { lootPotion } from "./potions";
 import { setBonusPct } from "./quests";
@@ -27,7 +27,7 @@ export function newExtras(): Extras {
   return {
     first: {}, mut: {}, mutFirst: {}, mutSpecs: [],
     seeds: {}, seedFirst: {}, chambers: [null], harvests: [], planted: 0, cracked: 0,
-    gems: [], cutTotal: 0, gemsSold: 0,
+    gems: [], cutTotal: 0, gemsSold: 0, cuts: newCutStats(),
     museum: {}, donations: 0,
     crews: 1, exps: [null], expDone: 0, expLog: [],
     boulder: { day: "", layer: 0, hp: 0, max: 0, beaten: 0, dmg: 0 },
@@ -41,7 +41,7 @@ export function newExtras(): Extras {
     chal: null, chalBest: {}, medals: [0, 0, 0],
     radarUses: 0,
     mf: {}, mseeds: {}, vseeds: {}, sf: {}, fc: {}, mfc: {}, sfc: {}, mastery: FAMILIES.map(() => -1),
-    potions: {}, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
+    potions: {}, dyeTint: -1, brewed: 0, drunk: 0, locked: {}, lockedSpecs: {}, views: [], potionLog: {}, goals: [], goalsDone: 0, records: {}, recordLog: [],
   };
 }
 
@@ -87,6 +87,19 @@ export const crystalForms = (s: SaveData, id: number) => {
   return n;
 };
 
+export function newCutStats(): CutStats { return { spent: 0, earned: 0, byCut: CUTS.map(() => 0), byGrade: GRADES.map(() => 0), byVariant: new Array(8).fill(0), byTier: new Array(6).fill(0), mutated: 0, carats: 0, best: null, log: [] }; }
+/** Older saves: rebuild what we can of the cutting record from the gems still held. */
+function backfillCuts(x: Extras): CutStats {
+  const c = newCutStats();
+  for (const g of x.gems ?? []) {
+    const [, id, v, cut, grade, car, mut] = g;
+    c.byCut[cut]++; c.byGrade[grade]++; c.byVariant[v]++; c.byTier[Math.min(5, crystal(id).tier)]++;
+    if (mut >= 0) c.mutated++;
+    c.carats += car;
+  }
+  return c;
+}
+
 /** Fill any missing fields of an older save's extras. */
 export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   const b = newExtras();
@@ -106,6 +119,7 @@ export function migrateExtras(x: Partial<Extras> | undefined): Extras {
   for (const k in out.seedFirst ?? {}) addForm(out.sf, +k, 0);
   for (const k in out.mseeds ?? {}) for (const m in out.mseeds[+k]) addForm(out.sf, +k, (+m + 1) * 8);
   if (!out.vseeds) out.vseeds = {};
+  if (!x?.cuts) out.cuts = backfillCuts(out);
   for (const k in out.vseeds) for (const c in out.vseeds[+k]) addForm(out.sf, +k, +c);
   return out;
 }
@@ -427,8 +441,17 @@ export function cutGem(id: number, v: number, cut: number, spec?: MutSpec): numb
   const grade = Math.max(0, Math.min(4, Math.floor((clarity / 100) * 3.2 + r.range(-0.6, 1.6))));
   // cutting loses weight: brilliant cuts keep about 45%, cabochons 70%
   const keep = cut === 7 ? 0.7 : cut === 4 ? 0.6 : 0.45;
-  s.x.gems.push([now(), id, v, cut, grade, Math.max(10, Math.round(carats * keep)), mut, salt]);
+  const gem: SaveData["x"]["gems"][number] = [now(), id, v, cut, grade, Math.max(10, Math.round(carats * keep)), mut, salt];
+  s.x.gems.push(gem);
   s.x.cutTotal++;
+  const cs = s.x.cuts ?? (s.x.cuts = newCutStats());
+  const val = gemValue(s, gem);
+  cs.spent += c; cs.byCut[cut]++; cs.byGrade[grade]++; cs.byVariant[v]++; cs.byTier[Math.min(5, crystal(id).tier)]++;
+  if (mut >= 0) cs.mutated++;
+  cs.carats += gem[5];
+  if (!cs.best || val > cs.best[0]) cs.best = [val, id, v, cut, grade, gem[5], mut, gem[0]];
+  cs.log.push([gem[0], id, v, cut, grade, gem[5], mut, c, val]);
+  if (cs.log.length > 300) cs.log.splice(0, cs.log.length - 300);
   addXp(s, 5 + grade * 3);
   afterChange(s);
   store.emit();
@@ -446,6 +469,7 @@ export function sellGem(i: number): number {
   const val = gemValue(s, g);
   s.x.gems.splice(i, 1);
   s.x.gemsSold++;
+  if (s.x.cuts) s.x.cuts.earned += val;
   addShards(s, val, "gems");
   store.emit();
   return val;
@@ -463,7 +487,7 @@ export function sellGems(idx: number[]): number {
     s.x.gems.splice(i, 1);
     s.x.gemsSold++;
   }
-  if (val) { addShards(s, val, "gems"); store.emit(); }
+  if (val) { if (s.x.cuts) s.x.cuts.earned += val; addShards(s, val, "gems"); store.emit(); }
   return val;
 }
 

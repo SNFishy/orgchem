@@ -1900,3 +1900,19 @@ button.etile:active, .inv-tile:active, .lb-row:not(.static):active, .mcard:activ
 .seedp-mrow b { color: var(--text); font-size: 12px; }
 .trk-ladder { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; height: 6px; }
 .trk-ladder i { display: block; border-radius: 1px; background: linear-gradient(90deg, var(--c) var(--f), rgba(255,255,255,.08) var(--f)); }
+.pick-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.pick-filters .chip { display: inline-flex; align-items: center; gap: 5px; }
+.pick-filters .vp { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px #0b0d12cc; }
+.pick-filters .vp.m0 { background: #a7b0bf; } .pick-filters .vp.m1 { background: #eef2f8; } .pick-filters .vp.m2 { background: #ffd35a; }
+.pick-filters .vp.m3 { background: conic-gradient(#ff7aa0, #ffc46b, #8be0a8, #7cc6ff, #b99bff, #ff7aa0); }
+.pick-filters .vp.sh { box-shadow: 0 0 0 1px #0b0d12cc, 0 0 0 2px #ffe16b; }
+.pick-filters .tdot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.dye-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 4px 12px; margin-top: 10px; max-height: 60vh; overflow: auto; }
+.dye-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.dye-sw { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--hair); background: var(--surface-2); color: var(--text); font-size: 11px; cursor: var(--cur-ptr, pointer); text-align: left; }
+.dye-sw i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); box-shadow: 0 0 0 1px #0006; }
+.dye-sw:disabled { opacity: .35; cursor: default; }
+.dye-sw.on { border-color: var(--text); background: color-mix(in srgb, var(--c) 18%, var(--surface-2)); }
+.dye-sw:not(:disabled):hover { border-color: var(--hair-2); }
+.dye-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--hair); background: var(--surface-2); color: var(--text); font-size: 11.5px; cursor: var(--cur-ptr, pointer); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.dye-chip i { width: 10px; height: 10px; border-radius: 3px; flex: none; }

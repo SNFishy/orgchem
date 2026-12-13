@@ -1,6 +1,6 @@
 // The Lab: the growth chamber, the seed catalogue, gem cutting and alchemy.
 import { PageHead } from "./PageHead";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LAYERS, TIERS, TRACES, VARIANTS, crystal } from "../gen/catalog";
 import { CHAMBER_MAX, CUTS, GRADES, MUTATIONS, OVERGROW, SEEDS, chamberCost, eventOf } from "../game/extras-data";
 import {
@@ -322,15 +322,21 @@ export function SeedPage({ id, onClose }: { id: number; onClose: () => void }) {
 }
 
 // ---------- cutting ----------
-import { CopyPicker, type Pick } from "./CopyPicker";
+import { CopyPicker, cutRequest, type Pick } from "./CopyPicker";
 export { CopyPicker };
 
 function Cutting() {
   const s = useGame();
   const ui = useUI();
-  const [pick, setPick] = useState<Pick | null>(null);
+  const [pick, setPick] = useState<Pick | null>(() => cutRequest.p);
   const [picking, setPicking] = useState(false);
   const [cut, setCut] = useState(0);
+  useEffect(() => {
+    cutRequest.p = null; // taken by the initial state above
+    const on = () => { if (cutRequest.p) { setPick(cutRequest.p); cutRequest.p = null; } };
+    window.addEventListener("cf-cut", on);
+    return () => window.removeEventListener("cf-cut", on);
+  }, []);
   const [sort, setSort] = useState<"new" | "value">("new");
   const gems = useMemo(() => s.x.gems.map((g, i) => ({ g, i, val: gemValue(s, g) })).sort((a, b) => (sort === "value" ? b.val - a.val : b.g[0] - a.g[0])), [s.x.gems.length, sort, store.rev]);
   const cost = pick ? cutCost(s, pick.id, cut, pick.v) : 0;
