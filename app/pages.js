@@ -154,6 +154,16 @@
       const obs = card("Bring your Obsidian progress", "oc-set-obs");
       obs.createEl("p", { text: "In your Obsidian vault, open the page “Export progress for the website” and press Export. It saves a file called OrgChem progress export.json in the vault folder. Import that file above, once on any device (sync carries it to the rest)." });
 
+      // --- desktop app
+      const dk = card("Get the app", "oc-set-app");
+      if (/OrgChemDesktop/.test(navigator.userAgent)) dk.createEl("p", { text: "You're using the OrgChem desktop app. It updates itself from the website every time it starts." });
+      else {
+        dk.createEl("p", { text: "Download OrgChem for Windows or Mac. It runs in its own window, works offline and uses the same cloud sync as the website." });
+        const dr = dk.createDiv({ cls: "oc-set-row" });
+        dr.createEl("a", { cls: "oc-btn", text: "Windows and Mac downloads", href: "https://github.com/SNFishy/orgchem/releases/tag/orgchem-desktop", attr: { target: "_blank", rel: "noreferrer" } });
+        dk.createEl("p", { cls: "oc-set-hint", text: "iPhone and iPad: open this site in Safari, tap Share, then Add to Home Screen. Android: open the browser menu and choose Install app." });
+      }
+
       // --- about
       const ab = card("About", "oc-set-about");
       ab.createEl("p", { cls: "oc-set-hint", text: `Site built ${V.man.built} · content ${V.man.v} · app ${V.man.app}. Chapter text and figures: OpenStax Organic Chemistry (McMurry), © Rice University, CC BY-NC-SA 4.0. Your progress is never part of a site update, so updates can't remove it.` });

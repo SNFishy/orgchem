@@ -42,7 +42,7 @@ if (typeof dv !== "undefined") {
       else pk.forEach(q => g += `<line class="nt-pl" x1="${bx + q.x * 0.9}" y1="${H - 26}" x2="${bx + q.x * 0.9}" y2="${H - 26 - tall * q.w / mw}"/>`);
       g += `<text class="nt-int" x="${bx}" y="${Math.max(12, H - 32 - tall)}">${h[1]}H</text></g>`;
     });
-    g += `<line class="nt-base" x1="20" y1="${H - 26}" x2="${W - 20}" y2="${H - 26}"/><text class="nt-ax" x="${W - 30}" y="${H - 8}" text-anchor="end">δ / ppm</text>`;
+    g += `<line class="nt-base" x1="20" y1="${H - 26}" x2="${W - 20}" y2="${H - 26}"/><text class="nt-ax" x="${W - 22}" y="${H - 34}" text-anchor="end">δ / ppm</text>`;
     return `<svg class="nt-spec" viewBox="0 0 ${W} ${H}">${g}</svg>`;
   };
   const draw = () => {
