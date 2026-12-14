@@ -81,7 +81,17 @@
       const cfg = Sync.config();
       const st = sy.createEl("p", { cls: "oc-set-status" });
       const paint = () => { st.innerHTML = `<i class="oc-syncdot ${Sync.state === "ok" ? "is-ok" : Sync.state === "err" ? "is-err" : Sync.state === "busy" ? "is-busy" : ""}"></i> ${esc(!cfg ? "Not set up yet. Progress is saved on this device." : !Sync.user ? "Set up. Sign in to sync this device." : (Sync.msg || "Signed in") + " · " + (Sync.user.email || ""))}`; };
-      paint(); comp.register(Store.on(ev => { if (ev.type === "sync") paint(); }));
+      // a one-time database fix, shown when sync is refused (e.g. "permission denied for table progress")
+      const fix = sy.createDiv({ cls: "oc-set-fix" });
+      const paintFix = () => {
+        fix.empty(); if (!Sync.setup) return;
+        fix.createEl("p", { text: "Sync can't reach your progress table yet. Run this once in Supabase → SQL Editor → New query (press Run), then press Sync now. It's safe to run again." });
+        const r = fix.createDiv({ cls: "oc-set-row" });
+        r.createEl("button", { cls: "oc-btn", text: "Copy the fix" }).onclick = () => navigator.clipboard.writeText(Sync.SQL).then(() => new Notice("SQL copied"));
+        r.createEl("a", { cls: "oc-btn is-quiet", text: "Open the SQL Editor", href: "https://supabase.com/dashboard/project/_/sql/new", attr: { target: "_blank", rel: "noopener" } });
+        r.createEl("button", { cls: "oc-btn is-quiet", text: "Sync now" }).onclick = async () => { await Sync.syncNow(true); paint(); paintFix(); };
+      };
+      paint(); paintFix(); comp.register(Store.on(ev => { if (ev.type === "sync") { paint(); paintFix(); } }));
       if (!cfg) {
         sy.createEl("p", { cls: "oc-set-hint", text: "Paste your Supabase project's URL and anon (publishable) key. They're in Supabase under Project Settings → API." });
         const f = sy.createEl("form", { cls: "oc-set-form" });
@@ -98,12 +108,12 @@
         if (!Sync.user) {
           const f = sy.createEl("form", { cls: "oc-set-form" });
           const em = f.createEl("input", { type: "email", placeholder: "Email", attr: { required: true, autocomplete: "email", "aria-label": "Email" } });
-          const pw = f.createEl("input", { type: "password", placeholder: "Password (8+ characters)", attr: { required: true, minlength: 8, autocomplete: "current-password", "aria-label": "Password" } });
+          const pw = f.createEl("input", { type: "password", placeholder: "Password (6+ characters)", attr: { required: true, minlength: 6, autocomplete: "current-password", "aria-label": "Password" } });
           const bi = f.createEl("button", { cls: "oc-btn", text: "Sign in", type: "submit" });
           const bu = f.createEl("button", { cls: "oc-btn is-quiet", text: "Create account", type: "button" });
           const msg = sy.createEl("p", { cls: "oc-set-hint" });
           const go = async create => {
-            if (!em.value || pw.value.length < 8) { msg.textContent = "Enter your email and a password of 8 or more characters."; return; }
+            if (!em.value || pw.value.length < 6) { msg.textContent = "Enter your email and a password of 6 or more characters."; return; }
             bi.disabled = bu.disabled = true; msg.textContent = create ? "Creating your account…" : "Signing in…";
             try { const r = await Sync.signIn(em.value.trim(), pw.value, create); if (r === "check-email") msg.textContent = "Account made. Open the confirmation email Supabase sent, then sign in here."; else window.OC.rerender(); }
             catch (e) { msg.textContent = e.message || String(e); }
@@ -111,12 +121,12 @@
           };
           f.onsubmit = e => { e.preventDefault(); go(false); };
           bu.onclick = () => go(true);
-          sy.createEl("p", { cls: "oc-set-hint", text: "Use the same account on your laptop and phone. Your progress is only readable by you." });
+          sy.createEl("p", { cls: "oc-set-hint", text: "Sign in with the same account on every device: laptop, phone and the desktop app. It's the same account as Crystal Forge and the other apps on this site. Your progress is only readable by you." });
         } else {
           const row = sy.createDiv({ cls: "oc-set-row" });
           row.createEl("button", { cls: "oc-btn", text: "Sync now" }).onclick = async () => { await Sync.syncNow(); paint(); };
           row.createEl("button", { cls: "oc-btn is-quiet", text: "Sign out" }).onclick = async () => { await Sync.signOut(); window.OC.rerender(); };
-          sy.createEl("p", { cls: "oc-set-hint", text: `Last synced ${fmtTime(Store.meta("lastSync"))}. Changes sync a few seconds after you make them, and when you come back to the app.` });
+          sy.createEl("p", { cls: "oc-set-hint", text: `Last synced ${fmtTime(Store.meta("lastSync"))}. Changes upload a few seconds after you make them; other devices pick them up when you open or come back to the app, and every 90 seconds while it's open. Progress from two devices is merged, so nothing is lost.` });
         }
         const d = sy.createEl("details", { cls: "oc-set-sql" });
         d.createEl("summary", { text: "Change sync project" });
@@ -174,7 +184,7 @@
     title: "More",
     async render(el, comp) {
       header(el, "More");
-      const items = [["!bookmarks", "⭐", "Pages you starred and your own notes", "Bookmarks & notes"], ["Look Up", "🔎", "Reference pages and the Data Book"], ["3D Models", "🧊", "Molecules, orbitals, reactions in 3D"], ["Explore", "🔭", "Periodic table, pKa ladder, mind maps"], ["Exam Prep", "📝", "Papers, spec, plan"], ["Practise", "✍️", "Every practice tool"], ["Study Plan", "🗓️", "Your plan to the exam"], ["Badges", "🏅", "Badges and trophies"], ["Look and Feel", "🎨", "Colours, fonts and width"]];
+      const items = [["!friends", "🏆", "Share progress, friends and leaderboards", "Friends & leaderboards"], ["!bookmarks", "⭐", "Pages you starred and your own notes", "Bookmarks & notes"], ["Look Up", "🔎", "Reference pages and the Data Book"], ["3D Models", "🧊", "Molecules, orbitals, reactions in 3D"], ["Explore", "🔭", "Periodic table, pKa ladder, mind maps"], ["Exam Prep", "📝", "Papers, spec, plan"], ["Practise", "✍️", "Every practice tool"], ["Study Plan", "🗓️", "Your plan to the exam"], ["Badges", "🏅", "Badges and trophies"], ["Look and Feel", "🎨", "Colours, fonts and width"]];
       const g = el.createDiv({ cls: "oc-more-grid" });
       for (const [p, ic, d, nm] of items) {
         const isApp = p.startsWith("!"), a = g.createEl("a", { cls: "oc-more-item" + (isApp ? "" : " internal-link"), href: isApp ? "#" + p : "#/" + p, attr: isApp ? {} : { "data-href": p } });

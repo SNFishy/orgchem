@@ -22,7 +22,9 @@ create or replace function public.touch_progress() returns trigger
 drop trigger if exists progress_touch on public.progress;
 create trigger progress_touch before insert or update on public.progress
   for each row execute function public.touch_progress();
-create index if not exists progress_updated on public.progress (user_id, updated_at);`;
+create index if not exists progress_updated on public.progress (user_id, updated_at);
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.progress to authenticated;`;
 
   const S = {
     SQL, client: null, user: null, state: "off", msg: "", lastSync: 0, dirty: new Set(), timer: null, pulling: null,
@@ -122,10 +124,12 @@ create index if not exists progress_updated on public.progress (user_id, updated
         await this.push();
         Store.meta("sbEver", 1);
         this.lastSync = Date.now(); Store.meta("lastSync", this.lastSync);
+        this.setup = false;
         this.set("ok", "Synced " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
         if (got && !firstTime) this.offerRefresh(got);
       } catch (e) {
         console.warn("sync", e);
+        this.setup = /permission denied|does not exist|schema cache|42501|42P01|PGRST205/i.test((e && (e.message + " " + (e.code || ""))) || "");
         this.set("err", navigator.onLine ? "Sync problem: " + (e.message || e) : "Offline: changes are saved here and will sync later");
       }
     },

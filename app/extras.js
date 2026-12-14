@@ -92,8 +92,26 @@
     }
     return n;
   };
+  // sync nudge on Home: sign in on this device, or fix a refused sync
+  const syncBanner = async () => {
+    const S = window.OCSync; if (OC.current !== "00 Home.md" || !S || !S.config()) return;
+    const page = $("#oc-page .markdown-preview-sizer"); if (!page || page.querySelector(".oc-syncbar")) return;
+    try { await S.connect(); } catch (e) { return; }
+    let txt;
+    if (!S.user) { if (Date.now() - (+localStorage.getItem("ocapp:syncnudge") || 0) < 5 * 864e5) return; txt = ["Sign in to sync your progress", "Keep this device in step with your other devices. Same account as Crystal Forge."]; }
+    else if (S.state === "err" && S.setup) txt = ["Sync needs a one-time fix", "Your progress isn't reaching your other devices. Tap for the fix."];
+    else return;
+    if (OC.current !== "00 Home.md" || page.querySelector(".oc-syncbar")) return;
+    const d = document.createElement("a"); d.className = "oc-duebar oc-syncbar"; d.href = "#!settings";
+    d.innerHTML = `<span class="oc-duebar-n">☁️</span><span><b>${txt[0]}</b><small>${txt[1]}</small></span><span class="oc-duebar-go">Settings →</span>${S.user ? "" : '<button class="oc-x" aria-label="Not now">✕</button>'}`;
+    const x = d.querySelector(".oc-x"); if (x) x.onclick = e => { e.preventDefault(); e.stopPropagation(); localStorage.setItem("ocapp:syncnudge", String(Date.now())); d.remove(); };
+    const site = page.querySelector('.callout[data-callout="site"]'); const after = page.querySelector(".block-language-dataviewjs") || site;
+    if (after && after.parentNode) after.parentNode.insertBefore(d, after.nextSibling); else page.prepend(d);
+  };
+  window.OCStore && window.OCStore.on(ev => { if (ev.type === "sync" && ev.state === "err") syncBanner(); if (ev.type === "sync" && ev.state === "ok") { const b = $(".oc-syncbar"); if (b && window.OCSync.user) b.remove(); } });
   const homeBanner = async () => {
-    if (OC.current !== "00 Home.md") return; const page = $("#oc-page .markdown-preview-sizer"); if (!page || page.querySelector(".oc-duebar")) return;
+    syncBanner();
+    if (OC.current !== "00 Home.md") return; const page = $("#oc-page .markdown-preview-sizer"); if (!page || page.querySelector(".oc-duebar:not(.oc-syncbar)")) return;
     const n = await reminders(); if (!n || OC.current !== "00 Home.md") return;
     const d = document.createElement("a"); d.className = "oc-duebar"; d.href = OC.hrefFor("08 Study Tools/Spaced Review.md");
     d.innerHTML = `<span class="oc-duebar-n">${n}</span><span><b>card${n > 1 ? "s" : ""} due for review</b><small>A few minutes now keeps them from slipping.</small></span><span class="oc-duebar-go">Review →</span>`;
@@ -129,7 +147,7 @@
     rm.querySelector(".oc-rm-n").onclick = async e => { if (!("Notification" in window)) { toast("This browser can't show notifications. On iPhone, add OrgChem to your home screen first."); return; } const p = await Notification.requestPermission(); setREM({ notify: p === "granted" }); e.target.textContent = p === "granted" ? "✓ Notifications on" : "Notifications blocked in your browser settings"; };
     // progress card
     const pc = card(host, "Share your progress");
-    pc.insertAdjacentHTML("beforeend", `<p class="oc-muted">Make an image of your level, streak and stats to share with friends.</p><div class="oc-set-row"><button class="oc-btn oc-pc-go">Make my progress card</button></div>`);
+    pc.insertAdjacentHTML("beforeend", `<p class="oc-muted">Make an image of your level, streak and stats to share with friends.</p><div class="oc-set-row"><button class="oc-btn oc-pc-go">Make my progress card</button><a class="oc-btn is-quiet" href="#!friends">🏆 Friends &amp; leaderboards</a></div>`);
     pc.querySelector(".oc-pc-go").onclick = () => progressCard();
   };
   const wrapPage = (name, after) => { const pg = OC.pages[name]; if (!pg || pg.__x) return; const orig = pg.render; pg.render = async function (el, comp) { await orig.call(this, el, comp); try { await after(el); } catch (e) { console.warn(e); } }; pg.__x = 1; };
@@ -177,7 +195,8 @@
   const progressBtn = () => {
     if (OC.current !== "Progress.md") return; const card1 = $("#oc-page .gm-card"); if (!card1 || $("#oc-page .oc-pcbtn")) return;
     const b = document.createElement("button"); b.className = "oc-btn oc-pcbtn"; b.textContent = "📸 Share my progress card"; b.onclick = progressCard;
-    card1.parentNode.insertBefore(b, card1.nextSibling);
+    const f = document.createElement("a"); f.className = "oc-btn is-quiet oc-pcbtn"; f.href = "#!friends"; f.textContent = "🏆 Friends & leaderboards";
+    card1.parentNode.insertBefore(f, card1.nextSibling); card1.parentNode.insertBefore(b, card1.nextSibling);
   };
 
   // ================================================================ swipe from the screen edge: back / forward
