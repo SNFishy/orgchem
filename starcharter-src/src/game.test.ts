@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { getGalaxies, getSystems, getPlanets, getPlanet, detectPlanets, detectTraits, rarityOf, GALAXY_COUNT } from "./gen/universe";
 import { generateTextures } from "./gen/texture";
 import { CODEX, VARIANT_ENTRIES } from "./gen/catalog";
-import { newSave, store, runScan, commitPending, buyUpgrade, unlockCheck, tradeUp, codexCount, addCopy, addXp } from "./game/store";
+import { newSave, store, runScan, commitPending, claimCrate, CRATE_EVERY, PITY_GOLD, buyUpgrade, unlockCheck, tradeUp, codexCount, addCopy, addXp } from "./game/store";
 import { rollVariant, luckOf, rankOf, SETS, EXPEDITIONS } from "./game/defs";
 import { forge, infuse, openCrate, claimDaily, claimSet, startExpedition, claimExpedition, autopilotStep, recycle, universeCensus } from "./game/features";
 import { migrate, parseImport, exportText } from "./game/persist";
@@ -91,6 +91,28 @@ describe("game loop", () => {
     expect(tradeUp(0)).toBeNull();
     expect(s.leads.length).toBe(1);
     expect(s.fragments[0]).toBe(1);
+  });
+  test("the scan crate fills per new system and Gold is guaranteed by the pity counter", () => {
+    const s = store.save;
+    const systems = getSystems(s.seed, getGalaxies(s.seed)[0]);
+    s.pity = PITY_GOLD - 1;
+    let forced = false;
+    for (const sys of systems.slice(0, CRATE_EVERY)) {
+      const pend = runScan({ target: sys, mode: 1 })!;
+      if (pend.finds.some((f) => f.pity)) {
+        forced = true;
+        expect(pend.finds.find((f) => f.pity)!.variant & 3).toBe(2);
+      }
+      commitPending();
+      expect(s.pity!).toBeLessThan(PITY_GOLD);
+    }
+    expect(forced || systems.slice(0, CRATE_EVERY).length === 0).toBe(true);
+    expect(s.crate!.n).toBe(CRATE_EVERY);
+    const c0 = s.items.c_basic ?? 0;
+    expect(claimCrate()).not.toBeNull();
+    expect(s.items.c_basic).toBe(c0 + 1);
+    expect(s.crate!.n).toBe(0);
+    expect(claimCrate()).toBeNull();
   });
   test("upgrades cost stardust and galaxy unlock needs warp", () => {
     const s = store.save;

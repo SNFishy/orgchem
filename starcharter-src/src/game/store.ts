@@ -111,7 +111,12 @@ class Store {
   private pump() {
     if (this.toasts.length || !this.queue.length) return;
     // a burst (a big scan) collapses: the two most exciting ones show, the rest wait in the feed
-    if (this.queue.length > 3) {
+    // on a phone only the single most exciting one shows; the rest wait in the feed
+    const phone = typeof matchMedia !== "undefined" && matchMedia("(max-width: 820px)").matches;
+    if (phone && this.queue.length > 1) {
+      const best = [...this.queue].sort((a, b) => Number(BIG(b.kind)) - Number(BIG(a.kind)))[0];
+      this.queue = [best];
+    } else if (this.queue.length > 3) {
       const ranked = [...this.queue].sort((a, b) => Number(BIG(b.kind)) - Number(BIG(a.kind)));
       const keep = ranked.slice(0, 2);
       const rest = this.queue.length - keep.length;
@@ -348,6 +353,21 @@ export function stagePending(finds: PendingFind[], systems: { g: number; s: numb
       firstVar.add(vk);
     }
   }
+  // Gold pity: after PITY_GOLD new planets without Gold or better, the next one is guaranteed Gold
+  let pity = s.pity ?? 0;
+  for (const f of finds) {
+    if (f.rescanOnly || s.pv[f.pid] !== undefined) continue;
+    if ((f.variant & 3) >= 2) { pity = 0; continue; }
+    pity++;
+    if (pity >= PITY_GOLD) {
+      f.variant = (f.variant & 4) | 2;
+      const c = getPlanet(s.seed, f.pid)!.codexId;
+      f.newVariant = !((s.vars[c] ?? 0) & (1 << f.variant)) && !firstVar.has(`${c}:${f.variant}`);
+      firstVar.add(`${c}:${f.variant}`);
+      f.pity = true;
+      pity = 0;
+    }
+  }
   finds.sort((a, b) => a.tier - b.tier || (a.variant & 3) - (b.variant & 3) || a.variant - b.variant || Number(a.isNew) - Number(b.isNew) || a.grade - b.grade);
   const pending: PendingScan = {
     id: ++s.counters.scanId,
@@ -449,6 +469,11 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
   for (const { g, s: si } of pend.systems) {
     const key = sysKey(g, si);
     if (s.scanned[key]) continue;
+    const cr = (s.crate ??= { n: 0, got: 0 });
+    if (cr.n < CRATE_EVERY) {
+      cr.n++;
+      if (cr.n === CRATE_EVERY) store.toast({ kind: "good", title: "Scan crate full", body: "Open it on the map" });
+    }
     const sys = getSystem(s.seed, g, si)!;
     for (const st of [sys.star, sys.companion].filter(Boolean) as string[]) {
       const cid = `star.${st}`;
@@ -506,6 +531,10 @@ export function commitPending(): { dust: number; newEntries: number; xp: number 
       continue;
     }
     const v = f.variant;
+    if (s.pv[f.pid] === undefined) {
+      s.pity = (v & 3) >= 2 ? 0 : (s.pity ?? 0) + 1;
+      if (f.pity) store.toast({ kind: "good", title: "Gold guaranteed!", body: `${PITY_GOLD} planets without Gold: this one came out Gold` });
+    }
     if (v) s.pv[f.pid] = v;
     const cids = p.colossal ? [p.codexId, `colossal.${p.archetype}`] : [p.codexId];
     let d = 0;
@@ -804,6 +833,26 @@ export function categoryLead(id: string): string | null {
   store.toast({ kind: "good", title: `${c.name} lead`, body: `Scan ${sys.name}.` });
   store.emit();
   return null;
+}
+
+/** Systems to chart per scan crate, and planets per guaranteed Gold. */
+export const CRATE_EVERY = 6;
+export const PITY_GOLD = 100;
+/** Open the full scan crate: a Signal Cache (Deep Cache every 4th) plus Stardust. */
+export function claimCrate(): { item: string; dust: number } | null {
+  if (!guard()) return null;
+  const s = store.save;
+  const cr = (s.crate ??= { n: 0, got: 0 });
+  if (cr.n < CRATE_EVERY) return null;
+  cr.n = 0;
+  cr.got++;
+  const item = cr.got % 4 === 0 ? "c_deep" : "c_basic";
+  s.items[item] = (s.items[item] ?? 0) + 1;
+  const dust = 40 + Math.min(200, cr.got * 10);
+  addDust(s, dust, "crate");
+  store.toast({ kind: "good", title: item === "c_deep" ? "Deep Cache!" : "Signal Cache", body: `+1 ${item === "c_deep" ? "Deep" : "Signal"} Cache and +${dust} Stardust · open it in the Market` });
+  store.emit();
+  return { item, dust };
 }
 
 export function claimContract(id: string) {

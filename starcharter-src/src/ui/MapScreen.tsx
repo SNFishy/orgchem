@@ -7,7 +7,7 @@ import { getGalaxies, getPlanets, getSystems, detectPlanets, rarityOf, detectTra
 import { MapEngine, type Layer, type SystemMark, type SystemPlanetState } from "../three/engine";
 import { pickQuality } from "../three/common";
 import {
-  blipsFor, canRescan, codexCount, galaxyScanned, gearOf, maskTraits, nearestUnscanned, recordLocks, runScan, setGalaxy, store,
+  CRATE_EVERY, PITY_GOLD, blipsFor, canRescan, claimContract, claimCrate, codexCount, ensureContracts, galaxyScanned, gearOf, maskTraits, nearestUnscanned, recordLocks, runScan, setGalaxy, store,
   sysKey, systemPreview, unlockCheck, unlockGalaxy, useGame, useStoreRev, worldName,
 } from "../game/store";
 import { ScanGame, type ScanResult } from "./ScanGame";
@@ -35,7 +35,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
   const [uniSel, setUniSel] = useState<number>(s.galaxy);
   const [scanning, setScanning] = useState<{ sys: SystemDef; mode: 0 | 3 } | null>(null);
   const [hover, setHover] = useState<{ text: string; x: number; y: number } | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(() => !isPhone());
   const [search, setSearch] = useState("");
   const [fade, setFade] = useState(false);
   const gals = getGalaxies(s.seed);
@@ -70,7 +70,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       },
       onPickSystem: (si) => {
         setSelected(si);
-        if (si !== null) setSheetOpen(true);
+        setSheetOpen(si !== null || !isPhone());
       },
       onPickPlanet: (pid) => {
         const rec = store.save.scanned[sysKey(layer.kind === "system" ? layer.g : 0, layer.kind === "system" ? layer.s : 0)];
@@ -359,7 +359,7 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
             <div className="hint-i"><Glyph name="sparkle" size={22} /></div>
             <div>
               <b>Tap a star to select it.</b>
-              <div className="muted small">Drag to orbit, scroll or pinch to zoom, right-drag or two-finger drag to pan. Coloured rings mark systems you've charted, in their best rarity colour.</div>
+              <div className="muted small">{isTouch() ? "Drag to spin, pinch to zoom, two-finger drag to pan." : "Drag to orbit, scroll to zoom, right-drag to pan."} Or press Scan next below. Coloured rings mark systems you've charted, in their best rarity colour.</div>
             </div>
           </div>
         )}
@@ -383,8 +383,41 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
     panel = <SystemCard sys={sys} inSystem onScan={(q) => startScan(sys, q)} onRescan={() => startScan(sys, true, true)} onProbes={() => launchProbes(sys)} onInspect={onInspect} />;
   }
 
+  // ---------- the scan dock: one big button that always charts the next system ----------
+  let dock: { label: string; sub: string; go: () => void } | null = null;
+  if (layer.kind === "universe") {
+    dock = { label: `Fly to ${gals[s.galaxy].name}`, sub: "Back to charting", go: () => enterGalaxy(s.galaxy) };
+  } else {
+    const systems = getSystems(s.seed, gals[layer.g]);
+    const here = layer.kind === "system" ? systems[layer.s] : selected !== null ? systems[selected] : null;
+    let target: SystemDef | null = null;
+    if (here && !s.scanned[sysKey(here.g, here.s)]) target = here;
+    else {
+      let from = here;
+      if (!from) {
+        const keys = Object.keys(s.scanned).filter((k) => k.startsWith(`${layer.g}-`));
+        from = keys.length ? systems[Number(keys[keys.length - 1].split("-")[1])] : systems[0];
+        if (!keys.length) target = systems[0];
+      }
+      target ??= nearestUnscanned(s, from, 1)[0] ?? null;
+    }
+    if (target) {
+      const t = target;
+      const same = here && here.s === t.s;
+      dock = {
+        label: same ? `Scan ${t.name}` : "Scan next system",
+        sub: same ? "Uncharted" : `${t.name} · nearest uncharted`,
+        go: () => {
+          if (layer.kind === "galaxy") setSelected(t.s);
+          if (isPhone()) setSheetOpen(false);
+          startScan(t, false);
+        },
+      };
+    }
+  }
+
   return (
-    <div className="map-screen">
+    <div className={`map-screen ${sheetOpen ? "sheet-open" : "sheet-closed"}`}>
       <div className={`map-host ${fade ? "fade" : ""}`} ref={host} />
       {hover && <div className="map-tip" style={{ transform: `translate(${hover.x + 14}px, ${hover.y + 10}px)` }}>{hover.text}</div>}
       <div className="map-top">
@@ -392,9 +425,10 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
       </div>
       <MapHud gi={layer.kind === "universe" ? null : layer.g} apOn={apOn} />
       <aside className={`map-panel ${sheetOpen ? "open" : "closed"} ${layer.kind === "galaxy" && selected !== null ? "has-sel" : ""}`}>
-        <button className="sheet-grip" onClick={() => setSheetOpen((o) => !o)} aria-label="Toggle panel"><span /></button>
+        <button className="sheet-grip" onClick={() => setSheetOpen((o) => !o)} aria-label="Toggle panel"><span />{!sheetOpen && <small>{layer.kind === "universe" ? "Galaxies" : layer.kind === "system" ? "System details" : selected !== null ? "Star details" : "Galaxy details"} ▴</small>}</button>
         <div className="map-panel-inner">{panel}</div>
       </aside>
+      {!scanning && !s.pending && <MissionDock dock={dock} />}
       {scanning && (
         <div className="overlay">
           <ScanGame
@@ -416,6 +450,58 @@ export function MapScreen({ onInspect, goto, active }: { onInspect: (pid: string
         </div>
       )}
       <span hidden>{rev}</span>
+    </div>
+  );
+}
+
+const isPhone = () => typeof matchMedia !== "undefined" && matchMedia("(max-width: 820px)").matches;
+const isTouch = () => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+
+/** Bottom of the map: today's goal, the scan crate, the Gold countdown and the big Scan button. */
+function MissionDock({ dock }: { dock: { label: string; sub: string; go: () => void } | null }) {
+  const s = useGame();
+  ensureContracts(s);
+  const goals = s.contracts.items.filter((c) => !c.claimed);
+  const goal = goals.find((c) => c.done) ?? goals[0] ?? null;
+  const left = s.contracts.items.filter((c) => !c.claimed).length;
+  const cr = s.crate ?? { n: 0, got: 0 };
+  const full = cr.n >= CRATE_EVERY;
+  const deepNext = (cr.got + 1) % 4 === 0;
+  const pity = Math.max(1, PITY_GOLD - (s.pity ?? 0));
+  return (
+    <div className="mission-dock">
+      <div className="md-row">
+        {goal ? (
+          <div className={`md-chip md-goal ${goal.done ? "ready" : ""}`}>
+            <span className="md-i"><Glyph name="target" size={16} /></span>
+            <span className="md-t">
+              <small>Daily goal{left > 1 ? ` · ${left} left` : ""}</small>
+              <b>{goal.text}</b>
+              <i className="md-bar"><em style={{ width: `${(goal.progress / goal.target) * 100}%` }} /></i>
+            </span>
+            {goal.done ? <button className="btn sm primary md-claim" onClick={() => claimContract(goal.id)}>+{fmt(goal.reward)} ✦</button> : <span className="md-n">{goal.progress}/{goal.target}</span>}
+          </div>
+        ) : (
+          <div className="md-chip md-goal done"><span className="md-i"><Glyph name="check" size={16} /></span><span className="md-t"><small>Daily goals</small><b>All done. New ones tomorrow</b></span></div>
+        )}
+        <button className={`md-chip md-crate ${full ? "ready" : ""}`} disabled={!full} onClick={() => claimCrate()} title={`Every ${CRATE_EVERY} new systems fill a crate`}>
+          <span className="md-i"><Ico i={deepNext ? "g:gift:#4ea8ff" : "g:crate:#5fd39a"} size={20} /></span>
+          <span className="md-t">
+            <small>{full ? "Tap to open" : deepNext ? "Deep crate" : "Scan crate"}</small>
+            <span className="md-pips">{Array.from({ length: CRATE_EVERY }, (_, i) => <i key={i} className={i < cr.n ? "on" : ""} />)}</span>
+          </span>
+        </button>
+        <div className="md-chip md-gold" title={`Every ${PITY_GOLD} new planets without a Gold, the next one is Gold for sure`}>
+          <span className="md-i"><i className="md-coin" /></span>
+          <span className="md-t"><small>Gold in</small><b>{pity}</b></span>
+        </div>
+      </div>
+      {dock && (
+        <button className="md-scan" onClick={dock.go}>
+          <span className="md-scan-i"><Glyph name="signal" size={24} /></span>
+          <span className="md-scan-t"><b>{dock.label}</b><small>{dock.sub}</small></span>
+        </button>
+      )}
     </div>
   );
 }
