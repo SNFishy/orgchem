@@ -80,7 +80,7 @@
       const sy = card("Sync between devices", "oc-set-sync");
       const cfg = Sync.config();
       const st = sy.createEl("p", { cls: "oc-set-status" });
-      const paint = () => { st.innerHTML = `<i class="oc-syncdot ${Sync.state === "ok" ? "is-ok" : Sync.state === "err" ? "is-err" : Sync.state === "busy" ? "is-busy" : ""}"></i> ${esc(!cfg ? "Not set up yet. Progress is saved on this device." : !Sync.user ? "Set up. Sign in to sync this device." : (Sync.msg || "Signed in") + " · " + (Sync.user.email || ""))}`; };
+      const paint = () => { st.innerHTML = `<i class="oc-syncdot ${Sync.state === "ok" ? "is-ok" : Sync.state === "err" ? "is-err" : Sync.state === "busy" ? "is-busy" : ""}"></i> ${esc(!cfg ? "Not set up yet. Progress is saved on this device." : !Sync.user ? "Set up. Sign in to sync this device." : (Sync.msg || "Signed in") + " · " + (Sync.user.email || "") + " · every change syncs automatically")}`; };
       // a one-time database fix, shown when sync is refused (e.g. "permission denied for table progress")
       const fix = sy.createDiv({ cls: "oc-set-fix" });
       const paintFix = () => {

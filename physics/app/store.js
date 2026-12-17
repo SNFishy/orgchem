@@ -122,6 +122,7 @@
       if (v === undefined) return mem.meta.get(k);
       mem.meta.set(k, v); tx("meta", "readwrite", s => s.put(v, k)).catch(() => {});
     },
+    metaDel(k) { mem.meta.delete(k); tx("meta", "readwrite", s => s.delete(k)).catch(() => {}); },
     // ---- snapshots: the whole of your progress as one object
     snapshot() {
       const files = {}, kv = {};
