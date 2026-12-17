@@ -72,7 +72,7 @@
       const sy = card("Sync across devices", "oc-set-sync");
       const cfg = Sync.config();
       const st = sy.createEl("p", { cls: "oc-set-status" });
-      const paint = () => { st.innerHTML = `<i class="oc-syncdot ${Sync.state === "ok" ? "is-ok" : Sync.state === "err" ? "is-err" : Sync.state === "busy" ? "is-busy" : ""}"></i> ${esc(!cfg ? "Not set up yet. Progress is saved on this device." : !Sync.user ? "Set up. Sign in to sync this device." : (Sync.msg || "Signed in") + " · " + (Sync.user.email || ""))}`; };
+      const paint = () => { st.innerHTML = `<i class="oc-syncdot ${Sync.state === "ok" ? "is-ok" : Sync.state === "err" ? "is-err" : Sync.state === "busy" ? "is-busy" : ""}"></i> ${esc(!cfg ? "Not set up yet. Progress is saved on this device." : !Sync.user ? "Set up. Sign in to sync this device." : (Sync.msg || "Signed in") + " · " + (Sync.user.email || "") + " · every change syncs automatically")}`; };
       paint(); comp.register(Store.on(ev => { if (ev.type === "sync") paint(); }));
       if (!cfg) {
         sy.createEl("p", { cls: "oc-set-hint", text: "Paste your Supabase project's URL and anon (publishable) key. They're in Supabase under Project Settings → API." });
