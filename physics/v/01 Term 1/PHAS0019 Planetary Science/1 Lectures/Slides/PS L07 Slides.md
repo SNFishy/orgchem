@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Surface Processes (Part 1): Volcanism · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 PS L07 - Surface Processes (Part 1)
-> [!note] 📄 PS L07 - Surface Processes (Part 1)
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[PS L07 - Surface Processes (Part 1).pdf|📑 PS L07 - Surface Processes (Part 1)]]
+![[PS L07 - Surface Processes (Part 1).pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

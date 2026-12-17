@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Electric Flux and Gauss's Law · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W02 - Electric Flux and Gauss's Law
-> [!note] 📄 EM W02 - Electric Flux and Gauss's Law
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W02 - Electric Flux and Gauss's Law.pdf|📑 EM W02 - Electric Flux and Gauss's Law]]
+![[EM W02 - Electric Flux and Gauss's Law.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 2 (original).xlsx|EM Summary Checklist Week 2 (original)]]
 

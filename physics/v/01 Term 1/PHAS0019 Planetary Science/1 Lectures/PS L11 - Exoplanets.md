@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L11 · Exoplanets
 
 > [!lede]
-> **Sources:** 📄 PS L10-L11 - Planetary Atmospheres and Exoplanets
+> **Sources:** [[PS L10-L11 - Planetary Atmospheres and Exoplanets.pdf|PS L10-L11 - Planetary Atmospheres and Exoplanets]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Capacitors · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W04 - Capacitors
-> [!note] 📄 EM W04 - Capacitors
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W04 - Capacitors.pdf|📑 EM W04 - Capacitors]]
+![[EM W04 - Capacitors.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 4 (original).xlsx|EM Summary Checklist Week 4 (original)]]
 

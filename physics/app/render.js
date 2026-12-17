@@ -89,6 +89,7 @@
       if (!p) return `<span class="internal-embed oc-missing-embed" data-src="${esc(file)}"></span>`;
       return `<span class="internal-embed media-embed image-embed is-loaded" src="${esc(file)}" alt="${esc(alt)}"><img src="${esc(V.resUrl(p))}" alt="${esc(alt)}" loading="lazy" decoding="async"${w ? ` width="${esc(w)}"` : ""}${h ? ` height="${esc(h)}"` : ""}></span>`;
     }
+    if (/\.pdf$/i.test(file)) return `<div class="ph-pdf" data-p="${esc(p || file)}"></div>`;
     if (p && p.endsWith(".md")) return `<div class="internal-embed markdown-embed inline-embed is-loaded" data-embed="${esc(p)}" data-head="${esc(target.split("#").slice(1).join("#"))}"></div>`;
     return `<a class="internal-link${p ? "" : " is-unresolved"}" data-href="${esc(target)}" href="#/${esc(encodeURI(target))}">${esc(alias || file)}</a>`;
   };

@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Electric Potential and Potential Energy · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W03 - Electric Potential and Potential Energy
-> [!note] 📄 EM W03 - Electric Potential and Potential Energy
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W03 - Electric Potential and Potential Energy.pdf|📑 EM W03 - Electric Potential and Potential Energy]]
+![[EM W03 - Electric Potential and Potential Energy.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 3 (original).xlsx|EM Summary Checklist Week 3 (original)]]
 

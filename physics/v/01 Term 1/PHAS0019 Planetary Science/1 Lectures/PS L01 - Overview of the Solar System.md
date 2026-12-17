@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L01 · Overview of the Solar System
 
 > [!lede]
-> **Sources:** 📄 PS L01 - Overview of the Solar System
+> **Sources:** [[PS L01 - Overview of the Solar System.pdf|PS L01 - Overview of the Solar System]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W01 · Charge, Coulomb's Law and Electric Field
 
 > [!lede]
-> **Sources:** 📄 EM Practice W01a - Charge and Coulomb's Law - Solutions · 📄 EM Practice W01b - Electric Field - Solutions · 📄 EM Practice W01a - Charge and Coulomb's Law - Questions · 📄 EM Practice W01b - Electric Field - Questions
+> **Sources:** [[EM Practice W01a - Charge and Coulomb's Law - Solutions.pdf|EM Practice W01a - Charge and Coulomb's Law - Solutions]] · [[EM Practice W01b - Electric Field - Solutions.pdf|EM Practice W01b - Electric Field - Solutions]] · [[EM Practice W01a - Charge and Coulomb's Law - Questions.pdf|EM Practice W01a - Charge and Coulomb's Law - Questions]] · [[EM Practice W01b - Electric Field - Questions.pdf|EM Practice W01b - Electric Field - Questions]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

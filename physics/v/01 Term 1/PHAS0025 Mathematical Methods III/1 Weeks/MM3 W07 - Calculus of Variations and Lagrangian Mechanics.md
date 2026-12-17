@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W07 · Calculus of Variations and Lagrangian Mechanics
 
 > [!lede]
-> **Sources:** 📄 MM3 Lagrangian and Hamiltonian Mechanics - Course Notes · 📄 MM3 PS Mechanics - Questions · 📄 MM3 W07 - Calculus of Variations and Mechanics Slides
+> **Sources:** [[MM3 Lagrangian and Hamiltonian Mechanics - Course Notes.pdf|MM3 Lagrangian and Hamiltonian Mechanics - Course Notes]] · [[MM3 PS Mechanics - Questions.pdf|MM3 PS Mechanics - Questions]] · [[MM3 W07 - Calculus of Variations and Mechanics Slides.pdf|MM3 W07 - Calculus of Variations and Mechanics Slides]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

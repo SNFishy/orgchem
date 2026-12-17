@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Recap of Key Concepts · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 QP Section 1 - Recap of Key Concepts
-> [!note] 📄 QP Section 1 - Recap of Key Concepts
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[QP Section 1 - Recap of Key Concepts.pdf|📑 QP Section 1 - Recap of Key Concepts]]
+![[QP Section 1 - Recap of Key Concepts.pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

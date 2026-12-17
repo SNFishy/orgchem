@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W03 · Electric Potential and Potential Energy
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 3 (original).xlsx|EM Summary Checklist Week 3 (original)]] · 📄 EM Practice W03 - Electric Potential - Solutions · 📄 EM Practice W03 - Electric Potential - Questions · 📄 EM W03 - Electric Potential and Potential Energy
+> **Sources:** [[EM Summary Checklist Week 3 (original).xlsx|EM Summary Checklist Week 3 (original)]] · [[EM Practice W03 - Electric Potential - Solutions.pdf|EM Practice W03 - Electric Potential - Solutions]] · [[EM Practice W03 - Electric Potential - Questions.pdf|EM Practice W03 - Electric Potential - Questions]] · [[EM W03 - Electric Potential and Potential Energy.pdf|EM W03 - Electric Potential and Potential Energy]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

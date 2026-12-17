@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Magnetic Fields and Magnetic Forces · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W06 - Magnetostatics
-> [!note] 📄 EM W06 - Magnetostatics
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W06 - Magnetostatics.pdf|📑 EM W06 - Magnetostatics]]
+![[EM W06 - Magnetostatics.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 6 (original).xlsx|EM Summary Checklist Week 6 (original)]]
 

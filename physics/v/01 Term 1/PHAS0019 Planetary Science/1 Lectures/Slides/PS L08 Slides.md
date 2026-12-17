@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > The Sun and Solar Wind · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres
-> [!note] 📄 PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres.pdf|📑 PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres]]
+![[PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres.pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

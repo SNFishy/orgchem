@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L06 · Planetary Interiors
 
 > [!lede]
-> **Sources:** 📄 PS L06 - Planetary Interiors
+> **Sources:** [[PS L06 - Planetary Interiors.pdf|PS L06 - Planetary Interiors]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

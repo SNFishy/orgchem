@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W02 · Electric Flux and Gauss's Law
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 2 (original).xlsx|EM Summary Checklist Week 2 (original)]] · 📄 EM Practice W02 - Electric Flux and Gauss's Law - Solutions · 📄 EM Practice W02 - Electric Flux and Gauss's Law - Questions · 📄 EM W02 - Electric Flux and Gauss's Law
+> **Sources:** [[EM Summary Checklist Week 2 (original).xlsx|EM Summary Checklist Week 2 (original)]] · [[EM Practice W02 - Electric Flux and Gauss's Law - Solutions.pdf|EM Practice W02 - Electric Flux and Gauss's Law - Solutions]] · [[EM Practice W02 - Electric Flux and Gauss's Law - Questions.pdf|EM Practice W02 - Electric Flux and Gauss's Law - Questions]] · [[EM W02 - Electric Flux and Gauss's Law.pdf|EM W02 - Electric Flux and Gauss's Law]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W06 · Fourier Transforms
 
 > [!lede]
-> **Sources:** 📄 MM3 Fourier Analysis - Course Notes · 📄 MM3 PS Fourier Analysis - Questions · 📄 MM3 W06 - Fourier Transforms Slides
+> **Sources:** [[MM3 Fourier Analysis - Course Notes.pdf|MM3 Fourier Analysis - Course Notes]] · [[MM3 PS Fourier Analysis - Questions.pdf|MM3 PS Fourier Analysis - Questions]] · [[MM3 W06 - Fourier Transforms Slides.pdf|MM3 W06 - Fourier Transforms Slides]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

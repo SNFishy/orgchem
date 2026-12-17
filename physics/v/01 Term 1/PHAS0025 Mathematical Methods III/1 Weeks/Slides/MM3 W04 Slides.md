@@ -20,18 +20,18 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Legendre Polynomials · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 MM3 Lecture 4 (W4) - Slides
-> [!note] 📄 MM3 Lecture 4 (W4) - Slides
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[MM3 Lecture 4 (W4) - Slides.pdf|📑 MM3 Lecture 4 (W4) - Slides]]
+![[MM3 Lecture 4 (W4) - Slides.pdf]]
+
 ## Other sources for this week
-- Course notes: 📄 MM3 Ch3 - Legendre Polynomials
-- Lecturer's written notes: 📄 MM3 Lecture 4 (W4) - Written Examples
-- Video notes: 📄 MM3 Video 09 - Legendre (lecturer notes)
-- Video notes: 📄 MM3 Video 10 - Legendre (lecturer notes)
-- Video notes: 📄 MM3 Video 11 - Legendre (lecturer notes)
-- Video notes: 📄 MM3 Video 12 - Legendre (lecturer notes)
-- Video notes: 📄 MM3 Video 13 - Legendre (lecturer notes)
-- Video notes: 📄 MM3 Video 14 - Legendre (lecturer notes)
+- Course notes: [[MM3 Ch3 - Legendre Polynomials.pdf|MM3 Ch3 - Legendre Polynomials]]
+- Lecturer's written notes: [[MM3 Lecture 4 (W4) - Written Examples.pdf|MM3 Lecture 4 (W4) - Written Examples]]
+- Video notes: [[MM3 Video 09 - Legendre (lecturer notes).pdf|MM3 Video 09 - Legendre (lecturer notes)]]
+- Video notes: [[MM3 Video 10 - Legendre (lecturer notes).pdf|MM3 Video 10 - Legendre (lecturer notes)]]
+- Video notes: [[MM3 Video 11 - Legendre (lecturer notes).pdf|MM3 Video 11 - Legendre (lecturer notes)]]
+- Video notes: [[MM3 Video 12 - Legendre (lecturer notes).pdf|MM3 Video 12 - Legendre (lecturer notes)]]
+- Video notes: [[MM3 Video 13 - Legendre (lecturer notes).pdf|MM3 Video 13 - Legendre (lecturer notes)]]
+- Video notes: [[MM3 Video 14 - Legendre (lecturer notes).pdf|MM3 Video 14 - Legendre (lecturer notes)]]
 
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

@@ -20,10 +20,10 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > One-Dimensional Time-Independent Problems · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 QP Section 4 - One-Dimensional Time-Independent Problems (combined)
-> [!note] 📄 QP Section 4 - One-Dimensional Time-Independent Problems (combined)
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
-Also as separate parts: 📄 QP Section 4 Part 1 - One-Dimensional Time-Independent Problems · 📄 QP Section 4 Part 2 - One-Dimensional Time-Independent Problems
+## [[QP Section 4 - One-Dimensional Time-Independent Problems (combined).pdf|📑 QP Section 4 - One-Dimensional Time-Independent Problems (combined)]]
+![[QP Section 4 - One-Dimensional Time-Independent Problems (combined).pdf]]
+
+Also as separate parts: [[QP Section 4 Part 1 - One-Dimensional Time-Independent Problems.pdf|QP Section 4 Part 1 - One-Dimensional Time-Independent Problems]] · [[QP Section 4 Part 2 - One-Dimensional Time-Independent Problems.pdf|QP Section 4 Part 2 - One-Dimensional Time-Independent Problems]]
 
 
 > [!pagefoot]

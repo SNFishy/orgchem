@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W10 · Special Relativity II: Energy and Momentum
 
 > [!lede]
-> **Sources:** 📄 MM3 Special Relativity - Course Notes · 📄 MM3 PS Special Relativity - Questions · 📄 MM3 W09-W10 - Special Relativity Slides
+> **Sources:** [[MM3 Special Relativity - Course Notes.pdf|MM3 Special Relativity - Course Notes]] · [[MM3 PS Special Relativity - Questions.pdf|MM3 PS Special Relativity - Questions]] · [[MM3 W09-W10 - Special Relativity Slides.pdf|MM3 W09-W10 - Special Relativity Slides]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

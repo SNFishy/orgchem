@@ -20,11 +20,11 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Fourier Series · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 MM3 W05 - Fourier Series Slides
-> [!note] 📄 MM3 W05 - Fourier Series Slides
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[MM3 W05 - Fourier Series Slides.pdf|📑 MM3 W05 - Fourier Series Slides]]
+![[MM3 W05 - Fourier Series Slides.pdf]]
+
 ## Other sources for this week
-- Course notes: 📄 MM3 Fourier Analysis - Course Notes
+- Course notes: [[MM3 Fourier Analysis - Course Notes.pdf|MM3 Fourier Analysis - Course Notes]]
 
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L04 · Minor Bodies
 
 > [!lede]
-> **Sources:** 📄 PS L04 - Minor Bodies
+> **Sources:** [[PS L04 - Minor Bodies.pdf|PS L04 - Minor Bodies]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

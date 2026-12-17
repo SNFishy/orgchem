@@ -151,3 +151,11 @@ body .oc-appbtns .oc-searchbtn { display: none !important; }
 }
 
 .callout[data-callout="site"] .callout-content p > a:first-child { flex: none !important; white-space: nowrap; overflow: visible !important; max-width: none !important; }
+
+.ph-pdf { margin: 12px 0; }
+.ph-pdf-bar, .ph-pdf-miss { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--background-modifier-border); border-radius: 12px; background: var(--background-secondary); }
+.ph-pdf-bar b, .ph-pdf-miss b { flex: 1 1 220px; }
+.ph-pdf-miss span { flex: 1 1 100%; order: 2; color: var(--text-muted); font-size: .9em; }
+.ph-pdf-miss .oc-btn { order: 1; }
+.ph-pdf-frame { display: block; width: 100%; height: 82vh; margin-top: 8px; border: 1px solid var(--background-modifier-border); border-radius: 12px; background: #fff; }
+.ph-mine-msg:empty { display: none; }

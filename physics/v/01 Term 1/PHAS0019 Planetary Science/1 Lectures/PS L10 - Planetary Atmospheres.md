@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L10 · Planetary Atmospheres
 
 > [!lede]
-> **Sources:** 📄 PS Problem Sheet 4 - Surface Processes - Model Answers · 📄 PS L10-L11 - Planetary Atmospheres and Exoplanets
+> **Sources:** [[PS Problem Sheet 4 - Surface Processes - Model Answers.pdf|PS Problem Sheet 4 - Surface Processes - Model Answers]] · [[PS L10-L11 - Planetary Atmospheres and Exoplanets.pdf|PS L10-L11 - Planetary Atmospheres and Exoplanets]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

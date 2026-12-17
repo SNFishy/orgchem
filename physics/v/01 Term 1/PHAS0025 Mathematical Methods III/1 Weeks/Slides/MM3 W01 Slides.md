@@ -20,19 +20,19 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > PDEs and Separation of Variables · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 MM3 Lecture 1 (W1) - Slides
-> [!note] 📄 MM3 Lecture 1 (W1) - Slides
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[MM3 Lecture 1 (W1) - Slides.pdf|📑 MM3 Lecture 1 (W1) - Slides]]
+![[MM3 Lecture 1 (W1) - Slides.pdf]]
+
 ## Other sources for this week
-- Course notes: 📄 MM3 Ch1 - Partial Differential Equations
-- Lecturer's written notes: 📄 MM3 Lecture 1 (W1) - Written Notes
-- Supplements: 📄 MM3 Supplement - Change of Variables for the Schrodinger Equation
-- Supplements: 📄 MM3 Supplement - Equivalence of Coordinate Systems
-- Supplements: 📄 MM3 Supplement - Laplace Equation Coordinate Change
-- Supplements: 📄 MM3 Supplement Q1 - Boundary Condition Working
-- Video notes: 📄 MM3 Video 01 - PDEs (lecturer notes)
-- Video notes: 📄 MM3 Video 02 - PDEs (lecturer notes)
-- Video notes: 📄 MM3 Video 03 - PDEs (lecturer notes)
+- Course notes: [[MM3 Ch1 - Partial Differential Equations.pdf|MM3 Ch1 - Partial Differential Equations]]
+- Lecturer's written notes: [[MM3 Lecture 1 (W1) - Written Notes.pdf|MM3 Lecture 1 (W1) - Written Notes]]
+- Supplements: [[MM3 Supplement - Change of Variables for the Schrodinger Equation.pdf|MM3 Supplement - Change of Variables for the Schrodinger Equation]]
+- Supplements: [[MM3 Supplement - Equivalence of Coordinate Systems.pdf|MM3 Supplement - Equivalence of Coordinate Systems]]
+- Supplements: [[MM3 Supplement - Laplace Equation Coordinate Change.pdf|MM3 Supplement - Laplace Equation Coordinate Change]]
+- Supplements: [[MM3 Supplement Q1 - Boundary Condition Working.pdf|MM3 Supplement Q1 - Boundary Condition Working]]
+- Video notes: [[MM3 Video 01 - PDEs (lecturer notes).pdf|MM3 Video 01 - PDEs (lecturer notes)]]
+- Video notes: [[MM3 Video 02 - PDEs (lecturer notes).pdf|MM3 Video 02 - PDEs (lecturer notes)]]
+- Video notes: [[MM3 Video 03 - PDEs (lecturer notes).pdf|MM3 Video 03 - PDEs (lecturer notes)]]
 
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

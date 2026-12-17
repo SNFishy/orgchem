@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Planetary Interiors · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 PS L06 - Planetary Interiors
-> [!note] 📄 PS L06 - Planetary Interiors
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[PS L06 - Planetary Interiors.pdf|📑 PS L06 - Planetary Interiors]]
+![[PS L06 - Planetary Interiors.pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S05 · Periodic Potentials and Band Structure
 
 > [!lede]
-> **Sources:** [[QP Kronig-Penney.ipynb|QP Kronig-Penney]] · 📄 QP PS Week 5 - Solutions · 📄 QP PS Week 5 - Questions · 📄 QP Section 5 - Periodic Potentials and Band Structure
+> **Sources:** [[QP Kronig-Penney.ipynb|QP Kronig-Penney]] · [[QP PS Week 5 - Solutions.pdf|QP PS Week 5 - Solutions]] · [[QP PS Week 5 - Questions.pdf|QP PS Week 5 - Questions]] · [[QP Section 5 - Periodic Potentials and Band Structure.pdf|QP Section 5 - Periodic Potentials and Band Structure]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

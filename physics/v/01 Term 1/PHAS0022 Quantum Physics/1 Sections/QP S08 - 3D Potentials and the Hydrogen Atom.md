@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S08 · 3D Potentials and the Hydrogen Atom
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 8 - Solutions · 📄 QP PS Week 8 - Questions · 📄 QP Section 8 - 3D Potentials and the Hydrogen Atom
+> **Sources:** [[QP PS Week 8 - Solutions.pdf|QP PS Week 8 - Solutions]] · [[QP PS Week 8 - Questions.pdf|QP PS Week 8 - Questions]] · [[QP Section 8 - 3D Potentials and the Hydrogen Atom.pdf|QP Section 8 - 3D Potentials and the Hydrogen Atom]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

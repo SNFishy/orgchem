@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S04 · One-Dimensional Time-Independent Problems
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 4 - Solutions · 📄 QP PS Week 4 - Questions · 📄 QP Section 4 Part 1 - One-Dimensional Time-Independent Problems · 📄 QP Section 4 Part 2 - One-Dimensional Time-Independent Problems · 📄 QP Section 4 - One-Dimensional Time-Independent Problems (combined)
+> **Sources:** [[QP PS Week 4 - Solutions.pdf|QP PS Week 4 - Solutions]] · [[QP PS Week 4 - Questions.pdf|QP PS Week 4 - Questions]] · [[QP Section 4 Part 1 - One-Dimensional Time-Independent Problems.pdf|QP Section 4 Part 1 - One-Dimensional Time-Independent Problems]] · [[QP Section 4 Part 2 - One-Dimensional Time-Independent Problems.pdf|QP Section 4 Part 2 - One-Dimensional Time-Independent Problems]] · [[QP Section 4 - One-Dimensional Time-Independent Problems (combined).pdf|QP Section 4 - One-Dimensional Time-Independent Problems (combined)]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

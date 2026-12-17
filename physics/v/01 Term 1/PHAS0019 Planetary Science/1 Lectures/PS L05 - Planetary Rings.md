@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L05 · Planetary Rings
 
 > [!lede]
-> **Sources:** 📄 PS L05 - Planetary Rings
+> **Sources:** [[PS L05 - Planetary Rings.pdf|PS L05 - Planetary Rings]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

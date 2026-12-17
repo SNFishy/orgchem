@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W02 · Series Solutions: Frobenius' Method
 
 > [!lede]
-> **Sources:** 📄 MM3 Ch2 - Series Solutions of Differential Equations · 📄 MM3 Lecture 2 (W2) - Written Notes and Exam Question · 📄 MM3 PS Series Solutions - Answers · 📄 MM3 PS Series Solutions - Questions · 📄 MM3 Lecture 2 (W2) - Slides · 📄 MM3 Video 04 - Series Solutions (lecturer notes) · 📄 MM3 Video 05 - Series Solutions (lecturer notes) · 📄 MM3 Video 06 - Series Solutions (lecturer notes)
+> **Sources:** [[MM3 Ch2 - Series Solutions of Differential Equations.pdf|MM3 Ch2 - Series Solutions of Differential Equations]] · [[MM3 Lecture 2 (W2) - Written Notes and Exam Question.pdf|MM3 Lecture 2 (W2) - Written Notes and Exam Question]] · [[MM3 PS Series Solutions - Answers.pdf|MM3 PS Series Solutions - Answers]] · [[MM3 PS Series Solutions - Questions.pdf|MM3 PS Series Solutions - Questions]] · [[MM3 Lecture 2 (W2) - Slides.pdf|MM3 Lecture 2 (W2) - Slides]] · [[MM3 Video 04 - Series Solutions (lecturer notes).pdf|MM3 Video 04 - Series Solutions (lecturer notes)]] · [[MM3 Video 05 - Series Solutions (lecturer notes).pdf|MM3 Video 05 - Series Solutions (lecturer notes)]] · [[MM3 Video 06 - Series Solutions (lecturer notes).pdf|MM3 Video 06 - Series Solutions (lecturer notes)]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

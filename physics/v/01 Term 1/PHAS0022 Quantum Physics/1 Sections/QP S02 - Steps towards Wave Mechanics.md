@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S02 · Steps towards Wave Mechanics
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 2 - Solutions · 📄 QP PS Week 2 - Questions · 📄 QP Section 2 - Steps towards Wave Mechanics
+> **Sources:** [[QP PS Week 2 - Solutions.pdf|QP PS Week 2 - Solutions]] · [[QP PS Week 2 - Questions.pdf|QP PS Week 2 - Questions]] · [[QP Section 2 - Steps towards Wave Mechanics.pdf|QP Section 2 - Steps towards Wave Mechanics]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

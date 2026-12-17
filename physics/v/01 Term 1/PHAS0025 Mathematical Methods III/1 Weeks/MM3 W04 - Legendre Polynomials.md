@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W04 · Legendre Polynomials
 
 > [!lede]
-> **Sources:** 📄 MM3 Ch3 - Legendre Polynomials · 📄 MM3 Lecture 4 (W4) - Written Examples · 📄 MM3 PS Legendre - Answers · 📄 MM3 PS Legendre - Questions · 📄 MM3 Lecture 4 (W4) - Slides · 📄 MM3 Video 09 - Legendre (lecturer notes) · 📄 MM3 Video 10 - Legendre (lecturer notes) · 📄 MM3 Video 11 - Legendre (lecturer notes) · 📄 MM3 Video 12 - Legendre (lecturer notes) · 📄 MM3 Video 13 - Legendre (lecturer notes) · 📄 MM3 Video 14 - Legendre (lecturer notes)
+> **Sources:** [[MM3 Ch3 - Legendre Polynomials.pdf|MM3 Ch3 - Legendre Polynomials]] · [[MM3 Lecture 4 (W4) - Written Examples.pdf|MM3 Lecture 4 (W4) - Written Examples]] · [[MM3 PS Legendre - Answers.pdf|MM3 PS Legendre - Answers]] · [[MM3 PS Legendre - Questions.pdf|MM3 PS Legendre - Questions]] · [[MM3 Lecture 4 (W4) - Slides.pdf|MM3 Lecture 4 (W4) - Slides]] · [[MM3 Video 09 - Legendre (lecturer notes).pdf|MM3 Video 09 - Legendre (lecturer notes)]] · [[MM3 Video 10 - Legendre (lecturer notes).pdf|MM3 Video 10 - Legendre (lecturer notes)]] · [[MM3 Video 11 - Legendre (lecturer notes).pdf|MM3 Video 11 - Legendre (lecturer notes)]] · [[MM3 Video 12 - Legendre (lecturer notes).pdf|MM3 Video 12 - Legendre (lecturer notes)]] · [[MM3 Video 13 - Legendre (lecturer notes).pdf|MM3 Video 13 - Legendre (lecturer notes)]] · [[MM3 Video 14 - Legendre (lecturer notes).pdf|MM3 Video 14 - Legendre (lecturer notes)]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

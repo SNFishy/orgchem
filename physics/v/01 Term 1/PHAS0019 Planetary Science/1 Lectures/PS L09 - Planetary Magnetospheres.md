@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L09 · Planetary Magnetospheres
 
 > [!lede]
-> **Sources:** 📄 PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres
+> **Sources:** [[PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres.pdf|PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W05 · Dielectrics, Current, Resistance and Circuits
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 5 (original).xlsx|EM Summary Checklist Week 5 (original)]] · 📄 EM Practice W05 - Current, Resistance and Circuits - Solutions · 📄 EM Practice W05 - Current, Resistance and Circuits - Questions · 📄 EM W05 - Dielectrics, Polarisation and Circuits
+> **Sources:** [[EM Summary Checklist Week 5 (original).xlsx|EM Summary Checklist Week 5 (original)]] · [[EM Practice W05 - Current, Resistance and Circuits - Solutions.pdf|EM Practice W05 - Current, Resistance and Circuits - Solutions]] · [[EM Practice W05 - Current, Resistance and Circuits - Questions.pdf|EM Practice W05 - Current, Resistance and Circuits - Questions]] · [[EM W05 - Dielectrics, Polarisation and Circuits.pdf|EM W05 - Dielectrics, Polarisation and Circuits]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

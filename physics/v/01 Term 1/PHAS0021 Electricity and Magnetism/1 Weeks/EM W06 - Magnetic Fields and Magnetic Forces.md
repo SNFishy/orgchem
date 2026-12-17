@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W06 · Magnetic Fields and Magnetic Forces
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 6 (original).xlsx|EM Summary Checklist Week 6 (original)]] · 📄 EM Practice W06 - Magnetic Fields - Solutions · 📄 EM Practice W06 - Magnetic Fields - Questions · 📄 EM W06 - Magnetostatics
+> **Sources:** [[EM Summary Checklist Week 6 (original).xlsx|EM Summary Checklist Week 6 (original)]] · [[EM Practice W06 - Magnetic Fields - Solutions.pdf|EM Practice W06 - Magnetic Fields - Solutions]] · [[EM Practice W06 - Magnetic Fields - Questions.pdf|EM Practice W06 - Magnetic Fields - Questions]] · [[EM W06 - Magnetostatics.pdf|EM W06 - Magnetostatics]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

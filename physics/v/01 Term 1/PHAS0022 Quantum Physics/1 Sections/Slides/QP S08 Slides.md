@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > 3D Potentials and the Hydrogen Atom · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 QP Section 8 - 3D Potentials and the Hydrogen Atom
-> [!note] 📄 QP Section 8 - 3D Potentials and the Hydrogen Atom
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[QP Section 8 - 3D Potentials and the Hydrogen Atom.pdf|📑 QP Section 8 - 3D Potentials and the Hydrogen Atom]]
+![[QP Section 8 - 3D Potentials and the Hydrogen Atom.pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

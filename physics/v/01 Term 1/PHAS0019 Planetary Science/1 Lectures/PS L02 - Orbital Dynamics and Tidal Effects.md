@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L02 · Orbital Dynamics and Tidal Effects
 
 > [!lede]
-> **Sources:** 📄 PS L02 - Orbital Dynamics and Tidal Effects
+> **Sources:** [[PS L02 - Orbital Dynamics and Tidal Effects.pdf|PS L02 - Orbital Dynamics and Tidal Effects]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

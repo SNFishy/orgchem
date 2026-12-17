@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Dielectrics, Current, Resistance and Circuits · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W05 - Dielectrics, Polarisation and Circuits
-> [!note] 📄 EM W05 - Dielectrics, Polarisation and Circuits
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W05 - Dielectrics, Polarisation and Circuits.pdf|📑 EM W05 - Dielectrics, Polarisation and Circuits]]
+![[EM W05 - Dielectrics, Polarisation and Circuits.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 5 (original).xlsx|EM Summary Checklist Week 5 (original)]]
 

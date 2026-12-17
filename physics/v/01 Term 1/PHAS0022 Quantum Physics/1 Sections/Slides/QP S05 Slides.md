@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Periodic Potentials and Band Structure · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 QP Section 5 - Periodic Potentials and Band Structure
-> [!note] 📄 QP Section 5 - Periodic Potentials and Band Structure
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[QP Section 5 - Periodic Potentials and Band Structure.pdf|📑 QP Section 5 - Periodic Potentials and Band Structure]]
+![[QP Section 5 - Periodic Potentials and Band Structure.pdf]]
+
 ## Other sources for this section
 - Code: [[QP Kronig-Penney.ipynb|QP Kronig-Penney]]
 

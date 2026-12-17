@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W07 · Magnetic Fields due to Currents and Magnetism in Matter
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 7 (original).xlsx|EM Summary Checklist Week 7 (original)]] · 📄 EM Practice W07 - Magnetic Fields due to Currents - Solutions · 📄 EM Practice W07 - Magnetic Fields due to Currents - Questions · 📄 EM W07 - Magnetostatics and Magnetism in Matter
+> **Sources:** [[EM Summary Checklist Week 7 (original).xlsx|EM Summary Checklist Week 7 (original)]] · [[EM Practice W07 - Magnetic Fields due to Currents - Solutions.pdf|EM Practice W07 - Magnetic Fields due to Currents - Solutions]] · [[EM Practice W07 - Magnetic Fields due to Currents - Questions.pdf|EM Practice W07 - Magnetic Fields due to Currents - Questions]] · [[EM W07 - Magnetostatics and Magnetism in Matter.pdf|EM W07 - Magnetostatics and Magnetism in Matter]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S01 · Recap of Key Concepts
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 1 - Solutions · 📄 QP PS Week 1 - Questions · 📄 QP Section 1 - Recap of Key Concepts
+> **Sources:** [[QP PS Week 1 - Solutions.pdf|QP PS Week 1 - Solutions]] · [[QP PS Week 1 - Questions.pdf|QP PS Week 1 - Questions]] · [[QP Section 1 - Recap of Key Concepts.pdf|QP Section 1 - Recap of Key Concepts]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W04 · Capacitors
 
 > [!lede]
-> **Sources:** [[EM Summary Checklist Week 4 (original).xlsx|EM Summary Checklist Week 4 (original)]] · 📄 EM Practice W04 - Capacitors - Solutions · 📄 EM Practice W04 - Capacitors - Questions · 📄 EM W04 - Capacitors
+> **Sources:** [[EM Summary Checklist Week 4 (original).xlsx|EM Summary Checklist Week 4 (original)]] · [[EM Practice W04 - Capacitors - Solutions.pdf|EM Practice W04 - Capacitors - Solutions]] · [[EM Practice W04 - Capacitors - Questions.pdf|EM Practice W04 - Capacitors - Questions]] · [[EM W04 - Capacitors.pdf|EM W04 - Capacitors]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

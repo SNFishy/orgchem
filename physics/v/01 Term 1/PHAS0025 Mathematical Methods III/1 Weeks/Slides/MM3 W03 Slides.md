@@ -20,14 +20,14 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Series Solutions: Singular Points, Fuchs and Hermite · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 MM3 Lecture 3 (W3) - Slides
-> [!note] 📄 MM3 Lecture 3 (W3) - Slides
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[MM3 Lecture 3 (W3) - Slides.pdf|📑 MM3 Lecture 3 (W3) - Slides]]
+![[MM3 Lecture 3 (W3) - Slides.pdf]]
+
 ## Other sources for this week
-- Course notes: 📄 MM3 Ch2 - Series Solutions of Differential Equations
-- Lecturer's written notes: 📄 MM3 Lecture 3 (W3) - Written Notes and Exam Question
-- Video notes: 📄 MM3 Video 07 - Series Solutions (lecturer notes)
-- Video notes: 📄 MM3 Video 08 - Series Solutions (lecturer notes)
+- Course notes: [[MM3 Ch2 - Series Solutions of Differential Equations.pdf|MM3 Ch2 - Series Solutions of Differential Equations]]
+- Lecturer's written notes: [[MM3 Lecture 3 (W3) - Written Notes and Exam Question.pdf|MM3 Lecture 3 (W3) - Written Notes and Exam Question]]
+- Video notes: [[MM3 Video 07 - Series Solutions (lecturer notes).pdf|MM3 Video 07 - Series Solutions (lecturer notes)]]
+- Video notes: [[MM3 Video 08 - Series Solutions (lecturer notes).pdf|MM3 Video 08 - Series Solutions (lecturer notes)]]
 
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

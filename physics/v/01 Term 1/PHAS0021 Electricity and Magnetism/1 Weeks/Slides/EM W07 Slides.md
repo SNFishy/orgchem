@@ -20,9 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Magnetic Fields due to Currents and Magnetism in Matter · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 EM W07 - Magnetostatics and Magnetism in Matter
-> [!note] 📄 EM W07 - Magnetostatics and Magnetism in Matter
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[EM W07 - Magnetostatics and Magnetism in Matter.pdf|📑 EM W07 - Magnetostatics and Magnetism in Matter]]
+![[EM W07 - Magnetostatics and Magnetism in Matter.pdf]]
+
 ## Other sources for this week
 - Summary checklist: [[EM Summary Checklist Week 7 (original).xlsx|EM Summary Checklist Week 7 (original)]]
 

@@ -20,8 +20,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > [!lede]
 > Orbital Dynamics and Tidal Effects · the original lecture slides. Pinch to zoom on a phone, or tap the title to open the PDF full screen.
 
-## 📄 📑 PS L02 - Orbital Dynamics and Tidal Effects
-> [!note] 📄 PS L02 - Orbital Dynamics and Tidal Effects
-> The original PDF is in your Obsidian vault. Lecture slides and past papers are UCL's, so they are not put online.
+## [[PS L02 - Orbital Dynamics and Tidal Effects.pdf|📑 PS L02 - Orbital Dynamics and Tidal Effects]]
+![[PS L02 - Orbital Dynamics and Tidal Effects.pdf]]
+
+
 > [!pagefoot]
 > [[00 Home|⌂ Home]] · [[Modules|📚 Modules]] · [[To-Do|✅ To-Do]] · [[Progress|🏆 Progress]] · [[Help - Start Here|❓ Help]]

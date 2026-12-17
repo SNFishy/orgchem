@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W10 · RLC Circuits and Maxwell's Equations
 
 > [!lede]
-> **Sources:** 📄 EM Practice W10 - RLC Circuits and Maxwell's Equations - Solutions · 📄 EM Practice W10 - RLC Circuits and Maxwell's Equations - Questions
+> **Sources:** [[EM Practice W10 - RLC Circuits and Maxwell's Equations - Solutions.pdf|EM Practice W10 - RLC Circuits and Maxwell's Equations - Solutions]] · [[EM Practice W10 - RLC Circuits and Maxwell's Equations - Questions.pdf|EM Practice W10 - RLC Circuits and Maxwell's Equations - Questions]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

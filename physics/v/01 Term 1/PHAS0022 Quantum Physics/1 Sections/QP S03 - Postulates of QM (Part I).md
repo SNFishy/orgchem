@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S03 · Postulates of QM (Part I)
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 3 - Solutions · 📄 QP PS Week 3 - Questions · 📄 QP Section 3 - Postulates of QM (Part I)
+> **Sources:** [[QP PS Week 3 - Solutions.pdf|QP PS Week 3 - Solutions]] · [[QP PS Week 3 - Questions.pdf|QP PS Week 3 - Questions]] · [[QP Section 3 - Postulates of QM (Part I).pdf|QP Section 3 - Postulates of QM (Part I)]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

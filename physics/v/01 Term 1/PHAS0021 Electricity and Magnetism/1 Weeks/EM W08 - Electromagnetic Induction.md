@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W08 · Electromagnetic Induction
 
 > [!lede]
-> **Sources:** 📄 EM Practice W08 - Induction - Solutions · 📄 EM Practice W08 - Induction - Questions · 📄 EM W08 - Electromagnetic Induction
+> **Sources:** [[EM Practice W08 - Induction - Solutions.pdf|EM Practice W08 - Induction - Solutions]] · [[EM Practice W08 - Induction - Questions.pdf|EM Practice W08 - Induction - Questions]] · [[EM W08 - Electromagnetic Induction.pdf|EM W08 - Electromagnetic Induction]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

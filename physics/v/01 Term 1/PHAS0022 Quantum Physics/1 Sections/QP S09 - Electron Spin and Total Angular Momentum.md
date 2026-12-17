@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S09 · Electron Spin and Total Angular Momentum
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 9 - Questions · 📄 QP Section 9 - Electron Spin and Total Angular Momentum
+> **Sources:** [[QP PS Week 9 - Questions.pdf|QP PS Week 9 - Questions]] · [[QP Section 9 - Electron Spin and Total Angular Momentum.pdf|QP Section 9 - Electron Spin and Total Angular Momentum]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

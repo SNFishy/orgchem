@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S07 · Angular Momentum
 
 > [!lede]
-> **Sources:** 📄 QP PS Week 7 - Solutions · 📄 QP PS Week 7 - Questions · 📄 QP Section 7 - Angular Momentum
+> **Sources:** [[QP PS Week 7 - Solutions.pdf|QP PS Week 7 - Solutions]] · [[QP PS Week 7 - Questions.pdf|QP PS Week 7 - Questions]] · [[QP Section 7 - Angular Momentum.pdf|QP Section 7 - Angular Momentum]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

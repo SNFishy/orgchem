@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W09 · RL, LC and AC Circuits
 
 > [!lede]
-> **Sources:** 📄 EM Practice W09 - RL, LC and AC Circuits - Solutions · 📄 EM Practice W09 - RL, LC and AC Circuits - Questions · 📄 EM W09 - RL, LC and AC Circuits
+> **Sources:** [[EM Practice W09 - RL, LC and AC Circuits - Solutions.pdf|EM Practice W09 - RL, LC and AC Circuits - Solutions]] · [[EM Practice W09 - RL, LC and AC Circuits - Questions.pdf|EM Practice W09 - RL, LC and AC Circuits - Questions]] · [[EM W09 - RL, LC and AC Circuits.pdf|EM W09 - RL, LC and AC Circuits]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -53,9 +53,11 @@
     if (MINE.includes(base)) {
       await Store.backup("before Obsidian import");
       const p = "_My Data/" + base + ".json";
-      await Store.fileApply(p, { text: JSON.stringify(j), t: Date.now() }); Store.emit({ type: "file", path: p });
+      const cur = Store.mem.files.get(p), inc = { text: JSON.stringify(j), t: Date.now() - 1 };
+      const m = cur && !cur.del ? Store.mergeFile(p, cur, inc) : inc;
+      if (m !== cur) { await Store.fileApply(p, m); Store.emit({ type: "file", path: p }); }
       V.reindex(); V.cache.clear();
-      return `Imported ${base}.json from Obsidian.`;
+      return `Merged ${base}.json from Obsidian (nothing here was removed).`;
     }
     throw new Error("That file isn't a backup or an Obsidian export.");
   };
@@ -160,6 +162,9 @@
         }
       }
 
+      // --- the vault's PDFs and progress, imported onto this device
+      if (window.PhMine) window.PhMine.card(card);
+
       // --- from Obsidian
       const obs = card("Bring your Obsidian progress", "oc-set-obs");
       obs.createEl("p", { text: "Easiest: in Obsidian, open the Sync page and sign in with the same email as here. Your phone, PC and this app then share one set of progress automatically." });
@@ -177,7 +182,7 @@
 
       // --- about
       const ab = card("About", "oc-set-about");
-      ab.createEl("p", { cls: "oc-set-hint", text: `Site built ${V.man.built} · content ${V.man.v} · app ${V.man.app}. Built from the Physics Obsidian vault: notes, definitions, equations, derivations, flashcards, questions and trainers for PS, EM, QP and MM3. Lecture slides and past-paper PDFs stay in the Obsidian vault and are not put online. Your progress is never part of a site update, so updates can't remove it.` });
+      ab.createEl("p", { cls: "oc-set-hint", text: `Site built ${V.man.built} · content ${V.man.v} · app ${V.man.app}. Built from the Physics Obsidian vault: notes, definitions, equations, derivations, flashcards, questions and trainers for PS, EM, QP and MM3. Lecture slides, sheets and past-paper PDFs are not put online: import them from your vault in Settings and they open here on that device. Your progress is never part of a site update, so updates can't remove it.` });
     },
   };
 
