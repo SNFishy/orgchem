@@ -159,3 +159,10 @@ body .oc-appbtns .oc-searchbtn { display: none !important; }
 .ph-pdf-miss .oc-btn { order: 1; }
 .ph-pdf-frame { display: block; width: 100%; height: 82vh; margin-top: 8px; border: 1px solid var(--background-modifier-border); border-radius: 12px; background: #fff; }
 .ph-mine-msg:empty { display: none; }
+
+@media (max-width: 700px), (pointer: coarse) {
+  /* a field under 16px makes iOS zoom the page, which knocks fixed bars out of place */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: max(16px, 1em) !important; }
+  #oc-tabbar { will-change: transform; transition: transform .12s ease-out; }
+  body.ph-typing #oc-tabbar { visibility: hidden; }
+}
