@@ -3,6 +3,8 @@
 //   await dv.view("_Scripts/back", {crumbs: [["00 Home", "⌂ Home"], ["Chapters", "Chapters"], [null, "Chapter 8"]]})
 if (typeof dv !== "undefined" && !window.__ocLooks) { window.__ocLooks = 1; try { new Function(await app.vault.adapter.read("_Scripts/looks/apply.js"))(); } catch (e) { console.warn(e); } }
 if (typeof dv !== "undefined") { try { if (!window.ocPersist) new Function(await app.vault.adapter.read("_Scripts/persist/view.js"))(); else window.ocPersist.sync(); } catch (e) { console.warn(e); } }
+// automatic sync with your other devices and the website (Obsidian only: the website has its own)
+if (typeof dv !== "undefined" && !window.OCSync && !window.ocCloud) { try { new Function(await app.vault.adapter.read("_Scripts/cloud/engine.js"))(); } catch (e) { console.warn(e); } }
 if (typeof dv !== "undefined") {
   const items = (input && input.crumbs) || [];
   const here = dv.current() ? dv.current().file.path : "";
@@ -12,6 +14,7 @@ if (typeof dv !== "undefined") {
   let hasBack = true;
   try { const h = app.workspace.activeLeaf && app.workspace.activeLeaf.history; if (h && Array.isArray(h.backHistory)) hasBack = h.backHistory.length > 0; } catch (e) {}
   if (!hasBack) back.addClass("is-off");
+  if (window.ocCloud && !window.OCSync) { const off = window.ocCloud.chip(p); if (dv.component && off) dv.component.register(off); }
   back.onclick = e => {
     e.preventDefault();
     let ok = true; try { const h = app.workspace.activeLeaf && app.workspace.activeLeaf.history; if (h && Array.isArray(h.backHistory)) ok = h.backHistory.length > 0; } catch (err) {}
