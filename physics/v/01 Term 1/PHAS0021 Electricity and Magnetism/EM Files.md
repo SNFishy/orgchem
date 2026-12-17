@@ -30,12 +30,14 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 - 📄 EM Homework 2 - Questions
 - 📄 EM Homework 3 - Questions
 - 📄 EM Homework 4 - Questions
+- 📄 EM Homework 5 - Questions
 
 ## Homework answers
 - 📄 EM Homework 1 - Answers
 - 📄 EM Homework 2 - Answers
 - 📄 EM Homework 3 - Answers
 - 📄 EM Homework 4 - Answers
+- 📄 EM Homework 5 - Answers
 
 ## PSTs
 - 📄 EM PST1 - Questions
@@ -47,6 +49,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 - 📄 EM PST1 - Answers
 - 📄 EM PST2 - Answers
 - 📄 EM PST3 - Answers
+- 📄 EM PST4 - Answers
 
 ## Weekly practice questions
 - 📄 EM Practice W01a - Charge and Coulomb's Law - Questions · W01

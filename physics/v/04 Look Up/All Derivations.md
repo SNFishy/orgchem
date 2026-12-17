@@ -67,6 +67,23 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 > - **Mirror point**: $B_m = \frac{B_0}{\sin^2\alpha_0}$
 > - **Moon orbital period from the field period (Exam 2023 Q9)**: $\frac{1}{P_{\text{orb}}} = \frac{1}{P_{\text{rot}}} - \frac{1}{P_{\text{syn}}}$
 
+> [!fold]- L10 Planetary Atmospheres · 6
+> [[PS L10 Derivations|Open the L10 page ›]]
+> 
+> - **Effective temperature of a planet**: $T_e = \left[\frac{F(1-A)}{4\sigma R^2}\right]^{1/4}$
+> - **The solar constant**: $F = \frac{\sigma T_\odot^4 R_\odot^2}{d^2} \approx 1370\ \text{W m}^{-2}$
+> - **Pressure falls exponentially with height**: $p = p_0 e^{-z/H},\quad H = \frac{kT}{mg}$
+> - **Mass of an atmosphere from its surface pressure**: $M_{atm} = \frac{4\pi R^2 p_0}{g}$
+> - **Why rising air cools**: $\Gamma_d = -\frac{dT}{dz} = \frac{g}{c_p} \approx 10\ \text{K km}^{-1}$
+> - **Westerly thermal wind in both hemispheres**: $\text{PGF poleward} + \text{Coriolis} \Rightarrow \text{westerly jets in both hemispheres}$
+
+> [!fold]- L11 Exoplanets · 3
+> [[PS L11 Derivations|Open the L11 page ›]]
+> 
+> - **Transit depth**: $\frac{\Delta F}{F_0} = \left(\frac{R_p}{R_*}\right)^2$
+> - **Radial velocity from a Doppler shift**: $\Delta v = c\,\frac{\Delta\lambda}{\lambda}$
+> - **Exoplanet temperature from its star's luminosity**: $R = \sqrt{\frac{F(1-A)}{4\sigma T_e^4}}$
+
 ## ⚡ Electricity and Magnetism
 > [!fold]- W01 Charge, Coulomb's Law and Electric Field · 4
 > [[EM W01 Derivations|Open the W01 page ›]]

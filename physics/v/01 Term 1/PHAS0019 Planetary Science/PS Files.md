@@ -24,6 +24,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 - 📄 PS L06 - Planetary Interiors · L06
 - 📄 PS L07 - Surface Processes (Part 1) · L07
 - 📄 PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres · L08, 09
+- 📄 PS L10-L11 - Planetary Atmospheres and Exoplanets · L10, 11
 
 ## Problem sheets
 - 📄 PS Problem Sheet 1 (2025-26 version) - Questions
@@ -35,6 +36,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 - 📄 PS Problem Sheet 1 - Orbital Dynamics - Model Answers
 - 📄 PS Problem Sheet 2 - Model Answers
 - 📄 PS Problem Sheet 3 - Interiors - Model Answers
+- 📄 PS Problem Sheet 4 - Surface Processes - Model Answers · L07, 10
 
 ## Past papers
 - 📄 PS Exam 2020-21 (May 2021) - Paper

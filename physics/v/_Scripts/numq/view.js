@@ -5,7 +5,7 @@ if (typeof dv !== "undefined") {
   const sup = s => String(s).replace(/-/g, "⁻").replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
   const sci = (x, sf = 3) => { if (!isFinite(x)) return "?"; if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); if (e >= -2 && e < 5) return String(Number(x.toPrecision(sf))); return `${(x / Math.pow(10, e)).toFixed(sf - 1)}\\times10^{${e}}`; };
   const plain = x => sci(x).replace(/\\times10\^\{(-?\d+)\}/, (m, e) => " × 10" + sup(e));
-  if (!window.pxNumBank || window.pxNumBank.v !== 2) { const L = []; try { new Function("T", "sci", await ad.read("_Scripts/numq/bank.js"))((id, m, l, t, g) => L.push({ id, m, l, t, g }), sci); } catch (e) { console.error("numq bank", e); } window.pxNumBank = { v: 2, L }; }
+  if (!window.pxNumBank || window.pxNumBank.v !== 3) { const L = []; try { new Function("T", "sci", await ad.read("_Scripts/numq/bank.js"))((id, m, l, t, g) => L.push({ id, m, l, t, g }), sci); } catch (e) { console.error("numq bank", e); } window.pxNumBank = { v: 3, L }; }
   const BANK = window.pxNumBank.L, mods = (await PX.mods()).filter(m => BANK.some(t => t.m === m.id));
   const root = dv.container.createDiv({ cls: "ot px-nq" });
   let mod = o.mod || localStorage.getItem("px-nq-mod") || "all", lec = "all", cur = null, Q = null, state = "ask", sess = { n: 0, s: 0 }, R = await PX.results(), given = "";

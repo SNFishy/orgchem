@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W09 · Questions
 
 > [!lede]
-> 20 exam-style questions and 10 true/false checks for RL, LC and AC Circuits. Practise them interactively in the [[EM Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
+> 21 exam-style questions and 10 true/false checks for RL, LC and AC Circuits. Practise them interactively in the [[EM Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -143,6 +143,12 @@ await dv.view("_Scripts/lechead", {"mod": "EM", "lec": 9, "page": "qs"})
 >
 > > [!success]- Mark scheme
 > > (i) I = I₀t/T + I₀ [2]. (ii) P̄ = (R/T) $\int ₀^{T}$ I₀²(1 + t/T)² dt = I₀²R × (1/3)(2³ − 1) = 7I₀²R/3 [5]. (iii) $I_{\text{rms}}$²R = P̄, so $I_{\text{rms}}$ = I₀√(7/3) [3].
+
+> [!question] Q21 · 8 marks · EM Homework 5 Q1
+> Show that for an ideal transformer $E_{s}$ = ($N_{s}$/$N_{p}$)$E_{p}$. A generator gives $I_{\text{rms}}$ = 10 A at $V_{\text{rms}}$ = 400 V. Find the power generated, and the power lost in a 30 Ω line and its fraction. The voltage is stepped up (no losses) to 4.5 kV: find the new current, the power lost in the same line and its fraction.
+>
+> > [!success]- Mark scheme
+> > The same changing flux $d\Phi _{B}$/dt links every turn of both coils: $E_{p}$ = −$N_{p}$ $d\Phi _{B}$/dt and $E_{s}$ = −$N_{s}$ $d\Phi _{B}$/dt [1]; dividing, $E_{s}$ = ($N_{s}$/$N_{p}$)$E_{p}$ [1]. P = $I_{\text{rms}}$ $V_{\text{rms}}$ = 10 × 400 = 4 kW [1]. $P_{l}$ost = I²R = 10² × 30 = 3 kW, i.e. 75 % [1]. Power is conserved: I₂ = 4000/4500 = 0.89 A [2]. $P_{l}$ost = 0.89² × 30 ≈ 24 W, about 0.6 % [2]. That's why power is transmitted at high voltage.
 
 ## True or false?
 - An inductor opposes changes in current. → **True**. Back EMF −L dI/dt.

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # L07 · Questions
 
 > [!lede]
-> 16 exam-style questions and 14 true/false checks for Surface Processes (Part 1): Volcanism. Practise them interactively in the [[PS Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
+> 23 exam-style questions and 14 true/false checks for Surface Processes (Part 1): Volcanism. Practise them interactively in the [[PS Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -119,6 +119,48 @@ await dv.view("_Scripts/lechead", {"mod": "PS", "lec": 7, "page": "qs"})
 >
 > > [!success]- Mark scheme
 > > E ∝ v², so D ∝ $v^{0.44}$ [2]. Ratios: (8.74/10)${}^{0.44}$ = 0.94, (48.7/10)${}^{0.44}$ = 2.01, (68.3/10)${}^{0.44}$ = 2.33 [3]. Higher: Earth's gravity accelerates the body as it falls in [1].
+
+> [!question] Q17 · 4 marks · PS Sheet 4 Q1
+> Planet X has two areas with many volcanoes but no evidence of plate tectonics. How might it have volcanoes?
+>
+> > [!success]- Mark scheme
+> > Hotspot volcanism, which doesn't need plates [1]: a plume of anomalously hot mantle rises slowly by convection from deep in the mantle [1]. Its heat melts and thins the base of the crust [1], and magma breaks through as volcanoes and hydrothermal regions above each of the two plumes [1].
+
+> [!question] Q18 · 6 marks · PS Sheet 4 Q2
+> From orbit, area 1 has smooth runny lavas and area 2 has lots of ash and thick blocky lavas. What can you deduce about the magmas and eruption styles?
+>
+> > [!success]- Mark scheme
+> > Area 1: basaltic magma, low SiO₂ and little gas [1], so low viscosity and runny [1]: effusive eruptions [1]. Area 2: rhyolitic (high-SiO₂) magma, viscous and thick with trapped gas [1]. The gas can't escape easily, so pressure builds [1]: explosive eruptions, producing ash from pyroclastic flows and debris [1].
+
+> [!question] Q19 · 2 marks · PS Sheet 4 Q3
+> The Earth still has volcanic eruptions, but Mercury does not. Why might this be?
+>
+> > [!success]- Mark scheme
+> > Small bodies cool faster (more surface per volume); Mercury cooled, contracted and squeezed off its volcanism [1]. Earth is larger, has kept its internal heat, so tectonics and volcanism continue [1].
+
+> [!question] Q20 · 1 mark · PS Sheet 4 Q4
+> What is the main exogenic surface process to have marked almost every planetary body?
+>
+> > [!success]- Mark scheme
+> > Impact cratering [1].
+
+> [!question] Q21 · 3 marks · PS Sheet 4 Q5
+> A planetary surface shows ancient basaltic lava. What could that imply about plate tectonic activity?
+>
+> > [!success]- Mark scheme
+> > Basalt is produced at spreading centres, volcanic island arcs and hotspots [1]. So the body is or was geologically active with an internal heat source [1]. It could mean past plate tectonics (spreading centres, subduction), but hotspot volcanism makes basalt without plates, so it isn't proof [1].
+
+> [!question] Q22 · 3 marks · PS Sheet 4 Q6
+> A Kuiper Belt object has one surface covered in impact craters and another with only a few. (a) What does this say about their ages? (b) About their origin? (c) What might they be made of?
+>
+> > [!success]- Mark scheme
+> > (a) The heavily cratered surface is older; the lightly cratered one is younger [1]. (b) The old surface may be primary (or early secondary) crust; the young one may be a later (cryo)volcanic flow that filled in and covered part of the old crust [1]. (c) Not silicate lava this far out, but frozen volatiles such as N₂, NH₃, CH₄ or H₂O [1].
+
+> [!question] Q23 · 2 marks · PS Sheet 4 Q7
+> A distant world has an atmosphere rich in SO₂. What does that suggest about its surface?
+>
+> > [!success]- Mark scheme
+> > SO₂ is a volcanic gas that breaks down within about 1–50 million years [1], so volcanoes must be active now to keep resupplying it, as thought for Venus and as at Io [1].
 
 ## True or false?
 - Crater density can be used to compare surface ages. → **True**. More craters means an older surface.

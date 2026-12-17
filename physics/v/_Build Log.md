@@ -1,26 +1,35 @@
 # Build log
 
-Last built 14 December 2026 from every file in the project.
+Last built 17 December 2026 from every file in the project.
 
 | Module | Definitions | Equations | Derivations | Questions | True/False | Flashcards |
 |---|---|---|---|---|---|---|
-| PS | 249 | 57 | 19 | 160 | 109 | 179 |
-| EM | 145 | 137 | 48 | 212 | 108 | 144 |
-| QP | 138 | 81 | 37 | 118 | 111 | 154 |
+| PS | 313 | 76 | 28 | 202 | 154 | 253 |
+| EM | 145 | 138 | 48 | 214 | 108 | 144 |
+| QP | 138 | 81 | 37 | 119 | 111 | 154 |
 | MM3 | 140 | 101 | 44 | 119 | 124 | 175 |
-| **Total** | **672** | **376** | **148** | **609** | **452** | **652** |
+| **Total** | **736** | **396** | **157** | **654** | **497** | **726** |
 
 Term 2 (Statistical Physics of Matter, Mathematics for Physics and Astronomy, Practical Astrophysics and Computing, Astrophysical Processes: Nebulae to Stars) are empty slots with 10 weeks and sheet slots each, waiting for material.
 
 ## Answers written by Claude (labelled "my answer")
 No official answers existed for these, so check them when the model answers come out:
-- QP 2026 paper, QP ICA 2022 (and the 2022 paper parts with no solutions), QP Problem Sheet 8, a few QP problem sheet parts in S01, S03 and S05.
+- QP 2026 paper, QP ICA 2022 (and the 2022 paper parts with no solutions), a few QP problem sheet parts in S01, S03 and S05.
 - MM3 PST5 (Mechanics) Q1–Q6.
 - MM3 Special Relativity problem sheet Q1–Q10 (Q2 follows the answer on the slides).
 
 ## Linked only (not yet turned into questions)
 - QP past papers 2016–2021, 2024 and 2025: on the Past Papers page as PDFs.
 - MM3 exam papers 2020–2026: on the Past Papers page as PDFs (no answers were released).
+
+## Update 17 Dec
+- Planetary Science L10 (Planetary Atmospheres) and L11 (Exoplanets) written up in full from the s10-11 slides: notes, 64 definitions, 20 equations, 9 derivations, questions, true/false, flashcards and spec topics.
+- The 11 PS exam questions that were parked under L01 now sit under L10 and L11; their saved progress is kept.
+- PS Problem Sheet 4 (Surface Processes) model answers added; Q1 to Q7 under L07, Q8 under L10.
+- E&M Homework 5 questions and answers added (W09 transformer, W10 series and parallel RLC). PST4 official answers added; Q2 and Q3 answers now match them.
+- Quantum Problem Sheet 7 and 8 official solutions added (they agree with the existing answers; Sheet 7 Q3a added).
+- 10 new numeric drill types (scale height, pressure with altitude, atmosphere mass, flux, transit depth, radial velocity, exoplanet distance) and 2 new 3D models (atmosphere layers, Coriolis); the transit model is now linked from L11.
+- SpecialRelativity.pdf and SR_PST.pdf were already in the vault.
 
 ## Figure-based questions
 Some E&M circuit questions depend on a figure. The question bank quotes the official answer and points to the PDF page. For E&M 2024-25 Q6f, both the official C = 6.36 × 10⁻⁴ F and the self-consistent C = 2.9 × 10⁻⁴ F are shown.
@@ -33,9 +42,9 @@ Some E&M circuit questions depend on a figure. The question bank quotes the offi
 - Slides tab added to every week page with the original lecture PDF embedded.
 
 ## Missing from the files (9 Dec audit)
-- Planetary Science: slides for L10 onwards (incl. Surface Processes Part 2); Problem Sheet 4 onwards.
-- E&M: slides for W01 and W10; HW5; PST4 answers; PST5; summary checklists W1, W8, W9, W10.
-- Quantum: Section 10 (if there is one); solutions to problem sheets 7, 8 and 9; sheet 10.
+- Planetary Science: slides after L11 (incl. Surface Processes Part 2); Problem Sheet 5 onwards. (L10, L11 and Sheet 4 added 17 Dec.)
+- E&M: slides for W01 and W10; PST5 (HW5 and PST4 answers added 17 Dec); summary checklists W1, W8, W9, W10.
+- Quantum: Section 10 (if there is one); solutions to problem sheet 9; sheet 10 (7 and 8 added 17 Dec).
 - Maths Methods 3: slides or notes for W9 and W10 (Special Relativity); Mechanics and Special Relativity sheet answers; Quiz 1 and Quiz 4; written lecture notes W5 to W8.
 - Term 2 modules: everything.
 

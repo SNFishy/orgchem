@@ -118,13 +118,13 @@ await dv.view("_Scripts/lechead", {"mod": "EM", "lec": 7, "page": "qs"})
 > A particle of susceptibility $\chi _{m}$ and volume V sits in a field B. Find the field inside, M, m and the interaction energy. If B = bz ẑ, find the force. What happens to a paramagnetic ($\chi _{m}$) and a diamagnetic (−$\chi _{m}$) particle?
 >
 > > [!success]- Mark scheme
-> > M = $\chi _{m}$ H ≈ $\chi _{m}$ B/μ₀ [1]; $B_{\text{inside}}$ = (1 + $\chi _{m}$)B, so the induced part is $\chi _{m}$ B [1]; m = MV = $\chi _{m}$ V B/μ₀ [1]. U = −½ m·B = −$\chi _{m}$ V B²/(2μ₀); the ½ is because the moment is induced [1]. F = −∇U = ($\chi _{m}$ V/2μ₀)∇(B²) = ($\chi _{m}$ V b² z/μ₀) ẑ [1]. The paramagnet is pushed to stronger field (away from z = 0); the diamagnet is pushed to weaker field, so it is trapped near z = 0 [1].
+> > Induced field inside $B_{\text{int}}$ = $\chi _{m}$ B [1]; M = $\chi _{m}$ B/μ₀ [1]; m = MV = $\chi _{m}$ V B/μ₀ [1]. Official solution: U = −m·B = −$\chi _{m}$ V B²/μ₀, so with B = bz, U = −($\chi _{m}$ V b²/μ₀)z² [1] and F = −∂U/∂z = 2($\chi _{m}$ V b²/μ₀) z [1]. Paramagnetic and diamagnetic particles feel opposite forces: the paramagnet is pushed towards stronger field (away from z = 0), the diamagnet towards weaker field (trapped near z = 0) [1]. (A more careful treatment uses U = −½m·B for an induced moment, halving U and F; the official answer leaves out the ½.)
 
 > [!question] Q17 · 4 marks · EM PST4 Q3
 > An HOPG flake has χ∥ = −0.85 × 10⁻⁴ in its planes and χ⊥ = −4.5 × 10⁻⁴ perpendicular to them. In the flake's frame B = B₀(sin θ cos φ, sin θ sin φ, cos θ). Which orientation does it take?
 >
 > > [!success]- Mark scheme
-> > U = −(V/2μ₀) B·χB [1] = (VB₀²/2μ₀)(|χ∥| sin²θ + |χ⊥| cos²θ) [1]. Since |χ⊥| > |χ∥|, U is lowest at θ = 90° for any φ [1]. So the flake's ẑ axis turns perpendicular to B, meaning the graphite planes lie parallel to the field [1].
+> > m = (V/μ₀)χB with χ = diag(χ∥, χ∥, χ⊥), so m = (VB₀/μ₀)(χ∥ sin θ cos φ, χ∥ sin θ sin φ, χ⊥ cos θ) [1]. U = −m·B = −(VB₀²/μ₀)[χ∥ + (χ⊥ − χ∥) cos²θ] [1]. For HOPG χ⊥ − χ∥ < 0, so U is lowest when cos θ = 0, θ = π/2, for any φ [1]. The normal to the graphite planes (the direction of larger negative susceptibility) turns perpendicular to B: the planes lie along the field [1].
 
 > [!question] Q18 · 6 marks · EM Exam 2022-23 Q1
 > Name three classes of magnetic material and explain briefly what decides how each responds near a bar magnet.

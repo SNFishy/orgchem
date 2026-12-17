@@ -109,6 +109,33 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 > - **Magnetopause standoff (pressure balance)**: $\rho_{sw} v_{sw}^2 = \frac{B_{mp}^2}{2\mu_0}$
 > - **Synodic period seen from a moon**: $\frac{1}{P_{\text{syn}}} = \frac{1}{P_{\text{rot}}} - \frac{1}{P_{\text{orb}}}$
 
+> [!fold]- L10 Planetary Atmospheres · 13
+> [[PS L10 Equations|Open the L10 page ›]]
+> 
+> - **Effective temperature of a planet**: $T_e = \left[\frac{F(1-A)}{4\sigma R^2}\right]^{1/4}$
+> - **Radiative balance**: $4\pi a^2 \sigma T_e^4 = \pi a^2 \frac{F(1-A)}{R^2}$
+> - **Stefan–Boltzmann law**: $\frac{P}{\text{area}} = \sigma T^4$
+> - **Solar constant (flux at distance d)**: $F = \frac{L_\odot}{4\pi d^2}$
+> - **Scale height**: $H = \frac{kT}{mg}$
+> - **Pressure with altitude**: $p = p_0 e^{-z/H}$
+> - **Hydrostatic equilibrium**: $\frac{dp}{dz} = -\rho g$
+> - **Ideal gas density**: $\rho = \frac{pm}{kT}$
+> - **Mass of an atmosphere**: $M_{atm} = \frac{4\pi R^2 p_0}{g}$
+> - **Lapse rate**: $\Gamma = -\frac{dT}{dz},\qquad \Gamma_d = \frac{g}{c_p} \approx 10\ \text{K km}^{-1}$
+> - **Plasma frequency**: $\omega_p = \sqrt{\frac{N_e e^2}{\varepsilon_0 m_e}}$
+> - **Coriolis force**: $\mathbf{F}_c = -2m\,\boldsymbol{\Omega}\times\mathbf{v}$
+> - **Coriolis frequency and inertial circle radius**: $f = 2\Omega\sin\phi,\qquad R = \frac{v}{f}$
+
+> [!fold]- L11 Exoplanets · 6
+> [[PS L11 Equations|Open the L11 page ›]]
+> 
+> - **Doppler shift**: $\frac{\Delta\lambda}{\lambda} = \frac{\Delta v}{c}$
+> - **True velocity from radial velocity**: $v_{\text{true}} = \frac{v_{\text{obs}}}{\sin i}$
+> - **Transit depth**: $\frac{\Delta F}{F_0} = \frac{F_0 - F_{\text{transit}}}{F_0} = \left(\frac{R_p}{R_*}\right)^2$
+> - **Maximum angle for seeing transits**: $\tan\theta = \frac{R_*}{a}$
+> - **Stellar flux at the planet**: $F = \frac{L_*}{4\pi d^2}$
+> - **Planet's spectrum from a secondary eclipse**: $F_{\text{planet}} = F_{\text{star+planet}} - F_{\text{star alone}}$
+
 ## ⚡ Electricity and Magnetism
 > [!fold]- W01 Charge, Coulomb's Law and Electric Field · 15
 > [[EM W01 Equations|Open the W01 page ›]]
@@ -272,7 +299,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 > - **Inductive reactance**: $X_L = \omega_dL$
 > - **Transformer ratio**: $\frac{V_s}{V_p} = \frac{N_s}{N_p},\qquad \frac{I_s}{I_p} = \frac{N_p}{N_s}$
 
-> [!fold]- W10 RLC Circuits and Maxwell's Equations · 11
+> [!fold]- W10 RLC Circuits and Maxwell's Equations · 12
 > [[EM W10 Equations|Open the W10 page ›]]
 > 
 > - **Impedance of a series RLC circuit**: $Z = \sqrt{R^2 + (X_L - X_C)^2}$
@@ -286,6 +313,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 > - **Wave equation for E**: $\nabla^2\mathbf{E} = \mu_0\varepsilon_0\frac{\partial^2\mathbf{E}}{\partial t^2}$
 > - **Speed of light**: $c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}$
 > - **Field ratio in an EM wave**: $E = cB$
+> - **Impedance of a parallel RLC circuit**: $\frac{1}{|Z_P|} = \sqrt{\frac{1}{R^2} + \left(\frac{1}{\omega L} - \omega C\right)^2},\qquad |Z_P| = \frac{\omega R}{\sqrt{\omega^2 + (CR)^2(\omega^2 - \omega_0^2)^2}}$
 
 ## ⚛️ Quantum Physics
 > [!fold]- S01 Recap of Key Concepts · 8

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W10 · Questions
 
 > [!lede]
-> 13 exam-style questions and 8 true/false checks for RLC Circuits and Maxwell's Equations. Practise them interactively in the [[EM Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
+> 14 exam-style questions and 8 true/false checks for RLC Circuits and Maxwell's Equations. Practise them interactively in the [[EM Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -101,6 +101,12 @@ await dv.view("_Scripts/lechead", {"mod": "EM", "lec": 10, "page": "qs"})
 >
 > > [!success]- Mark scheme
 > > (a) $X_{L}$ = ωL, $X_{C}$ = 1/(ωC) [2]. (b) $V_{L}$ leads I by π/2; $V_{R}$ in phase; $V_{C}$ lags I by π/2 [3]. (c) Phasors $V_{R}$ along I, $V_{L}$ 90° ahead, $V_{C}$ 90° behind; the total V is their vector sum at angle φ to I, which turns a trig sum into geometry [9]. (d) Z = √(R² + (ωL − 1/ωC)²), the impedance [3]. (e) Two sinusoids at 50 Hz, V shifted 45° (2.5 ms) behind I [4]. (f) Official answer: C = 6.36 × 10⁻⁴ F (uses $X_{C}$ = 5 Ω). Careful: for I to lead by 45° you need $V_{C}$ − $V_{L}$ = $V_{R}$, i.e. $V_{C}$ = 11 V, giving C = 2.9 × 10⁻⁴ F; know both [6]. (g) ω₀ = 1/√(LC) = 397 rad s⁻¹ with the official C [3].
+
+> [!question] Q14 · 10 marks · EM Homework 5 Q2
+> For a series RLC circuit driven at ω: (a) give $X_{C}$ and $X_{L}$; (b) find |$Z_{S}$|(ω) and its value at ω = 1/√(LC); (c) sketch |$Z_{S}$| from ω ≪ ω₀ to ω ≫ ω₀; (d) repeat for R, L and C in parallel and compare.
+>
+> > [!success]- Mark scheme
+> > (a) $X_{C}$ = 1/(ωC), $X_{L}$ = ωL [1]. (b) |$Z_{S}$| = √(R² + (ωL − 1/ωC)²) [1]; at ω₀ = 1/√(LC), ωL = 1/(ωC) so |$Z_{S}$| = R [1]. (c) Writing |$Z_{S}$| = √(R² + (1/ωC)²(ω²/ω₀² − 1)²): → ∞ as ω → 0, minimum R at ω₀, → ∞ as ω → ∞; a V-shaped dip on a log axis [2]. (d) Parallel: 1/|$Z_{P}$| = √(1/R² + (1/(ωL) − ωC)²) [2], i.e. |$Z_{P}$| = ωR/√(ω² + (CR)²(ω² − ω₀²)²) [1]: → 0 at both ends (L shorts low frequencies, C shorts high ones), maximum R at ω₀ [1]. Both reach R at the same ω₀, but the series circuit has a minimum there and the parallel one a maximum [1].
 
 ## True or false?
 - At resonance the impedance of a series RLC circuit equals R. → **True**. $X_{L}$ = $X_{C}$ cancel.

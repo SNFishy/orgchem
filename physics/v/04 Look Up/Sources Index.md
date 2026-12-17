@@ -13,9 +13,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 # 🗂️ Sources Index
 
 > [!lede]
-> All 193 unique source files that were given (duplicates removed), where each one lives in the vault, and which lecture or week it feeds.
+> All 200 unique source files that were given (duplicates removed), where each one lives in the vault, and which lecture or week it feeds.
 
-## 🪐 Planetary Science (23 files)
+## 🪐 Planetary Science (25 files)
 | File | Type | Covered in |
 |---|---|---|
 | [[PS Exam 2020-21 - Full Model Answers.pdf\|PS Exam 2020-21 - Full Model Answers]] | paper-a | [[PS Past Papers\|Past Papers]] |
@@ -29,6 +29,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[PS Problem Sheet 1 - Orbital Dynamics - Model Answers.pdf\|PS Problem Sheet 1 - Orbital Dynamics - Model Answers]] | ps-a | [[PS Sheets\|Sheets]] + Question Bank |
 | [[PS Problem Sheet 2 - Model Answers.pdf\|PS Problem Sheet 2 - Model Answers]] | ps-a | [[PS Sheets\|Sheets]] + Question Bank |
 | [[PS Problem Sheet 3 - Interiors - Model Answers.pdf\|PS Problem Sheet 3 - Interiors - Model Answers]] | ps-a | [[PS Sheets\|Sheets]] + Question Bank |
+| [[PS Problem Sheet 4 - Surface Processes - Model Answers.pdf\|PS Problem Sheet 4 - Surface Processes - Model Answers]] | ps-a | [[PS L07 - Surface Processes (Part 1) Volcanism\|L07]], [[PS L10 - Planetary Atmospheres\|L10]] |
 | [[PS Problem Sheet 1 (2025-26 version) - Questions.pdf\|PS Problem Sheet 1 (2025-26 version) - Questions]] | ps-q | [[PS Sheets\|Sheets]] + Question Bank |
 | [[PS Problem Sheet 1 - Orbital Dynamics - Questions.pdf\|PS Problem Sheet 1 - Orbital Dynamics - Questions]] | ps-q | [[PS Sheets\|Sheets]] + Question Bank |
 | [[PS Problem Sheet 2 - Questions.pdf\|PS Problem Sheet 2 - Questions]] | ps-q | [[PS Sheets\|Sheets]] + Question Bank |
@@ -41,8 +42,9 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[PS L06 - Planetary Interiors.pdf\|PS L06 - Planetary Interiors]] | slides | [[PS L06 - Planetary Interiors\|L06]] |
 | [[PS L07 - Surface Processes (Part 1).pdf\|PS L07 - Surface Processes (Part 1)]] | slides | [[PS L07 - Surface Processes (Part 1) Volcanism\|L07]] |
 | [[PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres.pdf\|PS L08-L09 - The Sun, Solar Wind and Planetary Magnetospheres]] | slides | [[PS L08 - The Sun and Solar Wind\|L08]], [[PS L09 - Planetary Magnetospheres\|L09]] |
+| [[PS L10-L11 - Planetary Atmospheres and Exoplanets.pdf\|PS L10-L11 - Planetary Atmospheres and Exoplanets]] | slides | [[PS L10 - Planetary Atmospheres\|L10]], [[PS L11 - Exoplanets\|L11]] |
 
-## ⚡ Electricity and Magnetism (63 files)
+## ⚡ Electricity and Magnetism (66 files)
 | File | Type | Covered in |
 |---|---|---|
 | [[EM Summary Checklist Week 2 (original).xlsx\|EM Summary Checklist Week 2 (original)]] | checklist | [[EM W02 - Electric Flux and Gauss's Law\|W02]] |
@@ -55,10 +57,12 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[EM Homework 2 - Answers.pdf\|EM Homework 2 - Answers]] | hw-a | [[EM Sheets\|Sheets]] |
 | [[EM Homework 3 - Answers.pdf\|EM Homework 3 - Answers]] | hw-a | [[EM Sheets\|Sheets]] |
 | [[EM Homework 4 - Answers.pdf\|EM Homework 4 - Answers]] | hw-a | [[EM Sheets\|Sheets]] |
+| [[EM Homework 5 - Answers.pdf\|EM Homework 5 - Answers]] | hw-a | [[EM Sheets\|Sheets]] |
 | [[EM Homework 1 - Questions.pdf\|EM Homework 1 - Questions]] | hw-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM Homework 2 - Questions.pdf\|EM Homework 2 - Questions]] | hw-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM Homework 3 - Questions.pdf\|EM Homework 3 - Questions]] | hw-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM Homework 4 - Questions.pdf\|EM Homework 4 - Questions]] | hw-q | [[EM Sheets\|Sheets]] + Question Bank |
+| [[EM Homework 5 - Questions.pdf\|EM Homework 5 - Questions]] | hw-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM Exam 2019-20 - Numerical Solutions.pdf\|EM Exam 2019-20 - Numerical Solutions]] | paper-a | [[EM Past Papers\|Past Papers]] |
 | [[EM Exam 2020-21 - Numerical Solutions.pdf\|EM Exam 2020-21 - Numerical Solutions]] | paper-a | [[EM Past Papers\|Past Papers]] |
 | [[EM Exam 2021-22 - Numerical Answers.pdf\|EM Exam 2021-22 - Numerical Answers]] | paper-a | [[EM Past Papers\|Past Papers]] |
@@ -96,6 +100,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[EM PST1 - Answers.pdf\|EM PST1 - Answers]] | pst-a | [[EM Sheets\|Sheets]] |
 | [[EM PST2 - Answers.pdf\|EM PST2 - Answers]] | pst-a | [[EM Sheets\|Sheets]] |
 | [[EM PST3 - Answers.pdf\|EM PST3 - Answers]] | pst-a | [[EM Sheets\|Sheets]] |
+| [[EM PST4 - Answers.pdf\|EM PST4 - Answers]] | pst-a | [[EM Sheets\|Sheets]] |
 | [[EM PST1 - Questions.pdf\|EM PST1 - Questions]] | pst-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM PST2 - Questions.pdf\|EM PST2 - Questions]] | pst-q | [[EM Sheets\|Sheets]] + Question Bank |
 | [[EM PST3 - Questions.pdf\|EM PST3 - Questions]] | pst-q | [[EM Sheets\|Sheets]] + Question Bank |
@@ -109,7 +114,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[EM W08 - Electromagnetic Induction.pdf\|EM W08 - Electromagnetic Induction]] | slides | [[EM W08 - Electromagnetic Induction\|W08]] |
 | [[EM W09 - RL, LC and AC Circuits.pdf\|EM W09 - RL, LC and AC Circuits]] | slides | [[EM W09 - RL, LC and AC Circuits\|W09]] |
 
-## ⚛️ Quantum Physics (49 files)
+## ⚛️ Quantum Physics (51 files)
 | File | Type | Covered in |
 |---|---|---|
 | [[QP Kronig-Penney.ipynb\|QP Kronig-Penney]] | code | [[QP S05 - Periodic Potentials and Band Structure\|S05]] |
@@ -141,6 +146,8 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 | [[QP PS Week 4 - Solutions.pdf\|QP PS Week 4 - Solutions]] | ps-a | [[QP S04 - One-Dimensional Time-Independent Problems\|S04]] |
 | [[QP PS Week 5 - Solutions.pdf\|QP PS Week 5 - Solutions]] | ps-a | [[QP S05 - Periodic Potentials and Band Structure\|S05]] |
 | [[QP PS Week 6 - Solutions.pdf\|QP PS Week 6 - Solutions]] | ps-a | [[QP S06 - Postulates of QM (Part II)\|S06]] |
+| [[QP PS Week 7 - Solutions.pdf\|QP PS Week 7 - Solutions]] | ps-a | [[QP S07 - Angular Momentum\|S07]] |
+| [[QP PS Week 8 - Solutions.pdf\|QP PS Week 8 - Solutions]] | ps-a | [[QP S08 - 3D Potentials and the Hydrogen Atom\|S08]] |
 | [[QP PS Week 1 - Questions.pdf\|QP PS Week 1 - Questions]] | ps-q | [[QP S01 - Recap of Key Concepts\|S01]] |
 | [[QP PS Week 2 - Questions.pdf\|QP PS Week 2 - Questions]] | ps-q | [[QP S02 - Steps towards Wave Mechanics\|S02]] |
 | [[QP PS Week 3 - Questions.pdf\|QP PS Week 3 - Questions]] | ps-q | [[QP S03 - Postulates of QM (Part I)\|S03]] |

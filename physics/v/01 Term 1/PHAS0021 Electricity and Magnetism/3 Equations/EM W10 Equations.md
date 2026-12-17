@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # W10 · Equations
 
 > [!lede]
-> RLC Circuits and Maxwell's Equations · 11 equations · test yourself: [[EM Equation Recall|🧮 Recall]] · [[EM Equation Match|🎯 Match]] · [[EM Symbols and Units|📏 Symbols]]
+> RLC Circuits and Maxwell's Equations · 12 equations · test yourself: [[EM Equation Recall|🧮 Recall]] · [[EM Equation Match|🎯 Match]] · [[EM Symbols and Units|📏 Symbols]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -81,6 +81,15 @@ $$
 $$
 E = cB
 $$
+
+### Impedance of a parallel RLC circuit
+$$
+\frac{1}{|Z_P|} = \sqrt{\frac{1}{R^2} + \left(\frac{1}{\omega L} - \omega C\right)^2},\qquad |Z_P| = \frac{\omega R}{\sqrt{\omega^2 + (CR)^2(\omega^2 - \omega_0^2)^2}}
+$$
+- $Z_P$: impedance of R, L and C in parallel (Ω)
+- $\omega_0$: resonant frequency 1/√(LC) (rad s⁻¹)
+
+*From Homework 5. Maximum (= R) at ω₀, tends to 0 at low and high ω: the opposite of the series circuit.*
 
 
 > [!pagefoot]

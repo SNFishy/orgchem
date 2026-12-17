@@ -125,6 +125,36 @@ R({ id: "magsph", mod: ["PS"], lec: { PS: [9] }, icon: "🧲", title: "Magnetosp
     g.ball([(r * sin(th) + gy) * cos(a), (r * sin(th) + gy) * sin(a), r * cos(th)], 0.022, C.green); },
   read: (P, t, S) => row(["magnetopause standoff", f2(S.r0, 1) + " R"], ["bow shock", f2(S.r0 * 1.3, 1) + " R"]) });
 
+R({ id: "atmos", mod: ["PS"], lec: { PS: [10] }, icon: "🌫️", title: "Scale height and Earth's temperature layers", what: "Left: a column of gas whose density falls by e every scale height H = kT/mg. Right: Earth's temperature profile with its layers.", anim: false,
+  params: [{ k: "T", l: "Temperature", min: 40, max: 750, step: 5, v: 250, u: "K" }, { k: "m", l: "Mean molecular mass", min: 2, max: 44, step: 1, v: 29, u: "u" }, { k: "g", l: "Gravity", min: 0.5, max: 25, step: 0.1, v: 9.8, u: "m/s²" }],
+  look: ["Hotter gas, lighter molecules or weaker gravity all stretch the atmosphere out (bigger H).", "Titan: 94 K, N₂, g = 1.35, so H ≈ 21 km, much bigger than Earth's 8 km.", "Temperature falls in the troposphere and mesosphere, and rises in the stratosphere (ozone) and thermosphere (UV and X-rays)."],
+  eq: ["H = \\frac{kT}{mg}", "p = p_0 e^{-z/H}"], view: { yaw: 0, pitch: 0 }, scale: 0.95,
+  draw(g, P, t, S) { const H = 1.38e-23 * P.T / (P.m * 1.66e-27 * P.g) / 1000; S.H = H; const top = 120, sc = 2 / top, sc2 = 2 / (8 * H), x0 = -1.5;
+    g.seg([x0 - 0.35, 0, -1], [x0 + 0.35, 0, -1], C.white, 1.5); g.seg([x0 - 0.4, 0, -1], [x0 - 0.4, 0, 1], "rgba(255,255,255,.35)", 1);
+    const r = rnd(7); for (let i = 0; i < 700; i++) { const z = -H * Math.log(Math.max(1e-9, r())); if (z > 8 * H) continue; g.dot([x0 - 0.33 + 0.66 * r(), 0, -1 + z * sc2], 1.6, "rgba(125,211,252,.8)"); }
+    for (let k = 1; k <= 8; k++) { g.seg([x0 - 0.45, 0, -1 + k * H * sc2], [x0 + 0.45, 0, -1 + k * H * sc2], "rgba(245,197,66,.6)", 1, 1, [3, 3]); if (k <= 4) g.text([x0 + 0.62, 0, -1 + k * H * sc2], k + "H", C.gold, 10); }
+    g.text([x0, 0, -1.15], "density column", C.white, 10);
+    const prof = [[0, 288], [12, 217], [20, 217], [50, 271], [55, 271], [85, 187], [90, 187], [120, 360]], tx = T => 0.1 + (T - 180) / 200 * 1.4;
+    g.seg([0.1, 0, -1], [1.6, 0, -1], C.white, 1); g.seg([0.1, 0, -1], [0.1, 0, 1], C.white, 1); g.line(prof.map(([z, T]) => [tx(T), 0, -1 + z * sc]), C.orange, 2.2);
+    for (const [z, n] of [[6, "troposphere"], [33, "stratosphere"], [70, "mesosphere"], [105, "thermosphere"]]) g.text([1.25, 0, -1 + z * sc], n, C.cyan, 10);
+    for (const [z, n] of [[12, "tropopause"], [50, "stratopause"], [85, "mesopause"]]) { g.seg([0.1, 0, -1 + z * sc], [1.6, 0, -1 + z * sc], "rgba(255,255,255,.18)", 1, 1, [2, 4]); g.text([0.42, 0, -1 + z * sc + 0.04], n, "rgba(255,255,255,.6)", 9); }
+    g.text([0.85, 0, -1.15], "Earth: temperature (K) vs height (0–120 km)", C.white, 10); },
+  read: (P, t, S) => row(["scale height H", f2(S.H, 1) + " km"], ["pressure at 10 km", f2(100 * Math.exp(-10 / S.H), 1) + " % of surface"]) });
+
+R({ id: "coriolis", mod: ["PS"], lec: { PS: [10] }, icon: "🌀", title: "Coriolis deflection on a rotating planet", what: "Seen from above the north pole. A parcel moves in a straight line in space, but the ground turns under it, so in the rotating frame its path bends to the right.",
+  params: [{ k: "w", l: "Rotation rate", min: 0, max: 3, step: 0.05, v: 1 }, { k: "hem", l: "Southern hemisphere (seen from below the south pole)", bool: true, v: false }],
+  look: ["Northern hemisphere: deflected to the right. Southern: to the left.", "No rotation (Venus-like), no deflection.", "Air flowing into a low gets turned, so it circles the low: anticlockwise in the north (a cyclone)."],
+  eq: ["\\vec F_c = -2m\\,\\vec\\Omega\\times\\vec v", "f = 2\\Omega\\sin\\phi"], view: { yaw: 0, pitch: 1.5 },
+  draw(g, P, t, S) { const s = P.hem ? -1 : 1, Om = 0.6 * P.w * s, T = 3;
+    g.ring([0, 0, 0], [0, 0, 1], 1.3, "rgba(96,165,250,.6)", 1.5, 1, 90); g.ring([0, 0, 0], [0, 0, 1], 0.05, C.white, 1, 1, 20);
+    const sp = (t * 0.6) % 1, ang = -Om * t; for (let k = 0; k < 6; k++) { const a = ang + k * PI / 3; g.seg([0.08 * cos(a), 0.08 * sin(a), 0], [1.3 * cos(a), 1.3 * sin(a), 0], "rgba(255,255,255,.12)", 1); }
+    for (let j = 0; j < 4; j++) { const a0 = j * PI / 2, st = [1.2 * cos(a0), 1.2 * sin(a0)], vv = [-st[0] / T * 0.85, -st[1] / T * 0.85];
+      const path = range(60, i => { const tt = T * i / 59, x = st[0] + vv[0] * tt, y = st[1] + vv[1] * tt, c = cos(-Om * tt), sn = sin(-Om * tt); return [x * c - y * sn, x * sn + y * c, 0]; });
+      g.line(path, C.orange, 2); g.line([[st[0], st[1], 0], [st[0] + vv[0] * T, st[1] + vv[1] * T, 0]], "rgba(255,255,255,.35)", 1, 1, [3, 4]);
+      const p = path[Math.floor(sp * 59)]; g.ball(p, 0.035, C.gold); }
+    g.text([0, 0, 0.1], "low pressure", C.red, 10); g.text([0, -1.45, 0], P.hem ? "south: bends left" : "north: bends right", C.cyan, 11); },
+  read: (P) => row(["deflection", P.w === 0 ? "none" : P.hem ? "to the left" : "to the right"], ["flow round the low", P.w === 0 ? "straight in" : P.hem ? "clockwise" : "anticlockwise"]) });
+
 // ============================================================ ELECTRICITY AND MAGNETISM
 const CFG = { single: [[1, [0, 0, 0]]], dipole: [[1, [-0.55, 0, 0]], [-1, [0.55, 0, 0]]], like: [[1, [-0.55, 0, 0]], [1, [0.55, 0, 0]]], quad: [[1, [-0.5, -0.5, 0]], [-1, [0.5, -0.5, 0]], [1, [0.5, 0.5, 0]], [-1, [-0.5, 0.5, 0]]], uneq: [[2, [-0.55, 0, 0]], [-1, [0.55, 0, 0]]] };
 const Efield = (Q, p) => { let E = [0, 0, 0]; for (const [q, c] of Q) { const d = V.sub(p, c), r = Math.max(0.03, V.len(d)); E = V.add(E, V.mul(d, q / (r * r * r))); } return E; };

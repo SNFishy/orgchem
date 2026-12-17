@@ -14,7 +14,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["EM Home", 
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/work2", {"key": "EM Working - PST 4", "title": "PST 4", "mod": "EM", "kind": "sheets", "tick": "sheet:EM-PST4", "folder": "_My Work/EM/PST 4", "old": "01 Term 1/PHAS0021 Electricity and Magnetism/8 My Working/PST 4", "legacy": "01 Term 1/PHAS0021 Electricity and Magnetism/8 My Working/EM My Working - PST 4.md", "q": "EM PST4 - Questions.pdf", "a": null, "pre": []})
+await dv.view("_Scripts/work2", {"key": "EM Working - PST 4", "title": "PST 4", "mod": "EM", "kind": "sheets", "tick": "sheet:EM-PST4", "folder": "_My Work/EM/PST 4", "old": "01 Term 1/PHAS0021 Electricity and Magnetism/8 My Working/PST 4", "legacy": "01 Term 1/PHAS0021 Electricity and Magnetism/8 My Working/EM My Working - PST 4.md", "q": "EM PST4 - Questions.pdf", "a": "EM PST4 - Answers.pdf", "pre": []})
 ```
 
 > [!pagefoot]

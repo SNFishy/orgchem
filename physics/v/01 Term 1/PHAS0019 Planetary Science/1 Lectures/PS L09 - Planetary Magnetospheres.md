@@ -13,7 +13,7 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", "Modules"], ["PS Home", "🪐 Planetary Sci"], [null, "L09"]]})
 ```
 > [!tabs]
-> **Notes** [[PS L09 Slides|Slides]] [[PS L09 Definitions|Defs]] [[PS L09 Equations|Eqns]] [[PS L09 Derivations|Derivs]] [[PS L09 Flashcards|Cards]] [[PS L09 Questions|Questions]] [[PS L08 - The Sun and Solar Wind|◀ L08]] [[PS L10 - Lecture 10 (to come)|L10 ▶]]
+> **Notes** [[PS L09 Slides|Slides]] [[PS L09 Definitions|Defs]] [[PS L09 Equations|Eqns]] [[PS L09 Derivations|Derivs]] [[PS L09 Flashcards|Cards]] [[PS L09 Questions|Questions]] [[PS L08 - The Sun and Solar Wind|◀ L08]] [[PS L10 - Planetary Atmospheres|L10 ▶]]
 
 # L09 · Planetary Magnetospheres
 

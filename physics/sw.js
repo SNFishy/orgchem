@@ -1,6 +1,6 @@
 // Physics service worker: the app works offline, and every page you open is kept for offline use.
 // Vault files are fetched with ?h=<content hash>, so a cached copy is always the right version.
-const VER = "sync1797466124";
+const VER = "ec14dd30b6-ffe2d81cd5";
 const SHELL = "ph-shell-" + VER, VAULT = "ph-v", FONTS = "ph-fonts";
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "app/config.js", "app/base.css", "app/vault.css", "app/web.css", "app/polish.css", "app/store.js", "app/vault.js", "app/obsidian.js", "app/render.js", "app/main.js", "app/review.js", "app/sync.js", "app/pages.js", "app/offline.js", "app/extras.js",
   "app/vendor/markdown-it.min.js", "app/vendor/katex.min.js", "app/vendor/katex.min.css", "app/vendor/mhchem.min.js", "icons/icon.svg", "icons/icon-192.png"];

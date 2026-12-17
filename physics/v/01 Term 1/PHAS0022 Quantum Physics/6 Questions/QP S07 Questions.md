@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # S07 · Questions
 
 > [!lede]
-> 10 exam-style questions and 10 true/false checks for Angular Momentum. Practise them interactively in the [[QP Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
+> 11 exam-style questions and 10 true/false checks for Angular Momentum. Practise them interactively in the [[QP Question Bank|❓ Question Bank]] (it tracks marks), or work through them here.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -83,6 +83,12 @@ await dv.view("_Scripts/lechead", {"mod": "QP", "lec": 7, "page": "qs"})
 >
 > > [!success]- Mark scheme
 > > (a) Q̂φₙ = qₙφₙ (operator, eigenfunction, eigenvalue) [1]. (b) Real (Hermitian); they are the possible measurement results [2]. (c) It becomes the eigenfunction for the value measured [2]. (d) $L_{x}$ and $L_{y}$ can't both be definite; there's no common set of eigenfunctions [2]. (e) −iħ $\partial _{\varphi}$ $e^{im\varphi }$ = mħ $e^{im\varphi }$: eigenvalue mħ [2]. (f) ψ must be single-valued: $e^{im(\varphi  + 2\pi )}$ = $e^{im\varphi }$ [2]. (g) cos 2φ = ($e^{2i\varphi }$ + $e^{-2i\varphi }$)/2, and $sin²\theta e^{\pm 2i\varphi }$ ∝ Y₂,±₂, so ψ = C(Y₂,₂ + Y₂,₋₂) with equal coefficients: L² = 6ħ² (l = 2) for certain, $L_{z}$ = +2ħ or −2ħ each with probability 1/2 [6]. (h) $\hat{L}_{x}$² + $\hat{L}_{y}$² = L̂² − $\hat{L}_{z}$², so eigenvalues [l(l + 1) − m²]ħ² [3].
+
+> [!question] Q11 · 6 marks · QP PS Week 7 Q3a
+> Using $Y_{l}^{m}$ = (−1)${}^{m}$ [(2l + 1)(l − |m|)!/(4π(l + |m|)!)]${}^{1/2}$ $P_{l}^{m}$(cos θ)$e^{im\varphi }$, $P_{l}^{m}$(μ) = (1 − μ²)${}^{\vert m\vert /2}$(d/dμ)${}^{\vert m\vert }$ $P_{l}$(μ) and Rodrigues' formula $P_{l}$(μ) = (1/($2^{l}$ l!))(d/dμ)${}^{l}$(μ² − 1)${}^{l}$, derive (i) Y₀⁰ and (ii) Y₂¹.
+>
+> > [!success]- Mark scheme
+> > (i) l = m = 0: P₀ = 1 and P₀⁰ = 1 [1], so Y₀⁰ = [1/(4π)]${}^{1/2}$ [1]. (ii) P₂ = (1/8)(d²/dμ²)(μ⁴ − 2μ² + 1) = ½(3μ² − 1) [1]. P₂¹ = (1 − μ²)${}^{1/2}$ d/dμ[½(3μ² − 1)] = 3μ(1 − μ²)${}^{1/2}$ = 3 sin θ cos θ [1]. Y₂¹ = (−1)[5 × 1!/(4π × 3!)]${}^{1/2}$ × 3 sin θ cos θ $e^{i\varphi }$ [1] = −(15/8π)${}^{1/2}$ sin θ cos θ $e^{i\varphi }$ [1].
 
 ## True or false?
 - [$\hat{L}_{x}$, $\hat{L}_{y}$] = $i\hbar \hat{L}_{z}$. → **True**. And cyclic permutations.

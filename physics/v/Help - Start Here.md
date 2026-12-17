@@ -88,7 +88,7 @@ Past paper working pages start with the paper's question numbers and marks alrea
 At the top of every lecture's Derivations page, and for all modules on [[Derivation Player]] (on the Trainers page). Think of the next line, press **Reveal** (or Space), then **✓ I had that line** (Y) or **✗ Missed it** (N). **💡 Hint** shows the first few words. Getting every line marks the derivation as learnt, the same as the Derivation Builder.
 
 ## Numeric Drill
-Trainers, then Numeric Drill. Exam-style calculations where the numbers change every time, so you practise the method and not the answer. Type your answer as `3.2e5` or `3.2 x 10^5`. You get it right if you are within 2%. If you are out by a power of ten it tells you so. Every question shows the worked steps afterwards. 64 question types across PS, EM, QP and MM3, including 15 on special relativity.
+Trainers, then Numeric Drill. Exam-style calculations where the numbers change every time, so you practise the method and not the answer. Type your answer as `3.2e5` or `3.2 x 10^5`. You get it right if you are within 2%. If you are out by a power of ten it tells you so. Every question shows the worked steps afterwards. 74 question types across PS, EM, QP and MM3, including 15 on special relativity.
 
 ## Formula Sheet Quiz
 Trainers, then Formula Sheet Quiz. Pick a module and lecture and it shows that lecture's formula sheet with parts blanked out. Choose what to hide: right-hand sides, left-hand sides, whole equations or the names. Say or write it, tap to reveal, then mark "Had it" or "Missed". It counts toward the same equation progress as the Equation trainer.

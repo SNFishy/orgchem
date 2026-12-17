@@ -46,6 +46,8 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 - 📄 QP PS Week 4 - Solutions · S04
 - 📄 QP PS Week 5 - Solutions · S05
 - 📄 QP PS Week 6 - Solutions · S06
+- 📄 QP PS Week 7 - Solutions · S07
+- 📄 QP PS Week 8 - Solutions · S08
 
 ## Past papers
 - 📄 QP Exam 2016 - Paper

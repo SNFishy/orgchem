@@ -14,7 +14,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["QP Home", 
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/work2", {"key": "QP Working - Problem Sheet Week 7", "title": "Problem Sheet Week 7", "mod": "QP", "kind": "sheets", "tick": "sheet:QP-PS7", "folder": "_My Work/QP/Problem Sheet Week 7", "old": "01 Term 1/PHAS0022 Quantum Physics/8 My Working/Problem Sheet Week 7", "legacy": "01 Term 1/PHAS0022 Quantum Physics/8 My Working/QP My Working - Problem Sheet Week 7.md", "q": "QP PS Week 7 - Questions.pdf", "a": null, "pre": []})
+await dv.view("_Scripts/work2", {"key": "QP Working - Problem Sheet Week 7", "title": "Problem Sheet Week 7", "mod": "QP", "kind": "sheets", "tick": "sheet:QP-PS7", "folder": "_My Work/QP/Problem Sheet Week 7", "old": "01 Term 1/PHAS0022 Quantum Physics/8 My Working/Problem Sheet Week 7", "legacy": "01 Term 1/PHAS0022 Quantum Physics/8 My Working/QP My Working - Problem Sheet Week 7.md", "q": "QP PS Week 7 - Questions.pdf", "a": "QP PS Week 7 - Solutions.pdf", "pre": []})
 ```
 
 > [!pagefoot]

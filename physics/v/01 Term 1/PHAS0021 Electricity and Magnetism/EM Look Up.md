@@ -16,7 +16,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 # ⚡ Electricity and Magnetism: formula sheet
 
 > [!lede]
-> Every equation in the module (137), then every definition (145) and derivation (48), week by week.
+> Every equation in the module (138), then every definition (145) and derivation (48), week by week.
 
 > [!tip] Tap a row to open it
 > Everything is folded so the page stays short. Use **Search** (top bar) to find one thing fast.
@@ -184,7 +184,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > - **Inductive reactance**: $X_L = \omega_dL$
 > - **Transformer ratio**: $\frac{V_s}{V_p} = \frac{N_s}{N_p},\qquad \frac{I_s}{I_p} = \frac{N_p}{N_s}$
 
-> [!fold]- W10 RLC Circuits and Maxwell's Equations · 11
+> [!fold]- W10 RLC Circuits and Maxwell's Equations · 12
 > [[EM W10 Equations|Open the W10 equations page ›]]
 > 
 > - **Impedance of a series RLC circuit**: $Z = \sqrt{R^2 + (X_L - X_C)^2}$
@@ -198,6 +198,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Modules", 
 > - **Wave equation for E**: $\nabla^2\mathbf{E} = \mu_0\varepsilon_0\frac{\partial^2\mathbf{E}}{\partial t^2}$
 > - **Speed of light**: $c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}$
 > - **Field ratio in an EM wave**: $E = cB$
+> - **Impedance of a parallel RLC circuit**: $\frac{1}{|Z_P|} = \sqrt{\frac{1}{R^2} + \left(\frac{1}{\omega L} - \omega C\right)^2},\qquad |Z_P| = \frac{\omega R}{\sqrt{\omega^2 + (CR)^2(\omega^2 - \omega_0^2)^2}}$
 
 ## 🔤 Definitions
 > [!fold]- W01 Charge, Coulomb's Law and Electric Field · 17

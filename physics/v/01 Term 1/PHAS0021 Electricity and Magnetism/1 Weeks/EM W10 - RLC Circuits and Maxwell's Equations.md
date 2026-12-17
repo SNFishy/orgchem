@@ -43,6 +43,11 @@ $$\omega_d = \omega_0 = \frac{1}{\sqrt{LC}},\qquad Z = R,\quad I_{\max} = \frac{
 - Below resonance the capacitor dominates (current leads); above it the inductor dominates (current lags).
 - **Quality factor** Q = ω₀L/R = (1/R)√(L/C): sharpness of the resonance peak (= 2π × stored energy/energy lost per cycle). The voltage across L (or C) at resonance can be Q times the source voltage.
 
+### Parallel RLC (Homework 5)
+- With R, L and C in **parallel**, 1/|$Z_{P}$| = √(1/R² + (1/ωL − ωC)²).
+- |$Z_{P}$| → 0 at low ω (the inductor shorts it) and at high ω (the capacitor shorts it), with a **maximum of R at ω₀ = 1/√(LC)**.
+- So the series circuit has an impedance **minimum** at resonance and the parallel circuit a **maximum**, at the same ω₀.
+
 ## 3. Power in AC circuits
 - rms values: $**I_{\text{rms}}$ = I/√2**, $**V_{\text{rms}}$ = V/√2** (UK mains 230 V rms ⇒ peak 325 V).
 - Only the resistor dissipates energy on average:

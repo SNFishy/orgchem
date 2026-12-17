@@ -23,7 +23,7 @@ await dv.view("_Scripts/search")
 ## Everything
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["All Definitions", "🔤", "672 definitions"], ["All Equations", "🧮", "376 equations"], ["All Derivations", "🧩", "148 derivations"], ["Sources Index", "🗂️", "Every source file and where it's covered"]]})
+await dv.view("_Scripts/cards", {"items": [["All Definitions", "🔤", "736 definitions"], ["All Equations", "🧮", "396 equations"], ["All Derivations", "🧩", "157 derivations"], ["Sources Index", "🗂️", "Every source file and where it's covered"]]})
 ```
 
 ## Formula sheets

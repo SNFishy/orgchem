@@ -301,6 +301,78 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Look Up", 
 > - **Neutral torus and plasma torus (Io)**: Material from Io's volcanoes forms a ring of neutral gas along Io's orbit, and a ring of ions that co-rotates with Jupiter every ~10 h.
 > - **Induced magnetic field (Europa)**: A field produced by eddy currents in a conductor exposed to a changing external field. Europa's induced field (~250 nT) points to a salty subsurface ocean.
 
+> [!fold]- L10 Planetary Atmospheres · 38
+> [[PS L10 Definitions|Open the L10 page ›]]
+> 
+> - **Atmosphere**: Gas gravitationally bound to a solid body. A comet's coma is not bound, so it doesn't count.
+> - **Primary atmosphere**: An atmosphere captured directly from the solar nebula, mainly H₂ and He, as on the giant planets. It has changed little since.
+> - **Secondary atmosphere**: An atmosphere made later by outgassing from the body's interior, mainly CO₂, N₂, O₂ or CH₄, as on Venus, Earth, Mars and Titan.
+> - **Exosphere**: The outermost, extremely thin layer of an atmosphere, where particles rarely collide and can escape to space. Mercury, the Moon and many icy moons have only an exosphere.
+> - **Thermal equilibrium (planet)**: The state where absorbed power equals emitted power, so the temperature doesn't change with time.
+> - **Blackbody**: An ideal emitter and absorber with emissivity 1 at all wavelengths and angles. It emits σT⁴ per unit area.
+> - **Solar constant**: The solar power per unit area arriving perpendicular to the beam at 1 AU, about 1370 W m⁻².
+> - **Albedo**: The fraction of incoming sunlight a body reflects (0 to 1).
+> - **Effective (equilibrium) temperature**: The temperature a body would have if it were a blackbody radiating away exactly the sunlight it absorbs: $T_{e}$ = [F(1 − A)/(4σR²)]${}^{1/4}$.
+> - **Greenhouse effect**: Warming of a planet's lower atmosphere and surface because the atmosphere lets visible sunlight in but absorbs part of the outgoing infrared radiation.
+> - **Atmospheric window**: A wavelength band where the atmosphere absorbs little infrared, so the surface can be seen (and can cool) directly to space, e.g. 8–9 μm and 11–13 μm on Earth.
+> - **Hydrostatic equilibrium (atmosphere)**: The balance between gravity and the vertical pressure gradient: dp/dz = −ρg.
+> - **Scale height**: The height over which pressure or density falls by a factor e (to 36.8 %): H = kT/(mg). About 8 km on Earth, 21 km on Titan and 60 km on Pluto.
+> - **Atmospheric stability**: The tendency of an atmosphere to resist (stable) or enhance (unstable) vertical motion of air. It depends on the lapse rate.
+> - **Adiabatic process**: A process with no heat exchanged with the surroundings. Rising air parcels are large enough to expand and cool adiabatically.
+> - **Lapse rate**: The rate at which temperature falls with altitude, Γ = −dT/dz.
+> - **Dry adiabatic lapse rate**: The cooling rate of a rising parcel of dry air with no condensation, about 10 °C per km on Earth (g/$c_{p}$).
+> - **Troposphere**: The lowest layer, where temperature falls with height and weather and clouds occur. It ends at the tropopause (temperature minimum).
+> - **Tropopause**: The temperature minimum at the top of the troposphere.
+> - **Stratosphere**: The layer above the troposphere, where temperature rises with height (ozone absorbing UV on Earth). It ends at the stratopause (temperature maximum).
+> - **Mesosphere**: The layer above the stratosphere where temperature falls again (or is nearly isothermal), giving a second minimum at the mesopause.
+> - **Thermosphere**: The layer above the mesosphere where solar UV and X-ray absorption makes temperature rise strongly with height.
+> - **Ionosphere**: The region of the upper atmosphere (alongside the thermosphere) with many free electrons and ions made by solar UV and X-rays.
+> - **Plasma**: A gas of charged particles that is neutral overall.
+> - **Plasma frequency**: The natural oscillation frequency of a plasma, $\omega _{p}$ = √($N_{e}$ e²/($\varepsilon ₀m_{e}$)). EM waves at or below it are reflected.
+> - **Coriolis force**: The fictitious force −2mΩ × v felt by a moving object in a rotating frame. It deflects motion to the right in the northern hemisphere and to the left in the southern.
+> - **Coriolis frequency**: f = 2Ω sin φ, the angular frequency of inertial circles at latitude φ.
+> - **Inertial circle**: The circular path air would follow if only the Coriolis force acted on it (clockwise in the north, anticlockwise in the south), radius v/f.
+> - **Cyclone**: A low-pressure system with rising air and surface convergence, turning anticlockwise in the northern hemisphere and clockwise in the southern.
+> - **Anticyclone**: A high-pressure system with sinking air and surface divergence, turning clockwise in the northern hemisphere and anticlockwise in the southern.
+> - **Geostrophic approximation**: Treating large-scale flow as a balance between the pressure-gradient force and the Coriolis force, so wind flows along isobars.
+> - **Thermal wind**: The westerly wind in both hemispheres produced when the equator-to-pole pressure gradient drives air poleward and the Coriolis force deflects it.
+> - **Jet stream**: The fast west-to-east flow at mid-latitudes formed by the thermal wind.
+> - **Hadley cell**: A convection cell where warm air rises at the equator, moves poleward aloft, sinks and returns towards the equator near the surface.
+> - **Zones and belts**: The light (zones) and dark (belts) cloud bands on Jupiter and Saturn, made by many convection cells per hemisphere on fast-rotating planets.
+> - **Condensation flow**: A seasonal change in a thin atmosphere's pressure caused by the main gas freezing onto the winter pole and subliming from the summer pole, as on Mars (CO₂) and Pluto.
+> - **Great Red Spot**: Jupiter's giant, long-lived (300+ years) anticyclone at 22° S, cooler than its surroundings and rotating anticlockwise every ~6 days.
+> - **Gravity wave (atmospheric)**: A wave in a stably layered atmosphere where buoyancy is the restoring force, e.g. the stationary wave in Venus's clouds above Aphrodite Terra.
+
+> [!fold]- L11 Exoplanets · 26
+> [[PS L11 Definitions|Open the L11 page ›]]
+> 
+> - **Exoplanet**: A planet orbiting a star other than the Sun.
+> - **51 Pegasi b**: The first exoplanet found round a normal (Sun-like) star, in 1995 by radial velocity: a hot Jupiter with a 4.2-day orbit.
+> - **Radial velocity method (Doppler spectroscopy)**: Detecting a planet from the periodic Doppler shift of its star's spectral lines as the star orbits the common centre of mass.
+> - **Radial velocity**: The component of an object's velocity along our line of sight, towards or away from us.
+> - **Doppler shift**: The change in observed wavelength due to motion along the line of sight: Δλ/λ = Δv/c.
+> - **Semi-amplitude (RV)**: Half the peak-to-peak variation in a star's radial velocity, e.g. 55.65 m/s for 51 Peg.
+> - **Centre of mass (barycentre)**: The point that a star and its planet both orbit.
+> - **Orbital inclination (i)**: The tilt of an orbit to the plane of the sky; i = 90° is edge-on. Radial velocity only measures v sin i.
+> - **Hot Jupiter**: A giant planet orbiting very close to its star (< 0.05 AU), heated to 1000–2000 K.
+> - **Selection bias (detection bias)**: The tendency of a method to find certain kinds of planet more easily: RV favours massive, close-in planets in edge-on orbits.
+> - **Transit**: A planet passing in front of its star as seen from Earth, blocking some of the starlight.
+> - **Transit depth**: The fractional drop in the star's flux during a transit: ΔF/F₀ = ($R_{p}$/R*)².
+> - **Ingress and egress**: Ingress: the planet moving onto the star's disk at the start of a transit. Egress: moving off it at the end.
+> - **Impact parameter**: The perpendicular distance of the transit chord from the centre of the star's disk, in units of R* (0 ≤ b ≤ 1).
+> - **Photometry**: Measuring the brightness (flux) of an astronomical object.
+> - **Flux**: Energy per unit time per unit area (W m⁻²).
+> - **Luminosity**: Total energy emitted per unit time (W).
+> - **Transmission spectrum**: The spectrum of starlight that has passed through a transiting planet's atmosphere, showing its absorption features.
+> - **Secondary eclipse**: The planet passing behind its star. Subtracting the star-only spectrum from the star + planet spectrum gives the planet's own emission or reflection spectrum.
+> - **Direct imaging**: Photographing a planet separately from its star, easiest in the infrared for young, hot, distant planets (e.g. HR 8799).
+> - **Transit timing variations (TTV)**: Changes in the timing of a planet's transits caused by the gravity of another (possibly unseen) planet.
+> - **Gravitational microlensing**: A foreground star's and planet's gravity magnifying a background star's light; the planet adds a short extra brightening. Finds planets far from their star.
+> - **Tidal locking (hot Jupiter)**: Rotation synchronised with the orbit, so one hemisphere always faces the star.
+> - **Roche lobe**: The region round a planet where its gravity dominates over the star's; gas beyond it is lost.
+> - **Jeans escape**: Thermal escape of the fastest gas particles from the top of an atmosphere. Too weak to explain HD 209458b's hydrogen cloud.
+> - **Lyman-α**: The ultraviolet hydrogen line (121.6 nm) used to detect escaping hydrogen around transiting planets.
+
 ## ⚡ Electricity and Magnetism
 > [!fold]- W01 Charge, Coulomb's Law and Electric Field · 17
 > [[EM W01 Definitions|Open the W01 page ›]]
