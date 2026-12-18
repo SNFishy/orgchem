@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Uncertainty and errors"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Uncertainty and errors Simple Notes|Simple]] [[Uncertainty and errors Textbook|Textbook]] [[Uncertainty and errors Questions|Questions]]
+
 # 📏 Uncertainty and errors
 
 > [!lede]

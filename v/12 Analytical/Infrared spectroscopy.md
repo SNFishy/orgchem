@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Infrared spectroscopy"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Infrared spectroscopy Simple Notes|Simple]] [[Infrared spectroscopy Textbook|Textbook]] [[Infrared spectroscopy Questions|Questions]]
+
 # 🌈 Infrared spectroscopy
 
 > [!lede]

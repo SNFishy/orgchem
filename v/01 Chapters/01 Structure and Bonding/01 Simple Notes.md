@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 1 · Structure and Bonding (simple)
 
 > [!lede]
-> Short notes for chapter 1: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 1: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -45,6 +45,11 @@ await dv.view("_Scripts/recall", {chapter: 1})
 - That is why almost all of the ~200 million known compounds contain carbon – from methane (1 C) to DNA (over 100 million C).
 - Organic compounds include proteins, DNA, foods, medicines, dyes and polymers.
 
+<!-- oc-more -->
+Organic chemistry is simply the chemistry of carbon compounds. Carbon is special because each atom can form four strong covalent bonds, and carbon atoms can bond to each other in chains, branches and rings of almost any size. That is why there are millions of organic compounds, from methane with one carbon to DNA with billions.
+
+Living things are built from organic molecules, but so are plastics, medicines, dyes and fuels. Once you understand how a few functional groups behave, you can predict the chemistry of molecules you have never seen before.
+
 > [!why] Why it matters
 > Every later chapter is about how these carbon frameworks are built, shaped and changed.
 
@@ -55,6 +60,9 @@ await dv.view("_Scripts/recall", {chapter: 1})
 - The [[01 Definitions#Atomic mass|atomic mass]] (atomic weight) is the weighted average of the isotopes: 12.011 u for carbon.
 - Units: 1 pm = $10^{-12}$ m; 1 Å = 100 pm.
 
+<!-- oc-more -->
+Almost all the mass of an atom is in its tiny nucleus of protons and neutrons, but almost all the chemistry happens in the electrons around it. The atomic number (protons) decides which element you have; the mass number counts protons plus neutrons. Isotopes have the same number of protons but different numbers of neutrons, so they react the same way but have slightly different masses.
+
 > [!why] Why it matters
 > Isotopes are the basis of mass spectrometry (M+1 peaks from $^{13}$C) and of $^{13}$C NMR in Chapters 12–13.
 
@@ -63,6 +71,11 @@ await dv.view("_Scripts/recall", {chapter: 1})
 - s orbitals are spheres; p orbitals are dumbbells with two lobes; d orbitals are mostly four-lobed "cloverleaves".
 - Orbitals are grouped in [[01 Definitions#Electron shells|electron shells]]: shell 1 (1s) holds 2, shell 2 (2s + three 2p) holds 8, shell 3 (3s, 3p, 3d) holds 18.
 - The three p orbitals (p$_x$, p$_y$, p$_z$) are at right angles. Each has a [[01 Definitions#Node|node]] through the nucleus, and its two lobes have opposite signs (+/−) of $\psi$ – this matters for bonding.
+
+<!-- oc-more -->
+An orbital is a region of space where an electron is likely to be found. You cannot say exactly where an electron is, only where it probably is. s orbitals are spheres; p orbitals are dumbbell shapes pointing along the x, y and z axes. Each orbital holds a maximum of two electrons with opposite spins.
+
+Orbitals are grouped into shells. The further a shell is from the nucleus, the higher its energy and the more orbitals it contains. Carbon's bonding uses only the second shell: one 2s and three 2p orbitals.
 
 > [!why] Why it matters
 > The signs and shapes of orbitals decide which overlaps make bonds (σ vs π) and, later, which pericyclic reactions are allowed.
@@ -75,6 +88,11 @@ The [[01 Definitions#Ground-state electron configuration|ground-state electron c
 
 So carbon is 1s² 2s² 2p$_x$¹ 2p$_y$¹ (two unpaired electrons), nitrogen 1s² 2s² 2p³, oxygen 1s² 2s² 2p⁴.
 
+<!-- oc-more -->
+Electrons fill orbitals from the lowest energy upwards (the aufbau principle), pair up only when they must (Hund's rule), and never share all four quantum numbers (the Pauli principle). Carbon is 1s² 2s² 2p², with two unpaired p electrons.
+
+That configuration seems to say carbon should form only two bonds, yet carbon always forms four. The answer comes later with hybridisation: the 2s and 2p orbitals mix to make four equivalent orbitals ready for bonding.
+
 > [!why] Why it matters
 > The number of valence electrons tells you how many bonds an atom makes and whether it has lone pairs.
 
@@ -85,6 +103,11 @@ So carbon is 1s² 2s² 2p$_x$¹ 2p$_y$¹ (two unpaired electrons), nitrogen 1s²
 - [[01 Definitions#Lewis structures|Lewis (electron-dot) structures]] show valence electrons as dots; [[01 Definitions#Kekulé structure|Kekulé (line-bond) structures]] show bonds as lines.
 - Usual bond counts: H 1, C 4, N 3, O 2, halogens 1. Unused pairs are [[01 Definitions#Lone-pair electrons|lone pairs]] (nonbonding electrons) – e.g. one on N in NH₃, two on O in H₂O.
 
+<!-- oc-more -->
+Atoms bond to reach a more stable electron arrangement, usually a full outer shell of eight (the octet). In a covalent bond, two atoms share a pair of electrons. Lewis structures show every valence electron as a dot or a line, so you can see bonds and lone pairs at a glance.
+
+A quick way to check a Lewis structure is to count bonds: carbon normally makes four, nitrogen three (plus one lone pair), oxygen two (plus two lone pairs), and hydrogen and the halogens one each.
+
 > [!why] Why it matters
 > Lone pairs are where nucleophiles and bases react – they drive most mechanisms from Chapter 6 on.
 
@@ -94,6 +117,11 @@ So carbon is 1s² 2s² 2p$_x$¹ 2p$_y$¹ (two unpaired electrons), nitrogen 1s²
 - 436 kJ mol⁻¹ is released when two H atoms form H₂: the [[01 Definitions#Bond strength|bond strength]]. The same energy is needed to break it.
 - Too close and the nuclei repel; too far and they cannot share electrons. The minimum-energy separation is the [[01 Definitions#Bond length|bond length]] (74 pm for H₂).
 - 1 kcal = 4.184 kJ.
+
+<!-- oc-more -->
+Valence bond theory says a covalent bond forms when an orbital on one atom overlaps with an orbital on another atom, and the two electrons are shared in the overlap. The more the orbitals overlap, the stronger the bond.
+
+A sigma (σ) bond is the head-on overlap, with electron density along the line between the nuclei. Every single bond is a σ bond. Because σ bonds are cylindrically symmetrical, atoms can rotate freely about them.
 
 > [!why] Why it matters
 > Bond strengths let you estimate reaction enthalpies and explain which bonds break first.
@@ -109,6 +137,11 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/c5a976de7b.sdf", "svg": "07 Molecules/_svg/c5a976de7b.svg", "name": "ethane", "role": "", "dashed": [], "note": "07 Molecules/ethane"}], "h": 230})
 ```
 
+
+<!-- oc-more -->
+In methane, carbon mixes its one 2s and three 2p orbitals to make four identical sp³ hybrid orbitals. They point to the corners of a tetrahedron, 109.5° apart, which keeps the four bonding pairs as far from each other as possible.
+
+Each sp³ orbital overlaps with a hydrogen 1s orbital to give a C–H σ bond. In ethane, two sp³ carbons also overlap with each other to form a C–C σ bond. Every carbon with four single bonds is sp³ and tetrahedral.
 
 > [!why] Why it matters
 > Every saturated carbon (alkanes, alcohols, halogenoalkanes) is sp³ and tetrahedral – the basis of conformations and stereochemistry (Chapters 3–5).
@@ -126,6 +159,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/67f56ffc88.s
 ```
 
 
+<!-- oc-more -->
+When carbon forms a double bond, it mixes the 2s orbital with only two of the 2p orbitals. The three sp² orbitals lie flat in a plane at 120° to each other; the leftover p orbital sticks up and down at right angles to that plane.
+
+In ethene, the sp² orbitals make σ bonds to two hydrogens and to the other carbon. The leftover p orbitals on the two carbons overlap side by side to give a pi (π) bond above and below the plane. A C=C double bond is one σ bond plus one π bond. The π bond stops rotation, which is why cis and trans isomers exist.
+
 > [!why] Why it matters
 > The exposed π electrons make alkenes and carbonyls reactive (Chapters 7–8, 19) and explain why there is no rotation about C=C.
 
@@ -141,6 +179,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/67f56ffc88.s
 | ethene | sp² | 134, 728 | 108.7, 464 |
 | ethyne | sp | 120, 965 | 106, 558 |
 
+<!-- oc-more -->
+In a triple bond, carbon mixes the 2s with just one 2p orbital, making two sp orbitals that point in opposite directions (180°). Two p orbitals are left over, at right angles to each other.
+
+In ethyne, the sp orbitals form a C–C σ bond and two C–H σ bonds, and the two pairs of leftover p orbitals overlap to make two π bonds. So a triple bond is one σ and two π bonds. Triple bonds are shorter and stronger than double bonds, and molecules around them are linear.
+
 > [!why] Why it matters
 > Hybridisation predicts geometry at every atom, and the extra s character makes terminal alkyne C–H unusually acidic (Chapter 9).
 
@@ -154,6 +197,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/67f56ffc88.s
 ![[mol-e9fe981346.svg|220]]
 *methylamine*
 
+<!-- oc-more -->
+Nitrogen and oxygen hybridise too, but some of their hybrid orbitals hold lone pairs instead of bonds. In ammonia, nitrogen is sp³ with three bonds and a lone pair, so the shape is trigonal pyramidal (about 107°). In water, oxygen is sp³ with two bonds and two lone pairs, so the shape is bent (about 104.5°). Lone pairs repel more than bonding pairs, which squeezes the bond angles.
+
+Phosphorus and sulfur are in period 3, so they can use d orbitals or simply form longer, weaker bonds. This lets them form more than four bonds in compounds such as phosphates.
+
 > [!why] Why it matters
 > The lone pair on sp³ nitrogen makes amines basic and nucleophilic (Chapter 24); phosphate groups are everywhere in biochemistry.
 
@@ -161,6 +209,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/67f56ffc88.s
 - [[01 Definitions#Molecular orbital (MO) theory|MO theory]] combines atomic orbitals mathematically into molecular orbitals that belong to the whole molecule. Two AOs give two MOs.
 - Additive combination → lower-energy [[01 Definitions#Bonding MO|bonding MO]] (electron density between nuclei). Subtractive combination → higher-energy [[01 Definitions#Antibonding MO|antibonding MO]] with a node between nuclei.
 - In H₂ both electrons go into the σ bonding MO. In ethene, two p orbitals give a π bonding MO (same-sign lobes, filled) and a π* antibonding MO (opposite-sign lobes, empty).
+
+<!-- oc-more -->
+Molecular orbital (MO) theory takes a different view: atomic orbitals combine to make new orbitals that belong to the whole molecule. Combining two orbitals always gives two MOs: a lower-energy bonding MO (electrons here hold the atoms together) and a higher-energy antibonding MO (electrons here push the atoms apart).
+
+For a π bond, the two p orbitals make a π bonding orbital, which holds the two electrons, and an empty π* antibonding orbital. MO theory explains things valence bond theory cannot, such as delocalisation and the colours of conjugated molecules.
 
 > [!why] Why it matters
 > MO theory is needed for conjugation, UV spectra, aromaticity and pericyclic reactions (Chapters 14, 15 and 30).
@@ -172,6 +225,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/67f56ffc88.s
 
 ![[mol-a1843a3b13.svg|229]]
 *carvone, C10H14O*
+
+<!-- oc-more -->
+Writing out every atom quickly gets messy, so chemists use shortcuts. In condensed structures, atoms bonded to a carbon are written next to it (CH₃CH₂OH). In skeletal structures, carbon atoms are not drawn at all: every corner and line end is a carbon, and each carbon is assumed to have enough hydrogens to make four bonds. Only heteroatoms (O, N, halogens) and hydrogens on them are drawn.
+
+Skeletal formulas are fast and show the shape of the molecule clearly. Practise converting between them until you can count the carbons and hydrogens without thinking.
 
 > [!why] Why it matters
 > Skeletal formulas are the language of the rest of the course (and of OCR exam answers).

@@ -38,6 +38,12 @@ await dv.view("_Scripts/cards", {"items": [["Practical skills", "🥽", "Plannin
 ```
 
 
+## Exams and papers
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/cards", {"items": [["Analytical Exams", "📝", "6 full papers with mark schemes, plus mini papers"], ["Mass spectrometry Questions", "✍️", "Written questions on mass spectrometry"], ["Infrared spectroscopy Questions", "✍️", "Written questions on infrared spectroscopy"], ["NMR spectroscopy Questions", "✍️", "Written questions on NMR spectroscopy"]]})
+```
+
 ## Practise
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

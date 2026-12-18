@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Medicinal chemistry"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Medicinal chemistry Simple Notes|Simple]] [[Medicinal chemistry Textbook|Textbook]] [[Medicinal chemistry Questions|Questions]]
+
 # 💊 Medicinal chemistry
 
 > [!lede]

@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Carbohydrates"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Carbohydrates Simple Notes|Simple]] [[Carbohydrates Textbook|Textbook]] [[Carbohydrates Questions|Questions]]
+
 # 🍬 Carbohydrates
 
 > [!lede]

@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Enzymes"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Enzymes Simple Notes|Simple]] [[Enzymes Textbook|Textbook]] [[Enzymes Questions|Questions]]
+
 # 🔑 Enzymes
 
 > [!lede]

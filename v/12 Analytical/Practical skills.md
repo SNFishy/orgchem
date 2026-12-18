@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Practical skills"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Practical skills Simple Notes|Simple]] [[Practical skills Textbook|Textbook]] [[Practical skills Questions|Questions]]
+
 # 🥽 Practical skills
 
 > [!lede]

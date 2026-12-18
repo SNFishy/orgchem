@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Chromatography"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Chromatography Simple Notes|Simple]] [[Chromatography Textbook|Textbook]] [[Chromatography Questions|Questions]]
+
 # 🧻 Chromatography
 
 > [!lede]

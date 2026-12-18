@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Combined techniques"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Combined techniques Simple Notes|Simple]] [[Combined techniques Textbook|Textbook]] [[Combined techniques Questions|Questions]]
+
 # 🧩 Combined techniques
 
 > [!lede]

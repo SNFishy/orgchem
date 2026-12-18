@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Metabolism"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Metabolism Simple Notes|Simple]] [[Metabolism Textbook|Textbook]] [[Metabolism Questions|Questions]]
+
 # ♻️ Metabolism
 
 > [!lede]

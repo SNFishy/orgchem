@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 # Acids, bases and pH: questions
 
 > [!lede]
-> Written questions on acids, bases and ph with mark schemes, then quick-fire multiple choice below.
+> Written questions on acids, bases and pH with mark schemes, then quick-fire multiple choice below.
 
 ### Question 1
 Calculate the pH of 0.0250 mol dm⁻³ HCl. **[2]**

@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Lipids"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Lipids Simple Notes|Simple]] [[Lipids Textbook|Textbook]] [[Lipids Questions|Questions]]
+
 # 🫒 Lipids
 
 > [!lede]

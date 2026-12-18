@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "NMR spectroscopy"]]})
 ```
 
+> [!tabs]
+> **Overview** [[NMR spectroscopy Simple Notes|Simple]] [[NMR spectroscopy Textbook|Textbook]] [[NMR spectroscopy Questions|Questions]]
+
 # 🧲 NMR spectroscopy
 
 > [!lede]

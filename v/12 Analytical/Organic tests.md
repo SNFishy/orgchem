@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Organic tests"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Organic tests Simple Notes|Simple]] [[Organic tests Textbook|Textbook]] [[Organic tests Questions|Questions]]
+
 # 🧫 Organic tests
 
 > [!lede]

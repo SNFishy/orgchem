@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Amino acids and proteins"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Amino acids and proteins Simple Notes|Simple]] [[Amino acids and proteins Textbook|Textbook]] [[Amino acids and proteins Questions|Questions]]
+
 # 🧷 Amino acids and proteins
 
 > [!lede]

@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Nucleic acids"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Nucleic acids Simple Notes|Simple]] [[Nucleic acids Textbook|Textbook]] [[Nucleic acids Questions|Questions]]
+
 # 🧬 Nucleic acids
 
 > [!lede]

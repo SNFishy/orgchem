@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 2 · Polar Covalent Bonds; Acids and Bases (simple)
 
 > [!lede]
-> Short notes for chapter 2: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 2: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -52,6 +52,11 @@ Bonds sit on a spectrum from fully covalent (equal sharing, as in the C–C bond
 ![[mol-98f15edd30.svg|220]]
 *methanol: C(δ+)–O(δ−)*
 
+<!-- oc-more -->
+Electronegativity is how strongly an atom pulls the shared electrons in a bond towards itself. When two atoms with different electronegativities bond, the electrons sit closer to the more electronegative atom. That atom gets a small negative charge (δ−) and the other a small positive charge (δ+). This is a polar covalent bond.
+
+In organic chemistry the important values are roughly F 4.0, O 3.5, N 3.0, Cl 3.0, C 2.5 and H 2.1. So C–O, C–N and C–Cl bonds are polar, with the carbon δ+, while C–H bonds are almost non-polar. The δ+ carbon is where nucleophiles attack.
+
 > [!why] Why it matters
 > Nearly every reaction in this book starts when an electron-rich atom (δ−) attacks an electron-poor atom (δ+). Polarity tells you where the reaction happens.
 
@@ -61,6 +66,11 @@ A whole molecule is polar if its bond dipoles and lone-pair contributions do not
 - Water (1.85 D), methanol (1.70 D) and ammonia (1.47 D) have large dipoles. They contain O or N, and their lone pairs stick out on one side.
 - Symmetrical molecules (CO₂, CH₄, CCl₄, benzene, ethane) have μ = 0 because the bond dipoles cancel.
 - Treat dipoles as vectors. Draw the 3-D shape first, then add up the arrows.
+
+<!-- oc-more -->
+A dipole moment measures how polar a whole molecule is. It depends on both the individual bond dipoles and the shape of the molecule. If the bond dipoles point in directions that cancel out, the molecule has no overall dipole, even though its bonds are polar.
+
+Carbon dioxide is linear, so its two C=O dipoles cancel and it is non-polar. Water is bent, so its O–H dipoles add together and it is very polar. Lone pairs also add to a dipole moment, which is why ammonia is polar.
 
 > [!why] Why it matters
 > Polarity controls solubility ("like dissolves like"), boiling points and how molecules line up before they react.
@@ -72,6 +82,11 @@ A [[02 Definitions#Formal charges|formal charge]] is electron bookkeeping. Each 
 - Patterns worth memorising: C with 3 bonds and no lone pair = +1 (carbocation); C with 3 bonds and one lone pair = −1 (carbanion); N with 4 bonds = +1; O with 3 bonds = +1; O with 1 bond and 3 lone pairs = −1.
 - Example: in dimethyl sulfoxide, (CH₃)₂S⁺–O⁻, S has 3 bonds and one lone pair (+1) and O has 1 bond and 3 lone pairs (−1).
 - The sum of the formal charges equals the overall charge of the species.
+
+<!-- oc-more -->
+A formal charge tells you whether an atom has more or fewer electrons around it than it would as a neutral atom. Work it out as: valence electrons − (lone-pair electrons) − ½(bonding electrons). For example, nitrogen with four bonds and no lone pairs (as in NH₄⁺) has a formal charge of +1; oxygen with one bond and three lone pairs (as in OH⁻) has −1.
+
+Formal charges are bookkeeping, not real charges, but they are essential for drawing correct Lewis structures and curly arrows. The sum of the formal charges always equals the overall charge of the species.
 
 > [!why] Why it matters
 > Formal charges show you which atoms are likely to be attacked or to attack, and they keep your Lewis structures honest.
@@ -89,6 +104,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 ```
 
 
+<!-- oc-more -->
+Sometimes one Lewis structure cannot describe a molecule properly. In the ethanoate ion, both C–O bonds are the same length, halfway between single and double. We draw two resonance forms, each with the double bond to a different oxygen, and the real ion is a blend of both, called the resonance hybrid.
+
+The ion does not flip between the two forms; it is always the hybrid. The negative charge is spread over both oxygens (delocalised), and spreading out charge makes a species more stable. Resonance explains why carboxylic acids are acidic and why benzene is so unreactive.
+
 > [!why] Why it matters
 > Resonance explains why carboxylic acids are acidic, why benzene is unusually stable and why charges spread out.
 
@@ -100,6 +120,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - More resonance forms means more delocalisation and more stability.
 - Shortcut: in any three-atom group X=Y–Z\* (where \* is a lone pair, an empty p orbital or a single electron), swap the multiple bond and the \*. The 2,4-pentanedione anion has three forms, the carbonate ion three and the pentadienyl [[02 Definitions#Radical|radical]] three.
 
+<!-- oc-more -->
+Resonance forms differ only in where the electrons are; the atoms never move. You move π electrons or lone pairs with curly arrows, never σ bonds. Every form must be a valid Lewis structure, so no carbon can have five bonds.
+
+The most important forms are those with the most full octets, the fewest charges, and any negative charge on the most electronegative atom. Look for the common patterns: a lone pair next to a π bond, a positive charge next to a π bond, or a π bond between atoms of different electronegativity.
+
 > [!why] Why it matters
 > Drawing resonance forms quickly is the skill you will use most for explaining stability and acidity, especially with carbonyls (Ch 22) and aromatics (Ch 15–16).
 
@@ -107,6 +132,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - A [[02 Definitions#Brønsted–Lowry acid|Brønsted–Lowry acid]] donates H⁺ and a [[02 Definitions#Brønsted–Lowry base|Brønsted–Lowry base]] accepts H⁺.
 - HCl + H₂O ⇌ H₃O⁺ + Cl⁻. Here Cl⁻ is the [[02 Definitions#Conjugate base|conjugate base]] of HCl and H₃O⁺ is the [[02 Definitions#Conjugate acid|conjugate acid]] of water.
 - Water is [[02 Definitions#Amphoteric|amphoteric]]: it is a base towards HCl and an acid towards NH₃ (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻).
+
+<!-- oc-more -->
+A Brønsted–Lowry acid is a proton (H⁺) donor and a base is a proton acceptor. When an acid gives away its proton, what is left is its conjugate base; when a base accepts a proton, it becomes its conjugate acid.
+
+Every acid–base reaction has two conjugate pairs. For example, in HCl + H₂O → Cl⁻ + H₃O⁺, HCl and Cl⁻ are one pair, and H₂O and H₃O⁺ are the other. Water can act as either an acid or a base, depending on what it reacts with.
 
 > [!why] Why it matters
 > Proton transfers are the first or last step of a huge number of organic and biological mechanisms.
@@ -117,6 +147,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - Typical values: HCl −7, ethanoic acid 4.76, water 15.74, ethanol 16, ethyne 25, ammonia 36.
 - Strong acids have weak conjugate bases and weak acids have strong conjugate bases.
 
+<!-- oc-more -->
+A strong acid gives up its proton almost completely in water; a weak acid only partly. The acid dissociation constant, Ka, measures this: the bigger Ka, the stronger the acid. Because Ka values span huge ranges, we use pKa = −log Ka. A lower pKa means a stronger acid.
+
+A useful link: the stronger an acid, the weaker its conjugate base. Hydrochloric acid (pKa about −7) is very strong, so Cl⁻ is a very weak base. Ethanol (pKa about 16) is a very weak acid, so the ethoxide ion is a strong base.
+
 > [!why] Why it matters
 > pKa values are the number-line you will use to predict almost every proton transfer in organic chemistry.
 
@@ -125,6 +160,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - OH⁻ removes the proton from ethanoic acid (4.76) because the water formed (15.74) is a weaker acid.
 - OH⁻ does **not** deprotonate ethyne (25) to any significant extent, because water is the stronger acid.
 - Kₐ from pKa: Kₐ = 10^(−pKa). For ethanoic acid, 10^−4.76 = 1.74 × 10⁻⁵.
+
+<!-- oc-more -->
+An acid–base reaction always goes in the direction that forms the weaker acid and the weaker base. So you can predict whether a reaction happens by comparing pKa values: the proton moves to the base whose conjugate acid has the higher pKa.
+
+For example, hydroxide (conjugate acid water, pKa 15.7) can deprotonate ethanoic acid (pKa 4.8), because the product, water, is a weaker acid than ethanoic acid. But hydroxide cannot deprotonate ethyne (pKa 25) to any useful extent.
 
 > [!why] Why it matters
 > Before you choose a base for any reaction, compare the pKa of its conjugate acid with the pKa of the proton you want to remove.
@@ -138,6 +178,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 ![[mol-8b395b6e2a.svg|229]]
 *alanine zwitterion*
 
+<!-- oc-more -->
+Organic acids usually have an O–H next to something that stabilises the negative charge left behind. Carboxylic acids (pKa about 5) are more acidic than alcohols (pKa about 16) because the carboxylate ion's charge is delocalised over two oxygens. Phenols sit in between (pKa about 10) because the charge can spread into the ring.
+
+Organic bases usually contain a nitrogen with a lone pair. Amines accept a proton to form ammonium ions. The more available the lone pair, the stronger the base.
+
 > [!why] Why it matters
 > Biochemistry is full of proton transfers between –CO₂H, –NH₂ and carbonyl-adjacent C–H groups.
 
@@ -146,6 +191,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - A [[02 Definitions#Lewis base|Lewis base]] donates an electron pair (H₂O, NH₃, ethers, alcohols, carbonyl O, amines).
 - BF₃ + (CH₃)₂O → (CH₃)₂O⁺–B⁻F₃. The curved arrow runs **from the base's lone pair to the acid**.
 - With more than one basic site, the more stable product forms. Ethanoic acid is protonated on C=O because that cation is resonance-stabilised.
+
+<!-- oc-more -->
+The Lewis definition is broader: a Lewis acid accepts an electron pair and a Lewis base donates one. All Brønsted acids are covered, but so are species with no proton at all, such as BF₃, AlCl₃ and FeBr₃, which have empty orbitals.
+
+This idea is the key to organic mechanisms. A nucleophile is a Lewis base, an electrophile is a Lewis acid, and every curly arrow shows an electron pair moving from a Lewis base towards a Lewis acid.
 
 > [!why] Why it matters
 > Lewis acid catalysts (AlCl₃, FeBr₃) drive Friedel–Crafts and halogenation reactions later, and the Lewis picture is the root of the nucleophile/electrophile language of Ch 6.
@@ -157,6 +207,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5b6dfadb14.s
 - [[02 Definitions#Dispersion forces|Dispersion (London) forces]] act between all molecules, through temporary dipoles. They are larger for bigger molecules with more surface contact.
 - A [[02 Definitions#Hydrogen bond|hydrogen bond]] forms between O–H/N–H hydrogen and a lone pair on another O or N. It is the strongest of the three and is why water is a liquid and why DNA forms a double helix.
 - [[02 Definitions#Hydrophilic|Hydrophilic]] (–OH-rich, e.g. sucrose, vitamin C) molecules dissolve in water. [[02 Definitions#Hydrophobic|Hydrophobic]] molecules (hydrocarbon-rich, e.g. oils, vitamin A) do not.
+
+<!-- oc-more -->
+Molecules attract each other through weaker forces. London (dispersion) forces exist between all molecules and grow with size and surface area. Dipole–dipole forces act between polar molecules. Hydrogen bonds are the strongest: a hydrogen on O, N or F is attracted to a lone pair on another O, N or F.
+
+These forces decide boiling points, solubility and how biological molecules fold and recognise each other. "Like dissolves like": polar molecules dissolve in polar solvents and non-polar in non-polar.
 
 > [!why] Why it matters
 > These forces decide boiling points, solubility, drug uptake and the 3-D shapes of proteins and nucleic acids.

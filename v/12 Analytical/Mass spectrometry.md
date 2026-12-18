@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Mass spectrometry"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Mass spectrometry Simple Notes|Simple]] [[Mass spectrometry Textbook|Textbook]] [[Mass spectrometry Questions|Questions]]
+
 # 📊 Mass spectrometry
 
 > [!lede]

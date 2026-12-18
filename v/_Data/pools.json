@@ -1,7 +1,7 @@
 {
 "cards": 2080,
 "srs": 2080,
-"qbank": 603,
+"qbank": 775,
 "qx": 3189,
 "daily": 341,
 "drills": 1197,
@@ -20,7 +20,7 @@
 "m3d": 1566,
 "chq": 1956,
 "mini": 50,
-"paper": 264,
+"paper": 276,
 "recall": 2080,
 "_topics": 70
 }
