@@ -4,7 +4,7 @@
 .ex .ex-ch { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .78em; font-weight: 700; background: rgba(34, 211, 238, .14); color: #67e8f9; cursor: pointer; text-decoration: none; }
 .ex .ex-ch:hover { background: rgba(34, 211, 238, .28); }
 .ex .ex-note { font-size: .82em; color: var(--text-muted); border-left: 3px solid #475569; padding: 4px 10px; margin: 10px 0; }
-.ex .ex-note.is-sim { border-color: #f5c542; }
+.ex .ex-note.is-sim { border-color: var(--zg, #f5c542); }
 .ex .ex-stage { position: relative; border-radius: 14px; overflow: hidden; background: #10131b; }
 .ex .ex-grid { display: grid; gap: 14px; }
 .ex .ex-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }

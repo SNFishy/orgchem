@@ -1,7 +1,7 @@
 .ex.am .am-scr { position: relative; height: 620px; border-radius: 22px; overflow: hidden; color: #f8fafc; background: #070912; }
 .ex.am .am-scr:fullscreen { height: 100vh; border-radius: 0; }
 .ex.am .am-bg { position: absolute; inset: -20%; background: radial-gradient(circle at 30% 30%, rgba(34, 211, 238, .25), transparent 45%), radial-gradient(circle at 70% 70%, rgba(167, 139, 250, .25), transparent 45%), radial-gradient(circle at 60% 20%, rgba(244, 114, 182, .14), transparent 40%); animation: am-drift 40s ease-in-out infinite alternate; }
-.ex.am .am-scr.is-break .am-bg { background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, .28), transparent 45%), radial-gradient(circle at 70% 70%, rgba(245, 197, 66, .2), transparent 45%); }
+.ex.am .am-scr.is-break .am-bg { background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, .28), transparent 45%), radial-gradient(circle at 70% 70%, rgba(var(--zg-rgb, 245, 197, 66), .2), transparent 45%); }
 @keyframes am-drift { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(4%, -3%) rotate(12deg); } }
 .ex.am .am-3d { position: absolute; inset: 0; opacity: .55; }
 .ex.am .am-3d .ex-stage { height: 100% !important; background: transparent; }

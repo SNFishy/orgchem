@@ -1,4 +1,4 @@
-.fc { --fc-ink: #e6e8ee; --fc-mute: #8b93a3; --fc-line: #2a303c; --fc-soft: #1c2029; --fc-acc: #f5c542; --fc-red: #fb7185; --fc-bg: #151922;
+.fc { --fc-ink: #e6e8ee; --fc-mute: #8b93a3; --fc-line: #2a303c; --fc-soft: #1c2029; --fc-acc: var(--zg, #f5c542); --fc-red: #fb7185; --fc-bg: #151922;
   font-family: "IBM Plex Sans", system-ui, sans-serif; color: inherit; outline: none; margin: 6px 0 18px; }
 .fc button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--fc-line); background: var(--fc-bg); color: var(--fc-ink); padding: 6px 12px; box-shadow: none; height: auto; }
 .fc button:hover { border-color: #b9c0cc; }
@@ -22,7 +22,7 @@
 .fc-md > p:first-child { margin-top: 0; } .fc-md > p:last-child { margin-bottom: 0; } .fc-md ul { margin: 0; padding-left: 1.2em; }
 .fc-md img { max-height: 220px; display: block; margin: 8px 0; }
 .fc-nav { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.fc .fc-show { background: #f5c542 !important; color: #1b1405 !important; border-color: #f5c542 !important; min-width: 160px; }
+.fc .fc-show { background: var(--zg, #f5c542) !important; color: #1b1405 !important; border-color: var(--zg, #f5c542) !important; min-width: 160px; }
 .fc .fc-got { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; min-width: 110px; } .fc .fc-again { color: var(--fc-red) !important; min-width: 110px; }
 .fc .fc-arrow { min-width: 44px; } .fc .fc-reset { color: var(--fc-mute); font-size: .8em; margin-left: 12px; }
 .fc-list { border: 1px solid var(--fc-line); border-radius: 12px; overflow: hidden; background: var(--fc-bg); }

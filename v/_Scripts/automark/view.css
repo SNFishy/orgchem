@@ -6,9 +6,9 @@
 .am-last { margin-left: auto; font-size: .82em; color: var(--text-muted); }
 .am-hintbox { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: var(--background-secondary); font-size: .9em; }
 .am-res { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); }
-.am-res.s2 { border-color: #4ade80; } .am-res.s1 { border-color: var(--oc-gold, #f5c542); } .am-res.s0 { border-color: #fb7185; }
+.am-res.s2 { border-color: #4ade80; } .am-res.s1 { border-color: var(--oc-gold, var(--zg, #f5c542)); } .am-res.s0 { border-color: #fb7185; }
 .am-score { display: flex; align-items: baseline; gap: 4px; } .am-score b { font-size: 1.9em; line-height: 1; } .am-score span { color: var(--text-muted); }
-.am-res.s2 .am-score b { color: #4ade80; } .am-res.s1 .am-score b { color: var(--oc-gold, #f5c542); } .am-res.s0 .am-score b { color: #fb7185; }
+.am-res.s2 .am-score b { color: #4ade80; } .am-res.s1 .am-score b { color: var(--oc-gold, var(--zg, #f5c542)); } .am-res.s0 .am-score b { color: #fb7185; }
 .am-say { font-size: .88em; color: var(--text-muted); } .am-say b { color: var(--text-normal); }
 .am-pts { display: flex; flex-direction: column; gap: 6px; }
 .am-pt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--background-modifier-border); cursor: pointer; transition: border-color .15s, background .15s; }
@@ -29,6 +29,6 @@
 .am-adj { display: inline-flex; gap: 4px; margin-left: auto; }
 .am-lv { cursor: pointer; border-radius: 10px; padding: 6px 12px; height: auto; }
 .am-lv.is-sug { border-width: 2px; font-weight: 600; }
-.am-lv.s2.is-sug { border-color: #4ade80; } .am-lv.s1.is-sug { border-color: var(--oc-gold, #f5c542); } .am-lv.s0.is-sug { border-color: #fb7185; }
+.am-lv.s2.is-sug { border-color: #4ade80; } .am-lv.s1.is-sug { border-color: var(--oc-gold, var(--zg, #f5c542)); } .am-lv.s0.is-sug { border-color: #fb7185; }
 .am-extra { font-size: .9em; }
 @media (max-width: 640px) { .am-res { grid-template-columns: auto 1fr; } .am-mode { grid-column: 1 / -1; } }

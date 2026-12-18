@@ -7,6 +7,6 @@
 .rg-b { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 .rg-card ul { margin: 0; padding-left: 18px; font-size: .88em; } .rg-card li { margin: 2px 0; }
 .rg-la { display: flex; flex-wrap: wrap; gap: 4px; } .rg-la span { font-size: .76em; padding: 2px 8px; border-radius: 99px; background: rgba(45,212,191,.12); color: #2dd4bf; }
-.rg-c { font-size: .85em; } .rg-w { font-size: .82em; color: #f5c542; background: rgba(251,146,60,.08); padding: 6px 10px; border-radius: 10px; }
+.rg-c { font-size: .85em; } .rg-w { font-size: .82em; color: var(--zg, #f5c542); background: rgba(251,146,60,.08); padding: 6px 10px; border-radius: 10px; }
 .rg-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--background-modifier-border); font-size: .85em; }
 .rg-ch { margin-left: auto; }

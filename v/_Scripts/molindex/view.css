@@ -1,12 +1,12 @@
 .mo { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 24px; }
 .mo .mi2-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px; background: var(--background-secondary); border: 1px solid var(--background-modifier-border); }
 .mo .mi2-tab { display: inline-flex; align-items: center; gap: 7px; height: auto; padding: 7px 13px; border-radius: 10px; border: 0; background: transparent; box-shadow: none; cursor: pointer; font-weight: 600; font-size: .86em; color: var(--text-muted); }
-.mo .mi2-tab small { font-weight: 500; opacity: .65; } .mo .mi2-tab.is-on { background: #f5c542; color: #1b1405; }
+.mo .mi2-tab small { font-weight: 500; opacity: .65; } .mo .mi2-tab.is-on { background: var(--zg, #f5c542); color: #1b1405; }
 .mo .mi2-bar { display: flex; gap: 10px; } .mo .mi2-search { flex: 1; height: 38px; border-radius: 999px !important; padding: 0 16px !important; }
 .mo .mi2-count { font-size: .82em; color: var(--text-muted); }
 .mo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .mo-card { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); cursor: pointer; text-decoration: none !important; color: var(--text-normal) !important; }
-.mo-card:hover { border-color: #f5c542; }
+.mo-card:hover { border-color: var(--zg, #f5c542); }
 .mo-pic { height: 110px; display: flex; align-items: center; justify-content: center; background: var(--background-primary); padding: 6px; }
 .mo-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .mo-b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; }

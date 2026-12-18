@@ -10,7 +10,7 @@
 .ex.en .en-sub { fill: var(--text-muted); font-size: 11px; }
 .ex.en .en-ax { fill: var(--text-muted); font-size: 12px; }
 .ex.en .en-t { fill: var(--text-muted); font-size: 10px; }
-.ex.en .en-l { fill: #f5c542; font-size: 13px; font-weight: 800; }
+.ex.en .en-l { fill: var(--zg, #f5c542); font-size: 13px; font-weight: 800; }
 .ex.en .en-l.is-c { fill: #22d3ee; }
 .ex.en .en-ctl { margin-top: 6px; font-size: .88em; }
 .ex.en .en-out .ex-k { margin-top: 10px; }

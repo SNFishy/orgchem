@@ -24,7 +24,7 @@
 .oc-m3 .px-m3-hud .m3-curve{background:rgba(10,12,18,.75);border-radius:8px}
 .oc-m3 .px-m3-tools{position:absolute;top:8px;right:8px;display:flex;gap:5px}
 .oc-m3 .px-m3-tools button{all:unset;cursor:pointer;min-width:32px;height:32px;padding:0 7px;box-sizing:border-box;text-align:center;line-height:32px;border-radius:9px;background:rgba(10,12,18,.72);color:#e6e8ee;font-weight:700;font-size:.85em}
-.oc-m3 .px-m3-tools button:hover{background:#f5c542;color:#111}
+.oc-m3 .px-m3-tools button:hover{background:var(--zg, #f5c542);color:#111}
 .oc-m3 .px-m3-hint{position:absolute;top:12px;left:12px;font-size:.72em;color:rgba(255,255,255,.45);pointer-events:none;transition:opacity .4s}
 .oc-m3 .px-m3-side{min-width:0}
 .oc-m3 .px-m3-info h3{margin:0 0 4px;font-size:1.12em}
@@ -39,7 +39,7 @@
 .oc-m3 .px-m3-opts{display:flex;flex-wrap:wrap;gap:5px}
 .oc-m3 .m3-chip{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 11px;border-radius:999px;border:1px solid var(--m3-line);font-size:.8em;color:var(--text-muted)}
 .oc-m3 .m3-chip:hover{border-color:var(--text-faint);color:var(--text-normal)}
-.oc-m3 .m3-chip.is-on{background:#f5c542;border-color:#f5c542;color:#111;font-weight:700}
+.oc-m3 .m3-chip.is-on{background:var(--zg, #f5c542);border-color:var(--zg, #f5c542);color:#111;font-weight:700}
 .oc-m3 .m3-btn{text-align:center;background:rgba(255,255,255,.05)}
 .oc-m3 .m3-tog{display:flex;align-items:center;gap:9px;font-size:.82em;color:var(--text-muted);cursor:pointer}
 .oc-m3 .m3-tog input{display:none}
@@ -58,7 +58,7 @@
 .oc-m3 .m3-qnav button{all:unset;cursor:pointer;min-width:26px;height:26px;text-align:center;line-height:26px;border-radius:7px;border:1px solid var(--m3-line);font-size:.8em}
 .oc-m3 .m3-qnav button.ok{border-color:#34d399;color:#34d399}
 .oc-m3 .m3-qnav button.bad{border-color:#fb7185;color:#fb7185}
-.oc-m3 .m3-qnav button.is-on{background:#f5c542;color:#111;border-color:#f5c542}
+.oc-m3 .m3-qnav button.is-on{background:var(--zg, #f5c542);color:#111;border-color:var(--zg, #f5c542)}
 .oc-m3 .m3-qnav span{font-size:.78em;margin-left:6px}
 .oc-m3.is-full{position:fixed;inset:0;z-index:900;background:#0b0d14;padding:10px;overflow:auto}
 .oc-m3.is-full .px-m3-stage{height:calc(100vh - 80px)}
@@ -88,7 +88,7 @@
 .m3-vname{position:absolute;left:12px;top:10px;font-size:.82em;font-weight:600;color:#e6e8ee;background:rgba(10,12,18,.7);padding:3px 9px;border-radius:8px;pointer-events:none}
 .m3-meas{margin-top:8px;font-size:.86em}
 .m3-meas .m3-mh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-.m3-meas .m3-mh span{padding:3px 9px;border-radius:8px;background:rgba(245,197,66,.12)}
+.m3-meas .m3-mh span{padding:3px 9px;border-radius:8px;background:rgba(var(--zg-rgb, 245, 197, 66),.12)}
 .m3-meas a{cursor:pointer}
 .m3-ref{font-size:.78em;color:var(--text-faint);margin-top:4px}
 .m3-minfo{margin-top:8px;font-size:.88em}

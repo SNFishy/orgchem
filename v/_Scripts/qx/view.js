@@ -58,7 +58,7 @@ if (typeof dv !== "undefined") {
   const st = Object.assign({ field: "all", topic: "", mode: "mix" }, JSON.parse(localStorage.getItem("oc-qx") || "{}"), opt.field ? { field: opt.field, topic: opt.topic || "" } : {});
   const save = () => { if (!opt.field) localStorage.setItem("oc-qx", JSON.stringify({ field: st.field, topic: st.topic, mode: st.mode })); };
   const box = root.createDiv({ cls: "qx" });
-  const inField = x => st.field === "all" || x.b === st.field || (st.field === "biochem" && x.b === "biochemistry");
+  const inField = x => st.field === "all" || x.b === st.field || (x.gen && (st.field === "physical" || (st.topic && x.t === st.topic)));
   const pool = () => Q.filter(x => inField(x) && (!st.topic || x.t === st.topic));
   const topics = () => { const m = new Map(); for (const x of Q) if (inField(x)) m.set(x.t, (m.get(x.t) || 0) + (x.gen ? 0 : 1)); return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
   const statLine = () => { const ids = Object.keys(res), tot = ids.reduce((s, k) => s + res[k].n, 0), ok = ids.reduce((s, k) => s + res[k].ok, 0); return { seen: ids.length, tot, pct: tot ? Math.round(100 * ok / tot) : 0 }; };

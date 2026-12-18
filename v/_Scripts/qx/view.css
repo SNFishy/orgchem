@@ -1,4 +1,4 @@
-.qx { --qx-acc: #f5c542; }
+.qx { --qx-acc: var(--zg, #f5c542); }
 .qx-head { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 14px; }
 .qx-stat { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 14px; }
 .qx-stat b { display: block; font-size: 1.6em; font-weight: 900; line-height: 1.1; }
@@ -12,7 +12,7 @@
 .qx-topic { background: #0f1219; color: var(--text-normal); border: 1px solid #2d3340; border-radius: 10px; height: 42px; padding: 0 12px; font-size: 15px; min-width: 220px; flex: 1 1 220px; max-width: 420px; }
 .qx-modes { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.05); border-radius: 12px; }
 .qx .qx-modes button { background: none; border: 0; box-shadow: none; color: var(--text-muted); height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 700; }
-.qx .qx-modes button.is-on { background: rgba(245,197,66,.18); color: var(--qx-acc); }
+.qx .qx-modes button.is-on { background: rgba(var(--zg-rgb, 245, 197, 66),.18); color: var(--qx-acc); }
 .qx-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
 .qx-note { color: var(--text-muted); font-size: .85em; }
 .qx-card { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 18px 20px; margin: 8px 0 18px; }

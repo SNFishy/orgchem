@@ -4,7 +4,7 @@
 .ex.pt .pt-el { aspect-ratio: 1 / 1.08; border-radius: 6px; background: var(--bg, #1e293b); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; min-width: 0; transition: transform .1s; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .ex.pt .pt-el:hover { transform: scale(1.12); z-index: 2; box-shadow: 0 0 0 2px #fff; }
 .ex.pt .pt-el.is-none { background: #1e2433; color: #64748b; text-shadow: none; }
-.ex.pt .pt-el.is-sel { box-shadow: 0 0 0 3px #f5c542; z-index: 3; }
+.ex.pt .pt-el.is-sel { box-shadow: 0 0 0 3px var(--zg, #f5c542); z-index: 3; }
 .ex.pt .pt-el b { font-size: clamp(9px, 1.15vw, 16px); line-height: 1; }
 .ex.pt .pt-z { position: absolute; top: 2px; left: 4px; font-size: clamp(6px, .55vw, 9px); opacity: .85; }
 .ex.pt .pt-v { font-size: clamp(6px, .55vw, 9px); opacity: .95; margin-top: 2px; }

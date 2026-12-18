@@ -112,7 +112,7 @@
   const homeBanner = async () => {
     syncBanner();
     if (OC.current !== "00 Home.md") return; const page = $("#oc-page .markdown-preview-sizer"); if (!page || page.querySelector(".oc-duebar:not(.oc-syncbar)")) return;
-    const n = await reminders(); if (!n || OC.current !== "00 Home.md") return;
+    const n = await reminders(); if (!n || OC.current !== "00 Home.md" || document.body.classList.contains("oc-zen")) return;
     const d = document.createElement("a"); d.className = "oc-duebar"; d.href = OC.hrefFor("08 Study Tools/Spaced Review.md");
     d.innerHTML = `<span class="oc-duebar-n">${n}</span><span><b>card${n > 1 ? "s" : ""} due for review</b><small>A few minutes now keeps them from slipping.</small></span><span class="oc-duebar-go">Review →</span>`;
     const site = page.querySelector('.callout[data-callout="site"]'); const after = page.querySelector(".block-language-dataviewjs") || site;
@@ -133,6 +133,11 @@
   const addSettings = async el => {
     const host = el.querySelector(".oc-set") || el;
     // text size
+    const lk = card(host, "Look"); const zen = () => document.body.classList.contains("oc-zen");
+    const paintLook = () => { lk.querySelectorAll("button[data-look]").forEach(b => b.classList.toggle("is-quiet", (b.dataset.look === "zen") !== zen())); };
+    lk.insertAdjacentHTML("beforeend", `<p class="oc-muted">Zen is the new violet look with the Today's plan home. Classic is the original gold look.</p><div class="oc-set-row"><button class="oc-btn" data-look="zen">✨ Zen</button><button class="oc-btn" data-look="classic">Classic</button></div>`);
+    lk.querySelectorAll("button[data-look]").forEach(b => b.onclick = () => { const z = b.dataset.look === "zen"; localStorage.setItem("ocapp:theme", z ? "zen" : "classic"); document.body.classList.toggle("oc-zen", z); document.documentElement.classList.toggle("oc-zen", z); paintLook(); OC.drawHome && OC.drawHome(); });
+    paintLook();
     const ts = card(host, "Text size"); const cur = () => looks().size || 16;
     ts.insertAdjacentHTML("beforeend", `<div class="oc-ts"><button class="oc-btn is-quiet" data-d="-1" aria-label="Smaller text">A−</button><b class="oc-ts-v">${cur()} px</b><button class="oc-btn is-quiet" data-d="1" aria-label="Bigger text">A+</button><button class="oc-btn is-quiet" data-d="0">Reset</button></div><p class="oc-muted">More in <a href="#/09 Explore/Look and Feel">Look and Feel</a>: font, colours and page width.</p>`);
     ts.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = +b.dataset.d; setSize(d ? Math.max(13, Math.min(22, cur() + d)) : 16); ts.querySelector(".oc-ts-v").textContent = cur() + " px"; });
@@ -191,7 +196,7 @@
     if (!(navigator.canShare && navigator.canShare({ files: [file] }))) shb.style.display = "none";
     shb.onclick = async () => { try { await navigator.share({ files: [file], title: "My OrgChem progress" }); } catch (e) {} };
   };
-  OC.progressCard = progressCard;
+  OC.progressCard = progressCard; OC.gameData = gameData; OC.dueCount = dueCount;
   const progressBtn = () => {
     if (OC.current !== "Progress.md") return; const card1 = $("#oc-page .gm-card"); if (!card1 || $("#oc-page .oc-pcbtn")) return;
     const b = document.createElement("button"); b.className = "oc-btn oc-pcbtn"; b.textContent = "📸 Share my progress card"; b.onclick = progressCard;

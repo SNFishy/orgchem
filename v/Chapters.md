@@ -24,6 +24,12 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/chapters", {"parts": [["Foundations", 1, 8], ["Halides and spectroscopy", 9, 14], ["Aromatics to acids", 15, 20], ["Carbonyls and amines", 21, 24], ["Biomolecules", 25, 29], ["Pericyclic and polymers", 30, 31]]})
 ```
 
+## Every field of chemistry
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/cards", {"items": [["Inorganic", "🧲", "Periodicity, groups 2 and 17, transition metals"], ["Physical", "⚡", "Energetics, kinetics, equilibria, pH, electrochemistry"], ["Analytical", "🔬", "Spectroscopy, chromatography, tests, practical skills"], ["Biochemistry", "🧬", "Amino acids, proteins, enzymes, DNA"]]})
+```
+
 ## Across all chapters
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

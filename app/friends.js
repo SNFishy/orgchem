@@ -127,7 +127,7 @@
       const top = h("div", "oc-apphead", `<a class="oc-btn is-quiet" href="#!more">← More</a>`); el.append(top);
       const head = h("div", "oc-fr-head"); el.append(head);
       const body = h("div", "oc-fr"); el.append(body);
-      const setHead = me => { head.innerHTML = `<h1>${me ? esc(me.name) : "Friends &amp; leaderboards"}</h1><p class="oc-muted">${me ? `Your friend code is <b class="oc-fcode">${esc(me.code)}</b>. Your stats update every few minutes while you study.` : "Share your progress with friends and see how you stack up against them and everyone else."}</p>`; };
+      const setHead = me => { if (me && me.name) try { localStorage.setItem("ocapp:myname", me.name); } catch (e) {} head.innerHTML = `<h1>${me ? esc(me.name) : "Friends &amp; leaderboards"}</h1><p class="oc-muted">${me ? `Your friend code is <b class="oc-fcode">${esc(me.code)}</b>. Your stats update every few minutes while you study.` : "Share your progress with friends and see how you stack up against them and everyone else."}</p>`; };
       setHead(null);
       let invite = sessionStorage.getItem("oc:invite") || "";
       if (!Sync.config()) { body.innerHTML = `<div class="oc-set-card"><h2>Online isn't switched on</h2><p class="oc-muted">This copy of OrgChem isn't connected to an online server, so friends and leaderboards are off. Everything else works as normal.</p></div>`; return; }

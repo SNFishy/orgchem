@@ -15,11 +15,11 @@
 .ex.nt .nt-sig.is-on .nt-hit { fill: rgba(34, 211, 238, .12); }
 .ex.nt .nt-pl { stroke: #94a3b8; stroke-width: 1.6; fill: none; }
 .ex.nt .nt-sig.is-on .nt-pl { stroke: #22d3ee; stroke-width: 2; }
-.ex.nt .nt-int { fill: #f5c542; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.ex.nt .nt-int { fill: var(--zg, #f5c542); font-size: 13px; font-weight: 700; text-anchor: middle; }
 .ex.nt .nt-svg { max-height: 460px; }
 .ex.nt .nt-c, .ex.nt .nt-v { stroke: #22d3ee; stroke-width: 2; opacity: 0; animation: ntIn .5s forwards; }
-.ex.nt .nt-pk { stroke: #f5c542; stroke-width: 4; stroke-linecap: round; opacity: 0; animation: ntIn .5s forwards; }
-.ex.nt .nt-w { fill: #f5c542; font-size: 13px; font-weight: 800; text-anchor: middle; opacity: 0; animation: ntIn .5s forwards; }
+.ex.nt .nt-pk { stroke: var(--zg, #f5c542); stroke-width: 4; stroke-linecap: round; opacity: 0; animation: ntIn .5s forwards; }
+.ex.nt .nt-w { fill: var(--zg, #f5c542); font-size: 13px; font-weight: 800; text-anchor: middle; opacity: 0; animation: ntIn .5s forwards; }
 .ex.nt .nt-lv { fill: var(--text-muted); font-size: 11px; opacity: 0; animation: ntIn .5s forwards; }
 @keyframes ntIn { to { opacity: 1; } }
 .ex.nt .nt-none { padding: 40px 10px; text-align: center; color: var(--text-muted); }

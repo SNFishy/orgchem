@@ -4,9 +4,9 @@
 .rc-t { font-weight: 650; font-size: .95em; color: var(--text-normal); }
 .rc-h .ot-muted { font-size: .82em; }
 .rc-right { display: flex; align-items: center; gap: 12px; }
-.rc-score { font-size: 1.05em; font-weight: 700; color: #f5c542; }
+.rc-score { font-size: 1.05em; font-weight: 700; color: var(--zg, #f5c542); }
 .rc-tog { font-size: .8em; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); color: var(--text-muted); }
-.rc-h:hover .rc-tog { color: var(--text-normal); border-color: rgba(245,197,66,.5); }
+.rc-h:hover .rc-tog { color: var(--text-normal); border-color: rgba(var(--zg-rgb, 245, 197, 66),.5); }
 .rc-list { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
 .rc-q { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; padding: 9px 10px; border-radius: 10px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.05); }
 .rc-q.is-ok { border-color: rgba(45,212,191,.45); } .rc-q.is-bad { border-color: rgba(251,113,133,.45); }
