@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 31 · Synthetic Polymers (simple)
 
 > [!lede]
-> Short notes for chapter 31: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 31: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ await dv.view("_Scripts/recall", {chapter: 31})
 ![[mol-0d8912cc96.svg|265]]
 *styrene (phenylethene), the monomer of polystyrene*
 
+<!-- oc-more -->
+A polymer is a very large molecule made from many small repeating units (monomers) joined together. Natural polymers include proteins, DNA, starch, cellulose and rubber. Synthetic polymers, or plastics, include poly(ethene), PVC, nylon and polyester.
+
+Polymers are grouped by how they are made: chain-growth polymers (monomers add one at a time to a growing chain end) and step-growth polymers (any two molecules with the right groups can join, with loss of a small molecule).
+
 > [!why] Why it matters
 > Being able to go from a polymer's repeat unit back to its monomer(s), and say which family it belongs to, is the core exam skill of this topic.
 
@@ -60,6 +65,11 @@ A [[31 Definitions#Chain-growth polymer|chain-growth polymer]] forms when an [[3
 - **[[31 Definitions#Cationic polymerisation|Cationic]]** – only for monomers with **electron-donating groups** (alkyl, aryl, –OR) that stabilise the carbocation. 2-Methylpropene + BF₃/H₂O at −80 °C → polyisobutylene (inner tubes). (The book misprints the monomer as "propene".)
 - **[[31 Definitions#Anionic polymerisation|Anionic]]** – for monomers with **electron-withdrawing groups** (–CN, –CO₂CH₃, –C₆H₅). The chain-carrying step is a conjugate (Michael-type) addition. Styrene + butyllithium → polystyrene; the benzylic carbanion is stabilised by the ring.
 - **Super glue** is methyl 2-cyanoacrylate: two EWGs on one carbon make the anion so stable that traces of water or base on a surface (or skin!) start the polymerisation.
+
+<!-- oc-more -->
+In chain-growth polymerisation, an initiator creates a reactive chain end (a radical, cation or anion), which adds monomers one after another. Alkenes polymerise this way: ethene gives poly(ethene), chloroethene gives PVC, and phenylethene gives polystyrene.
+
+Radical polymerisation works for most alkenes. Alkenes with electron-donating groups, such as 2-methylpropene, prefer cationic polymerisation, while those with electron-withdrawing groups, such as propenenitrile, prefer anionic polymerisation.
 
 > [!why] Why it matters
 > Matching the initiator to the substituent (EDG → cation, EWG → anion, anything → radical) is a classic "explain" question.
@@ -73,6 +83,11 @@ A [[31 Definitions#Chain-growth polymer|chain-growth polymer]] forms when an [[3
 - Two advantages: **linear** chains (no branching) and **stereocontrol** (iso-, syndio- or atactic polypropene on demand).
 - Linear Ziegler–Natta polyethylene = [[31 Definitions#High-density polyethylene (HDPE)|HDPE]] (4000–7000 units, Mr 100 000–200 000): stronger and more heat-resistant than branched radical [[31 Definitions#Low-density polyethylene (LDPE)|LDPE]]. UHMW polyethylene (> 100 000 units) is used in bulletproof vests.
 
+<!-- oc-more -->
+When a monomer like propene polymerises, each new chain carbon is a chiral centre. If the methyl groups are all on the same side (isotactic) or alternate regularly (syndiotactic), the chains pack well and the polymer is strong and crystalline. If they are random (atactic), the polymer is soft and amorphous.
+
+Ziegler–Natta catalysts, made from titanium and aluminium compounds, control this. They produce isotactic poly(propene) and high-density poly(ethene) with very little branching, which are much more useful than the radical versions.
+
 > [!why] Why it matters
 > Tacticity controls how well chains pack, so it controls crystallinity, melting point and strength – the same polymer formula can be a sticky gum (atactic PP) or a tough plastic (isotactic PP).
 
@@ -83,6 +98,11 @@ A [[31 Definitions#Chain-growth polymer|chain-growth polymer]] forms when an [[3
   - [[31 Definitions#Alternating copolymer|alternating]] –A–B–A–B–;
   - [[31 Definitions#Block copolymers|block]] –AAAA–BBBB– (grow A, then add excess B to the still-living chains);
   - [[31 Definitions#Graft copolymers|graft]] – branches of poly-B on a poly-A backbone (γ-irradiation makes radical sites on the A chain that start B chains).
+
+<!-- oc-more -->
+Copolymers are made from two or more different monomers. They can be arranged randomly, alternating, in blocks, or with chains of one grafted onto a backbone of the other.
+
+Mixing monomers lets chemists combine properties. For example, Saran wrap is a copolymer of vinylidene chloride and vinyl chloride, and ABS plastic (used in LEGO bricks) combines acrylonitrile, butadiene and styrene for strength and toughness.
 
 > [!why] Why it matters
 > Copolymers let chemists blend properties – rigidity from one monomer, toughness or rubberiness from another – without inventing new chemistry.
@@ -99,6 +119,11 @@ A [[31 Definitions#Step-growth polymer|step-growth polymer]] forms bond by bond,
 ![[mol-aa00c81ece.svg|410]]
 *toluene-2,4-diisocyanate*
 
+<!-- oc-more -->
+Step-growth polymers form when monomers with two functional groups react with each other, usually losing a small molecule such as water. Polyamides (such as nylon) and polyesters (such as PET) are made this way, as are polycarbonates and polyurethanes.
+
+Unlike chain growth, any two molecules can join at any time, so long chains only form late in the reaction, when almost all the groups have reacted. Very high purity and exact amounts of monomers are needed to get long chains.
+
 > [!why] Why it matters
 > Step-growth needs very high conversion to get long chains, so these reactions are pushed to completion by removing the small by-product (H₂O, PhOH, HCl).
 
@@ -110,12 +135,22 @@ A [[31 Definitions#Step-growth polymer|step-growth polymer]] forms bond by bond,
   - [[31 Definitions#Acyclic diene metathesis (ADMET)|ADMET]] – α,ω-dienes (e.g. nona-1,8-diene) link up, releasing ethene gas, which drives the equilibrium.
 - The polymers keep C=C bonds for later hydrogenation or functionalisation.
 
+<!-- oc-more -->
+Olefin metathesis is a reaction, catalysed by ruthenium or molybdenum complexes (such as Grubbs catalysts), that swaps the ends of two alkenes. The catalyst contains a metal–carbon double bond, which exchanges partners with the alkene's C=C.
+
+Strained cyclic alkenes, such as norbornene, open up and join into long chains in ring-opening metathesis polymerisation (ROMP). The 2005 Nobel Prize was awarded for developing this chemistry.
+
 > [!why] Why it matters
 > Metathesis tolerates many functional groups, so it builds polymers (and rings) that radical or ionic routes cannot.
 
 ## Ring-closing metathesis (31.6)
 - [[31 Definitions#Ring-closing metathesis (RCM)|Ring-closing metathesis]] is the intramolecular version: a diene closes into a cycloalkene and ethene is lost.
 - Ru(II) catalysts make rings from 5 up to about 30 atoms, e.g. N-Boc-diallylamine → N-Boc-2,5-dihydropyrrole with only 0.05 mol% catalyst.
+
+<!-- oc-more -->
+Metathesis can also work the other way: a molecule with two C=C groups at its ends can close into a ring, releasing ethene gas. This ring-closing metathesis (RCM) is a powerful way to make rings of almost any size, including large rings that are hard to make in other ways.
+
+It is used widely in making drugs and natural products, because the catalysts tolerate most other functional groups.
 
 > [!why] Why it matters
 > RCM is now a standard way to make medium and large rings in drug and natural-product synthesis.
@@ -130,6 +165,11 @@ A [[31 Definitions#Step-growth polymer|step-growth polymer]] forms bond by bond,
   - [[31 Definitions#Fiber|fibres]] – molten polymer extruded through a spinneret and drawn, lining up crystallites (nylon, Dacron).
   - [[31 Definitions#Elastomer|elastomers]] – amorphous, low Tg, few [[31 Definitions#Cross-link|cross-links]]; chains uncoil when stretched and recoil when released (natural rubber, *cis*; gutta-percha, *trans*, is crystalline and not elastic).
   - [[31 Definitions#Thermosetting resins|thermosetting resins]] – become heavily cross-linked on heating; cannot be remelted (Bakelite from phenol + methanal).
+
+<!-- oc-more -->
+A polymer's properties depend on how its chains are arranged. Regions where chains line up neatly are crystalline; tangled regions are amorphous. Crystalline regions make a polymer stronger and stiffer. Strong forces between chains, such as hydrogen bonds in nylon, also increase strength.
+
+Thermoplastics soften when heated and can be remoulded. Thermosets have cross-links between chains and set hard permanently. Elastomers, such as rubber, have a few cross-links that let them stretch and spring back. The glass transition temperature (Tg) is where an amorphous polymer changes from hard and glassy to soft and rubbery.
 
 > [!why] Why it matters
 > Choosing a polymer for a job (bottle, rope, tyre, saucepan handle) is really choosing a structure: crystallinity, Tg and cross-linking.

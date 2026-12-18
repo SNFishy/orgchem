@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 28 · Biomolecules: Nucleic Acids (simple)
 
 > [!lede]
-> Short notes for chapter 28: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 28: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ await dv.view("_Scripts/recall", {chapter: 28})
 ![[mol-046a38fee9.svg|516]]
 *2′-deoxyadenosine 5′-monophosphate (dAMP)*
 
+<!-- oc-more -->
+Nucleic acids (DNA and RNA) are polymers of nucleotides. Each nucleotide has a sugar (deoxyribose in DNA, ribose in RNA), a nitrogen base and a phosphate group. The base is joined to C1′ of the sugar by an N-glycosidic bond, and the phosphate is on C5′.
+
+The nucleotides are linked by phosphodiester bonds between the 3′-OH of one sugar and the 5′-phosphate of the next, making a sugar–phosphate backbone. The bases stick out from the backbone, and their order is the genetic code.
+
 > [!why] Why it matters
 > The negatively charged sugar–phosphate backbone is the same all along the chain; only the sequence of bases carries information.
 
@@ -67,6 +72,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/b89f2bb0b4.s
 ```
 
 
+<!-- oc-more -->
+DNA is a double helix of two antiparallel strands, with the backbones on the outside and the bases stacked inside. The bases pair by hydrogen bonds: adenine with thymine (two hydrogen bonds) and guanine with cytosine (three).
+
+Because a large purine always pairs with a smaller pyrimidine, the helix has a constant width. Complementary pairing means each strand carries all the information needed to rebuild the other.
+
 > [!why] Why it matters
 > Complementarity means each strand is a template for the other – the chemical basis of heredity.
 
@@ -76,6 +86,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/b89f2bb0b4.s
 - Chemistry: the free **3′-OH** of the growing chain attacks the α-phosphorus of a deoxynucleoside **5′-triphosphate**, and diphosphate leaves. So chains always grow **5′ → 3′**.
 - One copy (the [[28 Definitions#Leading strand|leading strand]]) is made continuously; the other (the [[28 Definitions#Lagging strand|lagging strand]]) is made in short [[28 Definitions#Okazaki fragments|Okazaki fragments]] joined by DNA ligase.
 - Fidelity: about one error per 10¹⁰–10¹¹ bases after proofreading.
+
+<!-- oc-more -->
+Before a cell divides, its DNA is copied. The double helix unwinds, and each strand serves as a template. DNA polymerase adds nucleotides one by one, matching each new base to its partner on the template.
+
+New strands can only grow in the 5′ to 3′ direction. One strand (the leading strand) is made continuously; the other (the lagging strand) is made in short pieces that are joined afterwards. The result is two identical double helices, each with one old and one new strand.
 
 > [!why] Why it matters
 > The 3′-OH nucleophile explains the 5′→3′ rule – and why chain-terminating dideoxynucleotides work (Sections 28.6 and antiviral drugs).
@@ -87,6 +102,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/b89f2bb0b4.s
 - Only one strand is read – the [[28 Definitions#Antisense strand|antisense (template) strand]]. The mRNA is therefore a copy of the [[28 Definitions#Sense strand|sense (coding) strand]] with U for T.
 - In eukaryotes genes are split into [[28 Definitions#Exon|exons]] (coding) and [[28 Definitions#Intron|introns]] (non-coding); introns are cut out and exons spliced together.
 
+<!-- oc-more -->
+Transcription copies the information in a gene into messenger RNA (mRNA). Part of the DNA helix unwinds, and RNA polymerase builds an RNA strand complementary to one DNA strand (the template strand), using uracil in place of thymine.
+
+The mRNA then carries the message out of the nucleus to the ribosomes, where proteins are made. Genes also contain non-coding sections (introns), which are cut out before the mRNA is used.
+
 > [!why] Why it matters
 > "mRNA = coding strand with T → U" is the fastest way to answer most sequence questions.
 
@@ -95,6 +115,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/b89f2bb0b4.s
 - The code is **degenerate**: most amino acids have several codons (Leu has 6), usually differing in the third base.
 - Each tRNA carries its amino acid as an ester on the 3′-OH at its 3′ end and has an [[28 Definitions#Anticodon|anticodon]] complementary to the codon. For codon 5′-UUC-3′ (Phe) the anticodon is 3′-AAG-5′, written 5′-GAA-3′.
 - The ribosome joins the amino acids by peptide (amide) bonds until a stop codon releases the protein.
+
+<!-- oc-more -->
+In translation, ribosomes read the mRNA three bases at a time. Each triplet (codon) codes for one amino acid. Transfer RNA (tRNA) molecules each carry a specific amino acid and have an anticodon that pairs with the matching codon.
+
+The ribosome joins the amino acids together with peptide bonds as it moves along the mRNA, building the protein chain. Special codons mark where to start and stop.
 
 > [!why] Why it matters
 > Being able to go DNA → mRNA → codons → amino acids (and back) is the core skill tested on this chapter.
@@ -108,6 +133,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/b89f2bb0b4.s
 ![[mol-460abb51c0.svg|382]]
 *ddTTP – no 3′-OH*
 
+<!-- oc-more -->
+DNA sequencing finds the order of bases in a DNA strand. The Sanger method copies the DNA using DNA polymerase and a small amount of special "terminator" nucleotides that stop the chain. Each terminator is labelled with a different fluorescent dye.
+
+The result is a set of fragments of every length, each ending in a known base. Separating them by size and reading the colours gives the sequence. Newer methods read millions of fragments at once, allowing a whole human genome to be sequenced in a day.
+
 > [!why] Why it matters
 > Chain termination by a missing 3′-OH is pure organic chemistry: no nucleophile, no next phosphodiester bond.
 
@@ -119,6 +149,11 @@ Automated, solid-phase synthesis of [[28 Definitions#Oligonucleotides|oligonucle
 4. **Oxidise**: I₂/H₂O/THF with 2,6-dimethylpyridine converts P(III) phosphite to P(V) phosphate. Repeat 2–4.
 5. **Release**: NH₃(aq) removes the cyanoethyl groups (E2), the N-acyl groups and cleaves the ester to silica.
 
+<!-- oc-more -->
+Short DNA strands (oligonucleotides) are made by machines, using a solid-phase method similar to peptide synthesis. The first nucleotide is attached to a bead, and each further nucleotide is added in a cycle of protecting, coupling, oxidising and deprotecting steps.
+
+Synthetic DNA strands are used as primers for PCR, as probes for genetic testing, and in research and medicine.
+
 > [!why] Why it matters
 > A neat case study in protecting groups: each is removed by a different, selective mechanism (SN1, E2, acyl substitution).
 
@@ -127,6 +162,11 @@ Automated, solid-phase synthesis of [[28 Definitions#Oligonucleotides|oligonucle
 - Each cycle: **denature** at 95 °C (strands separate) → **anneal** at 37–50 °C (primers bind) → **extend** at 72 °C (polymerase copies).
 - Copies double each cycle: after n cycles, 2ⁿ × starting amount. 30 cycles → 2³⁰ ≈ 10⁹ in theory; 10⁶–10⁸ in practice.
 - Used with STR analysis for [[28 Definitions#DNA fingerprinting|DNA fingerprinting]] in forensics and diagnosis.
+
+<!-- oc-more -->
+The polymerase chain reaction (PCR) makes millions of copies of a chosen section of DNA. The DNA is heated to separate the strands, cooled so that short primers can bind on either side of the target, and then warmed so that a heat-stable DNA polymerase copies each strand.
+
+Each cycle doubles the number of copies, so 30 cycles give about a billion. PCR is used in forensic science, medical testing (including virus detection) and research.
 
 > [!why] Why it matters
 > PCR turns a single cell's worth of DNA into enough to sequence – the basis of forensic and diagnostic testing.

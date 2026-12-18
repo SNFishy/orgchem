@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 17 · Alcohols and Phenols (simple)
 
 > [!lede]
-> Short notes for chapter 17: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 17: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -51,6 +51,11 @@ An [[17 Definitions#Alcohol|alcohol]] has OH on an sp³ carbon; OH on a C=C carb
 ![[mol-7acb28aa81.svg|220]]
 *2-methylpropan-2-ol, a tertiary alcohol*
 
+<!-- oc-more -->
+Alcohols have an OH group on an sp³ carbon, and are classed as primary, secondary or tertiary by the number of carbons attached to the C–OH carbon. Name them by finding the longest chain containing the OH, changing "-e" to "-ol" and giving the OH the lowest possible number: CH₃CH(OH)CH₃ is propan-2-ol.
+
+Phenols have the OH directly on a benzene ring. They look similar but behave quite differently, because the oxygen's lone pair is shared with the ring.
+
 > [!why] Why it matters
 > Whether an alcohol is 1°, 2° or 3° decides almost every reaction later in the chapter – oxidation, SN1 vs SN2, and how easily it dehydrates.
 
@@ -61,6 +66,11 @@ The O–H group is polar (Oδ−–Hδ+) and the oxygen is sp³ with two lone pa
 - So boiling points are high: propan-1-ol (Mr 60) boils at 97 °C, butane (Mr 58) at −0.5 °C, chloroethane (Mr 65) at 12.5 °C.
 - Small alcohols mix with water for the same reason; the longer the alkyl chain, the less soluble.
 - More branching around the OH hinders hydrogen bonding, so 2-methylpropan-2-ol boils lower than butan-1-ol.
+
+<!-- oc-more -->
+Alcohols have much higher boiling points than alkanes or haloalkanes of similar mass, because their O–H groups hydrogen bond to each other. Ethanol boils at 78 °C, while propane (similar mass) boils at −42 °C.
+
+Hydrogen bonding with water also makes small alcohols fully soluble in water. As the carbon chain grows, the non-polar part dominates and solubility falls, so hexan-1-ol is only slightly soluble.
 
 > [!why] Why it matters
 > Boiling-point and solubility comparisons are standard exam questions: always name the intermolecular force and say which molecule has more/stronger hydrogen bonds.
@@ -78,6 +88,11 @@ Like water, ROH is both a weak base and a weak acid.
 ![[mol-4a7d25fff4.svg|301]]
 *4-nitrophenoxide: charge delocalised onto the nitro group*
 
+<!-- oc-more -->
+Alcohols are very weak acids (pKa about 16–18), similar to water. Strong bases such as NaH or sodium metal remove the proton to give alkoxide ions, RO⁻, which are useful strong bases and nucleophiles. Alcohols are also weak bases, and are protonated by strong acids on the oxygen.
+
+Phenols are much more acidic (pKa about 10) because the phenoxide ion's negative charge is delocalised into the ring. So phenols dissolve in NaOH solution, while alcohols do not. Electron-withdrawing groups such as NO₂ on the ring make phenols more acidic still.
+
 > [!why] Why it matters
 > "Explain why phenol is more acidic than ethanol" is a classic: stability of the conjugate base, delocalisation into the ring.
 
@@ -88,6 +103,11 @@ Alcohols sit in the middle of organic chemistry: lots of things make them and th
 - **1,2-Diols**: OsO₄ then NaHSO₃ (syn → cis diol) or epoxide + H₃O⁺ (anti → trans diol).
 - **From haloalkanes**: SN2 with OH⁻ (Chapter 11).
 - The two most general routes – reduction and Grignard addition – come next.
+
+<!-- oc-more -->
+Several routes from earlier chapters give alcohols. Hydration of alkenes can be Markovnikov (acid-catalysed or oxymercuration) or anti-Markovnikov (hydroboration). Diols come from alkenes using OsO₄ or epoxide opening. Haloalkanes give alcohols by SN2 with hydroxide.
+
+The two most important routes, covered next, are reduction of carbonyl compounds and the addition of Grignard reagents to carbonyl compounds.
 
 > [!why] Why it matters
 > In synthesis questions you must choose the method that gives the right regiochemistry and stereochemistry.
@@ -104,6 +124,11 @@ Alcohols sit in the middle of organic chemistry: lots of things make them and th
 ![[mol-457a96aa70.svg|338]]
 *NaBH₄ reduces only the ketone of methyl 4-oxopentanoate*
 
+<!-- oc-more -->
+Reducing a C=O group adds two hydrogens and gives an alcohol. Aldehydes give primary alcohols and ketones give secondary alcohols. The usual reagents are sodium borohydride (NaBH₄), which is mild, safe and works in water or ethanol, and lithium aluminium hydride (LiAlH₄), which is much more powerful.
+
+Both deliver a hydride ion (H⁻) to the δ+ carbonyl carbon. LiAlH₄ can also reduce esters and carboxylic acids to primary alcohols, which NaBH₄ cannot. LiAlH₄ reacts violently with water, so it is used in dry ether, followed by a careful aqueous work-up.
+
 > [!why] Why it matters
 > Choosing between NaBH₄ and LiAlH₄ to reduce one group and not another is a favourite exam and synthesis decision.
 
@@ -114,6 +139,11 @@ A [[17 Definitions#Grignard reagent|Grignard reagent]] RMgX acts as a carbanion,
 - Carboxylic acids just destroy the reagent (acid–base: R–H + RCO₂⁻).
 - To plan a [[17 Definitions#Grignard reaction|Grignard reaction]], look at the C–OH carbon: one of its groups came from RMgX, the rest came from the carbonyl compound. Different disconnections give alternative routes.
 - Limitation: RMgX cannot be made from a halide that also contains OH, NH, SH, CO₂H, C=O, C≡N, NO₂ or SO₂R – they react with it.
+
+<!-- oc-more -->
+Grignard reagents (RMgX) add to C=O groups, forming a new C–C bond and an alkoxide, which becomes an alcohol after adding dilute acid. Methanal gives primary alcohols, other aldehydes give secondary alcohols and ketones give tertiary alcohols. Esters react twice, giving tertiary alcohols with two identical R groups.
+
+This is one of the best ways to build bigger molecules. To plan a synthesis, look at the alcohol target and ask which bond to the C–OH carbon could have come from a Grignard reagent.
 
 > [!why] Why it matters
 > It is the main way to build bigger carbon skeletons, and "suggest a Grignard route" is a common synthesis question.
@@ -132,6 +162,11 @@ OH⁻ is a poor leaving group, so it must be converted into something better fir
 ![[mol-55cba0108b.svg|229]]
 *1-methylcyclohexene, from 1-methylcyclohexanol + H₃O⁺*
 
+<!-- oc-more -->
+The OH group is a poor leaving group, so alcohols must be activated first. With HX, the OH is protonated and leaves as water. Tertiary alcohols react by SN1 and primary by SN2. SOCl₂ and PBr₃ are milder ways to make chlorides and bromides. Converting the alcohol into a tosylate (with TsCl) gives an excellent leaving group for SN2.
+
+Heating an alcohol with a strong acid (H₂SO₄ or H₃PO₄) removes water to form an alkene, usually by E1, giving the more substituted alkene. POCl₃ in pyridine dehydrates alcohols under milder conditions by E2.
+
 > [!why] Why it matters
 > Alcohols are the usual starting point for haloalkanes and alkenes; you need to pick the reagent that gives the right mechanism and stereochemistry.
 
@@ -145,6 +180,11 @@ OH⁻ is a poor leaving group, so it must be converted into something better fir
 - In water, an aldehyde forms a hydrate that is oxidised again – which is why Cr(VI)/KMnO₄ go on to the acid. A-level: distil the aldehyde out as it forms; reflux for the acid.
 - Biology: NAD⁺ accepts hydride from the alkoxide – the reverse of NADH reduction.
 
+<!-- oc-more -->
+Primary alcohols are oxidised first to aldehydes and then to carboxylic acids. Secondary alcohols are oxidised to ketones. Tertiary alcohols resist oxidation because they have no H on the C–OH carbon.
+
+With acidified potassium dichromate, the orange solution turns green. To stop at the aldehyde, distil it out as it forms, or use a milder reagent such as Dess–Martin periodinane or PCC. Heating under reflux with excess oxidant takes a primary alcohol all the way to the carboxylic acid.
+
 > [!why] Why it matters
 > Oxidation is the most useful alcohol reaction; the orange → green colour of dichromate is the A-level test that distinguishes 1°/2° from 3° alcohols.
 
@@ -156,6 +196,11 @@ Sometimes an OH group would wreck a reaction elsewhere (e.g. it would destroy a 
 - Silyl ethers survive Grignards, hydrides and oxidants.
 - Remove with F⁻ (Bu₄N⁺F⁻) – the Si–F bond is very strong – or aqueous acid.
 - Example: HOCH₂CH₂CH₂Br → TMS ether → Grignard → + ethanal → deprotect → pentane-1,4-diol.
+
+<!-- oc-more -->
+Sometimes an OH group would interfere with a reaction elsewhere in the molecule. For example, a Grignard reagent cannot be made from a bromo-alcohol, because the OH would destroy it. The solution is to protect the OH temporarily.
+
+Reacting the alcohol with chlorotrimethylsilane gives a trimethylsilyl (TMS) ether, which does not react with Grignard reagents or bases. After the main reaction, the protecting group is removed with aqueous acid or fluoride ion, giving back the OH.
 
 > [!why] Why it matters
 > Protection is a key idea in multi-step synthesis, from drugs to peptides.
@@ -171,6 +216,11 @@ Phenol is made on a huge scale for resins (Bakelite), adhesives and preservative
 ![[mol-9bd2c00b8e.svg|307]]
 *BHT, 2,6-di-tert-butyl-4-methylphenol*
 
+<!-- oc-more -->
+Phenol was the first antiseptic, used by Joseph Lister in surgery in the 1860s. Today, phenols are used to make plastics (Bakelite, polycarbonates), drugs such as paracetamol, and antioxidants such as BHT that stop foods going rancid.
+
+Phenol is made industrially from benzene and propene by the cumene process, which also produces propanone as a useful by-product.
+
 > [!why] Why it matters
 > The cumene process is a showcase of atom economy (two useful products) and of a cation rearrangement.
 
@@ -183,6 +233,11 @@ Phenol is made on a huge scale for resins (Bakelite), adhesives and preservative
 ![[mol-205144f48e.svg|265]]
 *1,4-benzoquinone*
 
+<!-- oc-more -->
+The OH group strongly activates the ring, so phenol reacts with bromine water without a catalyst, decolourising it and giving a white precipitate of 2,4,6-tribromophenol. It also nitrates easily with dilute nitric acid.
+
+Phenols are easily oxidised to quinones. Quinones and their reduced forms (hydroquinones) interconvert easily, and this redox pair is used in the body: ubiquinone carries electrons in respiration.
+
 > [!why] Why it matters
 > The quinone/hydroquinone pair is the chemistry behind cell respiration, photographic developers and many natural pigments.
 
@@ -192,6 +247,11 @@ Phenol is made on a huge scale for resins (Bakelite), adhesives and preservative
 - **¹H NMR**: H–C–O at δ 3.4–4.5. The O–H signal is usually a broad singlet that does not split (fast exchange); it disappears on [[17 Definitions#D₂O exchange|D₂O shake]]. In DMSO the exchange is slow and OH couples to neighbouring CH.
 - Phenol OH δ 3–8; aromatic H δ 7–8.
 - **Mass spec**: [[17 Definitions#Alpha cleavage|alpha cleavage]] (butan-1-ol → m/z 31, CH₂=OH⁺) and dehydration (M − 18).
+
+<!-- oc-more -->
+In IR, alcohols and phenols show a strong, broad O–H stretch at 3300–3600 cm⁻¹ and a C–O stretch near 1050 cm⁻¹. In ¹H NMR, protons on the carbon bonded to the OH appear at δ 3.4–4.5. The OH proton itself gives a signal anywhere from δ 2 to 5 (phenols 4–7) that usually does not show splitting.
+
+Shaking the sample with D₂O makes the OH signal disappear, because OH exchanges with OD. This is a quick way to identify it.
 
 > [!why] Why it matters
 > IR (broad 3300) plus NMR (δ 3.4–4.5 and a D₂O-exchangeable peak) is how you prove an OH is present in structure-determination questions.

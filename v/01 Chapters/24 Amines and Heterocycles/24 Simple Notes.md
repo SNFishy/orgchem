@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 24 · Amines and Heterocycles (simple)
 
 > [!lede]
-> Short notes for chapter 24: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 24: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -51,6 +51,11 @@ An [[24 Definitions#Amine|amine]] is NH₃ with one or more H atoms replaced by 
 ![[mol-47b3dcbc1c.svg|220]]
 *N-ethyl-N-methylcyclohexylamine (tertiary)*
 
+<!-- oc-more -->
+Amines are derivatives of ammonia in which one, two or three hydrogens are replaced by carbon groups: primary (RNH₂), secondary (R₂NH) and tertiary (R₃N). Note this is different from alcohols, where primary/secondary/tertiary refers to the carbon. A nitrogen with four carbon groups and a positive charge is a quaternary ammonium ion.
+
+Simple amines are named with "-amine": ethylamine or ethanamine. Where other groups take priority, NH₂ is called "amino".
+
 > [!why] Why it matters
 > "Primary/secondary/tertiary" for amines counts groups on N – a different meaning from alcohols and halides, and a classic exam trap.
 
@@ -66,6 +71,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 ```
 
 
+<!-- oc-more -->
+The nitrogen in an amine is sp³, with a lone pair, so the molecule is pyramidal. Amines with three different groups are chiral in principle, but they flip inside out rapidly, so the enantiomers cannot be separated.
+
+Primary and secondary amines form hydrogen bonds (N–H…N), so they boil higher than alkanes, but lower than alcohols because N–H bonds are less polar than O–H. Small amines are soluble in water and smell fishy.
+
 > [!why] Why it matters
 > Pyramidal inversion explains why a stereocentre on nitrogen is not counted unless the N is locked (e.g. in a quaternary salt or a small ring).
 
@@ -75,6 +85,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 - [[24 Definitions#Amide (non-basic)|Amides are not basic]]: their N lone pair is delocalised onto the C=O oxygen.
 - Purification trick: shake a mixture with dilute HCl – the amine goes into the water layer as RNH₃⁺Cl⁻; add NaOH to get it back.
 - Primary/secondary amines are also *very* weak acids (p$K_a$ ≈ 35–40): BuLi + iPr₂NH gives LDA.
+
+<!-- oc-more -->
+The lone pair on nitrogen makes amines bases: they accept a proton to form ammonium ions. Basicity is measured by the pKa of the conjugate acid (R₃NH⁺): a higher pKa means a stronger base. Most simple alkylamines have pKa values of about 10–11, so they are stronger bases than ammonia (9.3).
+
+Alkyl groups push electron density onto the nitrogen, making the lone pair more available. Amides, by contrast, are not basic at all, because their lone pair is shared with the C=O.
 
 > [!why] Why it matters
 > Almost every question about amine reactivity comes back to "how available is the N lone pair?"
@@ -87,6 +102,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 ![[mol-602591aa6e.svg|301]]
 *4-nitroaniline: lone pair delocalised onto NO2 – very weak base*
 
+<!-- oc-more -->
+Arylamines such as phenylamine (aniline) are much weaker bases (pKa of conjugate acid about 4.6) than alkylamines. The nitrogen lone pair is delocalised into the benzene ring, so it is less available to accept a proton.
+
+Electron-withdrawing groups on the ring, such as NO₂, make arylamines even weaker bases, while electron-donating groups such as CH₃ or OCH₃ make them a little stronger.
+
 > [!why] Why it matters
 > Ranking substituted anilines by basicity is a favourite exam question: donors up, withdrawers down, para/ortho resonance strongest.
 
@@ -94,6 +114,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 - The [[24 Definitions#Henderson–Hasselbalch equation|Henderson–Hasselbalch equation]] pH = p$K_a$ + log([RNH₂]/[RNH₃⁺]) tells you the form present at a given pH.
 - At cell pH 7.3 an alkylamine (p$K_a$ ≈ 10.6) is > 99.9% protonated – so biological amines are drawn as RNH₃⁺ and amino acids as zwitterions.
 - Weak bases such as pyrimidine (p$K_a$ 1.3) are essentially all neutral; histidine's imidazole (p$K_a$ ≈ 6) is only a few % protonated.
+
+<!-- oc-more -->
+Using the Henderson–Hasselbalch equation, an amine with a conjugate acid pKa of 10 at body pH (about 7.3) is almost entirely protonated, as R–NH₃⁺. So amines in the body, including amino acids and many drugs, exist mainly as their ammonium ions.
+
+This affects how drugs are absorbed and how they bind to their targets. Amine drugs are often sold as hydrochloride salts because the ionic form is more water-soluble.
 
 > [!why] Why it matters
 > Drug absorption and enzyme mechanisms depend on whether an amine is charged at body pH.
@@ -107,6 +132,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 ![[mol-15105834ae.svg|301]]
 *amphetamine – from phenylpropan-2-one + NH3 + H2/Ni*
 
+<!-- oc-more -->
+Ammonia and amines react with haloalkanes by SN2, but this tends to give mixtures, because the amine product is also a nucleophile and reacts again. Better methods avoid this. The Gabriel synthesis uses the phthalimide ion to make only primary amines.
+
+Reduction is also useful. Nitriles and amides are reduced to amines by LiAlH₄, nitroarenes are reduced to arylamines by tin and HCl or by H₂ with a catalyst, and reductive amination combines a ketone and an amine with a reducing agent to make a new amine.
+
 > [!why] Why it matters
 > Reductive amination is the most versatile lab route to 1°, 2° and 3° amines – and the strategy is just "cut a C–N bond and put a C=O there".
 
@@ -114,6 +144,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 - [[24 Definitions#Hofmann rearrangement|Hofmann rearrangement]]: RCONH₂ + Br₂ + NaOH → RNH₂ + CO₂. N-bromination, then R migrates from C to N as Br⁻ leaves, giving an [[24 Definitions#Isocyanate|isocyanate]] R–N=C=O; water adds to give a [[24 Definitions#Carbamic acid|carbamic acid]], which loses CO₂.
 - [[24 Definitions#Curtius rearrangement|Curtius rearrangement]]: RCOCl + NaN₃ → [[24 Definitions#Acyl azide|acyl azide]] RCON₃; heat → R–N=C=O + N₂; then H₂O → RNH₂ + CO₂.
 - Both lose **one carbon** and the migrating group keeps its stereochemistry. To plan: swap the target's –NH₂ for –CO₂H.
+
+<!-- oc-more -->
+The Hofmann and Curtius rearrangements turn a carboxylic acid derivative into an amine with one carbon fewer. In the Hofmann rearrangement, an amide reacts with Br₂ and NaOH; in the Curtius rearrangement, an acyl azide is heated.
+
+In both, an alkyl group moves from the carbonyl carbon to the nitrogen, forming an isocyanate, which water then converts into the amine and CO₂. These are useful when you need to remove a carbon while installing an NH₂ group.
 
 > [!why] Why it matters
 > These are the standard ways to make an amine on a tertiary carbon or directly on a ring – positions SN2 cannot reach.
@@ -124,6 +159,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 - [[24 Definitions#Hofmann elimination reaction|Hofmann elimination]]: [[24 Definitions#Exhaustive methylation|exhaustive methylation]] with excess CH₃I turns –NH₂ into –N(CH₃)₃⁺ (a good leaving group); Ag₂O/H₂O swaps I⁻ for OH⁻; heating causes E2.
 - Unlike most E2 reactions it gives the **less substituted (Hofmann) alkene**, because the bulky leaving group makes the base take the most accessible H. Pentan-2-amine → pent-1-ene.
 - Biology uses protonated amines as leaving groups (adenylosuccinate → fumarate + AMP).
+
+<!-- oc-more -->
+Amines act as nucleophiles. They react with acid chlorides and anhydrides to form amides, which is how many drugs and the amide links in nylon are made. They also react with haloalkanes and with aldehydes and ketones.
+
+In the Hofmann elimination, an amine is converted to a quaternary ammonium salt (by excess iodomethane) and then heated with a base. It eliminates to form an alkene, but gives the less substituted alkene (non-Zaitsev), because the bulky leaving group makes the base remove the most accessible hydrogen.
 
 > [!why] Why it matters
 > Hofmann elimination was historically used to work out alkaloid structures – counting how many eliminations remove the N tells you about rings.
@@ -138,6 +178,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 ![[mol-3ebb8a8d5d.svg|411]]
 *p-(dimethylamino)azobenzene – yellow azo dye*
 
+<!-- oc-more -->
+The NH₂ group strongly activates a benzene ring, so phenylamine reacts with bromine water instantly to give 2,4,6-tribromophenylamine. To control this, the NH₂ is often turned into an amide first, which is less activating.
+
+Arylamines react with nitrous acid (NaNO₂ + HCl) below 5 °C to form diazonium salts, ArN₂⁺. These are very useful: the N₂ group can be replaced by Cl, Br, CN, OH or H, and diazonium ions couple with phenols to form brightly coloured azo dyes.
+
 > [!why] Why it matters
 > Nitration → reduction → diazotization → replacement lets you put almost any group anywhere on a benzene ring, beating normal directing effects.
 
@@ -150,6 +195,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 ![[mol-84864b89f6.svg|220]]
 *pyrrole – lone pair in the π sextet, non-basic*
 
+<!-- oc-more -->
+Many important molecules contain nitrogen in a ring. Pyrrole and pyridine are aromatic, but behave differently: pyrrole's lone pair is part of the aromatic sextet, so it is not basic; pyridine's lone pair is not part of it, so pyridine is a moderate base.
+
+Fused heterocycles such as indole, quinoline and purine appear in amino acids (tryptophan), DNA bases (adenine and guanine) and many drugs. Recognising these ring systems helps when you meet complex natural molecules.
+
 > [!why] Why it matters
 > Deciding whether each N's lone pair is in the π system or in the ring plane predicts basicity in DNA bases, histidine and countless drugs.
 
@@ -158,6 +208,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/7ee92e41a1.s
 - ¹H NMR: N–H is broad, variable and disappears with D₂O; H on C next to N ≈ 2.3–3.0 ppm; N–CH₃ is a sharp singlet at 2.2–2.6 ppm.
 - ¹³C NMR: C bonded to N ≈ 20 ppm downfield of an alkane carbon (30–65 ppm).
 - Mass spec: the [[24 Definitions#Nitrogen rule|nitrogen rule]] (odd M = odd number of N) and [[24 Definitions#α Cleavage (amines)|α cleavage]] giving iminium ions.
+
+<!-- oc-more -->
+In IR, primary amines show two N–H stretches at about 3350 and 3450 cm⁻¹, secondary amines show one, and tertiary amines show none. In ¹H NMR, protons on carbons next to N appear at δ 2.2–2.9, and the N–H proton gives a broad signal that disappears with D₂O.
+
+In mass spectrometry, the nitrogen rule helps: a molecule with an odd number of nitrogens has an odd molecular mass. Amines also fragment by α-cleavage, breaking the C–C bond next to the nitrogen.
 
 > [!why] Why it matters
 > Counting N–H bands in the IR is the quickest way to tell a 1°, 2° or 3° amine apart.

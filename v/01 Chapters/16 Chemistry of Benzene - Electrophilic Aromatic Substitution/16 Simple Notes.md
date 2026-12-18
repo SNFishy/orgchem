@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 16 · Chemistry of Benzene: Electrophilic Aromatic Substitution (simple)
 
 > [!lede]
-> Short notes for chapter 16: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 16: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -52,6 +52,11 @@ This two-step pattern is called [[16 Definitions#Electrophilic aromatic substitu
 ![[mol-0be0a7444c.svg|234]]
 *the arenium ion (σ-complex) from bromination*
 
+<!-- oc-more -->
+Benzene does react with bromine, but only with a Lewis acid catalyst such as FeBr₃, which polarises Br₂ to make a strong electrophile. The benzene π electrons attack it, forming a positively charged intermediate (an arenium ion or sigma complex) in which the ring's aromaticity is temporarily lost.
+
+Instead of adding Br⁻ (which would leave a non-aromatic product), the intermediate loses H⁺ from the carbon carrying the bromine. This restores the aromatic ring. Overall, a hydrogen has been replaced by a bromine: electrophilic aromatic substitution.
+
 > [!why] Why it matters
 > Every other reaction in this chapter uses the same two steps: attack by E⁺, then loss of H⁺. Learn this mechanism once.
 
@@ -64,6 +69,11 @@ Only the electrophile changes. The two steps stay the same.
 - **[[16 Definitions#Nitration|Nitration]]**: conc. HNO₃ + conc. H₂SO₄ make the [[16 Definitions#Nitronium ion|nitronium ion]], NO₂⁺. Nitrobenzene can then be reduced (Fe or Sn/HCl) to phenylamine (aniline).
 - **[[16 Definitions#Sulfonation|Sulfonation]]**: SO₃ in H₂SO₄ ([[16 Definitions#Fuming sulfuric acid|fuming sulfuric acid]]). It is **reversible**: hot dilute acid removes the –SO₃H again ([[16 Definitions#Desulfonation|desulfonation]]).
 - **Hydroxylation**: rare in the lab. In cells, an enzyme uses FAD–OOH as an "OH⁺" source.
+
+<!-- oc-more -->
+The same two-step pattern works with many electrophiles. Chlorine with FeCl₃ gives chlorobenzene. Iodine needs an oxidising agent to make I⁺. Nitration uses concentrated nitric and sulfuric acids to make the nitronium ion, NO₂⁺. Sulfonation uses fuming sulfuric acid (SO₃).
+
+In every case, the hard part is making a strong enough electrophile, because benzene is a much weaker nucleophile than an alkene. The nitro group can later be reduced to an amine, which makes nitration very useful in synthesis.
 
 > [!why] Why it matters
 > Nitration followed by reduction is the standard way to put –NH₂ on a ring, which leads to dyes and drugs. Sulfonation's reversibility lets –SO₃H act as a temporary blocking group.
@@ -78,6 +88,11 @@ A [[16 Definitions#Friedel–Crafts reaction|Friedel–Crafts reaction]] makes a
   4. the cation may rearrange by a [[16 Definitions#Hydride shift|hydride shift]] or [[16 Definitions#Alkyl shift|alkyl shift]]. For example, 1-chlorobutane gives mainly (butan-2-yl)benzene.
 - **[[16 Definitions#Acylation|Acylation]]**: RCOCl + AlCl₃ gives an [[16 Definitions#Acylium ion|acylium ion]], R–C≡O⁺. It does not rearrange, and it reacts only once, because the ketone product is deactivated.
 - In living cells, an allylic diphosphate plus Mg²⁺ does the same job as RCl + AlCl₃ (for example, in vitamin K biosynthesis).
+
+<!-- oc-more -->
+Friedel–Crafts reactions form new C–C bonds to a benzene ring using AlCl₃ as catalyst. Alkylation uses a haloalkane, which forms a carbocation that attacks the ring. It has problems: the carbocation can rearrange, the product is more reactive than benzene so it reacts again (polyalkylation), and it fails on rings with strongly deactivating groups.
+
+Acylation uses an acyl chloride, which forms an acylium ion (R–C≡O⁺). This does not rearrange, and the ketone product is less reactive, so it reacts only once. The ketone can then be reduced to an alkyl group, which avoids the problems of alkylation.
 
 > [!why] Why it matters
 > These are the main ways to make C–C bonds to a ring. Acylation followed by reduction avoids every problem that alkylation has.
@@ -94,6 +109,11 @@ A group already on the ring does two things. It changes the **rate**, and it dec
 ![[mol-f53785167a.svg|297]]
 *para-nitration of phenol: the extra oxonium resonance form (every atom has an octet)*
 
+<!-- oc-more -->
+A group already on the ring changes both how fast the ring reacts and where the next group goes. Activating groups, which push electrons into the ring (OH, NH₂, OCH₃, alkyl), make it react faster and direct new groups to the ortho and para positions.
+
+Deactivating groups, which pull electrons out (NO₂, C=O, CN, SO₃H), make it react more slowly and direct new groups to the meta position. Halogens are unusual: they deactivate the ring (by induction) but still direct ortho and para (because their lone pairs can donate by resonance). The pattern comes from which positions give the most stable intermediate.
+
 > [!why] Why it matters
 > Nearly every exam question on aromatic synthesis depends on this table of directing effects.
 
@@ -104,6 +124,11 @@ The idea of [[16 Definitions#Additivity of effects|additivity of effects]] gives
 2. If they disagree, the **stronger activator** wins. For example, 4-methylphenol brominates ortho to OH.
 3. A new group almost never goes **between** two groups that are meta to each other, because that position is too crowded.
 
+<!-- oc-more -->
+When a ring has two substituents, their directing effects may agree or compete. If they reinforce each other, the outcome is easy to predict. If they compete, the more strongly activating group usually wins.
+
+Also, new groups rarely go between two groups that are meta to each other, because that position is too crowded. Working out the outcome step by step, and checking for steric hindrance, gives the right answer in most cases.
+
 > [!why] Why it matters
 > These rules let you predict the products of disubstituted rings, and they let you check whether a planned synthesis is possible.
 
@@ -113,6 +138,11 @@ Aryl halides do not react by SN1 (aryl cations are too unstable) or by SN2 (a ba
 - **Addition**: the nucleophile adds to the carbon that carries X. This gives a carbanion called the [[16 Definitions#Meisenheimer complex|Meisenheimer complex]]. Its negative charge spreads onto the oxygens of an ortho or para –NO₂ group.
 - **Elimination**: X⁻ leaves and the ring becomes aromatic again.
 - A meta –NO₂ group cannot stabilise the charge, so m-chloronitrobenzene does not react. [[16 Definitions#Sanger's reagent|Sanger's reagent]] (2,4-dinitrofluorobenzene) works this way.
+
+<!-- oc-more -->
+Normally, nucleophiles do not attack aromatic rings, because the ring is electron-rich. But if the ring carries strongly electron-withdrawing groups, such as NO₂, ortho or para to a leaving group (a halogen), a nucleophile can attack.
+
+The nucleophile adds first, forming a negatively charged intermediate (a Meisenheimer complex) stabilised by the nitro groups. Then the halide leaves and the aromatic ring is restored. This addition–elimination mechanism is the opposite of electrophilic substitution.
 
 > [!why] Why it matters
 > This is the mirror image of SEAr. Electron-withdrawing groups now **speed up** the reaction and direct **ortho/para**, and the group replaced is X, not H.
@@ -127,6 +157,11 @@ Chlorobenzene with no activating groups still reacts under very forcing conditio
 ![[mol-6b3aed385d.svg|220]]
 *benzyne (1,2-didehydrobenzene)*
 
+<!-- oc-more -->
+Halobenzenes without activating groups can still undergo substitution with very strong bases such as NaNH₂, by an elimination–addition route. The base removes an H next to the halogen, and the halide leaves, forming benzyne: a benzene ring with an extra, very weak and strained "triple bond".
+
+A nucleophile then adds to either end of the benzyne. Isotope labelling experiments show that the incoming group can end up on the carbon that held the halogen or on the next carbon, which is strong evidence for benzyne.
+
 > [!why] Why it matters
 > It explains the "wrong" products (*cine*-substitution) that you get from unactivated aryl halides with strong bases.
 
@@ -137,6 +172,11 @@ The ring itself resists KMnO₄, but the [[16 Definitions#Benzylic position|benz
 - **[[16 Definitions#Benzylic bromination|Benzylic bromination]]**: [[16 Definitions#N-Bromosuccinimide|NBS]] with a peroxide initiator replaces a benzylic H with Br by a radical chain. The benzylic radical is stabilised by resonance with the ring (it is about as stable as an allyl radical).
 - Nature does the same: dopamine is hydroxylated at its benzylic carbon to give noradrenaline.
 
+<!-- oc-more -->
+Although the ring itself resists oxidation, a carbon attached directly to it (the benzylic position) is reactive. Hot KMnO₄ oxidises any alkyl side chain with at least one benzylic hydrogen all the way to a COOH group, so methylbenzene becomes benzoic acid.
+
+NBS with light brominates the benzylic position, because the benzylic radical is stabilised by resonance with the ring. The benzylic bromide can then be used in substitution reactions.
+
 > [!why] Why it matters
 > These reactions turn a –CH₃ into –CO₂H (which changes an o/p director into a meta director). Benzylic bromides can then be converted into alkenes, alcohols, nitriles and so on.
 
@@ -144,6 +184,11 @@ The ring itself resists KMnO₄, but the [[16 Definitions#Benzylic position|benz
 - H₂/Pd at 1 atm reduces C=C bonds but leaves the aromatic ring alone.
 - [[16 Definitions#Catalytic hydrogenation of arenes|Ring hydrogenation]] needs H₂/Pt at high pressure, or H₂ over Rh/C. Benzene rings become cyclohexanes.
 - **[[16 Definitions#Aryl alkyl ketone reduction|Aryl ketone → alkyl]]**: H₂/Pd reduces ArC(=O)R to ArCH₂R. So Friedel–Crafts acylation followed by reduction gives straight chains, such as propylbenzene, with no rearrangement. Watch out: –NO₂ is reduced to –NH₂ under the same conditions.
+
+<!-- oc-more -->
+Because of aromatic stability, a benzene ring is much harder to hydrogenate than an alkene. With H₂ and Pd under mild conditions, a C=C double bond or a C=O group can be reduced while the ring is untouched.
+
+To reduce the ring itself to cyclohexane, you need a more powerful catalyst, such as platinum or rhodium, and high pressure. Aryl ketones can be reduced to alkylbenzenes with H₂ and Pd, because the benzylic C–O bond is easily broken.
 
 > [!why] Why it matters
 > Choosing the catalyst decides which group gets reduced. The acylation–reduction pair is a standard synthesis tool.
@@ -154,6 +199,11 @@ Work **backwards** ([[16 Definitions#Retrosynthetic analysis|retrosynthesis]]). 
 - **Order matters.** To get a meta pattern, put the meta director on first. To get o/p, put the o/p director on first.
 - You can **change a director** during the route: –CH₃ (o/p) can be oxidised to –CO₂H (meta), and –NO₂ (meta) can be reduced to –NH₂ (o/p).
 - Never plan a Friedel–Crafts reaction on a ring that is already deactivated. Use acylation plus reduction to make 1° alkyl groups.
+
+<!-- oc-more -->
+When making a substituted benzene, the order of steps matters. Think about which group must be on the ring first to direct the next one to the right position. For example, to make m-bromonitrobenzene, nitrate first (NO₂ is meta-directing), then brominate.
+
+Sometimes you need a group that can be changed later. Nitro groups can be reduced to amines, ketones to alkyl groups, and alkyl groups oxidised to acids, each with a different directing effect. Working backwards from the target is usually the best strategy.
 
 > [!why] Why it matters
 > These are classic exam questions. They test whether you know every reaction and its limits.

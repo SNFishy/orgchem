@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 21 · Carboxylic Acid Derivatives: Nucleophilic Acyl Substitution Reactions (simple)
 
 > [!lede]
-> Short notes for chapter 21: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 21: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -51,6 +51,11 @@ A [[21 Definitions#Carboxylic acid derivative|carboxylic acid derivative]] is RC
 ![[mol-2041dfdfdc.svg|229]]
 *S-methyl ethanethioate, a thioester*
 
+<!-- oc-more -->
+Carboxylic acid derivatives all have an acyl group (R–C=O) attached to an electronegative atom: acid chlorides (–COCl), acid anhydrides (–COOCOR), esters (–COOR′), amides (–CONH₂), thioesters (–COSR′) and acyl phosphates. They can all be made from, and converted back to, carboxylic acids.
+
+Names follow the parent acid: ethanoyl chloride, ethanoic anhydride, methyl ethanoate (alkyl group first, then the "-oate"), and ethanamide.
+
 > [!why] Why it matters
 > Naming backwards is how you spot the parts: the ester "propyl 2-bromobenzoate" tells you to use 2-bromobenzoic acid + propan-1-ol.
 
@@ -66,6 +71,11 @@ A [[21 Definitions#Carboxylic acid derivative|carboxylic acid derivative]] is RC
 ![[mech-ch21-general-acyl-substitution-s1-c359b6d25c.svg]]
 ![[mech-ch21-general-acyl-substitution-s2-b74b7d4872.svg]]
 
+<!-- oc-more -->
+Acid derivatives react by nucleophilic acyl substitution, which has two steps. First the nucleophile adds to the C=O carbon, forming a tetrahedral intermediate (just like addition to a ketone). Then the C=O reforms and the leaving group (Cl⁻, RCOO⁻, RO⁻ or NH₂⁻) is pushed out.
+
+The overall result is that one group on the acyl carbon is swapped for another. Aldehydes and ketones do not do this because H⁻ and R⁻ are terrible leaving groups.
+
 > [!why] Why it matters
 > One mechanism plus one reactivity order replaces memorising dozens of separate reactions.
 
@@ -78,6 +88,11 @@ A [[21 Definitions#Carboxylic acid derivative|carboxylic acid derivative]] is RC
 - **→ 1° alcohol**: LiAlH₄ (slow, via carboxylate and aldehyde) or BH₃/THF (fast, selective – leaves NO₂ alone).
 - In cells, [[21 Definitions#Adenosine triphosphate (ATP)|ATP]] activates the acid as an [[21 Definitions#Acyl adenylate|acyl adenylate]], which [[21 Definitions#Coenzyme A (CoA)|coenzyme A]] converts into an acyl CoA.
 
+<!-- oc-more -->
+Carboxylic acids can be converted into all the other derivatives. Thionyl chloride (SOCl₂) turns them into acid chlorides. Heating with an alcohol and an acid catalyst gives esters (Fischer esterification), a reversible reaction pushed forward by using excess alcohol or removing water.
+
+Direct reaction with amines is difficult, because the amine just takes the acid's proton to form a salt. Instead, the acid is first activated, for example as an acid chloride or with a coupling reagent such as DCC.
+
 > [!why] Why it matters
 > "Activate, then substitute" is the theme of the whole chapter – in the lab (SOCl₂, DCC) and in biology (ATP).
 
@@ -89,6 +104,11 @@ Made from acids with SOCl₂ (or PBr₃). Most reactive – they fume in moist a
 - Pyridine/NaOH or a second equivalent of amine is added to remove HCl.
 - Hindered alcohols react slowly (1° > 2° > 3°) – useful for selective esterification.
 
+<!-- oc-more -->
+Acid chlorides are the most reactive derivatives, because Cl⁻ is an excellent leaving group and the chlorine makes the carbonyl carbon very δ+. They react rapidly with water to give carboxylic acids, with alcohols to give esters and with ammonia or amines to give amides, releasing HCl.
+
+Because they are so reactive, acid chlorides are the best starting point for making other derivatives. A base such as pyridine is often added to remove the HCl formed. They also react with Grignard reagents (twice, giving tertiary alcohols) and with Gilman reagents (once, giving ketones).
+
 > [!why] Why it matters
 > Acid chloride + alcohol or amine is the standard lab route to esters and amides – it is fast, irreversible and goes to completion.
 
@@ -97,6 +117,11 @@ Made from acid chloride + carboxylate. Same reactions as acid chlorides, just sl
 - Ethanoic anhydride + 2-hydroxybenzoic acid → **aspirin**; + 4-aminophenol → **paracetamol** (the more nucleophilic NH₂ reacts, not the OH).
 - Only half the anhydride ends up in the product; the other half leaves as RCO₂⁻ (poor atom economy).
 - Safer than ethanoyl chloride industrially: less violent, no HCl fumes, cheaper.
+
+<!-- oc-more -->
+Acid anhydrides are made from two acid molecules with loss of water. They react in the same ways as acid chlorides, but more slowly and more controllably, releasing a carboxylic acid instead of HCl.
+
+Ethanoic anhydride is widely used in industry, for example to make aspirin from salicylic acid and to make paracetamol. It is preferred to ethanoyl chloride because it is cheaper, less violent and does not give off corrosive HCl.
 
 > [!why] Why it matters
 > Two of the world's biggest-selling drugs are made by this one reaction.
@@ -115,6 +140,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/9c82a341e1.s
 ```
 
 
+<!-- oc-more -->
+Esters are common in nature; many have sweet, fruity smells and are used in flavourings. Fats and oils are esters of glycerol. Esters are less reactive than acid chlorides and anhydrides.
+
+They are hydrolysed by heating with acid (reversible) or with base (saponification, which goes to completion because the carboxylate formed cannot react back). LiAlH₄ reduces esters to two alcohols; DIBAH at −78 °C stops at the aldehyde. Grignard reagents add twice, giving tertiary alcohols.
+
 > [!why] Why it matters
 > Saponification of fats is soap-making; ester hydrolysis is how you digest fats and how biodegradable plastics break down.
 
@@ -125,6 +155,11 @@ The least reactive derivative – stable in water, which is why proteins are ami
 - Proteases digest proteins by the same acyl-enzyme route as lipases.
 - [[21 Definitions#β-Lactam antibiotic|β-Lactam antibiotics]] (penicillins) have a strained 4-ring amide that acylates the bacterial cell-wall enzyme.
 
+<!-- oc-more -->
+Amides are the least reactive of the common derivatives. The nitrogen lone pair is shared with the C=O by resonance, making the carbonyl carbon less δ+ and giving the C–N bond partial double-bond character. That is why the peptide bond in proteins is so stable.
+
+Amides need prolonged heating with strong acid or base to hydrolyse. LiAlH₄ reduces amides to amines (the C=O becomes CH₂), which is a useful way to make amines.
+
 > [!why] Why it matters
 > Amide stability holds proteins together; LiAlH₄ reduction of amides is a key amine synthesis.
 
@@ -132,6 +167,11 @@ The least reactive derivative – stable in water, which is why proteins are ami
 - Nature's acyl donors: reactive enough to transfer acyl groups, stable enough to survive in water.
 - [[21 Definitions#Acetyl CoA|Acetyl CoA]] is formed from acetyl adenylate + CoA–SH, and acetylates amines (glucosamine → N-acetylglucosamine).
 - NADPH delivers H⁻ to a thioester (HMG-CoA) → aldehyde (mevaldehyde): biological partial reduction.
+
+<!-- oc-more -->
+Cells cannot use acid chlorides, so they activate carboxylic acids in other ways. Thioesters, such as acetyl CoA, and acyl phosphates are more reactive than ordinary esters, but stable enough to exist in water.
+
+These are nature's acylating agents. Acetyl CoA transfers its acetyl group in many reactions, such as making citrate in the citric acid cycle and acetylating choline to make the neurotransmitter acetylcholine.
 
 > [!why] Why it matters
 > Every acyl transfer in metabolism (fatty-acid synthesis, the citric acid cycle) uses these two derivatives.
@@ -146,6 +186,11 @@ The least reactive derivative – stable in water, which is why proteins are ami
 ![[mol-a475b1bd69.svg|629]]
 *one nylon 66 repeat unit (with end groups)*
 
+<!-- oc-more -->
+Polyesters and polyamides are made by condensation polymerisation (step-growth polymerisation). Monomers with two reactive groups join end to end, losing a small molecule such as water or HCl each time.
+
+Nylon-6,6 is a polyamide made from hexane-1,6-diamine and hexanedioic acid (or its acid chloride). PET (Terylene), used in drinks bottles and polyester fabrics, is made from benzene-1,4-dicarboxylic acid and ethane-1,2-diol. Unlike poly(alkenes), these polymers can be hydrolysed back to their monomers.
+
 > [!why] Why it matters
 > Recognising the amide/ester link lets you work out monomers from a polymer – and explains why polyesters and polyamides (unlike poly(alkenes)) can be hydrolysed.
 
@@ -154,6 +199,11 @@ The least reactive derivative – stable in water, which is why proteins are ami
 - Electron-withdrawing Y raises the wavenumber; N resonance lowers it.
 - **¹H NMR**: H on C next to C=O ≈ 2.0–2.5 ppm; O–CH of an ester ≈ 3.7–4.2 ppm (ethyl acetate: 1.2 t, 2.0 s, 4.1 q).
 - **¹³C NMR**: acid-derivative C=O 160–180 ppm (aldehydes/ketones ≈ 200).
+
+<!-- oc-more -->
+The C=O stretching frequency in IR tells you which derivative you have: acid chlorides about 1800 cm⁻¹, anhydrides two bands near 1820 and 1760, esters about 1735–1750, and amides about 1650–1690. The more the lone pair on the attached atom donates into the C=O, the lower the frequency.
+
+In ¹H NMR, protons on carbons next to the C=O appear around δ 2–2.5, and in esters the O–CH protons appear around δ 3.5–4.5.
 
 > [!why] Why it matters
 > One IR number often tells you which derivative you have before you look at anything else.

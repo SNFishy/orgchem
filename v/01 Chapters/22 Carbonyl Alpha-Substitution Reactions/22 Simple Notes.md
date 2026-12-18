@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 22 · Carbonyl Alpha-Substitution Reactions (simple)
 
 > [!lede]
-> Short notes for chapter 22: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 22: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 ![[mol-cb2b3d75da.svg|265]]
 *pentane-2,4-dione – about 76% enol*
 
+<!-- oc-more -->
+A carbonyl compound with a hydrogen on the α-carbon (the carbon next to the C=O) can exist in two forms: the normal keto form and an enol form, with a C=C and an OH. These are tautomers: isomers that interconvert quickly by moving a hydrogen and a double bond.
+
+For most simple carbonyl compounds, the keto form is much more stable, and only a tiny fraction is enol at any moment. But both acid and base speed up the interconversion, and that tiny amount of enol is enough to make α-substitution reactions happen.
+
 > [!why] Why it matters
 > Enols are scarce but very reactive, so a tiny equilibrium amount is enough to carry most α-substitution chemistry.
 
@@ -57,6 +62,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 - The enol C=C is extra electron-rich because the O lone pair donates into it, so enols are **better nucleophiles than alkenes**.
 - Step pattern of an [[22 Definitions#α-Substitution reaction|α-substitution reaction]]: (1) form the enol; (2) C=C attacks E⁺, giving a cation stabilised by the O lone pair; (3) lose the O–H proton, so the C=O comes back.
 - Contrast with an alkene: an alkene's cation is captured by a nucleophile (**addition**); the enol's cation simply loses H⁺ (**substitution**).
+
+<!-- oc-more -->
+Although an enol looks like an alkene, it is much more reactive, because the OH oxygen pushes electron density into the C=C. The α-carbon becomes a good nucleophile.
+
+So in α-substitution reactions, the enol's α-carbon attacks an electrophile, and then the OH loses its proton, reforming the C=O. Overall, an H on the α-carbon is replaced by the electrophile.
 
 > [!why] Why it matters
 > The same three steps explain halogenation, deuterium exchange and many enzyme reactions.
@@ -66,6 +76,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 - Kinetic evidence for an enol: **rate = k[ketone][H⁺]** – no [X₂] term. Cl₂, Br₂ and I₂ all react at the same rate, and D₃O⁺ exchanges α H at the same rate. So slow enol formation comes first, then fast reaction with whatever is waiting.
 - Unsymmetrical ketones halogenate on the **more substituted** α carbon (the more substituted enol is more stable).
 - An α-bromo ketone + **pyridine, heat** → E2 elimination → an **α,β-unsaturated ketone** (2-methylcyclohexanone → 2-methylcyclohex-2-enone).
+
+<!-- oc-more -->
+Aldehydes and ketones react with Cl₂, Br₂ or I₂ in acid to put one halogen on the α-carbon. The rate depends only on the ketone and acid, not on the halogen, which shows that forming the enol is the slow step.
+
+The α-bromo ketones made this way can be treated with a base to eliminate HBr, giving α,β-unsaturated ketones. This is a useful way to introduce a C=C next to a C=O.
 
 > [!why] Why it matters
 > Bromination then elimination is a simple two-step way to put a C=C next to a C=O.
@@ -78,6 +93,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 ![[mol-58f5debb32.svg|229]]
 *2-bromopropanoic acid (HVZ product from propanoic acid)*
 
+<!-- oc-more -->
+Carboxylic acids do not enolise easily, so they need help to be halogenated. In the Hell–Volhard–Zelinskii (HVZ) reaction, Br₂ and PBr₃ first convert the acid into an acid bromide, which enolises readily. The enol is brominated at the α-carbon, and water then turns the acid bromide back into the acid.
+
+The product, an α-bromo acid, is useful because the bromine can be replaced by other groups; for example, reaction with ammonia makes α-amino acids.
+
 > [!why] Why it matters
 > α-Bromo acids are springboards: NH₃ gives amino acids (SN2), base gives α,β-unsaturated acids (E2).
 
@@ -88,6 +108,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 - Typical pKa: [[22 Definitions#β Diketone|β-diketone]] 9, [[22 Definitions#β-Keto ester|β-keto ester]] 11, malonic ester 13, acid chloride 16, aldehyde 17, ketone 19, thioester 21, ester 25, nitrile 25, N,N-dialkylamide 30.
 - An H between **two** C=O groups is more acidic than water: the charge spreads over two O atoms (three resonance forms).
 
+<!-- oc-more -->
+Hydrogens on the α-carbon are unusually acidic for C–H bonds (pKa about 19–20 for ketones), because the anion formed, an enolate ion, is stabilised by resonance: its negative charge is shared between the α-carbon and the oxygen.
+
+If the α-carbon sits between two C=O groups, as in a β-diketone or diethyl malonate, the H is much more acidic (pKa about 9–13), because the charge is spread over both carbonyls. A strong, bulky base such as LDA converts a ketone completely into its enolate.
+
 > [!why] Why it matters
 > Choosing the base by comparing pKa values tells you whether you get a trace of enolate (NaOH, NaOEt with ketones) or all of it (LDA).
 
@@ -96,6 +121,11 @@ await dv.view("_Scripts/recall", {chapter: 22})
 - They are ambident (react at O or C); reaction at **C** is more common and gives an α-substituted carbonyl compound.
 - **Base-promoted halogenation**: hard to stop at one halogen, because each halogen makes the remaining α H more acidic. Base is used up (→ H₂O), so it is "promoted", not catalysed.
 - [[22 Definitions#Haloform reaction|Haloform reaction]]: a methyl ketone + excess X₂/NaOH → RCO₂⁻ + CHX₃. The ⁻CX₃ group acts as a leaving group. With I₂, yellow iodoform (CHI₃) precipitates – a test for CH₃CO–.
+
+<!-- oc-more -->
+Enolate ions are more reactive than enols, because they carry a full negative charge. They can react at either carbon or oxygen, but with most electrophiles they react at carbon, because that keeps the strong C=O bond.
+
+One example is the haloform reaction: in base, all three α-hydrogens of a methyl ketone are replaced by halogens, and the CX₃ group is then pushed out, giving a carboxylate and a haloform (CHX₃). With iodine, the yellow precipitate of CHI₃ is a test for methyl ketones.
 
 > [!why] Why it matters
 > The iodoform test is the classic A-level test for a methyl ketone (or ethanal / a CH₃CH(OH)– alcohol).
@@ -113,6 +143,11 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/5bd81e7e40.sdf", "svg": "07 Molecules/_svg/5bd81e7e40.svg", "name": "diethyl propanedioate (diethyl malonate)", "role": "", "dashed": [], "note": "07 Molecules/diethyl propanedioate (diethyl malonate)"}], "h": 230})
 ```
 
+
+<!-- oc-more -->
+Enolate ions react with primary haloalkanes by SN2, forming a new C–C bond at the α-carbon. This is a powerful way to build carbon chains.
+
+The malonic ester synthesis alkylates diethyl malonate and then hydrolyses and heats it, losing CO₂, to give a carboxylic acid. The acetoacetic ester synthesis does the same with ethyl acetoacetate to give a methyl ketone. Ketones themselves can be alkylated directly using LDA to form the enolate first.
 
 > [!why] Why it matters
 > These are the first general C–C bond-forming tools for building bigger molecules from small ones – drugs such as barbiturates are made exactly this way.

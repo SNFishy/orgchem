@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 20 · Carboxylic Acids and Nitriles (simple)
 
 > [!lede]
-> Short notes for chapter 20: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 20: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -49,6 +49,11 @@ A [[20 Definitions#Carboxylic acid, RCO2H|carboxylic acid]] contains the [[20 De
 - A [[20 Definitions#Nitrile|nitrile]] is RC≡N: chain name + [[20 Definitions#-nitrile|-nitrile]], with the C≡N carbon as C1 (butanenitrile = CH₃CH₂CH₂CN). Ring/aryl versions: -carbonitrile, benzonitrile.
 - When a higher-priority group is present, –CN is a [[20 Definitions#Cyano group|cyano]] substituent (3-cyanobenzoic acid).
 
+<!-- oc-more -->
+Carboxylic acids contain –COOH. Name them by changing "-e" to "-oic acid"; the COOH carbon is carbon 1: butanoic acid. When the COOH is attached to a ring, the name ends in "-carboxylic acid". Many acids have common names, such as formic (methanoic) and acetic (ethanoic) acid.
+
+Nitriles contain –C≡N. They are named by adding "-nitrile" to the alkane name, counting the nitrile carbon: CH₃CH₂CN is propanenitrile.
+
 > [!why] Why it matters
 > Count carefully: in a nitrile or acid name the functional carbon is part of the chain, so butanenitrile has four carbons – the nitrile carbon included.
 
@@ -63,6 +68,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/6a2307f867.s
 ```
 
 
+<!-- oc-more -->
+In a carboxylic acid, the carbonyl carbon is sp² and the group is flat. Carboxylic acids form strong hydrogen bonds, and in the liquid state and non-polar solvents they pair up as dimers, held by two hydrogen bonds. This gives them high boiling points: ethanoic acid boils at 118 °C.
+
+Small carboxylic acids mix completely with water. As the carbon chain grows, solubility drops, but their sodium salts stay soluble.
+
 > [!why] Why it matters
 > Acid–base extraction is the standard way to separate a carboxylic acid from neutral compounds in the lab.
 
@@ -75,6 +85,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/6a2307f867.s
 ![[mol-585b0c4a93.svg|220]]
 *ethanoate: −½ charge on each O*
 
+<!-- oc-more -->
+Carboxylic acids (pKa about 4–5) are much more acidic than alcohols (pKa about 16). The reason is the stability of the carboxylate ion. When the proton leaves, the negative charge is shared equally between the two oxygens by resonance, so both C–O bonds are the same length.
+
+The alkoxide ion from an alcohol has its charge stuck on one oxygen, so it is much less stable. Carboxylic acids dissolve in NaOH and NaHCO₃ solutions, which is used to separate them from other organic compounds.
+
 > [!why] Why it matters
 > "Stabilise the anion → stronger acid" is the single idea behind every acidity comparison in this chapter.
 
@@ -83,6 +98,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/6a2307f867.s
 - When pH = pKa, half the acid is ionised. Every pH unit above pKa makes [A⁻]/[HA] ten times bigger.
 - Cells sit at [[20 Definitions#Physiological pH|physiological pH]] ≈ 7.3, about 2.5 units above a typical pKa, so acids there are > 99% ionised.
 - That is why biochemists say acetate, lactate, pyruvate, citrate, not "acetic acid" etc.
+
+<!-- oc-more -->
+The Henderson–Hasselbalch equation, pH = pKa + log([A⁻]/[HA]), tells you how much of an acid is ionised at a given pH. When pH = pKa, it is half ionised. Each pH unit above the pKa makes the ratio [A⁻]/[HA] ten times bigger.
+
+Cells are at about pH 7.3, well above the pKa of carboxylic acids, so biological acids exist almost entirely as their carboxylate anions. That is why we talk about pyruvate, lactate and citrate rather than the acids.
 
 > [!why] Why it matters
 > Enzymes use the ionised or un-ionised form deliberately; knowing which one is present explains much of biological acid–base catalysis.
@@ -94,6 +114,11 @@ Anything that stabilises the carboxylate increases acidity (lower pKa).
 - More halogens → stronger; closer halogen → stronger. 2-chloro- (2.86) > 3-chloro- (4.05) > 4-chlorobutanoic acid (4.52) ≈ butanoic acid (4.82).
 - **Electron-donating** groups (alkyl, OCH₃, NH₂) destabilise the anion → weaker acid.
 - Benzoic acids mirror electrophilic aromatic substitution: a p-substituent that makes the acid **stronger** than benzoic acid (pKa < 4.19) is a [[20 Definitions#Deactivating group|deactivating group]]; one that makes it **weaker** is an [[20 Definitions#Activating group|activating group]]. p-NO₂ 3.41, p-Cl 4.0, H 4.19, p-CH₃ 4.34, p-OCH₃ 4.46.
+
+<!-- oc-more -->
+Anything that stabilises the carboxylate ion makes the acid stronger. Electron-withdrawing groups such as Cl, F and NO₂ pull electron density away from the negative charge, spreading it out. Chloroethanoic acid (pKa 2.9) is much stronger than ethanoic acid (4.8), and trichloroethanoic acid (0.6) is stronger still.
+
+The effect falls off quickly with distance: a chlorine on the carbon next to COOH has a big effect, but one three carbons away has almost none. Electron-donating alkyl groups have the opposite, weaker effect.
 
 > [!why] Why it matters
 > Measuring a benzoic acid's pKa is an easy experimental way to rank how activating a substituent is.
@@ -108,6 +133,11 @@ Four main routes:
 
 In cells, a stabilised carbanion (an enolate of acetyl CoA) is carboxylated instead: acetyl CoA → malonyl CoA.
 
+<!-- oc-more -->
+Carboxylic acids are made by oxidising primary alcohols or aldehydes (with acidified dichromate under reflux), or by oxidising alkylbenzene side chains with KMnO₄. Hydrolysis of a nitrile with acid or base also gives a carboxylic acid; since nitriles come from haloalkanes and cyanide, this adds one carbon to the chain.
+
+Another way to add a carbon is to make a Grignard reagent and react it with CO₂ (dry ice), then add acid. This carboxylation gives an acid with one more carbon than the haloalkane.
+
 > [!why] Why it matters
 > Choosing between the nitrile and Grignard routes ("which halide, which other groups?") is a classic exam synthesis question.
 
@@ -118,6 +148,11 @@ Four families:
 - **Reduction** – LiAlH₄ (or BH₃) gives the 1° alcohol RCH₂OH. NaBH₄ does not reduce acids.
 - **Nucleophilic acyl substitution** – –OH replaced by Cl, OR, NH₂… (Chapter 21).
 - **α-Substitution** – reactions at the carbon next to C=O (Chapter 22).
+
+<!-- oc-more -->
+Carboxylic acids react in several ways. As acids, they form salts with bases and give CO₂ with carbonates. The OH can be replaced in nucleophilic acyl substitution, making esters, acid chlorides and amides (covered in the next chapter).
+
+They can also be reduced to primary alcohols, but only by strong reducing agents such as LiAlH₄ or borane, not NaBH₄.
 
 > [!why] Why it matters
 > Acid → alcohol → halide → nitrile/Grignard → longer acid is a "toolbox" you will reuse in every synthesis question.
@@ -134,6 +169,11 @@ The C≡N carbon is electrophilic, like a C=O carbon. Nucleophiles add to give a
 ![[mol-6115429eec.svg|301]]
 *PhCN + EtMgBr, then H₃O⁺ → propiophenone*
 
+<!-- oc-more -->
+The C≡N carbon is electrophilic, similar to a carbonyl carbon. Water adds to nitriles (with acid or base and heat), first giving an amide and then a carboxylic acid. LiAlH₄ adds hydride twice, reducing a nitrile to a primary amine.
+
+Grignard reagents add once to a nitrile to form an imine anion, which hydrolyses to a ketone. So nitriles are versatile: they can become acids, amines or ketones.
+
 > [!why] Why it matters
 > One nitrile can become an acid, an amine or a ketone – and making it from RX adds a carbon, so nitriles are a key chain-lengthening tool.
 
@@ -141,6 +181,11 @@ The C≡N carbon is electrophilic, like a C=O carbon. Nucleophiles add to give a
 - **IR**: acid O–H **very broad** 2500–3300 cm⁻¹ (overlapping C–H); C=O 1710 cm⁻¹ (dimer; 1760 for free acid; lower if conjugated). Nitrile C≡N sharp, ≈ 2250 cm⁻¹ (2230 if conjugated) – almost nothing else absorbs there.
 - **¹H NMR**: CO₂H proton ≈ 12 δ, broad singlet; disappears on shaking with D₂O. H on the α carbon ≈ 2.0–2.5 δ.
 - **¹³C NMR**: CO₂H carbon 165–185 δ; nitrile carbon 115–130 δ.
+
+<!-- oc-more -->
+Carboxylic acids show a very broad O–H stretch from 2500 to 3300 cm⁻¹ (broad because of the hydrogen-bonded dimers) and a C=O stretch at about 1710 cm⁻¹. Nitriles show a sharp, medium C≡N stretch at about 2250 cm⁻¹, in a region where few other groups absorb.
+
+In ¹H NMR, the COOH proton appears far downfield as a broad singlet near δ 12. In ¹³C NMR, the carboxyl carbon is at 165–185 ppm, and the nitrile carbon at 115–130 ppm.
 
 > [!why] Why it matters
 > The ultra-broad O–H band plus a C=O band is the quickest way to spot a carboxylic acid in an unknown.

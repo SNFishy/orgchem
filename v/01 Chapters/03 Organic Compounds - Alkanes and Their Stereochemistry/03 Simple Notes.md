@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 3 · Organic Compounds: Alkanes and Their Stereochemistry (simple)
 
 > [!lede]
-> Short notes for chapter 3: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 3: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ A [[03 Definitions#Functional group|functional group]] is a small set of atoms t
 ![[mol-99f2494aa6.svg|265]]
 *2-(methylamino)phenylmethanol: an alcohol, an amine and an arene in one molecule*
 
+<!-- oc-more -->
+A functional group is the part of a molecule where the reactions happen. The rest of the molecule, the carbon skeleton, is mostly unreactive. So all alcohols react in similar ways because they all contain –OH, whatever size the carbon chain is.
+
+This is the single most useful idea in organic chemistry: learn the reactions of each functional group once, and you can apply them to thousands of molecules. Groups are often sorted into those with C–C multiple bonds (alkenes, alkynes, arenes), those with carbon singly bonded to an electronegative atom (haloalkanes, alcohols, ethers, amines) and those with a C=O (aldehydes, ketones, acids and their derivatives).
+
 > [!why] Why it matters
 > Learn about two dozen functional groups and you can predict the reactions of millions of compounds.
 
@@ -61,6 +66,11 @@ A [[03 Definitions#Functional group|functional group]] is a small set of atoms t
 - Constitutional isomers can differ in the carbon skeleton, in the functional group (ethanol and methoxymethane) or in where the group sits (propan-1-amine and propan-2-amine).
 - The number of isomers grows fast: 3 for C₅, 5 for C₆, 9 for C₇, 75 for C₁₀ and over 366 000 for C₂₀.
 - Learn the names of the first ten [[03 Definitions#Straight-chain alkanes|straight-chain alkanes]]: meth-, eth-, prop-, but-, pent-, hex-, hept-, oct-, non- and dec-ane.
+
+<!-- oc-more -->
+Alkanes contain only carbon and hydrogen joined by single bonds, with the general formula CₙH₂ₙ₊₂. Every carbon is sp³ and tetrahedral. From butane onwards, the same formula can be built in more than one way: butane and 2-methylpropane are both C₄H₁₀. These are structural (constitutional) isomers.
+
+The number of possible isomers grows very quickly: 3 for C₅H₁₂, 75 for C₁₀H₂₂ and over 4000 for C₁₅H₃₂. Isomers have different names and different physical properties, so you must be able to draw them all systematically.
 
 > [!why] Why it matters
 > Molecular formulae are not enough to identify a compound. You always need the structure.
@@ -76,6 +86,11 @@ A carbon is [[03 Definitions#Primary, secondary, tertiary, and quaternary|primar
 ![[mol-2f7ba68b87.svg|265]]
 *2,2,4-trimethylpentane: five 1° carbons, one 2°, one 3° and one 4°*
 
+<!-- oc-more -->
+Removing one hydrogen from an alkane gives an alkyl group, such as methyl (–CH₃) or ethyl (–CH₂CH₃). Alkyl groups are the branches you name on a chain.
+
+Carbon atoms are classed by how many other carbons they are bonded to: primary (1°) has one, secondary (2°) two, tertiary (3°) three and quaternary (4°) four. Hydrogens take the class of the carbon they sit on. This classification matters later because 1°, 2° and 3° positions react at very different rates.
+
 > [!why] Why it matters
 > The 1°/2°/3° classification controls reactivity later: how alcohols oxidise, how carbocations and radicals are stabilised, and which of S_N1 or S_N2 happens.
 
@@ -87,6 +102,11 @@ A name has four parts: **prefix** (substituents), **[[03 Definitions#Locant|loca
 3. **[[03 Definitions#Substituent|Substituents]].** Give each one a locant. Two on the same carbon both get that number.
 4. **Write the name as one word.** List substituents alphabetically, ignoring di-, tri- and the italic *sec-* and *tert-* (but *iso* counts). Put commas between numbers and hyphens between numbers and words: 3-ethyl-2,2-dimethylhexane.
 5. **Branched substituents** are numbered from where they attach, then put in brackets: 2-methyl-6-(2-methylpropyl)decane.
+
+<!-- oc-more -->
+IUPAC names have a simple logic. Find the longest continuous carbon chain; that gives the stem (meth, eth, prop, but, pent…). Number the chain from the end that gives the substituents the lowest numbers. Then name each branch, put them in alphabetical order, and use di-, tri- for repeats.
+
+For example, CH₃CH(CH₃)CH₂CH₃ has a four-carbon chain with a methyl on carbon 2, so it is 2-methylbutane. Always check that you have really found the longest chain, because it is easy to miss one that bends round a corner in a drawing.
 
 > [!why] Why it matters
 > One unambiguous name per structure is how chemists communicate. Every later naming rule (alkenes, alcohols...) is built on these steps.
@@ -103,6 +123,11 @@ A name has four parts: **prefix** (substituents), **[[03 Definitions#Locant|loca
 ![[mech-ch03-methane-chlorination-s3-520e0c23a7.svg]]
 ![[mech-ch03-methane-chlorination-s4-d80b1f8135.svg]]
 ![[mech-ch03-methane-chlorination-s5-2cc6422dba.svg]]
+
+<!-- oc-more -->
+Alkanes are non-polar, so the only forces between their molecules are London forces. Bigger molecules have more electrons and more surface contact, so boiling points rise steadily along the series. Branched isomers are more compact, touch less, and have lower boiling points than straight-chain isomers.
+
+Alkanes are quite unreactive because C–C and C–H bonds are strong and non-polar, so there is nothing for nucleophiles or electrophiles to attack. Their main reactions are combustion and radical halogenation.
 
 > [!why] Why it matters
 > These trends explain fractional distillation of crude oil, and why branched alkanes make better petrol.
@@ -121,6 +146,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/c5a976de7b.s
 ```
 
 
+<!-- oc-more -->
+Atoms can rotate around a C–C single bond, and each arrangement is called a conformation. In ethane, looking down the C–C bond (a Newman projection), the hydrogens on the front carbon can sit between those on the back carbon (staggered) or directly in front of them (eclipsed).
+
+The eclipsed form is about 12 kJ mol⁻¹ higher in energy because the C–H bonding electrons repel each other (torsional strain). At room temperature there is plenty of energy to rotate, so ethane spins freely, but it spends most of its time in the staggered form.
+
 > [!why] Why it matters
 > The 3D shape of a molecule, not just its connectivity, decides how it packs, how it reacts and how it fits an enzyme.
 
@@ -137,6 +167,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/c5a976de7b.s
 
 ![[mol-d45b15b2d2.svg|447]]
 *decane: the all-anti zig-zag is the most stable conformation*
+
+<!-- oc-more -->
+In butane, the two methyl groups make things more interesting. When the methyls are opposite each other (anti), the energy is lowest. When they are 60° apart (gauche), they bump slightly, costing about 3.8 kJ mol⁻¹ of steric strain. When they are eclipsed, the energy is highest.
+
+Bigger groups mean bigger strain. That is why long alkane chains prefer a zig-zag shape, with every bond anti: it keeps the bulky parts as far apart as possible.
 
 > [!why] Why it matters
 > Adding up strain energies predicts which conformation dominates. The same idea explains cyclohexane chairs in Chapter 4.

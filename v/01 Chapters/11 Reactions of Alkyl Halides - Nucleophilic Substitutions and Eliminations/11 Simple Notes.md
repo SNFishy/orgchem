@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 11 · Reactions of Alkyl Halides: Nucleophilic Substitutions and Eliminations (simple)
 
 > [!lede]
-> Short notes for chapter 11: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 11: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -47,6 +47,11 @@ Alkyl halides have a polar Cδ+–Xδ− bond, so the carbon is an electrophile.
 - Conclusion: substitution at a 1° or 2° carbon always goes with inversion.
 - The sign of rotation (+/–) tells you nothing about R/S. You have to follow the bonds.
 
+<!-- oc-more -->
+In 1896 Paul Walden found that he could turn one enantiomer of malic acid into the other through a cycle of substitution reactions. This meant that at least one of the steps must flip the arrangement of groups around the chiral carbon, called a Walden inversion.
+
+This discovery led chemists to study exactly how substitution reactions happen, and to the two mechanisms, SN2 and SN1, that are the main subject of this chapter.
+
 > [!why] Why it matters
 > Inversion is the "fingerprint" that later proved the SN2 mechanism, and it lets you predict the 3D shape of a product.
 
@@ -60,6 +65,11 @@ Alkyl halides have a polar Cδ+–Xδ− bond, so the carbon is an electrophile.
 ![[mol-9551b58c16.svg|229]]
 *(S)-2-bromobutane → (R)-butan-2-ol with HO⁻*
 
+<!-- oc-more -->
+In an SN2 reaction (substitution, nucleophilic, bimolecular), the nucleophile attacks the carbon from the side opposite the leaving group, in a single step. As the new bond forms, the old bond breaks. In the transition state, the carbon is partly bonded to both, with the other three groups flattened into a plane.
+
+Because the nucleophile comes in from the back, the three other groups flip over like an umbrella turning inside out. So an SN2 reaction at a chiral centre always gives inversion of configuration. The rate depends on both the haloalkane and the nucleophile, so rate = k[RX][Nu⁻].
+
 > [!why] Why it matters
 > Both the kinetics (two species in the slow step) and the stereochemistry (inversion) come straight from this one picture.
 
@@ -70,6 +80,11 @@ Anything that raises the reactant's energy or lowers the transition state's ener
 - **Nucleophile:** anions beat neutral molecules, and nucleophilicity roughly follows basicity for the same atom (HO⁻ > CH₃CO₂⁻ > H₂O). It increases down a group (HS⁻ > HO⁻, I⁻ > Br⁻ > Cl⁻). See [[11 Definitions#Nucleophilicity|nucleophilicity]].
 - **[[11 Definitions#Leaving group|Leaving group]]:** the weaker the base, the better: TsO⁻ > I⁻ > Br⁻ > Cl⁻ ≫ F⁻, HO⁻, RO⁻, H₂N⁻ (these do not leave). Alcohols need activating first (TsCl, PBr₃, SOCl₂, or H⁺). Epoxides are the exception among ethers because of ring strain.
 - **Solvent:** [[11 Definitions#Protic solvents|protic solvents]] H-bond to the nucleophile and slow it down. [[11 Definitions#Polar aprotic solvents|Polar aprotic solvents]] (DMSO, DMF, CH₃CN) [[11 Definitions#Solvation|solvate]] only the cation, leaving a "naked", reactive anion (up to 2 × 10⁵ times faster).
+
+<!-- oc-more -->
+SN2 is very sensitive to crowding at the carbon being attacked. Methyl and primary haloalkanes react fastest, secondary ones slowly, and tertiary ones not at all, because the nucleophile cannot get to the back of the carbon.
+
+Strong nucleophiles (often negatively charged ones such as OH⁻, CN⁻, I⁻) speed it up. Good leaving groups help too: the weaker the base, the better the leaving group, so I⁻ > Br⁻ > Cl⁻, while F⁻ and OH⁻ are poor. Polar aprotic solvents such as DMSO and propanone speed SN2 up, because they do not wrap the nucleophile in hydrogen bonds.
 
 > [!why] Why it matters
 > These four levers are how chemists choose conditions to make ethers, nitriles, amines, azides, alkynes and more from alkyl halides.
@@ -84,6 +99,11 @@ Anything that raises the reactant's energy or lowers the transition state's ener
 ![[mol-327891a952.svg|220]]
 *tert-butyl cation (planar, sp²)*
 
+<!-- oc-more -->
+In an SN1 reaction (substitution, nucleophilic, unimolecular), the leaving group goes first, forming a carbocation. Then the nucleophile attacks the carbocation. The first step is slow and rate-determining, so the rate depends only on the haloalkane: rate = k[RX].
+
+The carbocation is flat, so the nucleophile can attack from either face. Starting from a single enantiomer, SN1 gives mostly a racemic mixture (often with slightly more inversion, because the leaving group partly blocks one face).
+
 > [!why] Why it matters
 > Kinetics and stereochemistry let you tell SN1 and SN2 apart experimentally, and they explain why tertiary halides behave so differently.
 
@@ -95,6 +115,11 @@ The slow step makes a carbocation. By the Hammond postulate, anything that stabi
 - **Nucleophile:** no effect on rate. Neutral H₂O and ROH work fine, but the nucleophile must be non-basic to avoid elimination.
 - **Solvent:** polar protic solvents stabilise the ions and the transition state (water is 10⁵ times faster than ethanol).
 
+<!-- oc-more -->
+Because SN1 goes through a carbocation, anything that stabilises the carbocation speeds it up. Tertiary haloalkanes react fastest; allylic and benzylic ones are also fast because their carbocations are stabilised by resonance. Methyl and primary haloalkanes almost never react by SN1.
+
+Good leaving groups help, just as in SN2. The nucleophile hardly matters, since it is not in the slow step. Polar protic solvents such as water and alcohols are best, because they stabilise both the carbocation and the leaving anion by solvation.
+
 > [!why] Why it matters
 > The same solvent that slows SN2 (water, alcohol) speeds SN1, for a different reason: SN2 solvent effects act on the reactant, SN1 effects on the transition state.
 
@@ -102,6 +127,11 @@ The slow step makes a carbocation. By the Hammond postulate, anything that stabi
 - Nature uses [[11 Definitions#Organodiphosphate|organodiphosphates]] instead of halides. The diphosphate ion (PPᵢ), held by Mg²⁺, is the leaving group.
 - **SN1:** dimethylallyl diphosphate ionises to an allylic cation that is attacked by the C=C of isopentenyl diphosphate. Repeating this builds terpenes such as geraniol and limonene.
 - **SN2:** almost all biological methylations use [[11 Definitions#S-Adenosylmethionine|S-adenosylmethionine]] (SAM). A nucleophile attacks the CH₃ on S⁺, for example norepinephrine → epinephrine (adrenaline).
+
+<!-- oc-more -->
+Cells carry out substitution reactions too, but they cannot use haloalkanes. Instead, they convert an OH group into a good leaving group by attaching it to phosphate (as in diphosphates) or use S-adenosylmethionine (SAM) as a methyl donor.
+
+In SAM, a methyl group is attached to a positively charged sulfur. A nucleophile in another molecule attacks the methyl in an SN2 reaction, and the neutral sulfur compound leaves. This is how adrenaline is made from noradrenaline in your body.
 
 > [!why] Why it matters
 > The same rules (stable cations, good leaving groups, backside attack) explain fragrance, hormone and drug metabolism.
@@ -112,6 +142,11 @@ A nucleophile is also a base. Instead of attacking carbon, it can remove a β-H,
 - [[11 Definitions#Zaitsev’s rule|Zaitsev's rule]]: the more substituted (more stable) alkene is the major product. 2-Bromobutane + NaOEt/EtOH gives but-2-ene (81%) and but-1-ene (19%).
 - Three mechanisms differ in **timing**: [[11 Definitions#E1 reaction|E1]] (C–X breaks first), [[11 Definitions#E2 reaction|E2]] (both bonds break together), [[11 Definitions#E1cB reaction|E1cB]] (C–H breaks first).
 
+<!-- oc-more -->
+Instead of substituting, a haloalkane can lose HX to form an alkene. When there are two different possible alkenes, Zaitsev's rule says the more substituted alkene (the more stable one) is usually the major product. So 2-bromobutane with ethoxide gives mostly but-2-ene rather than but-1-ene.
+
+Elimination and substitution always compete. Which one wins depends on the structure of the haloalkane, the base or nucleophile, and the conditions.
+
 > [!why] Why it matters
 > Elimination competes with every substitution, so you always need to ask "substitution or elimination?" for an alkyl halide.
 
@@ -120,6 +155,11 @@ A nucleophile is also a base. Instead of attacking carbon, it can remove a β-H,
 - **[[11 Definitions#Deuterium isotope effect|Deuterium isotope effect]]:** C–D bonds are ~5 kJ mol⁻¹ stronger. PhCD₂CH₂Br eliminates 7.11 times more slowly than PhCH₂CH₂Br, so C–H breaks in the slow step.
 - **Geometry:** H–C–C–X must be [[11 Definitions#Periplanar|periplanar]], and [[11 Definitions#Anti periplanar|anti periplanar]] (staggered, 180°) is preferred over [[11 Definitions#Syn periplanar|syn periplanar]] (eclipsed).
 - Anti elimination is **stereospecific**: meso-1,2-dibromo-1,2-diphenylethane gives only the E bromoalkene, and the (1S,2S) isomer gives only the Z.
+
+<!-- oc-more -->
+E2 (elimination, bimolecular) happens in one step. A strong base removes a hydrogen from the carbon next to the one carrying the leaving group, the C=C forms, and the leaving group departs, all at once.
+
+For the orbitals to line up, the H and the leaving group must be on opposite sides of the C–C bond, in the same plane: an anti-periplanar arrangement. Because of this, E2 is stereospecific: a particular stereoisomer of the haloalkane gives a particular E or Z alkene.
 
 > [!why] Why it matters
 > Three independent pieces of evidence (kinetics, isotope effect, stereochemistry) all support one mechanism, which is how mechanisms are proved.
@@ -130,6 +170,11 @@ A nucleophile is also a base. Instead of attacking carbon, it can remove a β-H,
 - Menthyl chloride must ring-flip so that all its groups are axial, and the only anti H then gives non-Zaitsev 2-menthene.
 - So the geometry rule can **override** Zaitsev's rule.
 
+<!-- oc-more -->
+In a cyclohexane chair, the anti-periplanar rule has a big effect. The H and the leaving group can only be anti-periplanar when both are axial (trans-diaxial). If the leaving group is equatorial, the ring must flip to put it axial before E2 can happen.
+
+This explains surprising results. For example, menthyl chloride gives only the less substituted alkene, against Zaitsev's rule, because only that hydrogen is trans-diaxial to the chlorine in the reactive chair.
+
 > [!why] Why it matters
 > Conformation controls both the rate and the product, which is a key idea for ring compounds and natural products.
 
@@ -139,12 +184,22 @@ A nucleophile is also a base. Instead of attacking carbon, it can remove a β-H,
 ![[mol-7a37dcbbc5.svg|265]]
 *4-hydroxypentan-2-one: an E1cB substrate*
 
+<!-- oc-more -->
+E1 (elimination, unimolecular) is the elimination twin of SN1. The leaving group goes first to form a carbocation, and then a base removes a neighbouring H to form the C=C. It happens with tertiary substrates in weakly basic, protic conditions, and competes with SN1. Zaitsev's product usually wins.
+
+E1cB goes the other way round: the H is removed first to form a carbanion, and then the leaving group goes. It needs an acidic H, usually next to a C=O, and a poor leaving group such as OH. It is common in aldol condensations.
+
 > [!why] Why it matters
 > E1cB explains how bad leaving groups such as –OH can still be eliminated when a carbonyl group is nearby. This happens constantly in biochemistry.
 
 ## Elimination in living things (11.11)
 - Most biological eliminations are E1cB dehydrations of 3-hydroxy carbonyl compounds.
 - In fatty-acid synthesis, a histidine removes the H next to a thioester C=O. The enolate then expels –OH, which is protonated as it leaves so that water departs, giving a crotonyl thioester.
+
+<!-- oc-more -->
+All three elimination mechanisms happen in cells, though E1cB is the most common. Typically, the H being removed is next to a carbonyl group, which makes it acidic, and the leaving group is OH or a phosphate.
+
+A well-known example is in fatty acid synthesis, where water is eliminated from a 3-hydroxy thioester to make a C=C. Enzymes position a basic group perfectly to remove the right hydrogen.
 
 > [!why] Why it matters
 > Enzymes solve the "poor leaving group" problem with acid–base catalysis rather than by making halides.
@@ -155,6 +210,11 @@ A nucleophile is also a base. Instead of attacking carbon, it can remove a β-H,
 - **2°:** SN2 with weakly basic nucleophiles in polar aprotic solvents; E2 with strong bases. SN1/E1 only if allylic/benzylic in a protic solvent.
 - **3°:** E2 with base; SN1 + E1 together in neutral protic solvents (water, ethanol); never SN2.
 - E1cB whenever the leaving group is β to a carbonyl.
+
+<!-- oc-more -->
+To decide what happens, start with the haloalkane. Methyl and primary: SN2, unless a bulky strong base (such as tert-butoxide) forces E2. Secondary: SN2 with good weakly basic nucleophiles (I⁻, CN⁻, RS⁻) in polar aprotic solvents; E2 with strong bases such as ethoxide. Tertiary: E2 with strong bases; SN1 and E1 together with weak bases in protic solvents.
+
+Heat favours elimination over substitution, because elimination makes more molecules and increases entropy. Practising this decision tree with many examples is the best way to become confident.
 
 > [!why] Why it matters
 > This short table answers most exam questions of the form "predict the product and name the mechanism".

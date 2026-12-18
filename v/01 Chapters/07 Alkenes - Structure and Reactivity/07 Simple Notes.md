@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 7 · Alkenes: Structure and Reactivity (simple)
 
 > [!lede]
-> Short notes for chapter 7: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 7: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -46,6 +46,11 @@ An [[07 Definitions#Alkene|alkene]] is a hydrocarbon with a C=C double bond. Eth
 - C–C and C–H bonds break **homolytically**, so radicals form. For example, butane splits into two ethyl radicals, and each loses an H atom to give ethene.
 - Cracking is endothermic, but one big molecule turns into several small ones, so ΔS° is large and positive. At high T the −TΔS° term wins, so ΔG° = ΔH° − TΔS° becomes negative.
 
+<!-- oc-more -->
+Alkenes contain a C=C double bond and are among the most important starting materials in industry. Ethene and propene are made by steam cracking crude oil fractions, and are turned into polymers, alcohols, antifreeze and many other products.
+
+In the lab, alkenes are usually made by elimination reactions, such as dehydrating an alcohol or removing HX from a haloalkane. Their reactions are mostly additions, because the π bond is weak and electron-rich.
+
 > [!why] Why it matters
 > Nearly all plastics and many bulk chemicals start from ethene and propene. Cracking is also a good example of a reaction driven by entropy.
 
@@ -56,6 +61,11 @@ An alkene has two fewer H atoms than the alkane with the same number of carbons,
 - DoU = (2C + 2 − H)/2 for that equivalent formula.
 - C₆H₁₀ → (14 − 10)/2 = 2: two C=C, one ring + one C=C, two rings, or one C≡C.
 - A benzene ring counts as 4 (one ring + three C=C).
+
+<!-- oc-more -->
+The degree of unsaturation (double bond equivalents) tells you how many rings and π bonds a molecule has. Each ring or double bond removes two hydrogens compared with the saturated alkane, CₙH₂ₙ₊₂. A triple bond counts as two.
+
+A formula for C, H, N, O and halogens: DBE = (2C + 2 + N − H − X)/2. Oxygen does not change it. For example, C₆H₆ gives (12 + 2 − 6)/2 = 4, which fits benzene's ring plus three C=C. This simple number is often the first clue when working out a structure.
 
 > [!why] Why it matters
 > It is the first step in any structure-determination problem (Chapters 12–13). One line of arithmetic tells you how many rings plus π bonds to look for.
@@ -69,6 +79,11 @@ An alkene has two fewer H atoms than the alkane with the same number of carbons,
 
 ![[mol-4665919bcc.svg|301]]
 *4-methylhex-2-ene (older style: 4-methyl-2-hexene)*
+
+<!-- oc-more -->
+To name an alkene, find the longest chain that contains the C=C, and change "-ane" to "-ene". Number the chain so that the double bond gets the lowest number, and give the number of its first carbon: CH₃CH=CHCH₃ is but-2-ene.
+
+Then add substituents as for alkanes. If there is more than one double bond, use -diene, -triene. In rings, the double bond carbons are numbered 1 and 2 and the numbering continues through the double bond.
 
 > [!why] Why it matters
 > You can't talk about isomers or reactions until you can name the compounds without ambiguity. OCR uses the post-1993 names.
@@ -86,6 +101,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/0e4d74cd93.s
 ```
 
 
+<!-- oc-more -->
+The π bond in a C=C stops rotation, because twisting would break the side-by-side overlap of the p orbitals. So if each carbon of the double bond has two different groups, there are two possible arrangements. With the similar groups on the same side, it is cis; on opposite sides, trans.
+
+Cis and trans isomers are different compounds with different physical properties. For example, cis-but-2-ene boils at 4 °C and trans-but-2-ene at 1 °C.
+
 > [!why] Why it matters
 > The shape of a drug, a pheromone or a fat often depends on its C=C geometry. Cis and trans isomers can have quite different properties.
 
@@ -98,6 +118,11 @@ Cis/trans only works when there are two substituents. The [[07 Definitions#E,Z s
 - Example: in (E)-2-chlorobut-2-ene, Cl outranks CH₃ on one carbon, CH₃ outranks H on the other, and Cl and that CH₃ are on opposite sides.
 - Z is not always cis: priorities, not the size of the groups, decide the label.
 
+<!-- oc-more -->
+Cis and trans only work when there are two similar groups to compare. The E/Z system works for any alkene. On each carbon of the double bond, rank the two groups by the Cahn–Ingold–Prelog rules (higher atomic number wins).
+
+If the two higher-priority groups are on the same side, the alkene is Z (zusammen, together). If they are on opposite sides, it is E (entgegen, opposite). Note that Z is not always the same as cis: always rank the groups properly.
+
 > [!why] Why it matters
 > E/Z is the required OCR terminology. The same priority rules are used again for R/S at chirality centres (Chapter 5).
 
@@ -106,6 +131,11 @@ Cis/trans only works when there are two substituents. The [[07 Definitions#E,Z s
 - Isomers that hydrogenate to the same alkane can be compared by their [[07 Definitions#Heat of hydrogenation|heat of hydrogenation]]. The less heat released, the more stable the alkene.
 - Stability order: tetrasubstituted > trisubstituted > disubstituted > monosubstituted > ethene.
 - There are two reasons. [[07 Definitions#Hyperconjugation|Hyperconjugation]]: neighbouring C–H σ bonds overlap with the π orbital. Bond strength: an sp³–sp² C–C bond is stronger than an sp³–sp³ one.
+
+<!-- oc-more -->
+Alkenes get more stable as more alkyl groups are attached to the double bond carbons. A tetrasubstituted alkene is more stable than a trisubstituted one, and so on down to ethene. Trans alkenes are more stable than cis because in the cis isomer the groups bump into each other.
+
+We know this from heats of hydrogenation: the more stable the alkene, the less heat is released when it is hydrogenated to the same alkane. The extra stability comes from hyperconjugation (overlap of neighbouring C–H σ bonds with the π system) and stronger sp²–sp³ bonds.
 
 > [!why] Why it matters
 > This predicts which alkene is the main product of an elimination (Zaitsev, Chapter 11), and it explains heats of reaction.
@@ -122,6 +152,11 @@ The π electrons are exposed and fairly loosely held, so the alkene acts as a **
 ![[mech-ch07-hbr-addition-2-methylpropene-s1-52574dac62.svg]]
 ![[mech-ch07-hbr-addition-2-methylpropene-s2-e622fd7310.svg]]
 
+<!-- oc-more -->
+Because the π electrons stick out above and below the C=C, alkenes act as nucleophiles. An electrophile such as H⁺ (from HBr) is attacked by the π bond, forming a carbocation. A nucleophile, Br⁻, then attacks the carbocation to give the product.
+
+The same pattern works with HCl, HBr, HI and water (with an acid catalyst), and with Br₂. Because the first step forms a carbocation, everything that affects carbocation stability affects the reaction.
+
 > [!why] Why it matters
 > This is the main way alkenes react. Chapters 8, 14 and 16 build on it.
 
@@ -133,6 +168,11 @@ When the alkene is unsymmetrical, only one of the two possible products forms, s
 - 2-methylpropene + HCl → 2-chloro-2-methylpropane only.
 - If both alkene carbons are equally substituted (e.g. pent-2-ene), you get a mixture.
 - To plan a synthesis, work backwards: the C–X carbon must have been one of the alkene carbons.
+
+<!-- oc-more -->
+When HX adds to an unsymmetrical alkene, two products are possible. Markovnikov's rule predicts the main one: the hydrogen goes to the carbon that already has more hydrogens, and X goes to the carbon with more alkyl groups. Propene + HBr gives mostly 2-bromopropane.
+
+The modern reason is carbocation stability. Adding H⁺ to the end carbon gives a secondary carbocation, which is more stable than the primary one formed the other way. The more stable carbocation forms faster, so its product dominates.
 
 > [!why] Why it matters
 > Predicting the major product, and explaining it with carbocation stability, is a standard OCR question.
@@ -146,6 +186,11 @@ When the alkene is unsymmetrical, only one of the two possible products forms, s
 ![[mol-327891a952.svg|220]]
 *tert-butyl cation (3°): planar, vacant p orbital*
 
+<!-- oc-more -->
+A carbocation has a carbon with only three bonds and a positive charge. It is sp² and flat, with an empty p orbital. Stability increases from methyl < primary < secondary < tertiary.
+
+Alkyl groups stabilise the positive charge in two ways. They push electron density towards the cation (the inductive effect), and neighbouring C–H bonds overlap with the empty p orbital and share their electrons (hyperconjugation). More alkyl groups mean more of both effects.
+
 > [!why] Why it matters
 > Carbocation stability explains Markovnikov's rule, SN1/E1 (Chapter 11) and rearrangements.
 
@@ -155,6 +200,11 @@ Stability (ΔG°) and rate (ΔG‡) are different things. The [[07 Definitions#H
 - In an **endergonic** step the TS looks like the product. In an **exergonic** step it looks like the reactant.
 - Protonating an alkene is endergonic, so its TS looks like the carbocation: one carbon is almost sp³ and the other carries most of the + charge.
 - Anything that stabilises the cation (more alkyl groups) also stabilises that TS. So the more stable cation forms **faster**, and that is why the Markovnikov product wins.
+
+<!-- oc-more -->
+The Hammond postulate says that a transition state looks most like the species closest to it in energy. For an endothermic step such as carbocation formation, the transition state is close in energy to the carbocation, so it resembles the carbocation.
+
+So anything that stabilises a carbocation also stabilises the transition state leading to it, lowering the activation energy. This is the link that explains why the more stable carbocation forms faster, which is the basis of Markovnikov's rule.
 
 > [!why] Why it matters
 > It is the general argument for why the more stable intermediate usually forms faster. You will use it again and again.
@@ -166,6 +216,11 @@ A mechanism can never be fully proved, only shown to fit all the facts. Whitmore
 - 3,3-dimethylbut-1-ene + HCl gives about half 2-chloro-2,3-dimethylbutane, formed by an [[07 Definitions#Alkyl shift|alkyl (methyl) shift]].
 - A shift happens only between **adjacent** carbons, and it normally gives a **more stable** cation.
 - Hydride shifts also happen in the biosynthesis of steroids, such as cholesterol.
+
+<!-- oc-more -->
+Sometimes HX addition gives an unexpected product with the carbon skeleton changed. For example, 3-methylbut-1-ene + HCl gives a lot of 2-chloro-2-methylbutane. The explanation is that the first secondary carbocation rearranges into a more stable tertiary one.
+
+The rearrangement happens by a hydride shift (H moves with its electron pair to the neighbouring carbon) or an alkyl shift. These rearrangements are strong evidence that carbocations really are intermediates in these reactions.
 
 > [!why] Why it matters
 > Watch for rearrangements whenever a 2° cation sits next to a carbon that can become 3°, or next to a strained ring.

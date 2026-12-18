@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 18 · Ethers and Epoxides; Thiols and Sulfides (simple)
 
 > [!lede]
-> Short notes for chapter 18: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 18: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -53,6 +53,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/0df3bfd023.s
 ```
 
 
+<!-- oc-more -->
+An ether has an oxygen bonded to two carbon groups, R–O–R′. Simple ethers are named by listing the two groups then "ether" (diethyl ether), or systematically as alkoxyalkanes (ethoxyethane). The C–O–C angle is about 112°, so ethers are slightly polar.
+
+Ethers cannot hydrogen bond to each other, so they boil much lower than alcohols of similar mass. They are fairly unreactive, which makes them excellent solvents. Diethyl ether and THF are used for Grignard reactions because their lone pairs stabilise the magnesium.
+
 > [!why] Why it matters
 > Unreactive, polar-enough ethers (diethyl ether, THF) are the standard solvents for Grignard and hydride reactions.
 
@@ -70,6 +75,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/0df3bfd023.s
 ![[mol-88564bde5e.svg|229]]
 *2-methoxy-2-methylpropane, made from (CH₃)₃CO⁻ + CH₃I*
 
+<!-- oc-more -->
+The Williamson ether synthesis is the most common route. An alcohol is turned into an alkoxide ion (using NaH), which then attacks a primary haloalkane in an SN2 reaction. Because it is SN2, the haloalkane should be primary or methyl; otherwise elimination takes over.
+
+For an unsymmetrical ether, plan which half should be the alkoxide and which the haloalkane, so the SN2 step happens at a primary carbon.
+
 > [!why] Why it matters
 > Choosing the right disconnection (which side is the nucleophile) is a classic exam synthesis skill.
 
@@ -80,6 +90,11 @@ Ethers ignore bases, dilute acids, halogens and most nucleophiles. Their one gen
 - **1° and 2° groups → SN2**: X⁻ attacks the less hindered carbon. CH₃CH₂–O–CH(CH₃)₂ + HI → CH₃CH₂I + propan-2-ol.
 - **3°, benzylic or allylic groups → SN1 or E1** (stable carbocation). tert-Butyl ethers fall apart even with CF₃CO₂H at 0 °C, giving 2-methylpropene.
 - **Aryl–O is never broken**: PhOR + HBr → PhOH + RBr.
+
+<!-- oc-more -->
+Ethers are unreactive towards most reagents, but strong acids such as HBr and HI break them. The oxygen is protonated, making a good leaving group, and the halide ion then attacks.
+
+If the ether has primary or secondary groups, the halide attacks the less hindered carbon by SN2. If one group is tertiary, the reaction goes by SN1 or E1 instead, giving a tertiary halide or an alkene.
 
 > [!why] Why it matters
 > It tells you which half becomes the alcohol and which the halide – a favourite "predict the products" question – and why tert-butyl ethers are useful protecting groups.
@@ -94,6 +109,11 @@ Two lab methods:
 ![[mol-e70125fd09.svg|220]]
 *cis-2,3-dimethyloxirane from cis-but-2-ene*
 
+<!-- oc-more -->
+Epoxides are three-membered rings containing an oxygen. They are made by treating an alkene with a peroxyacid such as mCPBA, or by closing a halohydrin with base in an intramolecular Williamson reaction.
+
+The three-membered ring is very strained (about 110 kJ mol⁻¹). That strain makes epoxides much more reactive than ordinary ethers, and their ring-opening reactions are very useful in synthesis.
+
 > [!why] Why it matters
 > Epoxides are spring-loaded: they let you add two groups across a C=C with control of both position and stereochemistry.
 
@@ -106,6 +126,11 @@ Two lab methods:
 - Grignard + oxirane → primary alcohol with two more carbons (BuMgBr → hexan-1-ol).
 - Amine + epoxide is how β-blockers such as metoprolol are made.
 
+<!-- oc-more -->
+Epoxides open with both acids and bases. Under acidic conditions, the oxygen is protonated first, and the nucleophile attacks the more substituted carbon, because that carbon carries more positive charge. Aqueous acid gives a trans-1,2-diol.
+
+Under basic conditions, a strong nucleophile such as OH⁻, RO⁻ or a Grignard reagent attacks directly by SN2, at the less hindered carbon. In both cases the nucleophile comes in from the opposite side to the oxygen, so the two new groups end up trans.
+
 > [!why] Why it matters
 > The acid-versus-base switch in regiochemistry is one of the most tested ideas in this chapter.
 
@@ -115,6 +140,11 @@ Two lab methods:
 - The oxygens line a cavity that grips a cation of the right size: 18-crown-6 binds K⁺, 15-crown-5 Na⁺, 12-crown-4 Li⁺.
 - They drag salts into non-polar solvents (KMnO₄ in toluene) and leave the anion "naked", so it reacts much faster in SN2 – like a polar aprotic solvent. This makes them [[18 Definitions#Phase-transfer catalyst|phase-transfer catalysts]].
 - Natural [[18 Definitions#Ionophore|ionophores]] such as valinomycin carry K⁺ across membranes.
+
+<!-- oc-more -->
+Crown ethers are large rings with several oxygen atoms, such as 18-crown-6. The oxygens point their lone pairs into the centre of the ring, creating a cavity that holds a metal cation of the right size, such as K⁺.
+
+By wrapping up the cation, a crown ether can carry an ionic compound such as KMnO₄ into a non-polar solvent like benzene. The anion is left "naked" and becomes much more reactive.
 
 > [!why] Why it matters
 > Shows how size-matching and ion–dipole attraction control solubility and reactivity.
@@ -132,6 +162,11 @@ A [[18 Definitions#Thiol|thiol]] (R–SH, [[18 Definitions#Mercapto group|mercap
 ![[mol-a65ba7b412.svg|220]]
 *dimethyl sulfoxide (DMSO)*
 
+<!-- oc-more -->
+Thiols (R–SH) and sulfides (R–S–R′) are the sulfur versions of alcohols and ethers. Thiols famously have strong, unpleasant smells; they are added to natural gas so that leaks can be detected. Thiols are more acidic than alcohols, and their anions (thiolates, RS⁻) are excellent nucleophiles.
+
+Thiols are easily oxidised to disulfides (R–S–S–R), and this is easily reversed. In proteins, disulfide bridges between cysteine residues help hold the folded shape together.
+
 > [!why] Why it matters
 > Cysteine thiols, disulfide bridges and SAM methylations are everywhere in biochemistry.
 
@@ -139,6 +174,11 @@ A [[18 Definitions#Thiol|thiol]] (R–SH, [[18 Definitions#Mercapto group|mercap
 - **IR**: C–O stretch at 1050–1150 cm⁻¹ – but many other bands are there too, so IR alone cannot prove an ether. The key is what is **absent**: no broad O–H (3200–3550) and no C=O (about 1700). Aryl alkyl ethers show two bands, about 1050 and 1250 cm⁻¹.
 - **¹H NMR**: H on C next to O at δ 3.4–4.5. Epoxide H at δ 2.5–3.5.
 - **¹³C NMR**: C–O carbons at δ 50–80.
+
+<!-- oc-more -->
+Ethers show a C–O stretch in the IR at 1050–1150 cm⁻¹, but no O–H stretch, which separates them from alcohols. In ¹H NMR, hydrogens on carbons next to the oxygen are deshielded and appear at δ 3.4–4.5.
+
+In ¹³C NMR, carbons bonded to oxygen appear at 50–80 ppm. Epoxide protons are a little further upfield, at δ 2.5–3.5, because of the ring strain.
 
 > [!why] Why it matters
 > "No O–H, no C=O, but a C–O band and H at δ 3.4" is the standard ether fingerprint in unknown-structure questions.
@@ -156,6 +196,11 @@ The C=O group is planar and sp², with a δ+ carbon (electrophile) and a δ− o
 2. **[[18 Definitions#Nucleophilic acyl substitution reaction|Nucleophilic acyl substitution]]** (acid derivatives): addition, then the leaving group (Cl, OR, NR₂…) is expelled.
 3. **[[18 Definitions#Alpha-substitution reaction|Alpha substitution]]**: an α-H is replaced via an enol or [[18 Definitions#Enolate ion|enolate]].
 4. **[[18 Definitions#Carbonyl condensation reaction|Carbonyl condensation]]**: the enolate of one carbonyl compound adds to another (aldol).
+
+<!-- oc-more -->
+The next several chapters are all about the carbonyl group, C=O. It is the most important functional group in organic and biological chemistry. The C=O is polar: the carbon is δ+ and electrophilic, the oxygen δ− and weakly basic.
+
+Carbonyl compounds react in four general ways: nucleophilic addition (aldehydes and ketones), nucleophilic acyl substitution (acids and their derivatives), substitution at the α-carbon (via enols and enolates) and carbonyl condensation (enolates attacking another C=O). Keeping these four patterns in mind makes the next chapters much easier.
 
 > [!why] Why it matters
 > These four patterns organise all of Chapters 19–23.

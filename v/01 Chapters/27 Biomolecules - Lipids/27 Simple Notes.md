@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 27 · Biomolecules: Lipids (simple)
 
 > [!lede]
-> Short notes for chapter 27: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 27: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -46,6 +46,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
   - **hydrolysable** lipids contain ester links (waxes, fats, oils, phospholipids) – boil with NaOH and they fall apart;
   - **non-hydrolysable** lipids have no esters (steroids such as cholesterol, terpenoids).
 
+<!-- oc-more -->
+Lipids are defined by a property, not a structure: they are natural molecules that dissolve in non-polar organic solvents but not in water. They include fats and oils, waxes, phospholipids, prostaglandins, terpenoids and steroids.
+
+There are two broad groups: those with ester links, which can be hydrolysed (fats, waxes, phospholipids), and those without (steroids and terpenoids).
+
 > [!why] Why it matters
 > Lipids store energy, build membranes and act as hormones – and the same few reactions (ester hydrolysis, carbocation chemistry) explain them all.
 
@@ -60,6 +65,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 ![[mol-89f124f4c5.svg|628]]
 *oleic acid, (Z)-octadec-9-enoic acid – note the kink*
 
+<!-- oc-more -->
+Waxes are esters of long-chain fatty acids with long-chain alcohols, and they form waterproof coatings on leaves and feathers. Fats and oils are triacylglycerols: esters of glycerol with three fatty acids.
+
+Fatty acids usually have an even number of carbons (12–20). Saturated ones have no C=C and pack well, giving solid fats. Unsaturated ones usually have cis C=C bonds that kink the chain, giving liquid oils. Hydrogenation turns oils into solid fats but can create unhealthy trans fats.
+
 > [!why] Why it matters
 > Structure → intermolecular forces → melting point is a classic exam chain of reasoning, and it explains why butter is solid and olive oil is not.
 
@@ -73,6 +83,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 ![[mol-5e49c24c22.svg|640]]
 *sodium octadecanoate (sodium stearate), a soap*
 
+<!-- oc-more -->
+Soap is made by heating fats with NaOH, which hydrolyses the ester links (saponification), giving glycerol and sodium salts of fatty acids. Each soap anion has a long non-polar tail and a charged head.
+
+In water, soap anions gather into micelles: spheres with the tails inside and the heads facing the water. Grease dissolves in the non-polar centre and is carried away. In hard water, calcium and magnesium ions form insoluble scum with soap, which is why synthetic detergents were developed.
+
 > [!why] Why it matters
 > Amphiphilic molecules (one polar end, one nonpolar end) self-assemble – the same idea explains micelles, cell membranes and how detergents work.
 
@@ -81,6 +96,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 - [[27 Definitions#Glycerophospholipids|Glycerophospholipids]] are built on [[27 Definitions#Phosphatidic acid|phosphatidic acid]]: glycerol with two fatty-acid esters (C1 usually saturated, C2 usually unsaturated) and a phosphate at C3. The phosphate is also linked to an amino alcohol: choline (→ phosphatidylcholine, "lecithin"), ethanolamine or serine. C2 is a chirality centre (R).
 - [[27 Definitions#Sphingomyelins|Sphingomyelins]] use sphingosine (a long amino diol) instead of glycerol; common in nerve-fibre coatings.
 - Phospholipids have a polar, ionic head and two nonpolar tails, so they form a [[27 Definitions#Lipid bilayer|lipid bilayer]] about 5 nm thick: heads facing water on each side, tails in the middle. This is the basic structure of every cell membrane – a barrier to ions and polar molecules.
+
+<!-- oc-more -->
+Phospholipids are like fats in which one fatty acid is replaced by a phosphate group linked to a small polar molecule (such as choline). So they have a polar head and two non-polar tails.
+
+In water, phospholipids form a bilayer: two layers with tails pointing inward and heads facing the water on each side. This bilayer is the basic structure of every cell membrane, forming a barrier that small polar and charged molecules cannot easily cross.
 
 > [!why] Why it matters
 > The bilayer is why cells can keep their contents in and toxins out – and why small nonpolar drugs cross membranes more easily than ions.
@@ -93,6 +113,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 - Names: PG + letter for the ring substituent pattern + subscript for the number of C=C. PGE₂ = "E" pattern (9-oxo, 11-hydroxy), two C=C. Numbering follows arachidonic acid: CO₂H carbon = C1, CH₃ = C20.
 - Biosynthesis: [[27 Definitions#Cyclooxygenase (COX)|cyclooxygenase]] (COX-1/COX-2) adds two O₂ to arachidonic acid (radical chemistry, Chapter 8) to make PGG₂ and reduces it to the endoperoxide PGH₂. PGE synthase then opens the weak O–O bond: a Cys–S⁻ attacks one O (giving C–O–SR), and a base removes the neighbouring C–H to form C=O → PGE₂.
 - Aspirin and ibuprofen block COX; selective COX-2 inhibitors (Vioxx) reduce inflammation but carry heart risks.
+
+<!-- oc-more -->
+Prostaglandins are made in the body from arachidonic acid, a C₂₀ fatty acid. The enzyme cyclooxygenase (COX) adds oxygen in a radical process and forms a five-membered ring. Prostaglandins act like local hormones, causing inflammation, pain, fever and blood clotting.
+
+Aspirin and ibuprofen work by blocking COX, which reduces prostaglandin production. That is why they relieve pain and inflammation.
 
 > [!why] Why it matters
 > Prostaglandins control pain, fever, inflammation, blood clotting and childbirth – which is why so many drugs target their biosynthesis.
@@ -109,6 +134,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 ![[mol-cf680c175d.svg|402]]
 *isopentenyl diphosphate (IPP)*
 
+<!-- oc-more -->
+Terpenoids are built from five-carbon isoprene units joined head to tail. They include many natural fragrances (limonene, menthol), vitamin A and carotenoids. They are classified by size: monoterpenes (C₁₀), sesquiterpenes (C₁₅), diterpenes (C₂₀) and so on.
+
+In nature, the five-carbon building block is isopentenyl diphosphate (IPP), made from acetyl CoA by the mevalonate pathway. Statin drugs, which lower cholesterol, block one enzyme in this pathway.
+
 > [!why] Why it matters
 > Thousands of natural products – perfumes, flavours, rubber, vitamin A, cholesterol – start from three acetyl groups and one five-carbon unit.
 
@@ -117,6 +147,11 @@ await dv.view("_Scripts/recall", {chapter: 27})
 - **Chain building (head-to-tail)**: DMAPP loses diphosphate (SN1-like, Mg²⁺-assisted) → allylic cation; the C=C of IPP attacks it → tertiary cation → loses H⁺ → [[27 Definitions#Geranyl diphosphate (GPP)|GPP]] (C10). Repeat → [[27 Definitions#Farnesyl diphosphate (FPP)|FPP]] (C15), GGPP (C20). Two FPP join tail-to-tail → [[27 Definitions#Squalene|squalene]] (C30).
 - **Cyclisation** by [[27 Definitions#Terpene cyclase|terpene cyclases]]: GPP first isomerises to linalyl diphosphate (LPP) so the C2–C3 bond can rotate; LPP ionises and a C=C attacks the allylic cation to close a ring (α-terpinyl cation). Then the cation can lose H⁺ (limonene), be captured by water (α-terpineol), cyclise again or rearrange (pinene, borneol, camphor).
 - **Strategy for "propose a biosynthesis"**: draw GPP/FPP coiled into the shape of the target, ionise C1–OPP, form rings with Markovnikov C=C additions, use hydride/alkyl shifts where needed, finish with –H⁺ (alkene) or +H₂O (alcohol).
+
+<!-- oc-more -->
+IPP and its isomer DMAPP join together in reactions that involve carbocations. The diphosphate group leaves, creating an allylic carbocation, which is attacked by the C=C of another IPP. Repeating this builds C₁₀, C₁₅ and C₂₀ chains.
+
+These chains then cyclise and rearrange through further carbocation steps, including hydride and alkyl shifts, to produce the huge variety of ring structures found in terpenoids.
 
 > [!why] Why it matters
 > These are ordinary SN1, electrophilic addition, E1 and carbocation-rearrangement steps (Chapters 7, 8, 11) – just held in place by an enzyme.
@@ -134,6 +169,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/587e01df5d.s
 ```
 
 
+<!-- oc-more -->
+Steroids have four fused rings: three six-membered and one five-membered, labelled A to D. The rings are fused trans, making the molecule flat and rigid. Cholesterol is the most common steroid in animals; others include sex hormones (testosterone, oestrogen) and corticosteroids such as cortisone.
+
+Small changes to the groups on the steroid skeleton give very different biological effects, because each steroid fits its own receptor.
+
 > [!why] Why it matters
 > Small changes on the same rigid ring skeleton (an OH, a C=O, an aromatic A ring) completely change the biological message a steroid carries.
 
@@ -148,6 +188,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/587e01df5d.s
   5–8. 1,2-hydride shifts (C17→C20, C13→C17) and 1,2-methyl shifts (C14→C13, C8→C14) move the charge to C8;
   9. His removes H⁺ from C9 → C8=C9 of lanosterol.
 - One enzyme makes four rings, and seven chirality centres from an achiral chain, because the enzyme folds the chain into exactly the right shape.
+
+<!-- oc-more -->
+Steroids are made from squalene, a C₃₀ terpenoid. Squalene is first converted to an epoxide, and then, in one amazing enzyme-catalysed cascade of carbocation reactions, the four rings close and several groups shift to form lanosterol.
+
+Lanosterol is then trimmed and modified in many further steps to make cholesterol, which in turn is the starting point for all the steroid hormones.
 
 > [!why] Why it matters
 > It is the most dramatic example of carbocation chemistry in nature, and the target of cholesterol-lowering drugs (statins block HMG-CoA reductase upstream).

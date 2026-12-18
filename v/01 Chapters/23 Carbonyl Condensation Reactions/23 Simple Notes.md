@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 23 · Carbonyl Condensation Reactions (simple)
 
 > [!lede]
-> Short notes for chapter 23: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 23: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -55,6 +55,11 @@ This is the [[23 Definitions#Aldol reaction|aldol reaction]]. Ethanal + a little
 ![[mol-722651f614.svg|265]]
 *3-hydroxybutanal ("aldol")*
 
+<!-- oc-more -->
+In the aldol reaction, the enolate of one aldehyde or ketone attacks the C=O of another molecule. This joins them with a new C–C bond and gives a β-hydroxy carbonyl compound (an "aldol": aldehyde + alcohol). For ethanal, the product is 3-hydroxybutanal.
+
+The reaction is reversible. For aldehydes, the equilibrium usually favours the aldol product; for ketones, it often favours the starting materials because they are more crowded.
+
 > [!why] Why it matters
 > Making C–C bonds is the heart of synthesis. The aldol reaction lets you join two small molecules into a bigger one with handy functional groups already in place.
 
@@ -63,6 +68,11 @@ Both reactions go through enolates, so the conditions decide which happens.
 
 - **α Substitution (alkylation)**: a full equivalent of a strong base (LDA, THF, −78 °C). All the carbonyl compound becomes enolate, so none is left to be attacked. Then add the alkyl halide quickly.
 - **Condensation**: only a *catalytic* amount of a weaker base (e.g. 0.05 equiv NaOMe in methanol). A little enolate forms while plenty of neutral carbonyl compound is still there to accept it.
+
+<!-- oc-more -->
+Enolate chemistry can go two ways. If a full equivalent of a strong base (such as LDA) is used, the carbonyl compound is turned completely into its enolate, and no neutral carbonyl is left to attack: the enolate then reacts with an added electrophile (α-substitution).
+
+If only a small amount of base is used, most molecules stay as neutral carbonyls, and the few enolates attack them: this gives carbonyl condensation. So the choice of base decides which reaction you get.
 
 > [!why] Why it matters
 > The same starting ketone can give two quite different products. You choose which by the amount and strength of base you use.
@@ -75,6 +85,11 @@ Heat the aldol product with acid or base and it loses water. The product is an �
 - Conjugation of C=C with C=O spreads the π electrons over four atoms, so the enone is more stable than a non-conjugated isomer.
 - Removing water pulls even unfavourable aldol equilibria over to the product. Cyclohexanone gives cyclohexylidenecyclohexanone in 92% yield.
 
+<!-- oc-more -->
+On heating, aldol products usually lose water to form α,β-unsaturated carbonyl compounds (enones). The dehydration happens easily because the α-hydrogen is acidic and the new C=C is conjugated with the C=O, which makes the product extra stable.
+
+The overall reaction (aldol addition plus dehydration) is called an aldol condensation. Removing water helps drive the reversible aldol reaction to completion.
+
 > [!why] Why it matters
 > Dehydration is why ketone aldol reactions are useful at all. It also explains why aldol reactions often give enones directly.
 
@@ -86,6 +101,11 @@ Work backwards. Look for a **β-hydroxy carbonyl** or a **conjugated enone** in 
 
 Later steps can disguise the aldol product. For example, **2-ethylhexan-1-ol** (for plasticisers) comes from butanal: aldol condensation → 2-ethylhex-2-enal → H₂/catalyst → 2-ethylhexanal → reduction.
 
+<!-- oc-more -->
+To spot an aldol product in a target molecule, look for a β-hydroxy carbonyl or an α,β-unsaturated carbonyl. Break the bond between the α-carbon and the β-carbon in your mind: the two halves are the two carbonyl compounds you need.
+
+This backward analysis is a powerful way to plan syntheses of larger molecules from simple aldehydes and ketones.
+
 > [!why] Why it matters
 > Recognising the "1,3-dioxygenated" or enone pattern is one of the most useful retrosynthesis skills in carbonyl chemistry.
 
@@ -94,6 +114,11 @@ Two different enolisable aldehydes or ketones give **four** products, which is u
 
 - one partner has **no α-H** but is a good acceptor (benzaldehyde, methanal). It can only be attacked. Example: propanone + benzaldehyde → 4-phenylbut-3-en-2-one; or
 - one partner is **much more acidic** (a 1,3-dicarbonyl such as ethyl acetoacetate, pKa 11). It is the only one that forms an enolate.
+
+<!-- oc-more -->
+If two different carbonyl compounds are mixed with base, each can form an enolate and each can be attacked, giving up to four products. This is usually useless.
+
+A mixed aldol works well if one partner has no α-hydrogens (so it cannot form an enolate), such as benzaldehyde or methanal, and is a good electrophile. Alternatively, one partner can be completely converted to its enolate with LDA first, then the other added.
 
 > [!why] Why it matters
 > In exam questions, always check which partner has α-H atoms. That decides whether you get one product or a mixture.
@@ -108,6 +133,11 @@ A dicarbonyl compound can react with itself to form a ring. This is an [[23 Defi
 ![[mol-7ab75d8908.svg|264]]
 *3-methylcyclopent-2-en-1-one*
 
+<!-- oc-more -->
+If a molecule has two carbonyl groups, an enolate from one can attack the other within the same molecule, closing a ring. Dicarbonyl compounds such as hexane-2,5-dione give five-membered rings, and 1,5-diketones give six-membered rings.
+
+Five- and six-membered rings form preferentially because they have little strain. Smaller rings are too strained and larger ones are less likely to form.
+
 > [!why] Why it matters
 > Count the atoms between the two C=O groups to predict the ring size. This is the key step of the Robinson annulation.
 
@@ -119,6 +149,11 @@ Esters do the same trick. The [[23 Definitions#Claisen condensation reaction|Cla
 - The β-keto ester (pKa ≈ 11) is deprotonated by EtO⁻. This drives the reaction to completion, so a **full equivalent** of base is needed.
 - An ester with only one α-H fails, because its product cannot be deprotonated.
 
+<!-- oc-more -->
+The Claisen condensation is the ester version of the aldol. An ester enolate attacks the C=O of another ester molecule. Because esters have an alkoxide leaving group, the tetrahedral intermediate kicks out RO⁻, giving a β-keto ester.
+
+The reaction needs a full equivalent of base, because the product is deprotonated (its central CH₂ is very acidic), and this final step drives the equilibrium forward. Acid is added at the end to give the neutral β-keto ester.
+
 > [!why] Why it matters
 > β-Keto esters are the starting point for the acetoacetic ester synthesis (Ch 22). Nature uses Claisen reactions to build fatty acids.
 
@@ -127,6 +162,11 @@ These are clean only when one ester has **no α-H**, so it can only act as the a
 
 - Ester + ketone works too ("Claisen-like") and gives a **β-diketone**, e.g. ethyl methanoate + a ketone.
 - Ethyl ethanoate + diethyl ethanedioate (oxalate) → EtO₂C–CO–CH₂–CO₂Et, diethyl 2-oxobutanedioate (diethyl oxaloacetate).
+
+<!-- oc-more -->
+As with mixed aldols, mixed Claisen reactions work only if one ester cannot form an enolate. Esters such as ethyl benzoate and ethyl methanoate have no α-hydrogens and are useful partners.
+
+Ketones can also be used as the enolate partner and attacked by an ester, giving β-diketones. Since ketones are more acidic than esters, they form the enolate preferentially.
 
 > [!why] Why it matters
 > The "no α-H" rule is the same as for mixed aldols. Learn the four standard non-enolisable acceptors.
@@ -138,6 +178,11 @@ The [[23 Definitions#Dieckmann cyclization|Dieckmann cyclisation]] is an intramo
 - **1,7-diesters** (heptanedioates) → six-membered cyclic β-keto esters (ethyl 2-oxocyclohexanecarboxylate).
 - Then alkylate (NaOEt, RX) and hydrolyse/decarboxylate (H₃O⁺, heat) to make **2-alkylcycloalkanones**.
 
+<!-- oc-more -->
+The Dieckmann cyclisation is an intramolecular Claisen condensation. A diester with its two ester groups in the right positions forms a cyclic β-keto ester. 1,6-diesters give five-membered rings and 1,7-diesters give six-membered rings.
+
+The product can be alkylated at the carbon between the two carbonyls, then hydrolysed and decarboxylated, giving a substituted cyclic ketone. This is a valuable way to make rings.
+
 > [!why] Why it matters
 > Dieckmann + alkylation + decarboxylation is a reliable route to substituted five- and six-membered ring ketones.
 
@@ -148,6 +193,11 @@ The [[23 Definitions#Michael reaction|Michael reaction]] is the **conjugate (1,4
 - **Acceptors**: enones, enals, α,β-unsaturated esters, thioesters, nitriles, amides, nitroalkenes.
 - Product: a **1,5-dicarbonyl** compound. The new bond joins the donor α-C to the acceptor β-C.
 - Only catalytic base is needed.
+
+<!-- oc-more -->
+The Michael reaction is a conjugate (1,4-) addition of an enolate to an α,β-unsaturated carbonyl compound. The enolate attacks the β-carbon, forming a new C–C bond and a new enolate, which is then protonated.
+
+The best Michael donors are stabilised enolates, such as those from β-diketones or malonic esters. Common acceptors include propenal, butenone and propenenitrile. The product is a 1,5-dicarbonyl compound.
 
 > [!why] Why it matters
 > Simple enolates tend to add directly to C=O. Stabilised enolates add 1,4 instead, which gives a reliable way to make 1,5-dicarbonyls.
@@ -165,6 +215,11 @@ Advantages: enamines are neutral and easy to handle, and they let a *simple mono
 ![[mol-a8d2012d78.svg|296]]
 *pyrrolidine enamine of cyclohexanone*
 
+<!-- oc-more -->
+Enamines, made from ketones and secondary amines, behave like enolates: the nitrogen's lone pair pushes electron density onto the α-carbon, making it nucleophilic. But enamines are neutral and easier to handle than enolates.
+
+In the Stork reaction, an enamine adds to an α,β-unsaturated carbonyl in a Michael-type reaction. Hydrolysis then removes the amine and gives back the C=O, so the overall result is a Michael addition of a ketone.
+
 > [!why] Why it matters
 > The enamine is how you add an ordinary ketone in a Michael fashion. Type I aldolases use the same trick in your cells.
 
@@ -179,6 +234,11 @@ An [[23 Definitions#Annulation|annulation]] builds a new ring onto a molecule. T
 ![[mol-f5de8197a8.svg|301]]
 *Wieland–Miescher ketone*
 
+<!-- oc-more -->
+The Robinson annulation builds a new six-membered ring onto an existing ketone in two steps. First, a Michael reaction adds the ketone's enolate to an α,β-unsaturated ketone (such as butenone), giving a 1,5-diketone. Then an intramolecular aldol condensation closes a six-membered ring, giving a cyclohexenone.
+
+This reaction is widely used to make steroids and other fused-ring compounds.
+
 > [!why] Why it matters
 > It turns two simple pieces into a fused six-membered ring with a useful enone. This is the classic way to build steroid and terpene skeletons.
 
@@ -189,6 +249,11 @@ An [[23 Definitions#Annulation|annulation]] builds a new ring onto a molecule. T
 - **Claisen condensations** build fatty acids. Malonyl ACP loses CO₂ to make a thioester enolate, which attacks an acyl–S–synthase to give acetoacetyl ACP.
 - **Glycolysis**: fructose (a β-hydroxy ketone) is split by a **retro-aldol** reaction into two three-carbon pieces.
 - Enzymes make mixed reactions selective, which would give mixtures in a flask.
+
+<!-- oc-more -->
+Cells use the same reactions to build and break carbon chains. Aldolase enzymes carry out aldol and retro-aldol reactions in glycolysis and gluconeogenesis, for example splitting fructose-1,6-bisphosphate into two three-carbon pieces.
+
+Claisen condensations, using thioesters such as acetyl CoA instead of esters, build fatty acids and terpenoids. The enzyme's active site holds everything in place and controls the stereochemistry.
 
 > [!why] Why it matters
 > "Biochemistry is carbonyl chemistry": the four carbonyl reactions (addition, acyl substitution, α substitution, condensation) explain most metabolic pathways (Ch 29).

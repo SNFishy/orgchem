@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 12 · Structure Determination: Mass Spectrometry and Infrared Spectroscopy (simple)
 
 > [!lede]
-> Short notes for chapter 12: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 12: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ In the common [[12 Definitions#Electron impact (EI)|electron-impact]] instrument
 
 The spectrum is a bar chart of relative abundance against m/z. The tallest peak is the [[12 Definitions#Base peak|base peak]] (100%). The peak of the unbroken ion is the [[12 Definitions#Molecular ion|molecular ion]] or [[12 Definitions#Precursor peak|precursor peak]]. For propane, M⁺ = 44 but the base peak is 29 (C₂H₅⁺).
 
+<!-- oc-more -->
+A mass spectrometer turns molecules into ions, separates them by mass, and counts them. In electron impact (EI), a beam of high-energy electrons knocks an electron out of each molecule, giving a radical cation, M⁺•, called the molecular ion. This ion has lots of excess energy and often breaks into smaller fragments.
+
+The ions are accelerated and separated by their mass-to-charge ratio (m/z), either by a magnetic field or by how long they take to fly to a detector. Since almost all ions have a +1 charge, m/z equals the mass of the ion.
+
 > [!why] Why it matters
 > M⁺ gives the relative molecular mass straight away. This is the first fact you need when working out an unknown structure.
 
@@ -63,6 +68,11 @@ The spectrum is a bar chart of relative abundance against m/z. The tallest peak 
 ![[mol-327891a952.svg|220]]
 *tert-butyl cation, m/z 57*
 
+<!-- oc-more -->
+A mass spectrum is a bar chart of ion abundance against m/z. The tallest peak is the base peak, set to 100%. The molecular ion peak, usually the highest m/z peak (apart from small isotope peaks), gives the molecular mass.
+
+Isotopes help too. A small M+1 peak comes from ¹³C; its size (about 1.1% per carbon) hints at the number of carbons. Chlorine gives M and M+2 peaks in a 3 : 1 ratio and bromine in a 1 : 1 ratio, which makes them easy to spot.
+
 > [!why] Why it matters
 > The masses *lost* (15 = CH₃, 29 = C₂H₅, 43 = C₃H₇ or CH₃CO, 18 = H₂O) tell you which groups are in the molecule. This is how methylcyclohexane (loses 15) is told from ethylcyclopentane (loses 29).
 
@@ -75,6 +85,11 @@ The spectrum is a bar chart of relative abundance against m/z. The tallest peak 
 
 ![[mech-ch12-mclafferty-butyrophenone-s1-18b3030c68.svg]]
 
+<!-- oc-more -->
+Molecules break in predictable ways, at weak bonds and to form stable cations. Alcohols often lose water (M − 18) or break next to the C–O bond. Amines break next to the C–N bond (α-cleavage). Ketones and aldehydes break next to the C=O to give stable acylium ions (R–C≡O⁺), and ones with a γ-hydrogen undergo the McLafferty rearrangement.
+
+Recognising these patterns turns the fragment peaks into clues about the structure. Always work out the mass lost from M⁺ as well as the mass of each fragment.
+
 > [!why] Why it matters
 > These patterns turn a list of peaks into structure. For example, an even-mass fragment ion from a ketone points to a McLafferty rearrangement and a γ-hydrogen.
 
@@ -86,6 +101,11 @@ Proteins would break into pieces under electron impact, so [[12 Definitions#Soft
 - In a [[12 Definitions#TOF|time-of-flight]] analyser every ion gets the same kinetic energy, ½mv². Light ions fly faster and reach the detector first.
 - Accuracy is about 3 ppm for masses up to about 100 000 [[12 Definitions#Dalton (Da)|Da]]. For example, lysozyme shows [M + H]⁺ at 14 306.76 Da.
 
+<!-- oc-more -->
+Big biological molecules such as proteins fall apart under electron impact, so gentler methods are used. Electrospray ionisation (ESI) sprays a solution through a charged needle, giving ions such as [M + H]⁺ or multiply charged ions. MALDI uses a laser to vaporise the sample from a solid matrix.
+
+These are usually combined with a time-of-flight (TOF) analyser, which measures how long ions take to fly down a tube. Lighter ions arrive first. These techniques can weigh proteins with masses of over 100 000 accurately.
+
 > [!why] Why it matters
 > Soft ionisation lets chemists weigh intact proteins and DNA. This is how proteomics identifies proteins.
 
@@ -96,6 +116,11 @@ Proteins would break into pieces under electron impact, so [[12 Definitions#Soft
 - High frequency and short λ mean high energy, as in γ rays and X rays. Low frequency and long λ mean low energy, as in radio waves.
 - A molecule absorbs only some wavelengths. A plot of what it absorbs is its [[12 Definitions#Absorption spectrum|absorption spectrum]]. IR spectra plot [[12 Definitions#Transmittance|% transmittance]], so peaks point *down*.
 
+<!-- oc-more -->
+Electromagnetic radiation ranges from high-energy gamma rays and X-rays, through ultraviolet, visible and infrared light, to low-energy microwaves and radio waves. The energy of radiation is related to its frequency and wavelength: E = hν = hc/λ. Higher frequency or shorter wavelength means more energy.
+
+Molecules absorb only certain energies, matching the jumps between their energy levels. Different regions of the spectrum cause different effects: UV and visible light excite electrons, IR makes bonds vibrate, and radio waves flip nuclear spins (used in NMR).
+
 > [!why] Why it matters
 > The energy of the radiation decides what it does to a molecule. IR makes bonds vibrate, UV moves electrons between orbitals, and radio waves flip nuclear spins (NMR).
 
@@ -104,6 +129,11 @@ Proteins would break into pieces under electron impact, so [[12 Definitions#Soft
 - Bonds behave like springs. They stretch and bend only at certain quantised frequencies; these are the [[12 Definitions#Molecular vibration|molecular vibrations]].
 - When the IR frequency matches a vibration, energy is absorbed and the vibration's amplitude increases.
 - Each kind of bond has its own frequency, so the absorptions identify the bonds and functional groups present.
+
+<!-- oc-more -->
+Covalent bonds are not rigid; they behave like springs that stretch and bend. Each bond vibrates at a natural frequency that depends on the masses of the atoms and the strength of the bond. When IR radiation of exactly that frequency hits the molecule, the bond absorbs it and vibrates more strongly.
+
+IR spectra are plotted using wavenumber (cm⁻¹), which is proportional to energy. Stronger bonds and lighter atoms vibrate at higher wavenumbers: O–H and C–H absorb around 3000 cm⁻¹, C=O around 1700, and C–O around 1100.
 
 > [!why] Why it matters
 > This is the "spring" model you use to explain *why* each band sits where it does.
@@ -121,6 +151,11 @@ Split the spectrum into four regions:
 - Short, strong bonds and light atoms vibrate faster, so they absorb at higher wavenumber. The order is triple > double > single, and X–H > X–C.
 - Two identical spectra (including the fingerprint region) almost certainly mean the same compound.
 
+<!-- oc-more -->
+An IR spectrum is split into two main parts. Above about 1500 cm⁻¹, the functional group region shows strong, recognisable peaks for groups such as O–H, N–H, C–H, C≡N and C=O. Below 1500 cm⁻¹ is the fingerprint region, a complex pattern that is unique to each molecule.
+
+Use the functional group region to work out which groups are present, and the fingerprint region to confirm the identity by matching with a known spectrum. Don't try to assign every peak: focus on the big, telling ones.
+
 > [!why] Why it matters
 > You can spot functional groups without assigning every peak. Use the OCR Data Booklet IR table (Data Book T3.3).
 
@@ -136,6 +171,11 @@ Split the spectrum into four regions:
 
 ![[mol-3210323df7.svg|222]]
 *cyclopentanone: C=O at 1750 cm⁻¹ (ring strain)*
+
+<!-- oc-more -->
+A few peaks are worth learning well. The O–H of an alcohol gives a strong, broad peak at 3200–3550 cm⁻¹, while the O–H of a carboxylic acid is extremely broad, stretching from about 2500 to 3300. N–H gives sharper peaks around 3300–3500. C–H of alkanes is just below 3000; =C–H of alkenes and arenes just above 3000.
+
+The C=O stretch around 1650–1750 cm⁻¹ is the strongest, most useful peak of all. Its exact position hints at the type: esters near 1740, ketones near 1715, carboxylic acids near 1710 and amides lower, near 1650.
 
 > [!why] Why it matters
 > The exact C=O position separates aldehydes, ketones, esters and conjugated carbonyls. It is often the single most useful number in an IR spectrum.

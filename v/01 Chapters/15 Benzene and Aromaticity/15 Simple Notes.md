@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 15 · Benzene and Aromaticity (simple)
 
 > [!lede]
-> Short notes for chapter 15: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 15: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -51,6 +51,11 @@ The word [[15 Definitions#Aromatic|aromatic]] once meant "smells nice"; now it m
 ![[mol-a52b2863e5.svg|265]]
 *p-bromotoluene (1-bromo-4-methylbenzene)*
 
+<!-- oc-more -->
+Many aromatic compounds have traditional names that IUPAC still accepts, such as toluene (methylbenzene), phenol, aniline (phenylamine) and benzoic acid. Simple substituted benzenes are named with the substituent as a prefix: bromobenzene, nitrobenzene.
+
+With two substituents, the positions can be given as numbers (1,2-, 1,3-, 1,4-) or with the prefixes ortho (o-), meta (m-) and para (p-). When the benzene ring itself is a substituent, it is called a phenyl group (C₆H₅–).
+
 > [!why] Why it matters
 > Ortho/meta/para is the language of the next chapter: where a second substituent goes on a ring is the central question of aromatic substitution.
 
@@ -70,6 +75,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/8448043181.s
 ```
 
 
+<!-- oc-more -->
+Benzene is C₆H₆ and looks like it should have three C=C double bonds, but it does not react like an alkene. It does not decolourise bromine water and does not add HBr. All six C–C bonds are the same length, between a single and a double bond.
+
+The reason is that its six p orbitals overlap all the way round the ring, so the six π electrons are delocalised above and below the ring. This makes benzene much more stable than a hypothetical "cyclohexatriene": about 150 kJ mol⁻¹ more stable, as shown by its heat of hydrogenation. Reactions that would destroy this ring of electrons are strongly avoided.
+
 > [!why] Why it matters
 > This is the OCR "Kekulé vs delocalised model" story: hydrogenation enthalpy, bond lengths and lack of addition are the three pieces of evidence you must be able to quote.
 
@@ -82,6 +92,11 @@ Being cyclic and conjugated is not enough. The [[15 Definitions#Hückel 4n + 2 r
 - Cyclobutadiene: 4 π → [[15 Definitions#Antiaromatic|antiaromatic]]; so reactive it dimerises (Diels–Alder) even at −78 °C.
 - Cyclooctatetraene: 8 π, but it bends into a tub so the p orbitals do not line up → [[15 Definitions#Non-aromatic|non-aromatic]]; alternating bonds (134/147 pm), alkene-like δ 5.78, adds Br₂ like an alkene.
 - Why 4n + 2? Cyclic π MOs come as one lowest orbital, then [[15 Definitions#Degenerate orbitals|degenerate]] pairs. 2 electrons fill the bottom one and 4 fill each pair, so only 4n + 2 gives a closed shell.
+
+<!-- oc-more -->
+Not every ring of alternating double bonds is aromatic. Hückel's rule says a molecule is aromatic if it is cyclic, flat, fully conjugated (a p orbital on every atom of the ring) and has 4n + 2 π electrons, where n is a whole number: 2, 6, 10, 14 and so on.
+
+Rings with 4n π electrons (4, 8…) that are flat and conjugated are antiaromatic and very unstable. Cyclobutadiene, with 4, is antiaromatic. Cyclooctatetraene, with 8, avoids this by folding into a tub shape so it is not conjugated.
 
 > [!why] Why it matters
 > The rule lets you predict stability for rings you have never seen – ions, heterocycles and drug molecules – by counting π electrons.
@@ -98,6 +113,11 @@ Nothing in Hückel's rule says the species must be neutral or that π electrons 
 ![[mol-5d26944043.svg|220]]
 *cyclopentadienyl anion – 6 π electrons*
 
+<!-- oc-more -->
+Hückel's rule applies to ions too. Cyclopentadiene is unusually acidic for a hydrocarbon (pKa about 16), because losing H⁺ gives the cyclopentadienyl anion, which has 6 π electrons in a ring of five p orbitals and is aromatic.
+
+Similarly, the cycloheptatrienyl (tropylium) cation, with 6 π electrons in a seven-membered ring, is aromatic and unusually stable. The charge is spread evenly round the ring.
+
 > [!why] Why it matters
 > Aromaticity can make a C–H bond acidic or stabilise a carbocation by many orders of magnitude – a big effect on reactivity.
 
@@ -111,6 +131,11 @@ A [[15 Definitions#Heterocycle|heterocycle]] can be aromatic too. The trick is d
 
 ![[mol-84864b89f6.svg|220]]
 *pyrrole*
+
+<!-- oc-more -->
+Rings containing atoms other than carbon can be aromatic too. In pyridine, nitrogen replaces one CH of benzene. Its lone pair sits in an sp² orbital in the plane of the ring, not part of the π system, so pyridine keeps 6 π electrons and its lone pair is free to act as a base.
+
+In pyrrole, the nitrogen's lone pair is in a p orbital and is part of the 6 π electron system. So pyrrole is aromatic, but its nitrogen is a very weak base, because protonating it would destroy the aromaticity.
 
 > [!why] Why it matters
 > DNA bases (pyrimidines and purines), histidine, tryptophan and countless drugs are aromatic heterocycles; the "one or two electrons?" question decides their basicity and reactivity.
@@ -126,6 +151,11 @@ A [[15 Definitions#Heterocycle|heterocycle]] can be aromatic too. The trick is d
 ![[mol-9448b5d92a.svg|265]]
 *naphthalene*
 
+<!-- oc-more -->
+Some aromatic compounds have rings fused together, sharing bonds. Naphthalene has two fused benzene rings with 10 π electrons; anthracene and phenanthrene have three. They are aromatic and quite stable, although their rings are not all equally benzene-like.
+
+Many fused aromatics are found in coal tar and smoke. Some, such as benzo[a]pyrene from cigarette smoke and burnt food, are converted in the body into compounds that damage DNA and cause cancer.
+
 > [!why] Why it matters
 > Counting electrons in fused rings uses exactly the same pyridine-like/pyrrole-like rules, and PAHs matter environmentally and in cancer biology.
 
@@ -137,6 +167,11 @@ Aromatic rings leave fingerprints in every kind of spectrum.
 - **¹H NMR**: aromatic H at δ 6.5–8.0, further downfield than vinylic H (4.5–6.5) because of the [[15 Definitions#Ring-current|ring-current]]: circulating π electrons make a field that adds to B₀ outside the ring. Protons inside a big aromatic ring are shielded instead ([18]annulene: inside −3.0, outside 9.3).
 - [[15 Definitions#Benzylic position|Benzylic]] H: δ 2.3–3.0. p-Disubstituted rings give two "doublets" (2H + 2H).
 - **¹³C NMR**: aromatic C at δ 110–140 – same region as alkene carbons, so it needs backing up.
+
+<!-- oc-more -->
+Aromatic rings give recognisable signals. In IR there are C–H stretches just above 3000 cm⁻¹ and ring C=C stretches around 1450–1600. In ¹H NMR, aromatic protons appear far downfield, at δ 6.5–8.0, because the ring current of the delocalised electrons deshields them.
+
+In ¹³C NMR, aromatic carbons appear at 110–160 ppm. The number of aromatic carbon signals reveals the symmetry and substitution pattern of the ring.
 
 > [!why] Why it matters
 > A peak at δ 7, a band near 1600/1500 cm⁻¹ and an out-of-plane band are the quickest way to spot – and place the substituents on – a benzene ring in an unknown.

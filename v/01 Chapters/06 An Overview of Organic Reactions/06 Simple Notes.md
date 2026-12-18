@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 6 · An Overview of Organic Reactions (simple)
 
 > [!lede]
-> Short notes for chapter 6: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 6: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -48,6 +48,11 @@ Organic chemistry has millions of compounds but only a few *kinds* of change:
 
 Count the molecules on each side: 2 → 1 is addition, 1 → 2 is elimination, 2 → 2 is substitution, 1 → 1 (same formula) is rearrangement.
 
+<!-- oc-more -->
+Almost every organic reaction fits one of four types. In an addition, two molecules join to make one (HBr adding to ethene). In an elimination, one molecule splits into two, usually forming a double bond (losing HBr from bromoethane). In a substitution, two molecules swap parts (OH⁻ replacing Br in bromomethane). In a rearrangement, one molecule reorganises its bonds to become an isomer.
+
+Spotting the type first tells you what to look for: additions need a multiple bond, eliminations need a leaving group, substitutions need a leaving group and a nucleophile.
+
 > [!why] Why it matters
 > Naming the kind of reaction is the first step to predicting the product and the mechanism.
 
@@ -58,6 +63,11 @@ A [[06 Definitions#Mechanism|mechanism]] is the step-by-step story of which bond
 - Bonds form the same two ways in reverse.
 
 Reactions using electron pairs are [[06 Definitions#Polar reaction|polar reactions]] (the vast majority). Reactions using single electrons are [[06 Definitions#Radical reaction|radical reactions]]. A third, rarer class are pericyclic reactions (Chapter 30).
+
+<!-- oc-more -->
+A mechanism describes, step by step, which bonds break and form, in what order, and what intermediates appear. Bonds can break in two ways. In homolysis, each atom takes one electron, making two radicals. In heterolysis, one atom takes both electrons, making a cation and an anion.
+
+Bonds can form in two matching ways too: two radicals each give one electron, or one species gives both electrons to another. Reactions involving electron pairs are called polar reactions and are by far the most common in organic chemistry.
 
 > [!why] Why it matters
 > Every mechanism later in the book is built from these two ways of moving electrons.
@@ -73,6 +83,11 @@ The rule is simple: **electron-rich attacks electron-poor**.
 ![[mol-9177494e3a.svg|220]]
 *methanal: the δ+ carbonyl carbon is electrophilic, the O lone pairs are nucleophilic*
 
+<!-- oc-more -->
+Polar reactions happen because opposite charges attract. A nucleophile ("nucleus-loving") is electron-rich: it has a lone pair or a π bond it can donate. Examples are OH⁻, NH₃, H₂O and alkenes. An electrophile ("electron-loving") is electron-poor: it has a positive charge, a δ+ atom or an empty orbital. Examples are H⁺, carbocations and the δ+ carbon in C–Br.
+
+Every polar step is a nucleophile donating a pair of electrons to an electrophile. Once you can label the nucleophile and electrophile in a reaction, the curly arrows almost draw themselves.
+
 > [!why] Why it matters
 > Spotting the nucleophile and electrophile tells you where the first curly arrow starts and ends.
 
@@ -86,6 +101,11 @@ This is an [[06 Definitions#Electrophilic addition reaction|electrophilic additi
 ![[mech-ch06-hbr-addition-ethene-s1-7ab140ea87.svg]]
 ![[mech-ch06-hbr-addition-ethene-s2-d23b2ea663.svg]]
 
+<!-- oc-more -->
+When HBr adds to ethene, the reaction happens in two steps. First, the π electrons of the C=C (the nucleophile) attack the δ+ hydrogen of HBr (the electrophile). The H–Br bond breaks, Br takes both electrons as Br⁻, and a carbocation forms on the other carbon.
+
+Second, Br⁻ (now the nucleophile) attacks the positively charged carbon (the electrophile) to give bromoethane. This two-step pattern, electrophilic addition through a carbocation, appears again and again with alkenes.
+
 > [!why] Why it matters
 > This two-step pattern (electrophile adds, carbocation captured) is the core of Chapters 7–8.
 
@@ -97,6 +117,11 @@ Four rules keep your arrows honest:
 - **Rule 4** — the octet rule: if a pair arrives at an atom that already has an octet (or H with 2), another pair must leave at the same time.
 
 Together, Rules 2 and 3 mean **charge is conserved** across every step.
+
+<!-- oc-more -->
+A curly arrow shows a pair of electrons moving. It must start at the electrons: a lone pair or a bond. It must end where the electrons go: at an atom (to make a lone pair or new bond) or between two atoms (to make a bond).
+
+Check every arrow: the atom receiving electrons must not end up with more than its octet, so if a bond forms to it, another bond often has to break. Charges must balance before and after each step. A half-headed (fish-hook) arrow is used when only one electron moves, as in radical reactions.
 
 > [!why] Why it matters
 > Correct arrows earn most of the marks in mechanism questions.
@@ -113,6 +138,11 @@ Methane + Cl₂ under UV is a [[06 Definitions#Chain reaction|chain reaction]]:
 
 Radical chlorination gives mixtures when a molecule has several kinds of H. In biology, the enzyme cyclooxygenase uses radical steps to turn arachidonic acid into prostaglandins.
 
+<!-- oc-more -->
+Radicals are species with an unpaired electron. They are very reactive because they want to pair up that electron. Radical reactions go by a chain: initiation makes the first radicals (often using UV light to split Cl₂), propagation steps use a radical and create a new one, so the chain keeps going, and termination happens when two radicals meet and pair up.
+
+Radical chlorination of methane is the classic example. It is fast and cheap but gives a mixture of products, so it is rarely the best way to make a single compound.
+
 > [!why] Why it matters
 > Radical chain reactions explain halogenation, polymer formation, ozone depletion and rancid fats.
 
@@ -122,11 +152,21 @@ The [[06 Definitions#Equilibrium constant|equilibrium constant]] K tells you **h
 - ΔG = ΔH − TΔS. ΔH is the heat change (bond strengths): negative is [[06 Definitions#Exothermic|exothermic]], positive is [[06 Definitions#Endothermic|endothermic]]. ΔS is the change in disorder: additions (2 → 1) have negative ΔS; eliminations (1 → 2) positive.
 - K says nothing about speed: petrol and oxygen have a huge K but do not react until lit.
 
+<!-- oc-more -->
+Whether a reaction goes, and how far, depends on the Gibbs free energy change, ΔG°. If ΔG° is negative, the products are favoured at equilibrium and the equilibrium constant K is greater than 1. ΔG° = −RT ln K links the two.
+
+ΔG° has two parts: the enthalpy change ΔH° (heat, mostly from bonds broken and formed) and the entropy change ΔS° (disorder). In ΔG° = ΔH° − TΔS°, a reaction is favoured if it releases heat or increases disorder. Note that ΔG° says nothing about speed: a reaction can be very favourable yet very slow.
+
 > [!why] Why it matters
 > Separating "how far" from "how fast" stops the classic exam error of saying a favourable reaction must be quick.
 
 ## Bond dissociation energies (6.8)
 The [[06 Definitions#Bond dissociation energy, D|bond dissociation energy]] D is the energy to break a bond homolytically in the gas phase (CH₃–H: 439 kJ mol⁻¹). ΔH ≈ (bonds broken) − (bonds formed). Reactions are exothermic when weak bonds are swapped for strong ones. "High-energy" compounds such as ATP simply have relatively weak bonds that are easy to break.
+
+<!-- oc-more -->
+Bond dissociation energy (D) is the energy needed to break a bond homolytically in the gas phase. Adding up the energies of bonds broken and subtracting those of bonds formed gives an estimate of ΔH° for a reaction.
+
+The estimate is rough because it ignores solvation and uses gas-phase values, but it is great for comparing reactions. For example, it shows that chlorination of methane is exothermic but iodination is not, which is why iodine does not react with methane.
 
 > [!why] Why it matters
 > Bond enthalpy calculations (Data Book T4.6) are a standard A-level calculation.
@@ -138,6 +178,11 @@ An [[06 Definitions#Energy diagram|energy diagram]] plots energy against the [[0
 - The height difference between reactants and products is ΔG°: it controls the **equilibrium**.
 - Many organic reactions have ΔG‡ of 40–150 kJ mol⁻¹; below about 80 kJ mol⁻¹ they go at room temperature.
 
+<!-- oc-more -->
+A reaction energy diagram plots energy against the progress of the reaction. The highest point is the transition state: a fleeting arrangement where old bonds are partly broken and new bonds partly formed. It cannot be isolated.
+
+The energy difference between the reactants and the transition state is the activation energy, ΔG‡. The bigger this barrier, the slower the reaction. So ΔG° tells you whether a reaction can go, and ΔG‡ tells you how fast it will go.
+
 > [!why] Why it matters
 > Sketching and reading energy profiles is a common exam skill.
 
@@ -146,6 +191,11 @@ In a multistep reaction, the species formed between steps (e.g. the carbocation)
 - Each step has its own ΔG‡ and ΔG°.
 - The **overall** ΔG‡ is from the reactants to the **highest** transition state; the step with that peak is rate-determining.
 - Enzymes split reactions into many small steps with small barriers and small energy changes.
+
+<!-- oc-more -->
+A multistep reaction passes through intermediates, which sit in energy dips between transition states on the diagram. Unlike transition states, intermediates are real species with a definite structure and a (usually short) lifetime. Carbocations, carbanions and radicals are common intermediates.
+
+The slowest step, the one with the highest transition state, is the rate-determining step. Speeding up any other step does not change the overall rate.
 
 > [!why] Why it matters
 > Telling a transition state from an intermediate is a favourite exam question.
@@ -159,6 +209,11 @@ In a multistep reaction, the species formed between steps (e.g. the carbocation)
 | one catalyst works on many substrates | each enzyme is highly specific |
 
 The substrate binds in the enzyme's [[06 Definitions#Active site|active site]]. With big biomolecules, focus on the small part that changes.
+
+<!-- oc-more -->
+Reactions in cells follow the same mechanisms as in a flask, but the conditions are very different. Cells work in water, at about 37 °C and near pH 7, with tiny concentrations of reactants. Enzymes make this possible by binding reactants in exactly the right positions and stabilising transition states.
+
+Biological reactions also use large, complex "reagents", such as ATP, NADH and coenzyme A, where the lab might use a simple acid or reducing agent. Learning to see the simple chemistry inside the big molecules is a key skill.
 
 > [!why] Why it matters
 > Later chapters always pair a lab reaction with its biological counterpart.

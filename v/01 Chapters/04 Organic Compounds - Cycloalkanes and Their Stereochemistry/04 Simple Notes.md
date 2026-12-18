@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 4 · Organic Compounds: Cycloalkanes and Their Stereochemistry (simple)
 
 > [!lede]
-> Short notes for chapter 4: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 4: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ Naming takes two steps:
 ![[mol-c021b1b593.svg|300]]
 *1-ethyl-3-methylcyclopentane (ethyl gets C1: e before m)*
 
+<!-- oc-more -->
+Cycloalkanes are alkanes whose carbons are joined in a ring, with the formula CₙH₂ₙ. Name them by adding "cyclo" to the alkane with the same number of ring carbons. If there is one substituent, no number is needed (methylcyclohexane). With two or more, number the ring to give the lowest possible set of numbers, starting at a substituted carbon and going round in the direction that reaches the next substituent soonest.
+
+If the alkyl chain attached to the ring has more carbons than the ring itself, name the ring as the substituent instead (cyclopropylhexane).
+
 > [!why] Why it matters
 > Rings are everywhere — steroids, sugars, most drugs — so you need to name and draw them quickly.
 
@@ -62,6 +67,11 @@ Rotating a bond in a ring would tear the ring open, so the ring has a fixed "top
 
 ![[mol-3426815ac9.svg|220]]
 *cis-1,2-dimethylcyclopropane*
+
+<!-- oc-more -->
+Because a ring cannot rotate around its C–C bonds without breaking, the two faces of the ring are fixed. Two substituents can be on the same face (cis) or on opposite faces (trans). cis- and trans-1,2-dimethylcyclopropane are different compounds that cannot interconvert without breaking bonds.
+
+These are stereoisomers: the same atoms joined in the same order, but arranged differently in space. Drawing the ring flat and using wedges and dashes for the substituents makes cis and trans easy to see.
 
 > [!why] Why it matters
 > Cis/trans geometry in rings controls the shape — and so the biological activity — of prostaglandins, sugars and steroids.
@@ -77,6 +87,11 @@ Three kinds of strain add up:
 - [[04 Definitions#Torsional strain|Torsional strain]] — eclipsed bonds on neighbouring carbons.
 - [[04 Definitions#Steric strain|Steric strain]] — non-bonded atoms pushed too close together.
 
+<!-- oc-more -->
+In the 1880s Baeyer suggested that rings other than five-membered ones would be strained, because a flat ring forces bond angles away from 109.5°. Heats of combustion show that cyclopropane and cyclobutane are indeed strained, but cyclohexane is not strained at all.
+
+Ring strain comes from three sources: angle strain (bond angles squeezed away from 109.5°), torsional strain (eclipsed bonds on neighbouring carbons) and steric strain (atoms bumping across the ring). Real rings pucker to reduce all three.
+
 > [!why] Why it matters
 > Strain energy is stored energy: strained rings (like epoxides and cyclopropanes) react more readily than strain-free ones.
 
@@ -86,6 +101,11 @@ Three kinds of strain add up:
 - **Cyclopentane** would have almost no angle strain if flat, but ten eclipsing interactions (≈40 kJ mol⁻¹). It forms a [[04 Definitions#Puckered conformation|puckered]] "envelope" (four C in a plane, one out), cutting the strain to 26 kJ mol⁻¹.
 
 The rule: rings trade a little angle strain for a big drop in torsional strain.
+
+<!-- oc-more -->
+Cyclopropane has no choice: three carbons make a flat triangle with 60° angles, and all its C–H bonds are eclipsed. Its orbitals overlap at an angle (bent bonds), which makes the C–C bonds weak, so cyclopropane reacts more like an alkene than an alkane.
+
+Cyclobutane folds slightly out of plane to reduce eclipsing, at the cost of a little more angle strain. Cyclopentane adopts an envelope shape, with one carbon lifted, which removes most of its strain.
 
 > [!why] Why it matters
 > Five-membered rings (in ribose, proline, prostaglandins) are flexible envelopes, not flat pentagons.
@@ -106,6 +126,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/9970801bfb.s
 ```
 
 
+<!-- oc-more -->
+Cyclohexane avoids strain by puckering into a chair shape. In the chair, every bond angle is close to 109.5° and every C–H bond on neighbouring carbons is perfectly staggered, so there is no angle or torsional strain at all. That is why six-membered rings are so common in nature.
+
+Learn to draw the chair: two parallel lines offset from each other, with the end carbons pointing up on one side and down on the other. Then add the hydrogens in the right directions.
+
 > [!why] Why it matters
 > The chair is the shape of glucose and of every ring in a steroid — it is the most important ring shape in organic chemistry.
 
@@ -118,6 +143,11 @@ A [[04 Definitions#Ring-flip|ring-flip]] (barrier ≈ 45 kJ mol⁻¹, very fast 
 
 Key point: "axial/equatorial" describes the *conformation*; "cis/trans" describes the *compound*. A ring-flip changes the first but never the second — an "up" group stays up.
 
+<!-- oc-more -->
+Each carbon in a chair has two hydrogens. One points straight up or down, parallel to the ring's axis (axial). The other points outwards, roughly around the ring's equator (equatorial). The six axial positions alternate up, down, up, down round the ring.
+
+The chair can flip into another chair. When it does, every axial position becomes equatorial and vice versa, but up stays up and down stays down. At room temperature the ring flips about a million times a second.
+
 > [!why] Why it matters
 > Whether a group is axial or equatorial changes how fast it reacts (Chapter 11) and how sugars behave (Chapter 25).
 
@@ -127,6 +157,11 @@ The two chairs of a monosubstituted cyclohexane are not equal: the substituent p
 - Each CH₃↔H clash is the same as a [[04 Definitions#Gauche butane interaction|gauche butane interaction]] (3.8 kJ mol⁻¹), so axial methylcyclohexane is 2 × 3.8 = 7.6 kJ mol⁻¹ less stable. At 25 °C that means about 95% equatorial.
 - Bigger groups clash more: CH₃ < CH₂CH₃ < CH(CH₃)₂ ≪ C(CH₃)₃ (Table 4.1). A tert-butyl group is effectively always equatorial.
 - The percentages come from ΔE = −RT ln K.
+
+<!-- oc-more -->
+When a ring carries a substituent, the two chair forms are no longer equal. A substituent in an axial position bumps into the two other axial hydrogens on the same side of the ring (1,3-diaxial interactions). In the equatorial position it points away from everything.
+
+So substituents prefer to be equatorial. The bigger the group, the stronger the preference: about 95% of methylcyclohexane has the methyl equatorial, and a tert-butyl group is essentially always equatorial, locking the ring in one chair.
 
 > [!why] Why it matters
 > A bulky group such as tert-butyl "locks" a ring into one chair, which chemists use to study how axial and equatorial groups react.
@@ -139,6 +174,11 @@ With two substituents, work out both chairs and add up all the strain ([[04 Defi
 - When the groups differ, the **bigger** group takes the equatorial position.
 - Glucose is so common partly because in β-glucose every ring substituent can be equatorial.
 
+<!-- oc-more -->
+With two substituents, you must check both chair forms. Draw the first chair with the substituents in the right cis or trans relationship, flip it, and decide which form has fewer or smaller axial groups. That form will dominate.
+
+For example, in trans-1,4-dimethylcyclohexane one chair has both methyls equatorial and the other has both axial, so it sits almost entirely in the diequatorial chair. In cis-1,4-dimethylcyclohexane each chair has one axial and one equatorial methyl, so the two forms are equal in energy.
+
 > [!why] Why it matters
 > Predicting the preferred chair predicts the shape — and so the reactivity — of drugs and sugars.
 
@@ -149,6 +189,11 @@ With two substituents, work out both chairs and add up all the strain ([[04 Defi
 - [[04 Definitions#Norbornane|Norbornane]], bicyclo[2.2.1]heptane, is a boat cyclohexane locked by a CH₂ bridge. It is a [[04 Definitions#Bicycloalkane|bicycloalkane]]: the numbers in brackets are the carbons in each bridge between the bridgeheads (2 + 2 + 1 + 2 bridgeheads = 7 carbons).
 
 Chemistry Matters: [[04 Definitions#Molecular mechanics|molecular mechanics]] programs add up angle, stretching, torsional and steric strain and adjust the geometry until the energy is a minimum — this is how drug–receptor fits are modelled.
+
+<!-- oc-more -->
+Many important molecules have two or more rings fused together, sharing a bond. Decalin is two cyclohexane rings sharing two carbons. In trans-decalin the hydrogens on the shared carbons are on opposite faces; in cis-decalin they are on the same face. They are different compounds, and trans-decalin is rigid because it cannot ring-flip.
+
+Steroids such as cholesterol are built from four fused rings with trans ring junctions, which gives them a flat, rigid shape that fits into cell membranes and hormone receptors.
 
 > [!why] Why it matters
 > Rigid fused rings give steroids and many drugs the fixed shape needed to fit a receptor.

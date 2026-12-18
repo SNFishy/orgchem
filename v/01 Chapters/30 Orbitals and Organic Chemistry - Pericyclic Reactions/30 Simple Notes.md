@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 30 · Orbitals and Organic Chemistry: Pericyclic Reactions (simple)
 
 > [!lede]
-> Short notes for chapter 30: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 30: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -50,6 +50,11 @@ Before the 1960s these were called "no-mechanism reactions" because curly-arrow 
 
 There are three families: **electrocyclic reactions**, **cycloadditions** and **sigmatropic rearrangements**.
 
+<!-- oc-more -->
+Most reactions you have met are polar (electron pairs moving from nucleophile to electrophile) or radical (single electrons). Pericyclic reactions are a third kind: all the bonds break and form at the same time, in a single step, through a cyclic transition state, with no intermediates.
+
+They include the Diels–Alder reaction, electrocyclic ring closures and sigmatropic rearrangements. They are highly stereospecific, and their outcome is controlled by the symmetry of the molecular orbitals involved.
+
 > [!why] Why it matters
 > The Diels–Alder, Claisen and Cope reactions are among the most useful ring- and C–C-bond-forming reactions in synthesis, and your skin uses a pericyclic reaction to make vitamin D.
 
@@ -60,6 +65,11 @@ There are three families: **electrocyclic reactions**, **cycloadditions** and **
 - In the [[30 Definitions#Ground state|ground state]] electrons fill the bonding MOs. UV light promotes one electron up one level, giving the [[30 Definitions#Excited state|excited state]].
 - The [[30 Definitions#Woodward–Hoffmann rules|Woodward–Hoffmann rules]] say a pericyclic reaction is [[30 Definitions#Symmetry-allowed, symmetry-disallowed|symmetry-allowed]] only if the orbital lobes that meet in the TS have the same sign; otherwise it is [[30 Definitions#Symmetry-allowed, symmetry-disallowed|symmetry-disallowed]].
 - Fukui's shortcut: just look at the [[30 Definitions#Frontier orbitals|frontier orbitals]] – the [[30 Definitions#Highest occupied molecular orbital (HOMO)|HOMO]] and the [[30 Definitions#Lowest unoccupied molecular orbital (LUMO)|LUMO]].
+
+<!-- oc-more -->
+In a conjugated π system, the p orbitals combine to form a set of molecular orbitals, as many as there are p orbitals. Ethene has two (π and π*); butadiene has four; hexatriene has six. Each higher orbital has one more node (a change of sign).
+
+The two most important orbitals are the highest occupied (HOMO) and the lowest unoccupied (LUMO). Pericyclic reactions can be understood by looking at the symmetry of the HOMO: whether its end lobes have the same sign or opposite signs.
 
 > [!why] Why it matters
 > The HOMO holds the most loosely held electrons – the ones that move in the reaction – so the sign pattern of its end lobes predicts the stereochemistry.
@@ -78,6 +88,11 @@ The striking thing is the stereochemistry. To make the new σ bond, the two end 
 - like lobes on the **same side** → ends rotate in opposite directions: [[30 Definitions#Disrotatory|disrotatory]];
 - like lobes on **opposite sides** → ends rotate the same way: [[30 Definitions#Conrotatory|conrotatory]].
 
+<!-- oc-more -->
+In an electrocyclic reaction, a conjugated polyene closes into a ring, forming one new σ bond between its ends (or the reverse: a ring opens). For example, hexa-1,3,5-triene closes to cyclohexa-1,3-diene.
+
+To form the new bond, the end p orbitals must rotate so that lobes of the same sign overlap. They can rotate in the same direction (conrotatory) or opposite directions (disrotatory). Which one happens decides the stereochemistry of the product.
+
 > [!why] Why it matters
 > Disrotatory vs conrotatory decides whether two substituents end up cis or trans on the new ring – a completely stereospecific outcome.
 
@@ -89,6 +104,11 @@ For a [[30 Definitions#Thermal reaction|thermal reaction]] use the ground-state 
 - General rule: even number of electron pairs → conrotatory; odd → disrotatory.
 
 ![[mech-ch30-octatriene-thermal-electrocyclisation-s1-a2ae23c2a5.svg]]
+
+<!-- oc-more -->
+When the reaction is driven by heat, the HOMO of the ground state controls it. For a system with 4n π electrons (such as butadiene), the HOMO's end lobes have opposite signs, so the ends must rotate in the same direction: conrotatory. For 4n + 2 π electrons (such as hexatriene), the ends must rotate in opposite directions: disrotatory.
+
+So the geometry of the starting polyene predicts whether the substituents end up cis or trans in the ring.
 
 > [!why] Why it matters
 > If two conrotatory paths are both allowed, the one that puts bulky groups "outside" wins (Problem 30-3) – the rules say what is allowed, sterics say which allowed path is used.
@@ -105,6 +125,11 @@ In a [[30 Definitions#Photochemical reactions|photochemical reaction]], light pr
 | even | conrotatory | disrotatory |
 | odd | disrotatory | conrotatory |
 
+<!-- oc-more -->
+When light is used instead of heat, an electron is promoted from the HOMO to the LUMO, which becomes the new HOMO. Its end lobes have the opposite symmetry to the ground-state HOMO.
+
+As a result, the rules reverse: 4n systems react disrotatory and 4n + 2 systems conrotatory under light. So heat and light give different stereoisomers from the same starting material.
+
 > [!why] Why it matters
 > Light lets you make the "forbidden" isomer or a strained ring that heating cannot give.
 
@@ -118,6 +143,11 @@ A [[30 Definitions#Cycloaddition reaction|cycloaddition reaction]] joins two π 
 ![[mol-37210fdfd9.svg|276]]
 *photochemical [2 + 2] product*
 
+<!-- oc-more -->
+In a cycloaddition, two π systems join to form a ring, making two new σ bonds at once. The Diels–Alder reaction is a [4 + 2] cycloaddition between a diene (4 π electrons) and an alkene (2 π electrons). It works easily with heat because the HOMO of one partner and the LUMO of the other overlap in phase at both ends (suprafacial on both components).
+
+A [2 + 2] cycloaddition of two alkenes does not happen with heat, because the orbitals do not match. Under light, however, [2 + 2] cycloadditions do work, making four-membered rings.
+
 > [!why] Why it matters
 > This is why heat makes six-membered rings by cycloaddition but you need light for four-membered rings.
 
@@ -128,6 +158,11 @@ In a [[30 Definitions#Sigmatropic reaction|sigmatropic rearrangement]] a σ-bond
 - [1,5] H shift: H (position 1) moves to C5 of a pentadienyl unit. [3,3]: atom 3 of one allyl-type unit bonds to atom 3 of the other.
 - Suprafacial = the group stays on the same face; antarafacial = it crosses to the other face.
 - The rules are the **same as for cycloadditions**: count electron pairs, then thermal/light.
+
+<!-- oc-more -->
+In a sigmatropic rearrangement, a σ bond moves across a π system to a new position, and the π bonds shift to compensate. They are labelled [i,j] by how many atoms each end of the bond moves.
+
+They can be suprafacial (the migrating group stays on the same face) or antarafacial (it moves to the opposite face). As with other pericyclic reactions, orbital symmetry decides which is allowed with heat or light.
 
 > [!why] Why it matters
 > Sigmatropic shifts explain "impossible" isotope scrambling and give powerful C–C bond-forming reactions.
@@ -143,6 +178,11 @@ In a [[30 Definitions#Sigmatropic reaction|sigmatropic rearrangement]] a σ-bond
 ![[mech-ch30-claisen-allyl-phenyl-ether-s2-4371b7522a.svg]]
 ![[mech-ch30-claisen-allyl-phenyl-ether-s3-1bb8638ac3.svg]]
 
+<!-- oc-more -->
+A [1,5] hydrogen shift moves an H from one end of a diene system to the other, suprafacially, on heating. The Cope rearrangement is a [3,3] shift in a 1,5-diene, and the Claisen rearrangement is a [3,3] shift in an allyl vinyl ether or allyl aryl ether, giving a C=O compound.
+
+Both [3,3] shifts go through a chair-like six-membered transition state, which makes their stereochemistry predictable.
+
 > [!why] Why it matters
 > The Claisen, Cope and Diels–Alder reactions together account for thousands of syntheses of natural products and drugs.
 
@@ -157,6 +197,11 @@ Count the electron pairs (bonds) that reorganise, then use [[30 Definitions#The 
 |---|---|---|
 | even | antarafacial / conrotatory | suprafacial / disrotatory |
 | odd | suprafacial / disrotatory | antarafacial / conrotatory |
+
+<!-- oc-more -->
+All pericyclic reactions follow one simple rule. Count the electron pairs involved. With heat, a reaction with an odd number of pairs (4n + 2 electrons) is allowed if all components react suprafacially; with an even number (4n electrons), one component must react antarafacially. Light reverses this.
+
+This one rule predicts the outcome of electrocyclic reactions, cycloadditions and sigmatropic rearrangements, without drawing every orbital.
 
 > [!why] Why it matters
 > One table predicts the stereochemistry of literally thousands of reactions – the exam just needs you to count pairs correctly.

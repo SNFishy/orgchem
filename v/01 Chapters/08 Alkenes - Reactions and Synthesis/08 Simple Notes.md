@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 8 · Alkenes: Reactions and Synthesis (simple)
 
 > [!lede]
-> Short notes for chapter 8: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 8: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -49,6 +49,11 @@ Alkenes are usually made by an [[08 Definitions#Elimination reaction|elimination
 
 Full mechanisms (E1, E2, E1cB) come in Chapter 11.
 
+<!-- oc-more -->
+The two main ways to make alkenes are elimination reactions. Dehydrohalogenation removes HX from a haloalkane using a strong base such as KOH in ethanol. Dehydration removes water from an alcohol using an acid such as concentrated H₂SO₄ or H₃PO₄ with heat.
+
+When more than one alkene can form, the more substituted (more stable) alkene is usually the major product. Tertiary alcohols dehydrate most easily, because they form the most stable carbocations.
+
 > [!why] Why it matters
 > Every addition in this chapter has an elimination going the other way, so you can make the alkene you need and then add across it.
 
@@ -64,6 +69,11 @@ Br₂ and Cl₂ add across C=C to give 1,2-dihalides ([[08 Definitions#Halogenat
 ![[mol-917237c77e.svg|220]]
 *trans-1,2-dibromocyclopentane*
 
+<!-- oc-more -->
+Bromine and chlorine add across a C=C to give a 1,2-dihalide. Shaking an alkene with orange bromine water and seeing it go colourless is the standard test for unsaturation.
+
+The mechanism does not go through a simple carbocation. Instead, the π bond attacks Br₂ to form a three-membered bromonium ion. Br⁻ then attacks from the opposite face, so the two bromines end up on opposite sides (anti addition). With cyclopentene, this gives only trans-1,2-dibromocyclopentane.
+
 > [!why] Why it matters
 > Bromine water decolourising is the classic test for C=C, and the bromonium ion is the model for several later mechanisms (halohydrins, oxymercuration, epoxide opening).
 
@@ -78,6 +88,11 @@ If water is present, it outcompetes Br⁻ for the bromonium ion, giving a [[08 D
 ![[mol-fa36151997.svg|229]]
 *1-bromopropan-2-ol from propene*
 
+<!-- oc-more -->
+If Br₂ is added to an alkene in water, water is present in huge excess and outcompetes Br⁻ for the bromonium ion. The product has Br on one carbon and OH on the next: a halohydrin.
+
+Water attacks the more substituted carbon of the bromonium ion, because that carbon carries more of the positive charge. So the OH ends up on the more substituted carbon, in a Markovnikov-like way. NBS in aqueous DMSO is a convenient source of Br for this reaction.
+
 > [!why] Why it matters
 > It shows that the intermediate can be "intercepted" by any nucleophile present – the idea behind many cyclisations in natural-product chemistry.
 
@@ -90,6 +105,11 @@ If water is present, it outcompetes Br⁻ for the bromonium ion, giving a [[08 D
   - Water attacks the more substituted carbon → Markovnikov alcohol.
   - NaBH₄ replaces Hg by H.
 - In cells, water adds only to C=C next to C=O (e.g. fumarate → malate).
+
+<!-- oc-more -->
+Adding water to an alkene with an acid catalyst works, but it needs harsh conditions and can cause carbocation rearrangements. Oxymercuration is a milder alternative. The alkene reacts with mercury(II) ethanoate in water to form a mercurinium ion, which water opens at the more substituted carbon. NaBH₄ then replaces the mercury with hydrogen.
+
+The result is Markovnikov addition of water, with no rearrangements, because no free carbocation ever forms.
 
 > [!why] Why it matters
 > Oxymercuration gives the Markovnikov alcohol cleanly – it is the partner of hydroboration, which gives the other alcohol.
@@ -107,6 +127,11 @@ If water is present, it outcompetes Br⁻ for the bromonium ion, giving a [[08 D
 ![[mol-b98dd0be5e.svg|220]]
 *trans-2-methylcyclopentanol*
 
+<!-- oc-more -->
+Hydroboration–oxidation gives the opposite result: water adds anti-Markovnikov, with OH on the less substituted carbon. BH₃ adds across the C=C in one step, with B going to the less hindered carbon and H to the more substituted one. Both add to the same face (syn addition).
+
+Treating the organoborane with H₂O₂ and NaOH swaps the boron for OH, keeping the same position and face. So but-1-ene gives butan-1-ol, a primary alcohol you could not easily make by acid-catalysed hydration.
+
 > [!why] Why it matters
 > Choosing between oxymercuration and hydroboration lets you put the OH on whichever alkene carbon you want.
 
@@ -118,6 +143,11 @@ H₂ with a metal catalyst (Pd/C, or PtO₂ "Adams' catalyst") turns alkenes int
 - Selective: C=O, esters, nitriles and aromatic rings survive normal conditions.
 - Partial hydrogenation of vegetable oils makes margarine but can isomerise cis C=C into unhealthy trans fats.
 - In cells, NADPH adds a hydride to a C=C next to C=O, then an acid adds H⁺.
+
+<!-- oc-more -->
+Alkenes react with hydrogen gas in the presence of a metal catalyst (Pd, Pt or Ni) to give alkanes. Both H atoms are delivered from the catalyst surface to the same face of the alkene, so the addition is syn.
+
+Hydrogenation is used to harden vegetable oils into margarine and to make saturated compounds in synthesis. It is selective: C=C is reduced easily, while C=O, benzene rings and nitriles usually survive under mild conditions.
 
 > [!why] Why it matters
 > Counting the moles of H₂ absorbed tells you how many C=C bonds an unknown has.
@@ -133,6 +163,11 @@ In organic chemistry, [[08 Definitions#Oxidation|oxidation]] means carbon gains 
 ![[mol-3fa687a149.svg|220]]
 *cis-2,3-dimethyloxirane*
 
+<!-- oc-more -->
+Peroxyacids such as mCPBA transfer one oxygen atom to an alkene, forming an epoxide: a three-membered ring containing oxygen. This happens in one step, so the stereochemistry of the alkene is kept.
+
+Diols (two OH groups on neighbouring carbons) can be made in two ways. Opening an epoxide with aqueous acid gives an anti diol (OH groups on opposite faces). OsO₄ adds both oxygens at once from the same face, giving a syn diol.
+
 > [!why] Why it matters
 > Two complementary [[08 Definitions#Hydroxylation|hydroxylation]] routes give the two diastereomeric diols – a key stereochemistry exam point.
 
@@ -143,6 +178,11 @@ Some oxidants split the C=C completely, turning each alkene carbon into a C=O.
 - **Acidified KMnO₄**: harsher; RCH= → carboxylic acid, H₂C= → CO₂.
 - **Diol + HIO₄**: cleaves a 1,2-diol through a cyclic periodate.
 - Work backwards: join the two C=O carbons with a double bond to find the alkene.
+
+<!-- oc-more -->
+Strong oxidation splits the double bond completely. Ozone (O₃) followed by a reducing work-up such as zinc splits each C=C into two C=O groups, giving aldehydes or ketones. Hot acidified KMnO₄ also breaks the C=C, but oxidises any aldehyde further to a carboxylic acid (and =CH₂ to CO₂).
+
+These reactions are useful for working out where a double bond was in an unknown molecule: look at the carbonyl fragments, and join them back together at the C=O carbons.
 
 > [!why] Why it matters
 > Ozonolysis fragments reveal where the C=C was – the classic structure-determination tool before NMR.
@@ -156,6 +196,11 @@ A [[08 Definitions#Carbene, R2C|carbene]] R₂C: has a carbon with only six elec
 
 ![[mol-81d837caf0.svg|229]]
 *bicyclo[4.1.0]heptane from cyclohexene*
+
+<!-- oc-more -->
+A carbene is a neutral carbon with only two bonds and a pair of non-bonding electrons, such as :CCl₂ made from CHCl₃ and a strong base. Carbenes are very reactive and add to alkenes in one step to make cyclopropanes.
+
+The Simmons–Smith reaction uses CH₂I₂ and a zinc–copper couple to add a CH₂ group, making cyclopropanes without any halogens on the ring. In both cases the alkene's cis or trans geometry is kept in the product.
 
 > [!why] Why it matters
 > It is the main way to build three-membered carbon rings, and a first example of a cycloaddition (Chapter 30).
@@ -172,6 +217,11 @@ A [[08 Definitions#Polymer|polymer]] is a giant molecule made from many [[08 Def
 ![[mol-927cb5b761.svg|338]]
 *section of PVC*
 
+<!-- oc-more -->
+Alkenes can join together in long chains when a radical initiator is added. The initiator radical adds to one alkene, creating a new radical on the far carbon, which adds to another alkene, and so on. Each step makes the chain longer, giving a chain-growth (addition) polymer.
+
+Poly(ethene), poly(propene), PVC and polystyrene are all made this way. Radical addition adds to the less substituted end of the alkene, so that the more stable radical forms each time.
+
 > [!why] Why it matters
 > Addition polymers are among the largest-volume chemicals made; drawing repeat units from monomers (and back) is a standard exam skill.
 
@@ -179,6 +229,11 @@ A [[08 Definitions#Polymer|polymer]] is a giant molecule made from many [[08 Def
 - In a flask, radical reactions are hard to control: each new radical keeps reacting.
 - In an enzyme only one molecule is held in a fixed position, so radical steps can be precise.
 - Prostaglandin synthesis: an Fe–O• radical takes an H from C13 of arachidonic acid; the radical adds O₂, the peroxyl radical adds to a C=C, a carbon radical cyclises onto another C=C, and a second O₂ adds – one enzyme does it all.
+
+<!-- oc-more -->
+Radical reactions are less common in cells than polar reactions, but they still matter. Prostaglandins, which cause inflammation and pain, are made in the body from arachidonic acid by a radical pathway involving oxygen.
+
+The enzyme that starts this process, cyclooxygenase, is the target of aspirin and ibuprofen. Radicals also cause damage to cells, which antioxidants such as vitamin E help to prevent.
 
 > [!why] Why it matters
 > Aspirin and ibuprofen work by blocking this enzyme (cyclooxygenase).
@@ -188,6 +243,11 @@ A [[08 Definitions#Polymer|polymer]] is a giant molecule made from many [[08 Def
 - If the reactant is **chiral** (e.g. (R)-4-methylhex-1-ene), its two faces are not equivalent: two **diastereomers** form in unequal amounts, and the mixture is optically active.
 - Enzymes provide a chiral environment, so even a [[08 Definitions#Prochiral|prochiral]] substrate (cis-aconitate) gives one enantiomer.
 - Optical activity cannot appear from nowhere.
+
+<!-- oc-more -->
+When an addition creates a new chiral centre from a flat alkene, the reagent can attack either face equally. So if nothing else is chiral, you get a racemic mixture: 50 : 50 of the two enantiomers.
+
+If the molecule already has a chiral centre, the two faces are no longer equivalent, and the two products are diastereomers formed in unequal amounts. Enzymes, being chiral, can direct attack to one face only and give a single stereoisomer.
 
 > [!why] Why it matters
 > Predicting "racemic or not" and "enantiomers or diastereomers" is a common stretch question.

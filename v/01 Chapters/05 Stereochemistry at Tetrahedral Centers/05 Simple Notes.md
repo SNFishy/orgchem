@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 5 · Stereochemistry at Tetrahedral Centers (simple)
 
 > [!lede]
-> Short notes for chapter 5: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 5: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -52,6 +52,11 @@ await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/c3382a00d8.s
 ```
 
 
+<!-- oc-more -->
+Hold your two hands palm to palm: they are mirror images, but you cannot lay one exactly on top of the other. Molecules can be like this too. A carbon with four different groups attached can be arranged in two ways that are mirror images and cannot be superimposed. These two molecules are enantiomers.
+
+Enantiomers have identical boiling points, melting points and solubilities. They differ only in how they interact with other chiral things, such as plane-polarised light, enzymes and receptors in your body.
+
 > [!why] Why it matters
 > Almost every biological molecule — amino acids, sugars, DNA — is handed, and the two hands can behave completely differently in the body.
 
@@ -67,6 +72,11 @@ A molecule that is not identical to its mirror image is [[05 Definitions#Chiral|
 ![[mol-ed1fe3625c.svg|229]]
 *2-methylcyclohexanone: C2 is a chirality centre*
 
+<!-- oc-more -->
+A molecule that is not superimposable on its mirror image is chiral. The quickest test is to look for a plane of symmetry: if you can cut the molecule into two halves that are mirror images of each other, it is achiral.
+
+The commonest cause of chirality is a carbon bonded to four different groups, called a chiral centre (or stereocentre). Check each carbon carefully: CH₂ and CH₃ carbons can never be chiral centres, and neither can a carbon in a C=C.
+
 > [!why] Why it matters
 > Spotting chirality centres is the first step in every stereochemistry question — and a regular A-level mark.
 
@@ -78,6 +88,11 @@ Enantiomers have identical melting points, boiling points and solubilities. The 
 - α depends on concentration, path length and wavelength, so we quote the specific rotation $[\alpha]_D = \alpha/(l\,c)$ with $l$ in dm and $c$ in g cm⁻³.
 - Enantiomers rotate light by the same amount in opposite directions: (+)-lactic acid +3.82, (−)-lactic acid −3.82.
 - In 1848 Pasteur hand-sorted mirror-image crystals of sodium ammonium tartrate: each pile was optically active, with equal and opposite rotations.
+
+<!-- oc-more -->
+Chiral molecules rotate the plane of polarised light. One enantiomer rotates it clockwise (+, dextrorotatory) and the other by exactly the same amount anticlockwise (−, levorotatory). The specific rotation, [α]D, is a physical constant measured under standard conditions with a polarimeter.
+
+In 1848 Louis Pasteur noticed two kinds of crystal of a tartrate salt that were mirror images. He separated them with tweezers, dissolved them, and found they rotated light in opposite directions. This was the first evidence that molecules themselves can be left- or right-handed.
 
 > [!why] Why it matters
 > Polarimetry is how chemists tell a single enantiomer from a 50 : 50 mixture — vital for drugs.
@@ -95,6 +110,11 @@ Then point the lowest-ranked group (4) away from you and trace 1 → 2 → 3:
 
 R/S has **no link** to the sign of rotation: (S)-alanine is (+), (S)-glyceraldehyde is (−). [[05 Definitions#Absolute configuration|Absolute configuration]] was first proved by X-ray diffraction in 1951.
 
+<!-- oc-more -->
+The Cahn–Ingold–Prelog rules let you name each enantiomer. First, rank the four groups on the chiral centre by atomic number of the atom directly attached: higher atomic number gets higher priority. If two atoms tie, move outwards along each group until there is a difference. Double bonds count as two single bonds to the same atom.
+
+Then turn the molecule so the lowest-priority group points away from you. Trace a path 1 → 2 → 3. Clockwise is R (rectus); anticlockwise is S (sinister). Note that R and S have nothing to do with the sign of rotation: an R compound may rotate light either way.
+
 > [!why] Why it matters
 > R/S names let you write down exactly which enantiomer you mean — essential for exam answers and drug labels.
 
@@ -106,6 +126,11 @@ With two chirality centres there can be up to 2² = 4 stereoisomers (in general 
 - Enantiomers: opposite at **every** centre. Diastereomers: opposite at some, the same at others.
 - Diastereomers have different physical properties (melting point, solubility, $[\alpha]_D$).
 - [[05 Definitions#Epimers|Epimers]] are diastereomers that differ at just one centre (cholestanol and coprostanol at C5).
+
+<!-- oc-more -->
+With two chiral centres, a molecule can have up to four stereoisomers (2ⁿ for n centres). Some pairs are mirror images (enantiomers), for example RR and SS. Other pairs, such as RR and RS, are stereoisomers that are not mirror images. These are diastereomers.
+
+Unlike enantiomers, diastereomers have different physical properties: different melting points, boiling points and solubilities. That makes them separable by ordinary methods such as crystallisation, which is very useful.
 
 > [!why] Why it matters
 > Diastereomers can be separated by ordinary methods (crystallisation, chromatography); enantiomers cannot.
@@ -121,6 +146,11 @@ Sometimes two chirality centres cancel each other out.
 ![[mol-eb35ceba87.svg|301]]
 *meso-tartaric acid (2R,3S)*
 
+<!-- oc-more -->
+Sometimes a molecule with two chiral centres has an internal plane of symmetry, so one half is the mirror image of the other. Such a molecule is achiral overall, even though it has chiral centres. This is a meso compound.
+
+Tartaric acid is the classic example. It has (R,R) and (S,S) enantiomers, but the (R,S) form has a mirror plane and is meso and optically inactive. So tartaric acid has only three stereoisomers, not four.
+
 > [!why] Why it matters
 > "Has chirality centres" does not automatically mean "optically active" — a favourite exam trap.
 
@@ -133,6 +163,11 @@ Sometimes two chirality centres cancel each other out.
   - Strong acid then releases each pure enantiomer of the acid.
 - With an achiral amine (methylamine) you would just get a racemic salt — no help.
 
+<!-- oc-more -->
+A 50 : 50 mixture of two enantiomers is called a racemic mixture (racemate). It has no optical activity, because the rotations of the two enantiomers cancel exactly. Many reactions that create a chiral centre from a flat starting material give a racemate, because attack from either face is equally likely.
+
+Separating a racemate (resolution) is tricky because enantiomers have identical physical properties. The usual trick is to react it with a single enantiomer of another chiral compound, which turns the two enantiomers into two diastereomers. These have different properties and can be separated, then converted back.
+
 > [!why] Why it matters
 > Many single-enantiomer drugs are still made by resolving a racemate.
 
@@ -143,6 +178,11 @@ Sometimes two chirality centres cancel each other out.
   - Diastereomers: everything else, including cis–trans isomers of rings and alkenes.
 - To classify a pair: same formula? → same connectivity? → mirror images?
 
+<!-- oc-more -->
+All isomers share a molecular formula. Constitutional (structural) isomers have atoms joined in a different order, such as butane and 2-methylpropane, or ethanol and methoxymethane. Stereoisomers have atoms joined in the same order but arranged differently in space.
+
+Stereoisomers divide into enantiomers (non-superimposable mirror images) and diastereomers (everything else, including cis–trans isomers). Working through this family tree step by step is the best way to classify any pair of molecules.
+
 > [!why] Why it matters
 > OCR questions often ask you to "name the type of isomerism" — this flowchart answers all of them.
 
@@ -150,6 +190,11 @@ Sometimes two chirality centres cancel each other out.
 - An amine R₁R₂R₃N: is tetrahedral (lone pair = 4th group) and in principle chiral, but it turns inside out like an umbrella (nitrogen inversion) millions of times a second, so the enantiomers interconvert and cannot be isolated.
 - [[05 Definitions#Phosphine|Phosphines]] (R₃P) invert slowly: (R)- and (S)-methylpropylphenylphosphine survive hours at 100 °C.
 - [[05 Definitions#Sulfonium salt|Sulfonium salts]] (R₃S⁺) also invert slowly; S-adenosylmethionine, the body's methyl donor, is (S) at sulfur.
+
+<!-- oc-more -->
+Atoms other than carbon can be chiral centres too. An amine with three different groups and a lone pair is pyramidal and looks chiral, but it flips inside out rapidly (like an umbrella in the wind), so the two enantiomers interconvert and cannot be separated.
+
+Phosphines and sulfonium ions flip much more slowly, so their enantiomers can be isolated. Quaternary ammonium salts with four different groups have no lone pair, cannot invert, and are genuinely chiral.
 
 > [!why] Why it matters
 > Chirality is about tetrahedral geometry and slow inversion, not carbon as such; chiral phosphines are used as catalysts to make single enantiomers.
@@ -163,6 +208,11 @@ A [[05 Definitions#Prochiral|prochiral]] molecule becomes chiral in one step.
 
 ![[mol-b4a8b7d784.svg|229]]
 *butan-2-one: a prochiral ketone*
+
+<!-- oc-more -->
+Some molecules are not chiral but become chiral in a single step. The flat C=O of a ketone, such as butanone, has two faces (called Re and Si). A nucleophile adding to one face gives one enantiomer of the alcohol; adding to the other face gives the other.
+
+Similarly, the two hydrogens of a CH₂ group can be prochiral: replacing one or the other would give two different enantiomers. Enzymes distinguish these faces and hydrogens perfectly, which is why biological reactions make single enantiomers.
 
 > [!why] Why it matters
 > Labelling studies with pro-R/pro-S hydrogens and Re/Si faces reveal exactly how enzymes work.
@@ -178,6 +228,11 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/mol3d", {"mols": [{"sdf": "07 Molecules/sdf/1da2b7e7d4.sdf", "svg": "07 Molecules/_svg/1da2b7e7d4.svg", "name": "(S)-ibuprofen", "role": "", "dashed": [], "note": "07 Molecules/(S)-ibuprofen"}], "h": 230})
 ```
 
+
+<!-- oc-more -->
+Nature is strongly handed: amino acids in proteins are almost all L, and natural sugars are D. Because receptors and enzymes are themselves chiral, the two enantiomers of a molecule can have completely different effects. (R)-limonene smells of oranges and (S)-limonene of lemons.
+
+For drugs, this matters a lot. One enantiomer may be active while the other is inactive or harmful, so modern drugs are often made and sold as single enantiomers.
 
 > [!why] Why it matters
 > Making the right enantiomer saves waste and avoids side effects — a key idea in modern drug design.

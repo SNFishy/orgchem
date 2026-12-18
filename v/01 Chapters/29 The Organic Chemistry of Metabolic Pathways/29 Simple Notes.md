@@ -19,7 +19,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 # 29 · The Organic Chemistry of Metabolic Pathways (simple)
 
 > [!lede]
-> Short notes for chapter 29: the key ideas in plain words, then the common mistakes.
+> Notes for chapter 29: every key idea explained in plain words, then the common mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
@@ -53,6 +53,11 @@ ATP is a [[29 Definitions#Phosphoric acid anhydride|phosphoric acid anhydride]].
 ![[mol-18147baac5.svg|525]]
 *ATP (adenosine triphosphate)*
 
+<!-- oc-more -->
+Metabolism is the sum of all the reactions in a living thing. Catabolism breaks food molecules down and releases energy; anabolism uses energy to build the molecules the cell needs. The two are linked by ATP.
+
+ATP (adenosine triphosphate) is the cell's energy currency. Hydrolysing it to ADP and phosphate releases about 30 kJ mol⁻¹. Cells use this to drive reactions that would not otherwise happen, usually by transferring a phosphate group to a reactant to make it more reactive.
+
 > [!why] Why it matters
 > Phosphorylation turns a poor leaving group (–OH) into a good one (–OPO₃²⁻), which is why almost every pathway starts by spending ATP.
 
@@ -62,6 +67,11 @@ ATP is a [[29 Definitions#Phosphoric acid anhydride|phosphoric acid anhydride]].
 - Glycerol goes to the liver: ATP phosphorylates it to [[29 Definitions#sn-Glycerol 3-phosphate|sn-glycerol 3-phosphate]], then [[29 Definitions#Nicotinamide adenine dinucleotide (NAD⁺)|NAD⁺]] oxidises the secondary alcohol to the ketone dihydroxyacetone phosphate (DHAP), which joins glycolysis.
 - NAD⁺ works by taking a hydride ion (H⁻) from the carbon while a base takes the O–H proton – like a biological PCC.
 - C2 of glycerol is prochiral; the enzyme phosphorylates only the pro-R arm.
+
+<!-- oc-more -->
+The first step in using fat for energy is to hydrolyse the triacylglycerol into glycerol and three fatty acids, using lipase enzymes. This is the same reaction as saponification, but catalysed by an enzyme at body temperature.
+
+Glycerol is then phosphorylated and oxidised to dihydroxyacetone phosphate, which joins the glycolysis pathway. The fatty acids are broken down separately by β-oxidation.
 
 > [!why] Why it matters
 > The serine-ester mechanism is the same one used by serine proteases (Ch 26) – learn it once and you can read many enzyme mechanisms.
@@ -75,6 +85,11 @@ The fatty acid is made into a thioester with CoA, then the [[29 Definitions#β-O
 
 A C₁₆ acid (palmitic) gives 8 acetyl CoA in 7 passages. Odd-chain acids leave propionyl (propanoyl) CoA at the end.
 
+<!-- oc-more -->
+Fatty acids are first activated by attaching them to coenzyme A as thioesters. Then a repeating sequence of four steps removes two carbons at a time: oxidation to form a C=C, addition of water, oxidation of the alcohol to a ketone, and a retro-Claisen reaction that splits off acetyl CoA.
+
+Each turn shortens the chain by two carbons and produces NADH and FADH₂, which go on to make ATP. A C₁₆ fatty acid goes round seven times, giving eight acetyl CoA molecules.
+
 > [!why] Why it matters
 > Every step is a carbonyl reaction from Chapters 19–23, run in a loop; spotting this makes the pathway easy to rebuild from memory.
 
@@ -85,6 +100,11 @@ A C₁₆ acid (palmitic) gives 8 acetyl CoA in 7 passages. Odd-chain acids leav
 - Condensation: malonyl ACP loses CO₂ to give an enolate which attacks the acetyl thioester (a Claisen) → acetoacetyl ACP.
 - Reduction (NADPH, hydride to the Si face → R alcohol), E1cB dehydration (→ trans-crotonyl ACP), conjugate reduction (NADPH) → butyryl ACP.
 - Repeat until C₁₆ palmitoyl ACP.
+
+<!-- oc-more -->
+Fatty acid synthesis is roughly β-oxidation in reverse, but with different enzymes and some important differences. The two-carbon units are added from malonyl CoA (made from acetyl CoA and CO₂), and each addition is a Claisen condensation that releases CO₂, which helps drive the reaction.
+
+After each addition, the ketone is reduced, water is eliminated and the C=C is reduced, using NADPH. This is why natural fatty acids almost always have even numbers of carbons.
 
 > [!why] Why it matters
 > Losing CO₂ is a clever trick: it makes the Claisen condensation irreversible and produces the enolate without a strong base.
@@ -101,6 +121,11 @@ A C₁₆ acid (palmitic) gives 8 acetyl CoA in 7 passages. Odd-chain acids leav
 
 Net: 2 ATP and 2 NADH per glucose.
 
+<!-- oc-more -->
+Glycolysis breaks glucose (six carbons) into two pyruvate molecules (three carbons each) in ten steps. The early steps use two ATP to add phosphate groups and rearrange glucose into fructose-1,6-bisphosphate.
+
+A retro-aldol reaction then splits this into two three-carbon pieces. The later steps oxidise them, producing NADH and four ATP. The net gain is two ATP and two NADH per glucose. Every step is a familiar organic reaction, such as an isomerisation, an aldol or an oxidation.
+
 > [!why] Why it matters
 > Steps 7 and 10 make ATP because acyl phosphates and enol phosphates are even higher-energy phosphate donors than ATP.
 
@@ -115,6 +140,11 @@ Without O₂, pyruvate is instead reduced to lactate (or fermented to ethanol in
 
 ![[mol-780f0c6fd2.svg|222]]
 *thiazolium ring of TPP (truncated model)*
+
+<!-- oc-more -->
+Pyruvate, the product of glycolysis, is converted into acetyl CoA by a large enzyme complex, losing a carbon as CO₂ in an oxidative decarboxylation. Several coenzymes take part, including thiamine (vitamin B1), lipoic acid, coenzyme A and NAD⁺.
+
+Acetyl CoA is a central molecule: it is where the breakdown of carbohydrates, fats and some amino acids all meet, ready to enter the citric acid cycle.
 
 > [!why] Why it matters
 > TPP solves a problem a chemist would face: an acyl anion equivalent. The ylide is a biological version of cyanide/umpolung chemistry.
@@ -132,6 +162,11 @@ The [[29 Definitions#Citric acid cycle|citric acid cycle]] (the [[29 Definitions
 
 Citrate's central carbon is a [[29 Definitions#Prochirality centre|prochirality centre]]; aconitase acts only on the pro-R arm (from oxaloacetate).
 
+<!-- oc-more -->
+In the citric acid cycle, acetyl CoA joins oxaloacetate to form citrate. Then eight steps oxidise the two carbons of the acetyl group to two molecules of CO₂ and regenerate oxaloacetate, so the cycle can go round again.
+
+Each turn produces three NADH, one FADH₂ and one GTP (equivalent to ATP). Most of the energy is captured in NADH and FADH₂, which are later used to make ATP by oxidative phosphorylation.
+
 > [!why] Why it matters
 > Each turn gives 3 NADH + 1 FADH₂ + 1 GTP; the cycle stops without O₂ because NAD⁺ and FAD must be regenerated.
 
@@ -140,6 +175,11 @@ Citrate's central carbon is a [[29 Definitions#Prochirality centre|prochirality 
 - Pyruvate → oxaloacetate (biotin, ATP, HCO₃⁻) → PEP (decarboxylation + phosphorylation by GTP). This bypasses the very favourable pyruvate kinase step.
 - Middle steps reverse glycolysis (K ≈ 1): hydration, mutase, ATP → 1,3-bisphosphoglycerate, NADH reduction of the thioester to GAP, tautomerism, aldol (lysine enamine) → fructose 1,6-bisphosphate.
 - The two ATP steps are bypassed by [[29 Definitions#Phosphatase|phosphatases]]: fructose 1,6-bisphosphatase (water attacks P) and glucose 6-phosphatase (a His attacks P first, then water).
+
+<!-- oc-more -->
+When the body needs glucose, for example during fasting, the liver makes it from smaller molecules such as pyruvate, lactate and some amino acids. This is gluconeogenesis.
+
+It is mostly glycolysis in reverse, but three steps of glycolysis are too energetically favourable to reverse directly. Gluconeogenesis bypasses them with different reactions, using extra energy from ATP and GTP.
 
 > [!why] Why it matters
 > Using different, irreversible steps for the two directions lets both be downhill and lets the cell control each separately.
@@ -153,12 +193,22 @@ Each amino acid has its own pathway, but most start with [[29 Definitions#Deamin
 
 Example: alanine → pyruvate; leucine → (CH₃)₂CHCH₂COCO₂⁻.
 
+<!-- oc-more -->
+Amino acids from food proteins can be used for energy. First, the amino group is removed. In transamination, it is moved to α-ketoglutarate to make glutamate, leaving behind an α-keto acid. The coenzyme pyridoxal phosphate (from vitamin B6) carries the amino group, forming imines in the process.
+
+The nitrogen is eventually turned into urea and excreted. The carbon skeletons are fed into glycolysis or the citric acid cycle.
+
 > [!why] Why it matters
 > To find the α-keto acid of any amino acid, simply replace –CH(NH₃⁺)– by –C(=O)–.
 
 ## Conclusions and statins (29.10)
 - Biological reactions follow the same mechanisms as laboratory reactions; enzymes supply acid/base catalysis, metal ions and precise positioning.
 - Knowing a pathway lets chemists design drugs. [[29 Definitions#Statin|Statins]] block HMG-CoA reductase, the rate-limiting step in cholesterol biosynthesis (HMG-CoA → mevalonate), lowering blood cholesterol.
+
+<!-- oc-more -->
+All these pathways use the same few reaction types you have met in earlier chapters: nucleophilic additions, substitutions, aldol and Claisen reactions, oxidations and reductions. Knowing the organic chemistry makes the biochemistry much easier to understand.
+
+Drugs often work by blocking a single enzyme in a pathway. Statins, for example, inhibit HMG-CoA reductase in the pathway that makes cholesterol, lowering cholesterol levels in the blood.
 
 > [!why] Why it matters
 > Statins are among the most prescribed drugs in the world – a direct pay-off from understanding mechanism.
