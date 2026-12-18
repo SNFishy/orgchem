@@ -1,0 +1,24 @@
+---
+cssclasses: ["oc-wide", "oc-site"]
+tags: ["oc/tool"]
+---
+
+> [!site]
+> [[00 Home|⌬ OrgChem]] [[Search|Search chapters, reagents, molecules…]] [[Chapters|Chapters]] [[Trainers|Trainers]] [[Look Up|Look Up]] [[3D Models|3D]] [[Explore|Explore]] **[[Exam Prep|Exams]]** [[Progress|Progress]]
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Exam Prep", "Exams"], [null, "Past Paper Tracker"]]})
+```
+
+# Past Paper Tracker
+
+> [!lede]
+> Every real OCR chemistry paper since 2009: OCR A, OCR B (Salters), both AS papers and the old F32x units. Open the paper and mark scheme, type your mark, and see your rough grade and what to sit next.
+
+```dataviewjs
+await dv.view("_Scripts/pptrack")
+```
+
+> [!pagefoot]
+> [[00 Home|⌂ Home]] · [[Exam Prep|Exams]]

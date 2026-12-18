@@ -24,7 +24,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], [null, "Exam
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["University Papers", "🎓", "36 university papers + model answers"], ["Mini Papers", "⏱️", "30 min, 30 marks, mixed"], ["Mock Exams", "⏱️", "Pick chapters + length, grade estimate"], ["Revision Planner", "🗓️", "Daily plan to a goal date"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR and mass spectra"]]})
+await dv.view("_Scripts/cards", {"items": [["Past Paper Tracker", "📚", "149 real OCR papers with mark schemes"], ["University Papers", "🎓", "36 university papers + model answers"], ["Mini Papers", "⏱️", "30 min, 30 marks, mixed"], ["Mock Exams", "⏱️", "Pick chapters + length, grade estimate"], ["Revision Planner", "🗓️", "Daily plan to a goal date"], ["Required Practicals", "🧫", "PAG 1–12"], ["Spectra Library", "📈", "IR, NMR and mass spectra"]]})
 ```
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
