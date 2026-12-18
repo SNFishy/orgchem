@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revision</title>
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Revision">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>Revision</div>
+  <div class="clock" id="clock"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow" id="date"></p>
+    <h1 id="greeting">Hello.</h1>
+    <p class="sub" id="sub">Pick an app to start revising.</p>
+    <div class="hero-actions" id="continue"></div>
+  </section>
+
+  <section class="grid" id="grid" aria-label="Revision apps"></section>
+
+  <section class="settings" id="settings" hidden>
+    <span class="label">Open apps in</span>
+    <div class="seg" role="radiogroup" id="mode">
+      <button role="radio" data-mode="auto">Desktop app if installed</button>
+      <button role="radio" data-mode="window">Launcher window</button>
+      <button role="radio" data-mode="browser">Web browser</button>
+    </div>
+  </section>
+
+  <p class="foot" id="foot">Press <kbd>1</kbd>–<kbd>5</kbd> to open an app.</p>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1a1d27"/><g fill="#f5c542"><rect x="14" y="14" width="15" height="15" rx="4"/><rect x="35" y="14" width="15" height="15" rx="4" opacity=".55"/><rect x="14" y="35" width="15" height="15" rx="4" opacity=".55"/><rect x="35" y="35" width="15" height="15" rx="4"/></g></symbol>
+</svg>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="launcher.js"></script>
+</body>
+</html>
