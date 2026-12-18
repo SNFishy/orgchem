@@ -52,7 +52,7 @@
   // ---------- desktop dropdowns under the header tabs
   let mm = null, mmFor = null, hideT = 0;
   const closeMM = () => { if (mm) { mm.classList.remove("is-open"); mmFor && mmFor.classList.remove("is-open"); } mmFor = null; };
-  const openMM = async (a, secArg, side) => {
+  const openMM = async (a, secArg, side) => { return; /* topics popup removed */
     const sec = secArg || a.textContent.trim(); if (!(sec in HUBS) && sec !== "Chapters") return;
     clearTimeout(hideT); if (mmFor === a && mm.classList.contains("is-open")) return;
     if (!mm) { mm = document.createElement("div"); mm.className = "oc-megamenu"; document.body.append(mm);
@@ -79,7 +79,7 @@
 
     });
     const ab = site.querySelector(".oc-appbtns");
-    if (ab && !ab.querySelector(".oc-browsebtn")) { const b = document.createElement("button"); b.className = "oc-iconbtn oc-browsebtn"; b.title = "Browse all topics"; b.setAttribute("aria-label", "Browse all topics");
+    if (false) { const b = document.createElement("button"); b.className = "oc-iconbtn oc-browsebtn"; b.title = "Browse all topics"; b.setAttribute("aria-label", "Browse all topics");
       b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
       b.onclick = e => { e.preventDefault(); topicsSheet(); }; ab.prepend(b); }
     // the field switcher, after the logo
@@ -154,7 +154,7 @@
     const ch = bar.querySelector('a[data-sec="Chapters"]');
     if (ch) { let t = 0; ch.addEventListener("touchstart", () => { t = setTimeout(() => { t = -1; topicsSheet(); }, 450); }, { passive: true }); ch.addEventListener("touchend", e => { if (t === -1) e.preventDefault(); clearTimeout(t); }); ch.addEventListener("contextmenu", e => { e.preventDefault(); topicsSheet(); }); }
   };
-  const topicsSheet = async (sec = "Chapters") => {
+  const topicsSheet = async (sec = "Chapters") => { return; /* removed */
     let sh = $(".oc-sheet"); if (sh) sh.remove(); sh = document.createElement("div"); sh.className = "oc-sheet oc-topics";
     const tabs = ["Chapters", "Trainers", "Look Up", "Exams", "Explore"];
     sh.innerHTML = `<div class="oc-sheet-in" role="dialog" aria-label="All topics"><div class="oc-sheet-h"><b>Browse</b><button class="oc-sheet-x" aria-label="Close">✕</button></div><div class="oc-ptabs">${tabs.map(t => `<button data-s="${t}" class="${t === sec ? "is-on" : ""}">${t === "Chapters" ? "Topics" : t}</button>`).join("")}</div><div class="oc-tsb oc-megamenu-like"></div></div>`;

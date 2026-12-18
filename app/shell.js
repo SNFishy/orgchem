@@ -35,7 +35,7 @@
     if ($("#oc-side")) return;
     const el = document.createElement("aside"); el.id = "oc-side"; el.setAttribute("aria-label", "Sections");
     el.innerHTML = `<a class="oc-side-logo" href="#/00 Home" aria-label="OrgChem home"><svg viewBox="0 0 64 64" width="30" height="30"><polygon points="32,7 53.6,19.5 53.6,44.5 32,57 10.4,44.5 10.4,19.5" fill="none" stroke="#fff" stroke-width="5.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="9.5" fill="none" stroke="#fff" stroke-width="4.5"/></svg></a>
-      <nav>${NAV.map(([l, ic, h, sec, mm]) => `<a class="oc-side-i" href="${h}" data-sec="${sec}"${mm ? ` data-mm="${mm}" data-side="1"` : ""}>${svg(ic)}<span>${l}</span></a>`).join("")}</nav>
+      <nav>${NAV.map(([l, ic, h, sec, mm]) => `<a class="oc-side-i" href="${h}" data-sec="${sec}">${svg(ic)}<span>${l}</span></a>`).join("")}</nav>
       <a class="oc-side-i oc-side-set" href="#!settings" data-sec="!settings">${svg("settings")}<span>Settings</span></a>`;
     document.body.append(el);
   };

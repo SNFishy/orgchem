@@ -288,3 +288,6 @@ html.oc-light body.oc-zen, html.oc-light body.oc-zen .oc-site, html.oc-light bod
 html.oc-light body.oc-zen .oc-site.oc-exam :is(h1, h2, h3, strong, .xq, .xp, .xm) { color: #1e1b3a !important; }
 html.oc-light body.oc-zen .oc-site.oc-exam h2 { color: #c2410c !important; border-bottom-color: #f2b38a !important; }
 html.oc-light body.oc-zen .oc-site :is(p, li, td, th) { color: inherit; }
+
+/* topics popups removed */
+.oc-megamenu,.oc-browsebtn,.oc-sheet{display:none!important}
