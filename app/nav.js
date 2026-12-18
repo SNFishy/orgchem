@@ -52,21 +52,23 @@
   // ---------- desktop dropdowns under the header tabs
   let mm = null, mmFor = null, hideT = 0;
   const closeMM = () => { if (mm) { mm.classList.remove("is-open"); mmFor && mmFor.classList.remove("is-open"); } mmFor = null; };
-  const openMM = async (a) => {
-    const sec = a.textContent.trim(); if (!(sec in HUBS) && sec !== "Chapters") return;
+  const openMM = async (a, secArg, side) => {
+    const sec = secArg || a.textContent.trim(); if (!(sec in HUBS) && sec !== "Chapters") return;
     clearTimeout(hideT); if (mmFor === a && mm.classList.contains("is-open")) return;
     if (!mm) { mm = document.createElement("div"); mm.className = "oc-megamenu"; document.body.append(mm);
       mm.addEventListener("mouseenter", () => clearTimeout(hideT)); mm.addEventListener("mouseleave", () => { hideT = setTimeout(closeMM, 220); });
       mm.addEventListener("click", e => { const b = e.target.closest("button[data-f]"); if (b) { e.preventDefault(); setField(b.dataset.f); refreshMM(); return; } if (e.target.closest("a")) closeMM(); }); }
     mmFor && mmFor.classList.remove("is-open"); mmFor = a; a.classList.add("is-open");
     mm.innerHTML = `<div class="oc-mm-in"><div class="oc-mm-load">Loading…</div></div>`;
-    const r = a.getBoundingClientRect(); mm.style.top = `${r.bottom + 8}px`;
-    const w = Math.min(760, innerWidth - 32); mm.style.width = w + "px"; mm.style.left = `${Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2))}px`;
+    const r = a.getBoundingClientRect(), w = Math.min(760, innerWidth - 32); mm.style.width = w + "px";
+    if (side) { mm.style.left = `${r.right + 14}px`; mm.style.top = `${Math.max(16, Math.min(r.top - 24, innerHeight - 560))}px`; }
+    else { mm.style.top = `${r.bottom + 8}px`; mm.style.left = `${Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2))}px`; }
     mm.classList.add("is-open");
     const html = await menuHTML(sec); if (mmFor !== a) return;
     mm.innerHTML = `<div class="oc-mm-in"><div class="oc-mm-head"><b>${esc(sec === "Chapters" ? "Topics" : sec)}</b><a href="${href(resolve(sec === "Chapters" ? ((FIELDS || []).find(f => f.id === curField()) || { hub: "Chapters" }).hub : (HUBS[sec] || sec)))}">Open ${esc(sec === "Chapters" ? "hub" : sec)} →</a></div>${html || "<p>Nothing here yet.</p>"}</div>`;
   };
-  const refreshMM = () => { if (mmFor) { const a = mmFor; mmFor = null; openMM(a); } };
+  const refreshMM = () => { if (mmFor) { const a = mmFor; mmFor = null; openMM(a, a.dataset.mm, a.dataset.side); } };
+  OC.openMM = openMM; OC.closeMM = () => { hideT = setTimeout(closeMM, 260); }; OC.keepMM = () => clearTimeout(hideT); OC.parseHub = name => parseHub(name); OC.fields = () => fields(); OC.setField = id => setField(id); OC.curField = () => curField();
   const wireTabs = () => {
     const site = $('#oc-page .callout[data-callout="site"] .callout-content p'); if (!site || site.dataset.mm) return; site.dataset.mm = 1;
     const links = [...site.querySelectorAll("a.internal-link")].filter(a => !a.classList.contains("oc-searchbtn"));

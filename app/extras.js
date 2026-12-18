@@ -133,10 +133,14 @@
   const addSettings = async el => {
     const host = el.querySelector(".oc-set") || el;
     // text size
-    const lk = card(host, "Look"); const zen = () => document.body.classList.contains("oc-zen");
-    const paintLook = () => { lk.querySelectorAll("button[data-look]").forEach(b => b.classList.toggle("is-quiet", (b.dataset.look === "zen") !== zen())); };
-    lk.insertAdjacentHTML("beforeend", `<p class="oc-muted">Zen is the new violet look with the Today's plan home. Classic is the original gold look.</p><div class="oc-set-row"><button class="oc-btn" data-look="zen">✨ Zen</button><button class="oc-btn" data-look="classic">Classic</button></div>`);
-    lk.querySelectorAll("button[data-look]").forEach(b => b.onclick = () => { const z = b.dataset.look === "zen"; localStorage.setItem("ocapp:theme", z ? "zen" : "classic"); document.body.classList.toggle("oc-zen", z); document.documentElement.classList.toggle("oc-zen", z); paintLook(); OC.drawHome && OC.drawHome(); });
+    const lk = card(host, "Look");
+    const curLook = () => !document.body.classList.contains("oc-zen") ? "classic" : document.documentElement.classList.contains("oc-light") ? "light" : "dark";
+    const paintLook = () => { lk.querySelectorAll("button[data-look]").forEach(b => b.classList.toggle("is-quiet", b.dataset.look !== curLook())); };
+    lk.insertAdjacentHTML("beforeend", `<p class="oc-muted">Light and Dark are the new app look; the moon button at the top switches between them. Classic is the original gold look.</p><div class="oc-set-row"><button class="oc-btn" data-look="light">☀️ Light</button><button class="oc-btn" data-look="dark">🌙 Dark</button><button class="oc-btn" data-look="classic">Classic</button></div>`);
+    lk.querySelectorAll("button[data-look]").forEach(b => b.onclick = () => { const v = b.dataset.look, z = v !== "classic";
+      localStorage.setItem("ocapp:theme", z ? "zen" : "classic"); document.body.classList.toggle("oc-zen", z); document.documentElement.classList.toggle("oc-zen", z);
+      if (z) OC.setMode ? OC.setMode(v) : localStorage.setItem("ocapp:mode", v); else document.documentElement.classList.remove("oc-light");
+      paintLook(); });
     paintLook();
     const ts = card(host, "Text size"); const cur = () => looks().size || 16;
     ts.insertAdjacentHTML("beforeend", `<div class="oc-ts"><button class="oc-btn is-quiet" data-d="-1" aria-label="Smaller text">A−</button><b class="oc-ts-v">${cur()} px</b><button class="oc-btn is-quiet" data-d="1" aria-label="Bigger text">A+</button><button class="oc-btn is-quiet" data-d="0">Reset</button></div><p class="oc-muted">More in <a href="#/09 Explore/Look and Feel">Look and Feel</a>: font, colours and page width.</p>`);
