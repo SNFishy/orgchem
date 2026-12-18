@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-qpage", "oc-exam", "oc-field-inorganic"]
+cssclasses: ["oc-page", "oc-site", "oc-qpage", "oc-exam", "oc-field-inorganic"]
 field: "inorganic"
 topic: "Period 3 oxides and chlorides"
 tags: ["oc/field/inorganic"]

@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-book", "oc-field-physical"]
+cssclasses: ["oc-page", "oc-site", "oc-book", "oc-field-physical"]
 field: "physical"
 topic: "Acids, bases and pH"
 tags: ["oc/field/physical"]

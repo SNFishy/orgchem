@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-qpage", "oc-exam", "oc-field-physical"]
+cssclasses: ["oc-page", "oc-site", "oc-qpage", "oc-exam", "oc-field-physical"]
 field: "physical"
 topic: "Electron structure"
 tags: ["oc/field/physical"]

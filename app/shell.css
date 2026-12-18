@@ -315,3 +315,5 @@ html.oc-light body.oc-zen .oc-site :is(p, li, td, th) { color: inherit; }
 /* paper and mark-scheme title boxes: readable title in light mode */
 html.oc-light .callout[data-callout="paper"] .callout-title, html.oc-light .callout[data-callout="paper"] .callout-title-inner,
 html.oc-light .callout[data-callout="ms"] .callout-title, html.oc-light .callout[data-callout="ms"] .callout-title-inner { color: #3b2a8f !important; -webkit-text-fill-color: #3b2a8f !important; }
+/* section tabs never run off the page */
+body.oc-zen .oc-ptabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; } body.oc-zen .oc-ptabs::-webkit-scrollbar { display: none; } body.oc-zen .oc-ptabs > button { flex: none; }

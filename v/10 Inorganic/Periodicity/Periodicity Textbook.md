@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-book", "oc-field-inorganic"]
+cssclasses: ["oc-page", "oc-site", "oc-book", "oc-field-inorganic"]
 field: "inorganic"
 topic: "Periodicity"
 tags: ["oc/field/inorganic"]

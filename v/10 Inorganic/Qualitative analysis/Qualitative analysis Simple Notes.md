@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-simple", "oc-field-inorganic"]
+cssclasses: ["oc-page", "oc-site", "oc-simple", "oc-field-inorganic"]
 field: "inorganic"
 topic: "Qualitative analysis"
 tags: ["oc/field/inorganic"]
@@ -22,35 +22,79 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.
 
 
+## What qualitative analysis means
+Qualitative analysis is finding out **which ions are present** in a substance, not how much. You add a reagent and watch for something you can see: a **precipitate**, **fizzing**, a **colour change**, or a gas that changes an indicator. Each test should give a result that only one ion can produce.
+
+## Testing for anions (negative ions)
+You need to know four tests.
+
+**Carbonate, CO₃²⁻**
+- Add a dilute acid (nitric acid is best).
+- **Fizzing** shows a gas is forming.
+- Bubble the gas through **limewater**: it turns **milky (cloudy)**, so the gas is CO₂.
+- CO₃²⁻ + 2H⁺ → CO₂ + H₂O
+
+**Sulfate, SO₄²⁻**
+- Add **barium chloride** or **barium nitrate** solution.
+- A **white precipitate** of barium sulfate forms.
+- Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)
+
+**Halides, Cl⁻, Br⁻, I⁻**
+- Add **dilute nitric acid**, then **silver nitrate** solution.
+- White (Cl⁻), cream (Br⁻) or yellow (I⁻) precipitate.
+- Confirm with ammonia: AgCl dissolves in dilute NH₃; AgBr only in concentrated NH₃; AgI in neither.
+
 ## Why the order matters
-Do the anion tests in this order: **carbonate → sulfate → halide**. Carbonate also gives precipitates with Ba²⁺ and Ag⁺, and sulfate gives a precipitate with Ag⁺, so you must rule them out first.
+If you have one solution and want to test for all three, do the tests in this order:
 
-## Anion tests
-| Ion | Test | Positive result |
+**1. carbonate → 2. sulfate → 3. halide**
+
+- **Carbonate first**, because barium carbonate is also a white precipitate (it would fool the sulfate test) and silver carbonate also forms a precipitate (it would fool the halide test). Adding acid in the carbonate test removes carbonate as CO₂ gas.
+- **Sulfate second**, because silver sulfate can form a precipitate in the halide test. But use **barium nitrate**, not barium chloride, if you are going to do the halide test next: barium chloride would add chloride ions.
+- **Halide last.**
+
+If you have separate samples of the solution for each test, the order matters less, but you still add acid before the sulfate and halide tests to get rid of any carbonate.
+
+## Testing for the ammonium ion, NH₄⁺
+- Add **sodium hydroxide** solution and **warm gently**.
+- Ammonia gas is given off.
+- Hold **damp red litmus paper** at the mouth of the tube: it turns **blue** (ammonia is alkaline).
+- NH₄⁺ + OH⁻ → NH₃ + H₂O
+
+The litmus must be **damp**, because ammonia has to dissolve to make the alkaline solution.
+
+## Flame tests for some metal ions
+Dip a clean nichrome wire into the solid (moistened with HCl) and hold it in a blue Bunsen flame.
+
+| Ion | Flame colour |
+|---|---|
+| Li⁺ | crimson red |
+| Na⁺ | yellow-orange |
+| K⁺ | lilac |
+| Ca²⁺ | brick red |
+| Ba²⁺ | pale green |
+| Cu²⁺ | blue-green |
+
+## Testing for gases
+| Gas | Test | Result |
 |---|---|---|
-| CO₃²⁻ | add dilute HNO₃ (or HCl), bubble the gas through limewater | fizzing; limewater turns milky (CO₂) |
-| SO₄²⁻ | add Ba(NO₃)₂(aq) or BaCl₂(aq) | white precipitate of BaSO₄ |
-| Cl⁻, Br⁻, I⁻ | add dilute HNO₃ then AgNO₃(aq) | white / cream / yellow precipitate |
+| H₂ | lighted splint | squeaky pop |
+| O₂ | glowing splint | relights |
+| CO₂ | limewater | turns milky |
+| NH₃ | damp red litmus | turns blue |
+| Cl₂ | damp blue litmus | turns red, then bleached white |
 
-Ammonia confirms the halide: AgCl dissolves in dilute NH₃, AgBr only in concentrated NH₃, AgI does not dissolve.
-
-## Cation tests
-| Ion | Test | Result |
-|---|---|---|
-| NH₄⁺ | warm with NaOH(aq), test the gas with damp red litmus | litmus turns blue (NH₃) |
-| Cu²⁺ | add NaOH(aq) | pale blue precipitate |
-| Fe²⁺ | add NaOH(aq) | green precipitate (goes brown at the surface) |
-| Fe³⁺ | add NaOH(aq) | orange-brown precipitate |
-| Mn²⁺ | add NaOH(aq) | light brown precipitate, darkens in air |
-| Cr³⁺ | add NaOH(aq) | grey-green precipitate, dissolves in excess (dark green) |
-
-## Flame tests (extension)
-Li⁺ red, Na⁺ yellow-orange, K⁺ lilac, Ca²⁺ brick red, Sr²⁺ crimson, Ba²⁺ apple green, Cu²⁺ blue-green.
+## Worked example
+A white solid gives a **lilac** flame. It **fizzes** with dilute nitric acid and the gas turns limewater **milky**. Identify it.
+- Lilac flame → potassium, K⁺.
+- Fizzing gas that turns limewater milky → carbonate, CO₃²⁻.
+- The solid is **potassium carbonate, K₂CO₃**.
 
 ## Exam traps
-- Use **nitric** acid before the halide test, not hydrochloric (that adds Cl⁻).
-- If you use BaCl₂ for sulfate, you can't then test the same sample for chloride.
-- Write ionic equations: Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s).
+- Always describe the **observation**, not just the name: "white precipitate", not "barium sulfate forms".
+- Use **dilute nitric acid** before silver nitrate, never hydrochloric acid.
+- In the ammonium test the litmus is **red** and **damp**, and you must **warm** the mixture.
+- Name the precipitate's **colour** carefully: cream is not the same as yellow.
 
 > [!pagefoot]
 > [[Qualitative analysis|← Qualitative analysis overview]] · [[Inorganic|Inorganic topics]] · [[Inorganic Exams|Inorganic papers]]
