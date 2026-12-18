@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Acids and titrations Simple Notes|Simple]] [[Acids and titrations Textbook|Textbook]] [[Acids and titrations Questions|Questions]]
+> **Overview** [[53 Source Notes|Textbook]] [[53 Simple Notes|Simple]] [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] [[53 Exam Paper|Paper]] [[52 Simple Notes|◀]] [[54 Simple Notes|▶]]
 
 # 🧪 Acids and titrations
 

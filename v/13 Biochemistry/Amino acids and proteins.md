@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[Amino acids and proteins Simple Notes|Simple]] [[Amino acids and proteins Textbook|Textbook]] [[Amino acids and proteins Questions|Questions]]
+> **Overview** [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Simple Notes|▶]]
 
 # 🧷 Amino acids and proteins
 

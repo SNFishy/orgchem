@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[Medicinal chemistry Simple Notes|Simple]] [[Medicinal chemistry Textbook|Textbook]] [[Medicinal chemistry Questions|Questions]]
+> **Overview** [[87 Source Notes|Textbook]] [[87 Simple Notes|Simple]] [[87 Flashcards|Flashcards]] [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Simple Notes|◀]]
 
 # 💊 Medicinal chemistry
 

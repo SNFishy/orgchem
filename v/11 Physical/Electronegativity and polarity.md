@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Electronegativity and polarity Simple Notes|Simple]] [[Electronegativity and polarity Textbook|Textbook]] [[Electronegativity and polarity Questions|Questions]]
+> **Overview** [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Simple Notes|◀]] [[59 Simple Notes|▶]]
 
 # 🧲 Electronegativity and polarity
 

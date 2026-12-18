@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Atomic structure Simple Notes|Simple]] [[Atomic structure Textbook|Textbook]] [[Atomic structure Questions|Questions]]
+> **Overview** [[51 Source Notes|Textbook]] [[51 Simple Notes|Simple]] [[51 Flashcards|Flashcards]] [[51 Practice Questions|Questions]] [[51 Exam Paper|Paper]] [[52 Simple Notes|▶]]
 
 # ⚛️ Atomic structure
 

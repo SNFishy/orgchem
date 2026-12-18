@@ -17,24 +17,16 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 > [!lede]
 > The chemistry of life: amino acids and proteins, carbohydrates, lipids, nucleic acids, enzymes and metabolism, built on your organic chemistry.
 
-## Biomolecules
+## Topics
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Amino acids and proteins", "🧷", "Amino acid structure, zwitterions, peptide bonds, protein structure and hydrolysis."], ["Carbohydrates", "🍬", "Monosaccharides, ring forms, glycosidic bonds, disaccharides and polysaccharides."], ["Lipids", "🫒", "Triglycerides, saturated and unsaturated fats, saponification, phospholipids and steroids."], ["Nucleic acids", "🧬", "Nucleotides, DNA and RNA structure, base pairing, and how cisplatin acts on DNA."]]})
+await dv.view("_Scripts/chapters", {"parts": [["Biomolecules", 81, 84], ["How life works", 85, 87]], "unit": "Topics", "cols": ["Overview", "Textbook", "Simple", "Cards", "Questions", "Paper"]})
 ```
-
-
-## How life works
-```dataviewjs
-if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Enzymes", "🔑", "Active sites, specificity, stereospecificity, inhibition and how enzymes lower activation energy."], ["Metabolism", "♻️", "ATP, glycolysis, the citric acid cycle and fatty acid metabolism as organic reactions."], ["Medicinal chemistry", "💊", "Drug action, chirality in drugs, functional groups and synthesis of medicines."]]})
-```
-
 
 ## Exams and papers
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Biochemistry Exams", "📝", "6 full papers with mark schemes, plus mini papers"], ["Amino acids and proteins Questions", "✍️", "Written questions on amino acids and proteins"], ["Carbohydrates Questions", "✍️", "Written questions on carbohydrates"], ["Lipids Questions", "✍️", "Written questions on lipids"]]})
+await dv.view("_Scripts/cards", {"items": [["Biochemistry Exams", "📝", "6 full papers, 7 topic papers and mini papers"]]})
 ```
 
 ## Practise

@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Shapes of molecules Simple Notes|Simple]] [[Shapes of molecules Textbook|Textbook]] [[Shapes of molecules Questions|Questions]]
+> **Overview** [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Simple Notes|◀]] [[58 Simple Notes|▶]]
 
 # 🔺 Shapes of molecules
 

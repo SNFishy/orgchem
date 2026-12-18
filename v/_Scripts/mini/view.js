@@ -1,3 +1,4 @@
+// Patched by gen_field_content.py: the bank now holds every branch.
 // 30-minute mixed mini-papers from the Question Bank: 30 marks drawn across chapters, timed, then auto-marked against the mark scheme (you can change any mark).
 // Results: _Data/mini-results.json {seed: {t, got, of, secs}}. Each finished paper also logs {k:"mini", s} to _Data/activity.json.
 const MP_RES = "_Data/mini-results.json", MP_KEY = "oc-mini";
@@ -29,7 +30,7 @@ if (typeof dv !== "undefined") {
     if (!st.seed) { // lobby
       const hist = Object.entries(R).sort((a, b) => b[1].t - a[1].t);
       const lob = box.createDiv({ cls: "mp-lobby" });
-      lob.innerHTML = `<div class="mp-hero"><div class="mp-clock">30<small>min</small></div><div><b>Mixed mini-paper</b><span>30 marks from across all 31 chapters: a short multiple-choice section, then written answers. Timed, then auto-marked against the mark scheme; you can change any mark.</span></div></div>`;
+      lob.innerHTML = `<div class="mp-hero"><div class="mp-clock">30<small>min</small></div><div><b>Mixed mini-paper</b><span>30 marks from across all the chapters and topics: a short multiple-choice section, then written answers. Timed, then auto-marked against the mark scheme; you can change any mark.</span></div></div>`;
       const go = lob.createDiv({ cls: "mp-go" });
       const nb = go.createEl("button", { cls: "mp-main", text: "▶ Start a new mini-paper" });
       nb.onclick = () => { let s = 1; while (R[s]) s++; st = { seed: s, start: Date.now(), ans: {}, marks: {}, done: false }; save(); draw(); };

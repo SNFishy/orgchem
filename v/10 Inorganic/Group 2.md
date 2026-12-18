@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[Group 2 Simple Notes|Simple]] [[Group 2 Textbook|Textbook]] [[Group 2 Questions|Questions]]
+> **Overview** [[42 Source Notes|Textbook]] [[42 Simple Notes|Simple]] [[42 Flashcards|Flashcards]] [[42 Practice Questions|Questions]] [[42 Exam Paper|Paper]] [[41 Simple Notes|◀]] [[43 Simple Notes|▶]]
 
 # 🥈 Group 2
 

@@ -317,3 +317,6 @@ html.oc-light .callout[data-callout="paper"] .callout-title, html.oc-light .call
 html.oc-light .callout[data-callout="ms"] .callout-title, html.oc-light .callout[data-callout="ms"] .callout-title-inner { color: #3b2a8f !important; -webkit-text-fill-color: #3b2a8f !important; }
 /* section tabs never run off the page */
 body.oc-zen .oc-ptabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; } body.oc-zen .oc-ptabs::-webkit-scrollbar { display: none; } body.oc-zen .oc-ptabs > button { flex: none; }
+
+/* Footer: the last link is the filled "next step" button, so its text must be light. */
+#oc-page .callout[data-callout="pagefoot"] a:last-child, #oc-page .callout[data-callout="pagefoot"] a:last-child:hover { color: #fff !important; }

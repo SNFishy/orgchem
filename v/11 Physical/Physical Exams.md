@@ -15,7 +15,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 # ⚡ Physical exams
 
 > [!lede]
-> Six full papers in the OCR A style, each with a mark scheme and auto-marking, plus 30-mark mini papers built from the physical question bank.
+> Six full papers in the OCR A style, a paper for every topic, and 30-mark mini papers built from the physical question bank.
 
 ## Full papers
 ```dataviewjs
@@ -31,22 +31,22 @@ await dv.view("_Scripts/fmini", {"bank": "_Data/qbank-physical.json", "field": "
 ```
 
 
-## Topic questions
-- [[Atomic structure Questions|Atomic structure]]
-- [[Amount of substance Questions|Amount of substance]]
-- [[Acids and titrations Questions|Acids and titrations]]
-- [[Redox Questions|Redox]]
-- [[Electron structure Questions|Electron structure]]
-- [[Bonding and structure Questions|Bonding and structure]]
-- [[Shapes of molecules Questions|Shapes of molecules]]
-- [[Electronegativity and polarity Questions|Electronegativity and polarity]]
-- [[Intermolecular forces Questions|Intermolecular forces]]
-- [[Enthalpy Questions|Enthalpy]]
-- [[Rates Questions|Rates]]
-- [[Equilibrium Questions|Equilibrium]]
-- [[Acids, bases and pH Questions|Acids, bases and pH]]
-- [[Energetics Questions|Energetics]]
-- [[Electrochemistry Questions|Electrochemistry]]
+## Topic papers and questions
+- **Atomic structure** · [[51 Exam Paper|Topic paper]] · [[51 Practice Questions|Questions]] · [[51 Flashcards|Flashcards]]
+- **Amount of substance** · [[52 Exam Paper|Topic paper]] · [[52 Practice Questions|Questions]] · [[52 Flashcards|Flashcards]]
+- **Acids and titrations** · [[53 Exam Paper|Topic paper]] · [[53 Practice Questions|Questions]] · [[53 Flashcards|Flashcards]]
+- **Redox** · [[54 Exam Paper|Topic paper]] · [[54 Practice Questions|Questions]] · [[54 Flashcards|Flashcards]]
+- **Electron structure** · [[55 Exam Paper|Topic paper]] · [[55 Practice Questions|Questions]] · [[55 Flashcards|Flashcards]]
+- **Bonding and structure** · [[56 Exam Paper|Topic paper]] · [[56 Practice Questions|Questions]] · [[56 Flashcards|Flashcards]]
+- **Shapes of molecules** · [[57 Exam Paper|Topic paper]] · [[57 Practice Questions|Questions]] · [[57 Flashcards|Flashcards]]
+- **Electronegativity and polarity** · [[58 Exam Paper|Topic paper]] · [[58 Practice Questions|Questions]] · [[58 Flashcards|Flashcards]]
+- **Intermolecular forces** · [[59 Exam Paper|Topic paper]] · [[59 Practice Questions|Questions]] · [[59 Flashcards|Flashcards]]
+- **Enthalpy** · [[60 Exam Paper|Topic paper]] · [[60 Practice Questions|Questions]] · [[60 Flashcards|Flashcards]]
+- **Rates** · [[61 Exam Paper|Topic paper]] · [[61 Practice Questions|Questions]] · [[61 Flashcards|Flashcards]]
+- **Equilibrium** · [[62 Exam Paper|Topic paper]] · [[62 Practice Questions|Questions]] · [[62 Flashcards|Flashcards]]
+- **Acids, bases and pH** · [[63 Exam Paper|Topic paper]] · [[63 Practice Questions|Questions]] · [[63 Flashcards|Flashcards]]
+- **Energetics** · [[64 Exam Paper|Topic paper]] · [[64 Practice Questions|Questions]] · [[64 Flashcards|Flashcards]]
+- **Electrochemistry** · [[65 Exam Paper|Topic paper]] · [[65 Practice Questions|Questions]] · [[65 Flashcards|Flashcards]]
 
 > [!pagefoot]
 > [[Physical|← Physical topics]] [[Exam Prep|All exams]]

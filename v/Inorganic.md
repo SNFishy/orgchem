@@ -17,38 +17,16 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Chapters",
 > [!lede]
 > The periodic table and the elements: periodicity, groups 2 and 17, ion tests and the transition metals (OCR A Modules 3 and 5), plus extension topics.
 
-## The periodic table
+## Topics
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Periodicity", "📊", "Trends across periods and down groups: ionisation energy, atomic radius and melting point."], ["Group 2", "🥈", "Redox reactions of the metals, reactivity trend, and uses of group 2 compounds."], ["Group 17", "🧪", "The halogens: trends, displacement, disproportionation, chlorine in water and halide tests."]]})
+await dv.view("_Scripts/chapters", {"parts": [["The periodic table", 41, 43], ["Analysis", 44, 44], ["Transition elements", 45, 47], ["Beyond the spec", 48, 49]], "unit": "Topics", "cols": ["Overview", "Textbook", "Simple", "Cards", "Questions", "Paper"]})
 ```
-
-
-## Analysis
-```dataviewjs
-if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Qualitative analysis", "🔍", "Tests for anions (carbonate, sulfate, halides) and cations (ammonium, transition metal ions)."]]})
-```
-
-
-## Transition elements
-```dataviewjs
-if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Transition metals", "🔩", "d-block elements, what makes a transition element, properties and catalysis."], ["Complex ions", "💠", "Ligands, coordination number, shapes, isomerism and ligand substitution."], ["Transition metal reactions", "🎨", "Precipitation with NaOH and NH₃, and redox reactions of Fe, Cr, Mn and Cu."]]})
-```
-
-
-## Beyond the spec
-```dataviewjs
-if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Period 3 oxides and chlorides", "🧱", "How bonding changes across period 3 and how the oxides and chlorides react with water."], ["Industrial inorganic chemistry", "🏭", "Haber and Contact processes, extraction of metals and green chemistry."]]})
-```
-
 
 ## Exams and papers
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Inorganic Exams", "📝", "6 full papers with mark schemes, plus mini papers"], ["Periodicity Questions", "✍️", "Written questions on periodicity"], ["Group 2 Questions", "✍️", "Written questions on group 2"], ["Group 17 Questions", "✍️", "Written questions on group 17"]]})
+await dv.view("_Scripts/cards", {"items": [["Inorganic Exams", "📝", "6 full papers, 9 topic papers and mini papers"]]})
 ```
 
 ## Practise

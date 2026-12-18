@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Redox Simple Notes|Simple]] [[Redox Textbook|Textbook]] [[Redox Questions|Questions]]
+> **Overview** [[54 Source Notes|Textbook]] [[54 Simple Notes|Simple]] [[54 Flashcards|Flashcards]] [[54 Practice Questions|Questions]] [[54 Exam Paper|Paper]] [[53 Simple Notes|◀]] [[55 Simple Notes|▶]]
 
 # 🔁 Redox
 

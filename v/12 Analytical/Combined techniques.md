@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[Combined techniques Simple Notes|Simple]] [[Combined techniques Textbook|Textbook]] [[Combined techniques Questions|Questions]]
+> **Overview** [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Simple Notes|◀]] [[75 Simple Notes|▶]]
 
 # 🧩 Combined techniques
 

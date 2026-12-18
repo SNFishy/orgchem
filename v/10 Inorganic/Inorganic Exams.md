@@ -15,7 +15,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 # 🧲 Inorganic exams
 
 > [!lede]
-> Six full papers in the OCR A style, each with a mark scheme and auto-marking, plus 30-mark mini papers built from the inorganic question bank.
+> Six full papers in the OCR A style, a paper for every topic, and 30-mark mini papers built from the inorganic question bank.
 
 ## Full papers
 ```dataviewjs
@@ -31,16 +31,16 @@ await dv.view("_Scripts/fmini", {"bank": "_Data/qbank-inorganic.json", "field": 
 ```
 
 
-## Topic questions
-- [[Periodicity Questions|Periodicity]]
-- [[Group 2 Questions|Group 2]]
-- [[Group 17 Questions|Group 17]]
-- [[Qualitative analysis Questions|Qualitative analysis]]
-- [[Transition metals Questions|Transition metals]]
-- [[Complex ions Questions|Complex ions]]
-- [[Transition metal reactions Questions|Transition metal reactions]]
-- [[Period 3 oxides and chlorides Questions|Period 3 oxides and chlorides]]
-- [[Industrial inorganic chemistry Questions|Industrial inorganic chemistry]]
+## Topic papers and questions
+- **Periodicity** · [[41 Exam Paper|Topic paper]] · [[41 Practice Questions|Questions]] · [[41 Flashcards|Flashcards]]
+- **Group 2** · [[42 Exam Paper|Topic paper]] · [[42 Practice Questions|Questions]] · [[42 Flashcards|Flashcards]]
+- **Group 17** · [[43 Exam Paper|Topic paper]] · [[43 Practice Questions|Questions]] · [[43 Flashcards|Flashcards]]
+- **Qualitative analysis** · [[44 Exam Paper|Topic paper]] · [[44 Practice Questions|Questions]] · [[44 Flashcards|Flashcards]]
+- **Transition metals** · [[45 Exam Paper|Topic paper]] · [[45 Practice Questions|Questions]] · [[45 Flashcards|Flashcards]]
+- **Complex ions** · [[46 Exam Paper|Topic paper]] · [[46 Practice Questions|Questions]] · [[46 Flashcards|Flashcards]]
+- **Transition metal reactions** · [[47 Exam Paper|Topic paper]] · [[47 Practice Questions|Questions]] · [[47 Flashcards|Flashcards]]
+- **Period 3 oxides and chlorides** · [[48 Exam Paper|Topic paper]] · [[48 Practice Questions|Questions]] · [[48 Flashcards|Flashcards]]
+- **Industrial inorganic chemistry** · [[49 Exam Paper|Topic paper]] · [[49 Practice Questions|Questions]] · [[49 Flashcards|Flashcards]]
 
 > [!pagefoot]
 > [[Inorganic|← Inorganic topics]] [[Exam Prep|All exams]]

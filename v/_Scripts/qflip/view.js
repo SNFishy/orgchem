@@ -1,3 +1,4 @@
+// Patched by gen_field_content.py: field topic questions show 'Question N' and 'Mark scheme'.
 // Practice questions one at a time: type an answer, it is auto-marked against the book answer (change the mark or self-mark).  await dv.view("_Scripts/qflip", {chapter: 8})
 // Questions: _Data/q/NN.json [{id, k: in|end, g, md}]. Ticks: _Data/questions.json {chapter: {id: time}} (same file Home counts).
 const QF_FILE = "_Data/questions.json";
@@ -26,8 +27,8 @@ if (typeof dv !== "undefined") {
     card.empty();
     if (!q) { card.createDiv({ cls: "ot-muted", text: "Nothing left in this filter. 🎉" }); return; }
     const h = card.createDiv({ cls: "qf-h" });
-    h.createEl("b", { text: `Problem ${q.id}` }); if (q.g) h.createSpan({ cls: "ot-muted", text: q.g });
-    h.createSpan({ cls: "ot-badge", text: q.k === "in" ? "in-text" : "end of chapter" });
+    h.createEl("b", { text: q.lab ? `Question ${q.id.split("-").pop()}` : `Problem ${q.id}` }); if (q.g) h.createSpan({ cls: "ot-muted", text: q.g });
+    h.createSpan({ cls: "ot-badge", text: q.lab ? (q.k === "in" ? "core" : "stretch") : q.k === "in" ? "in-text" : "end of chapter" });
     const body = card.createDiv({ cls: "qf-body" });
     const R = window.ocMark.refPoints(q.md);
     const el = dv.el("div", R ? R.question : q.md, { cls: "qf-md" }); body.appendChild(el);
@@ -39,7 +40,7 @@ if (typeof dv !== "undefined") {
         placeholder: R.points.length > 1 && R.points[0].part ? "Answer each part on its own line: (a) … (b) … — then press Mark my answer." : "Type your answer, then press Mark my answer (Ctrl+Enter).",
         points: R.points.map(p => ({ t: p.t, part: p.part, h: p.h || (OC.md(p.t.replace(/!\[\[.*?\]\]/g, "").trim()) + (/!\[\[/.test(p.t) ? ` <i class="ot-muted">(includes a drawing: see below)</i>` : "")) })),
         model: inner => { const m = dv.el("div", R.ref, { cls: "qf-md" }); inner.appendChild(m); },
-        modelLabel: R.kind === "book" ? "Book answer" : "Worked solution (the book gives no answer)",
+        modelLabel: q.lab ? q.lab : R.kind === "book" ? "Book answer" : "Worked solution (the book gives no answer)",
         extra: `<p class="ot-muted">Answers that are drawings or structures can't be read by the marker: tap those points yourself.</p>`,
         last: last ? `Last time: ${last.got}/${last.of}` : "",
         onSave: async r => {

@@ -15,7 +15,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 # 🧬 Biochemistry exams
 
 > [!lede]
-> Six full papers in the OCR A style, each with a mark scheme and auto-marking, plus 30-mark mini papers built from the biochemistry question bank.
+> Six full papers in the OCR A style, a paper for every topic, and 30-mark mini papers built from the biochemistry question bank.
 
 ## Full papers
 ```dataviewjs
@@ -31,14 +31,14 @@ await dv.view("_Scripts/fmini", {"bank": "_Data/qbank-biochem.json", "field": "b
 ```
 
 
-## Topic questions
-- [[Amino acids and proteins Questions|Amino acids and proteins]]
-- [[Carbohydrates Questions|Carbohydrates]]
-- [[Lipids Questions|Lipids]]
-- [[Nucleic acids Questions|Nucleic acids]]
-- [[Enzymes Questions|Enzymes]]
-- [[Metabolism Questions|Metabolism]]
-- [[Medicinal chemistry Questions|Medicinal chemistry]]
+## Topic papers and questions
+- **Amino acids and proteins** · [[81 Exam Paper|Topic paper]] · [[81 Practice Questions|Questions]] · [[81 Flashcards|Flashcards]]
+- **Carbohydrates** · [[82 Exam Paper|Topic paper]] · [[82 Practice Questions|Questions]] · [[82 Flashcards|Flashcards]]
+- **Lipids** · [[83 Exam Paper|Topic paper]] · [[83 Practice Questions|Questions]] · [[83 Flashcards|Flashcards]]
+- **Nucleic acids** · [[84 Exam Paper|Topic paper]] · [[84 Practice Questions|Questions]] · [[84 Flashcards|Flashcards]]
+- **Enzymes** · [[85 Exam Paper|Topic paper]] · [[85 Practice Questions|Questions]] · [[85 Flashcards|Flashcards]]
+- **Metabolism** · [[86 Exam Paper|Topic paper]] · [[86 Practice Questions|Questions]] · [[86 Flashcards|Flashcards]]
+- **Medicinal chemistry** · [[87 Exam Paper|Topic paper]] · [[87 Practice Questions|Questions]] · [[87 Flashcards|Flashcards]]
 
 > [!pagefoot]
 > [[Biochemistry|← Biochemistry topics]] [[Exam Prep|All exams]]

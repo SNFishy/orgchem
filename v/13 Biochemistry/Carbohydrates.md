@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[Carbohydrates Simple Notes|Simple]] [[Carbohydrates Textbook|Textbook]] [[Carbohydrates Questions|Questions]]
+> **Overview** [[82 Source Notes|Textbook]] [[82 Simple Notes|Simple]] [[82 Flashcards|Flashcards]] [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Simple Notes|◀]] [[83 Simple Notes|▶]]
 
 # 🍬 Carbohydrates
 

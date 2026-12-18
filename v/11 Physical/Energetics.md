@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Energetics Simple Notes|Simple]] [[Energetics Textbook|Textbook]] [[Energetics Questions|Questions]]
+> **Overview** [[64 Source Notes|Textbook]] [[64 Simple Notes|Simple]] [[64 Flashcards|Flashcards]] [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Simple Notes|◀]] [[65 Simple Notes|▶]]
 
 # 🌡️ Energetics
 

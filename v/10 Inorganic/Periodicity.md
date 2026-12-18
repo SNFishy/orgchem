@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[Periodicity Simple Notes|Simple]] [[Periodicity Textbook|Textbook]] [[Periodicity Questions|Questions]]
+> **Overview** [[41 Source Notes|Textbook]] [[41 Simple Notes|Simple]] [[41 Flashcards|Flashcards]] [[41 Practice Questions|Questions]] [[41 Exam Paper|Paper]] [[42 Simple Notes|▶]]
 
 # 📊 Periodicity
 

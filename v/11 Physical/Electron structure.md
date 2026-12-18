@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[Electron structure Simple Notes|Simple]] [[Electron structure Textbook|Textbook]] [[Electron structure Questions|Questions]]
+> **Overview** [[55 Source Notes|Textbook]] [[55 Simple Notes|Simple]] [[55 Flashcards|Flashcards]] [[55 Practice Questions|Questions]] [[55 Exam Paper|Paper]] [[54 Simple Notes|◀]] [[56 Simple Notes|▶]]
 
 # 🌀 Electron structure
 

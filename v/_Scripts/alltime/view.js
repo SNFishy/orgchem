@@ -1,3 +1,4 @@
+// Patched by gen_field_content.py: stats grouped by branch.
 // All-time stats. Needs, on the same page and first: dv.view("_Scripts/decks", {silent:true}); dv.view("_Scripts/game", {silent:true})
 // Reads the progress files only; never writes anything.
 const AT_TOOLS = [["cards", "🃏", "Flashcard reviews"], ["qbank", "❓", "Question bank"], ["daily", "🌟", "Daily 10 answers"], ["drills", "🎯", "Mechanism drills"], ["errors", "🔍", "Arrow errors"],
@@ -77,9 +78,11 @@ if (typeof dv !== "undefined") {
     <div class="at2-card"><div class="at2-h"><b>Last 12 months</b></div><div class="at2-mon">${months.map(([k, l]) => `<div title="${mon[k] || 0} things"><small>${mon[k] || ""}</small><i style="height:${Math.max(mon[k] ? 4 : 0, Math.round(100 * (mon[k] || 0) / mmax))}%"></i><span>${l}</span></div>`).join("")}</div></div></div>`;
   h += `<div class="at2-two">${trainers}${side}</div>`;
   // chapters as tiles
-  const done = chs.filter(c => byCh[c]).length;
-  h += `<div class="at2-card"><div class="at2-h"><b>Chapters</b><span>${done}/${chs.length} practised · tap one to open it</span><span class="at2-leg"><i style="background:#fb7185"></i>&lt;50% <i style="background:#f5c542"></i>50–74% <i style="background:#2dd4bf"></i>75%+</span></div>
-    <div class="at2-chs">${chs.map(c => { const x = byCh[c], v = x ? x.s / x.n : null; return `<a class="at2-ch ${x ? "" : "is-off"}" data-l="${String(c).padStart(2, "0")} Simple Notes" style="--c:${colr(v)}" title="${atEsc((chapters[c] || {}).title || "")}"><div class="at2-cht"><b>${c}</b><span>${x ? pc(v) : "–"}</span></div><em>${atEsc((chapters[c] || {}).title || "")}</em><div class="at2-chb"><i style="width:${v == null ? 0 : Math.round(100 * v)}%"></i></div><small>${x ? `${x.n} answer${x.n === 1 ? "" : "s"}` : "not started"}</small></a>`; }).join("")}</div></div>`;
+  const AT_BR = [["Organic", null, "chapters"], ["Inorganic", "inorganic", "topics"], ["Physical", "physical", "topics"], ["Analytical", "analytical", "topics"], ["Biochemistry", "biochem", "topics"]];
+  for (const [bn, bf, unit] of AT_BR) { const cs = chs.filter(c => ((chapters[c] || {}).field || null) === bf); if (!cs.length) continue;
+  const done = cs.filter(c => byCh[c]).length, bx = cs.map(c => byCh[c]).filter(Boolean), bn2 = bx.reduce((t, x) => t + x.n, 0), bacc = bn2 ? bx.reduce((t, x) => t + x.s, 0) / bn2 : null;
+  h += `<div class="at2-card"><div class="at2-h"><b>${bn}</b><span>${done}/${cs.length} ${unit} practised · ${bn2} answer${bn2 === 1 ? "" : "s"}${bacc == null ? "" : ` · ${pc(bacc)} accuracy`}</span><span class="at2-leg"><i style="background:#fb7185"></i>&lt;50% <i style="background:#f5c542"></i>50–74% <i style="background:#2dd4bf"></i>75%+</span></div>
+    <div class="at2-chs">${cs.map(c => { const x = byCh[c], v = x ? x.s / x.n : null; return `<a class="at2-ch ${x ? "" : "is-off"}" data-l="${String(c).padStart(2, "0")} Simple Notes" style="--c:${colr(v)}" title="${atEsc((chapters[c] || {}).title || "")}"><div class="at2-cht"><b>${(chapters[c] || {}).num || c}</b><span>${x ? pc(v) : "–"}</span></div><em>${atEsc((chapters[c] || {}).title || "")}</em><div class="at2-chb"><i style="width:${v == null ? 0 : Math.round(100 * v)}%"></i></div><small>${x ? `${x.n} answer${x.n === 1 ? "" : "s"}` : "not started"}</small></a>`; }).join("")}</div></div>`; }
   // ---- sub-tabs: Overview | Questions
   const wrap = dv.container.createDiv({ cls: "ot at at2" });
   const tabs = wrap.createDiv({ cls: "at-tabs" });
@@ -113,7 +116,7 @@ if (typeof dv !== "undefined") {
     // Chapter questions
     { const R = V["chq-results.json"] || {}, T = V["questions.json"] || {}, rs = Object.values(R), tot = Object.values(chapters).reduce((s, c) => s + (c.questions || 0), 0);
       const done = Object.values(T).reduce((s, x) => s + Object.keys(x).length, 0), g = rs.reduce((s, r) => s + r.got, 0), o = rs.reduce((s, r) => s + r.of, 0);
-      const det = chs.map(c => { const r2 = Object.entries(R).filter(([id]) => id.split("-")[0] === String(c)).map(([, r]) => r), gg = r2.reduce((s, r) => s + r.got, 0), oo = r2.reduce((s, r) => s + r.of, 0); return [`Ch ${c} · ${(chapters[c] || {}).title || ""}`, Object.keys(T[c] || {}).length, (chapters[c] || {}).questions || 0, oo ? gg / oo : null, `${(chapters[c] || {}).folder}/${String(c).padStart(2, "0")} Practice Questions`]; });
+      const det = chs.map(c => { const r2 = Object.entries(R).filter(([id]) => id.split("-")[0] === String(c)).map(([, r]) => r), gg = r2.reduce((s, r) => s + r.got, 0), oo = r2.reduce((s, r) => s + r.of, 0); return [`${(chapters[c] || {}).field ? "Topic" : "Ch"} ${(chapters[c] || {}).num || c} · ${(chapters[c] || {}).title || ""}`, Object.keys(T[c] || {}).length, (chapters[c] || {}).questions || 0, oo ? gg / oo : null, `${(chapters[c] || {}).folder}/${String(c).padStart(2, "0")} Practice Questions`]; });
       B.push({ i: "📝", t: "Chapter Questions", p: "Chapter Questions", d: `book problems · ${rs.length} auto-marked`, tried: done, tot, acc: o ? g / o : null, n: past.filter(e => e.k === "chq").length, last: last(rs.map(r => r.t || 0)), det }); }
     // Mechanism why
     { const D = V["mechwhy.json"] || { qs: [] }, R = V["mechwhy-results.json"] || {}, rs = Object.values(R), g = rs.reduce((s, r) => s + r.got, 0), o = rs.reduce((s, r) => s + r.of, 0);
