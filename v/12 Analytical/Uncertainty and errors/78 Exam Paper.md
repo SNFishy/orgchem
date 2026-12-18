@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] **Paper** [[77 Exam Paper|◀]]
+> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] **Paper** [[77 Exam Paper|◀ 7]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

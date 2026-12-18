@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch87"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Medicinal chemistry", "Medicinal chemistry"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] **Simple** [[87 Flashcards|Flashcards]] [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Simple Notes|◀]]
+> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] **Simple** [[87 Flashcards|Flashcards]] [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Simple Notes|◀ 6]]
 
-# Medicinal chemistry: simple notes
+# 7 · Medicinal chemistry (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

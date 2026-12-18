@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch74"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Combined techniques", "Combined techniques"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] **Questions** [[74 Exam Paper|Paper]] [[73 Practice Questions|◀]] [[75 Practice Questions|▶]]
+> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] **Questions** [[74 Exam Paper|Paper]] [[73 Practice Questions|◀ 3]] [[75 Practice Questions|5 ▶]]
 
-# Combined techniques: practice questions
+# 4 · Practice Questions
 
 > [!lede]
 > 11 written questions on combined techniques. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

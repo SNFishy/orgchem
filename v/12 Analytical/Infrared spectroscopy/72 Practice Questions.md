@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch72"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Infrared spectroscopy", "Infrared spectroscopy"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] **Questions** [[72 Exam Paper|Paper]] [[71 Practice Questions|◀]] [[73 Practice Questions|▶]]
+> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] **Questions** [[72 Exam Paper|Paper]] [[71 Practice Questions|◀ 1]] [[73 Practice Questions|3 ▶]]
 
-# Infrared spectroscopy: practice questions
+# 2 · Practice Questions
 
 > [!lede]
 > 13 written questions on infrared spectroscopy. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

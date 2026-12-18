@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] **Paper** [[46 Exam Paper|◀]] [[48 Exam Paper|▶]]
+> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] **Paper** [[46 Exam Paper|◀ 6]] [[48 Exam Paper|8 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

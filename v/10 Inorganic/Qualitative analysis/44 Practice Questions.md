@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch44"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Qualitative analysis", "Qualitative analysis"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Qualitative analysis|Overview]] [[44 Source Notes|Textbook]] [[44 Simple Notes|Simple]] [[44 Flashcards|Flashcards]] **Questions** [[44 Exam Paper|Paper]] [[43 Practice Questions|◀]] [[45 Practice Questions|▶]]
+> [[Qualitative analysis|Overview]] [[44 Source Notes|Textbook]] [[44 Simple Notes|Simple]] [[44 Flashcards|Flashcards]] **Questions** [[44 Exam Paper|Paper]] [[43 Practice Questions|◀ 3]] [[45 Practice Questions|5 ▶]]
 
-# Qualitative analysis: practice questions
+# 4 · Practice Questions
 
 > [!lede]
 > 11 written questions on qualitative analysis. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

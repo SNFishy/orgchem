@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch78"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Uncertainty and errors", "Uncertainty and errors"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] **Questions** [[78 Exam Paper|Paper]] [[77 Practice Questions|◀]]
+> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] **Questions** [[78 Exam Paper|Paper]] [[77 Practice Questions|◀ 7]]
 
-# Uncertainty and errors: practice questions
+# 8 · Practice Questions
 
 > [!lede]
 > 12 written questions on uncertainty and errors. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

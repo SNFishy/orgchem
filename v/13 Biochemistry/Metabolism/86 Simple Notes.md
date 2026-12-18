@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch86"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Metabolism", "Metabolism"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] **Simple** [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Simple Notes|◀]] [[87 Simple Notes|▶]]
+> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] **Simple** [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Simple Notes|◀ 5]] [[87 Simple Notes|7 ▶]]
 
-# Metabolism: simple notes
+# 6 · Metabolism (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch82"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Carbohydrates", "Carbohydrates"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Carbohydrates|Overview]] [[82 Source Notes|Textbook]] **Simple** [[82 Flashcards|Flashcards]] [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Simple Notes|◀]] [[83 Simple Notes|▶]]
+> [[Carbohydrates|Overview]] [[82 Source Notes|Textbook]] **Simple** [[82 Flashcards|Flashcards]] [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Simple Notes|◀ 1]] [[83 Simple Notes|3 ▶]]
 
-# Carbohydrates: simple notes
+# 2 · Carbohydrates (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

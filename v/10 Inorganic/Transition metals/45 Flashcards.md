@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch45"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metals", "Transition metals"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] **Flashcards** [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Flashcards|◀]] [[46 Flashcards|▶]]
+> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] **Flashcards** [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Flashcards|◀ 4]] [[46 Flashcards|6 ▶]]
 
-# Transition metals: flashcards
+# 5 · Flashcards
 
 > [!lede]
 > Flashcards for transition metals. Rate each card and it comes back when it is due.

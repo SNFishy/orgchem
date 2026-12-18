@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch75"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Chromatography", "Chromatography"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] **Flashcards** [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Flashcards|◀]] [[76 Flashcards|▶]]
+> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] **Flashcards** [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Flashcards|◀ 4]] [[76 Flashcards|6 ▶]]
 
-# Chromatography: flashcards
+# 5 · Flashcards
 
 > [!lede]
 > Flashcards for chromatography. Rate each card and it comes back when it is due.

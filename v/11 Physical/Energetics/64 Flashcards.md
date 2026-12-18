@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch64"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Energetics", "Energetics"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 14"]]})
 ```
 
 > [!tabs]
-> [[Energetics|Overview]] [[64 Source Notes|Textbook]] [[64 Simple Notes|Simple]] **Flashcards** [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Flashcards|◀]] [[65 Flashcards|▶]]
+> [[Energetics|Overview]] [[64 Source Notes|Textbook]] [[64 Simple Notes|Simple]] **Flashcards** [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Flashcards|◀ 13]] [[65 Flashcards|15 ▶]]
 
-# Energetics: flashcards
+# 14 · Flashcards
 
 > [!lede]
 > Flashcards for energetics. Rate each card and it comes back when it is due.

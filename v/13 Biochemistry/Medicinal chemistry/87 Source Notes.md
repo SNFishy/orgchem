@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch87"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Medicinal chemistry", "Medicinal chemistry"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Medicinal chemistry|Overview]] **Textbook** [[87 Simple Notes|Simple]] [[87 Flashcards|Flashcards]] [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Source Notes|◀]]
+> [[Medicinal chemistry|Overview]] **Textbook** [[87 Simple Notes|Simple]] [[87 Flashcards|Flashcards]] [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Source Notes|◀ 6]]
 
-# Medicinal chemistry: textbook notes
+# 7 · Medicinal chemistry
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

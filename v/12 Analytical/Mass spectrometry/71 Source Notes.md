@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch71"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Mass spectrometry", "Mass spectrometry"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Mass spectrometry|Overview]] **Textbook** [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Source Notes|▶]]
+> [[Mass spectrometry|Overview]] **Textbook** [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Source Notes|2 ▶]]
 
-# Mass spectrometry: textbook notes
+# 1 · Mass spectrometry
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

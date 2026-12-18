@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] **Paper** [[58 Exam Paper|◀]] [[60 Exam Paper|▶]]
+> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] **Paper** [[58 Exam Paper|◀ 8]] [[60 Exam Paper|10 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

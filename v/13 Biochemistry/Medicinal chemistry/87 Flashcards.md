@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch87"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Medicinal chemistry", "Medicinal chemistry"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] [[87 Simple Notes|Simple]] **Flashcards** [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Flashcards|◀]]
+> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] [[87 Simple Notes|Simple]] **Flashcards** [[87 Practice Questions|Questions]] [[87 Exam Paper|Paper]] [[86 Flashcards|◀ 6]]
 
-# Medicinal chemistry: flashcards
+# 7 · Flashcards
 
 > [!lede]
 > Flashcards for medicinal chemistry. Rate each card and it comes back when it is due.

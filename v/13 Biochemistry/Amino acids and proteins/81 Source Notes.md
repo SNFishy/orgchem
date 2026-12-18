@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch81"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Amino acids and proteins", "Amino acids and proteins"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Amino acids and proteins|Overview]] **Textbook** [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Source Notes|▶]]
+> [[Amino acids and proteins|Overview]] **Textbook** [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Source Notes|2 ▶]]
 
-# Amino acids and proteins: textbook notes
+# 1 · Amino acids and proteins
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

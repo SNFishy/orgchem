@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch56"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Bonding and structure", "Bonding and structure"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Bonding and structure|Overview]] [[56 Source Notes|Textbook]] **Simple** [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Simple Notes|◀]] [[57 Simple Notes|▶]]
+> [[Bonding and structure|Overview]] [[56 Source Notes|Textbook]] **Simple** [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Simple Notes|◀ 5]] [[57 Simple Notes|7 ▶]]
 
-# Bonding and structure: simple notes
+# 6 · Bonding and structure (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

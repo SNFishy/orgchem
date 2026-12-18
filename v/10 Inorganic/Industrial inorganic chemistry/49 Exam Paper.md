@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] **Paper** [[48 Exam Paper|◀]]
+> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] **Paper** [[48 Exam Paper|◀ 8]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

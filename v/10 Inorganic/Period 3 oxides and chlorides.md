@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Simple Notes|◀]] [[49 Simple Notes|▶]]
+> **Overview** [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Simple Notes|◀ 7]] [[49 Simple Notes|9 ▶]]
 
 # 🧱 Period 3 oxides and chlorides
 

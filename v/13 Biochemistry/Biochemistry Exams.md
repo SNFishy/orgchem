@@ -1,7 +1,7 @@
 ---
 cssclasses: ["oc-wide", "oc-site", "oc-hub", "oc-field-biochem"]
 field: "biochem"
-tags: ["oc/hub"]
+tags: ["oc/exam-prep"]
 ---
 
 > [!site]
@@ -12,15 +12,30 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Exams"]]})
 ```
 
-# 🧬 Biochemistry exams
+> [!subnav]
+> **Overview** [[Biochemistry Paper 1|Full Papers]] [[Mini Papers|Mini Papers]] [[Mock Exams|Mock]] [[Exam Prep|Organic]] [[Mistake Log|Mistake Log]]
+
+# Biochemistry exams
 
 > [!lede]
-> Six full papers in the OCR A style, a paper for every topic, and 30-mark mini papers built from the biochemistry question bank.
+> 6 OCR-style 100-mark papers and 7 topic papers
 
-## Full papers
+> [!about]- How this page works
+> Type your answers straight into any paper: each part is auto-marked against the mark scheme, you can change any mark, and the total fills itself in. Tick a box below each time you finish a go at a paper and type your score, up to 5 goes each. The mini paper button builds a fresh 30-mark paper from the biochemistry question bank.
+
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Biochemistry Paper 1", "📝", "BC1 · Amino acids, proteins and enzymes · 100 marks · 135 min"], ["Biochemistry Paper 2", "📝", "BC2 · Carbohydrates and lipids · 100 marks · 135 min"], ["Biochemistry Paper 3", "📝", "BC3 · Nucleic acids and medicinal chemistry · 100 marks · 135 min"], ["Biochemistry Paper 4", "📝", "BC4 · Metabolism and energy · 100 marks · 135 min"], ["Biochemistry Paper 5", "📝", "BC5 · Synoptic biochemistry (mixed topics) · 100 marks · 135 min"], ["Biochemistry Paper 6", "⭐", "BC6 · Challenge paper: beyond the spec (Olympiad and first-year university) · 100 marks · 135 min"]]})
+await dv.view("_Scripts/cards", {"items": [["Biochemistry Paper 1", "📝", "6 full 100-mark papers"], ["Mini Papers", "⏱️", "30 min, 30 marks, mixed"], ["Mock Exams", "⏱️", "Pick topics + length, grade estimate"], ["Question Bank", "❓", "142 biochemistry questions"], ["Biochemistry", "📚", "7 topics with notes, cards and questions"], ["Mistake Log", "🧾", "Every question you dropped marks on"]]})
+```
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/xmark", {summary: true})
+```
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/exam-prep", {"papers": "all", "field": "biochem", "modules": [{"code": "BCG1", "name": "Biomolecules · topics 1–4", "short": "Biomolecules", "icon": "🧱", "color": "#60a5fa", "ch": [81, 84]}, {"code": "BCG2", "name": "How life works · topics 5–7", "short": "How life works", "icon": "🔬", "color": "#34d399", "ch": [85, 87]}, {"code": "BCFULL", "name": "Full 100-mark papers", "short": "Full papers", "icon": "📝", "color": "#f5c542", "syn": true}], "extra": [{"code": "BC1", "paper": "13 Biochemistry/Papers/Biochemistry Paper 1.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 1 Mark Scheme.md", "title": "Amino acids, proteins and enzymes", "chapter": null}, {"code": "BC2", "paper": "13 Biochemistry/Papers/Biochemistry Paper 2.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 2 Mark Scheme.md", "title": "Carbohydrates and lipids", "chapter": null}, {"code": "BC3", "paper": "13 Biochemistry/Papers/Biochemistry Paper 3.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 3 Mark Scheme.md", "title": "Nucleic acids and medicinal chemistry", "chapter": null}, {"code": "BC4", "paper": "13 Biochemistry/Papers/Biochemistry Paper 4.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 4 Mark Scheme.md", "title": "Metabolism and energy", "chapter": null}, {"code": "BC5", "paper": "13 Biochemistry/Papers/Biochemistry Paper 5.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 5 Mark Scheme.md", "title": "Synoptic biochemistry (mixed topics)", "chapter": null}, {"code": "BC6", "paper": "13 Biochemistry/Papers/Biochemistry Paper 6.md", "ms": "13 Biochemistry/Papers/Biochemistry Paper 6 Mark Scheme.md", "title": "Challenge paper: beyond the spec (Olympiad and first-year university)", "chapter": null}]})
 ```
 
 
@@ -30,15 +45,6 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/fmini", {"bank": "_Data/qbank-biochem.json", "field": "biochem", "label": "biochemistry", "n": 7})
 ```
 
-
-## Topic papers and questions
-- **Amino acids and proteins** · [[81 Exam Paper|Topic paper]] · [[81 Practice Questions|Questions]] · [[81 Flashcards|Flashcards]]
-- **Carbohydrates** · [[82 Exam Paper|Topic paper]] · [[82 Practice Questions|Questions]] · [[82 Flashcards|Flashcards]]
-- **Lipids** · [[83 Exam Paper|Topic paper]] · [[83 Practice Questions|Questions]] · [[83 Flashcards|Flashcards]]
-- **Nucleic acids** · [[84 Exam Paper|Topic paper]] · [[84 Practice Questions|Questions]] · [[84 Flashcards|Flashcards]]
-- **Enzymes** · [[85 Exam Paper|Topic paper]] · [[85 Practice Questions|Questions]] · [[85 Flashcards|Flashcards]]
-- **Metabolism** · [[86 Exam Paper|Topic paper]] · [[86 Practice Questions|Questions]] · [[86 Flashcards|Flashcards]]
-- **Medicinal chemistry** · [[87 Exam Paper|Topic paper]] · [[87 Practice Questions|Questions]] · [[87 Flashcards|Flashcards]]
 
 > [!pagefoot]
 > [[Biochemistry|← Biochemistry topics]] [[Exam Prep|All exams]]

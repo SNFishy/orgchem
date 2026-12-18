@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch75"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Chromatography", "Chromatography"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Chromatography|Overview]] **Textbook** [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Source Notes|◀]] [[76 Source Notes|▶]]
+> [[Chromatography|Overview]] **Textbook** [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Source Notes|◀ 4]] [[76 Source Notes|6 ▶]]
 
-# Chromatography: textbook notes
+# 5 · Chromatography
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

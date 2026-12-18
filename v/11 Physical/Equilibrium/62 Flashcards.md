@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch62"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Equilibrium", "Equilibrium"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 12"]]})
 ```
 
 > [!tabs]
-> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] **Flashcards** [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Flashcards|◀]] [[63 Flashcards|▶]]
+> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] **Flashcards** [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Flashcards|◀ 11]] [[63 Flashcards|13 ▶]]
 
-# Equilibrium: flashcards
+# 12 · Flashcards
 
 > [!lede]
 > Flashcards for equilibrium. Rate each card and it comes back when it is due.

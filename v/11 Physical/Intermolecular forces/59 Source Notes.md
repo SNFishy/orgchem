@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch59"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Intermolecular forces", "Intermolecular forces"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Intermolecular forces|Overview]] **Textbook** [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Source Notes|◀]] [[60 Source Notes|▶]]
+> [[Intermolecular forces|Overview]] **Textbook** [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Source Notes|◀ 8]] [[60 Source Notes|10 ▶]]
 
-# Intermolecular forces: textbook notes
+# 9 · Intermolecular forces
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

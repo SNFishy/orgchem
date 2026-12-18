@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch47"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metal reactions", "Transition metal reactions"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] **Flashcards** [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Flashcards|◀]] [[48 Flashcards|▶]]
+> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] **Flashcards** [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Flashcards|◀ 6]] [[48 Flashcards|8 ▶]]
 
-# Transition metal reactions: flashcards
+# 7 · Flashcards
 
 > [!lede]
 > Flashcards for transition metal reactions. Rate each card and it comes back when it is due.

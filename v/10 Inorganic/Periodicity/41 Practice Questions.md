@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch41"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Periodicity", "Periodicity"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Periodicity|Overview]] [[41 Source Notes|Textbook]] [[41 Simple Notes|Simple]] [[41 Flashcards|Flashcards]] **Questions** [[41 Exam Paper|Paper]] [[42 Practice Questions|▶]]
+> [[Periodicity|Overview]] [[41 Source Notes|Textbook]] [[41 Simple Notes|Simple]] [[41 Flashcards|Flashcards]] **Questions** [[41 Exam Paper|Paper]] [[42 Practice Questions|2 ▶]]
 
-# Periodicity: practice questions
+# 1 · Practice Questions
 
 > [!lede]
 > 14 written questions on periodicity. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

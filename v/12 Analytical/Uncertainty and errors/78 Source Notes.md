@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch78"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Uncertainty and errors", "Uncertainty and errors"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Uncertainty and errors|Overview]] **Textbook** [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Source Notes|◀]]
+> [[Uncertainty and errors|Overview]] **Textbook** [[78 Simple Notes|Simple]] [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Source Notes|◀ 7]]
 
-# Uncertainty and errors: textbook notes
+# 8 · Uncertainty and errors
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

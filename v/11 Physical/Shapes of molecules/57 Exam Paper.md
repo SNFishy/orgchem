@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] **Paper** [[56 Exam Paper|◀]] [[58 Exam Paper|▶]]
+> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] **Paper** [[56 Exam Paper|◀ 6]] [[58 Exam Paper|8 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

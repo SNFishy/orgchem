@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch46"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Complex ions", "Complex ions"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] **Simple** [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Simple Notes|◀]] [[47 Simple Notes|▶]]
+> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] **Simple** [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Simple Notes|◀ 5]] [[47 Simple Notes|7 ▶]]
 
-# Complex ions: simple notes
+# 6 · Complex ions (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

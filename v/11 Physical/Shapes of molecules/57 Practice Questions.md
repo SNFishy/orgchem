@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch57"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Shapes of molecules", "Shapes of molecules"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] **Questions** [[57 Exam Paper|Paper]] [[56 Practice Questions|◀]] [[58 Practice Questions|▶]]
+> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] **Questions** [[57 Exam Paper|Paper]] [[56 Practice Questions|◀ 6]] [[58 Practice Questions|8 ▶]]
 
-# Shapes of molecules: practice questions
+# 7 · Practice Questions
 
 > [!lede]
 > 11 written questions on shapes of molecules. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

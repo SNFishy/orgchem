@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch48"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Period 3 oxides and chlorides", "Period 3 oxides and chlorides"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] **Flashcards** [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Flashcards|◀]] [[49 Flashcards|▶]]
+> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] **Flashcards** [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Flashcards|◀ 7]] [[49 Flashcards|9 ▶]]
 
-# Period 3 oxides and chlorides: flashcards
+# 8 · Flashcards
 
 > [!lede]
 > Flashcards for period 3 oxides and chlorides. Rate each card and it comes back when it is due.

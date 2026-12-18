@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] **Paper** [[72 Exam Paper|◀]] [[74 Exam Paper|▶]]
+> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] **Paper** [[72 Exam Paper|◀ 2]] [[74 Exam Paper|4 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

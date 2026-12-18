@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch58"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electronegativity and polarity", "Electronegativity and polarity"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Electronegativity and polarity|Overview]] **Textbook** [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Source Notes|◀]] [[59 Source Notes|▶]]
+> [[Electronegativity and polarity|Overview]] **Textbook** [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Source Notes|◀ 7]] [[59 Source Notes|9 ▶]]
 
-# Electronegativity and polarity: textbook notes
+# 8 · Electronegativity and polarity
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch45"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metals", "Transition metals"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Transition metals|Overview]] **Textbook** [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Source Notes|◀]] [[46 Source Notes|▶]]
+> [[Transition metals|Overview]] **Textbook** [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Source Notes|◀ 4]] [[46 Source Notes|6 ▶]]
 
-# Transition metals: textbook notes
+# 5 · Transition metals
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch45"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metals", "Transition metals"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] **Questions** [[45 Exam Paper|Paper]] [[44 Practice Questions|◀]] [[46 Practice Questions|▶]]
+> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] **Questions** [[45 Exam Paper|Paper]] [[44 Practice Questions|◀ 4]] [[46 Practice Questions|6 ▶]]
 
-# Transition metals: practice questions
+# 5 · Practice Questions
 
 > [!lede]
 > 13 written questions on transition metals. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

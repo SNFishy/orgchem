@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch46"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Complex ions", "Complex ions"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Complex ions|Overview]] **Textbook** [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Source Notes|◀]] [[47 Source Notes|▶]]
+> [[Complex ions|Overview]] **Textbook** [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Source Notes|◀ 5]] [[47 Source Notes|7 ▶]]
 
-# Complex ions: textbook notes
+# 6 · Complex ions
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

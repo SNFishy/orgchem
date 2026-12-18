@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch42"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Group 2", "Group 2"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Group 2|Overview]] [[42 Source Notes|Textbook]] **Simple** [[42 Flashcards|Flashcards]] [[42 Practice Questions|Questions]] [[42 Exam Paper|Paper]] [[41 Simple Notes|◀]] [[43 Simple Notes|▶]]
+> [[Group 2|Overview]] [[42 Source Notes|Textbook]] **Simple** [[42 Flashcards|Flashcards]] [[42 Practice Questions|Questions]] [[42 Exam Paper|Paper]] [[41 Simple Notes|◀ 1]] [[43 Simple Notes|3 ▶]]
 
-# Group 2: simple notes
+# 2 · Group 2 (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

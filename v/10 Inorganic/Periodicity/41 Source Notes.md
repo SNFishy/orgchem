@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch41"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Periodicity", "Periodicity"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Periodicity|Overview]] **Textbook** [[41 Simple Notes|Simple]] [[41 Flashcards|Flashcards]] [[41 Practice Questions|Questions]] [[41 Exam Paper|Paper]] [[42 Source Notes|▶]]
+> [[Periodicity|Overview]] **Textbook** [[41 Simple Notes|Simple]] [[41 Flashcards|Flashcards]] [[41 Practice Questions|Questions]] [[41 Exam Paper|Paper]] [[42 Source Notes|2 ▶]]
 
-# Periodicity: textbook notes
+# 1 · Periodicity
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch71"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Mass spectrometry", "Mass spectrometry"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] **Simple** [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Simple Notes|▶]]
+> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] **Simple** [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Simple Notes|2 ▶]]
 
-# Mass spectrometry: simple notes
+# 1 · Mass spectrometry (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

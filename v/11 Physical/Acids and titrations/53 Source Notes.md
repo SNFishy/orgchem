@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch53"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Acids and titrations", "Acids and titrations"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Acids and titrations|Overview]] **Textbook** [[53 Simple Notes|Simple]] [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] [[53 Exam Paper|Paper]] [[52 Source Notes|◀]] [[54 Source Notes|▶]]
+> [[Acids and titrations|Overview]] **Textbook** [[53 Simple Notes|Simple]] [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] [[53 Exam Paper|Paper]] [[52 Source Notes|◀ 2]] [[54 Source Notes|4 ▶]]
 
-# Acids and titrations: textbook notes
+# 3 · Acids and titrations
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

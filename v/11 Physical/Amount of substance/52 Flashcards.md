@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch52"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Amount of substance", "Amount of substance"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] **Flashcards** [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Flashcards|◀]] [[53 Flashcards|▶]]
+> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] **Flashcards** [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Flashcards|◀ 1]] [[53 Flashcards|3 ▶]]
 
-# Amount of substance: flashcards
+# 2 · Flashcards
 
 > [!lede]
 > Flashcards for amount of substance. Rate each card and it comes back when it is due.

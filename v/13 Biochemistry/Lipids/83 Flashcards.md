@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch83"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Lipids", "Lipids"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Lipids|Overview]] [[83 Source Notes|Textbook]] [[83 Simple Notes|Simple]] **Flashcards** [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Flashcards|◀]] [[84 Flashcards|▶]]
+> [[Lipids|Overview]] [[83 Source Notes|Textbook]] [[83 Simple Notes|Simple]] **Flashcards** [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Flashcards|◀ 2]] [[84 Flashcards|4 ▶]]
 
-# Lipids: flashcards
+# 3 · Flashcards
 
 > [!lede]
 > Flashcards for lipids. Rate each card and it comes back when it is due.

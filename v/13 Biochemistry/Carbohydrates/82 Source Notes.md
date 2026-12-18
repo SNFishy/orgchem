@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch82"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Carbohydrates", "Carbohydrates"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Carbohydrates|Overview]] **Textbook** [[82 Simple Notes|Simple]] [[82 Flashcards|Flashcards]] [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Source Notes|◀]] [[83 Source Notes|▶]]
+> [[Carbohydrates|Overview]] **Textbook** [[82 Simple Notes|Simple]] [[82 Flashcards|Flashcards]] [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Source Notes|◀ 1]] [[83 Source Notes|3 ▶]]
 
-# Carbohydrates: textbook notes
+# 2 · Carbohydrates
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

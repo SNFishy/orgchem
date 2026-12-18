@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] **Paper** [[82 Exam Paper|▶]]
+> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] **Paper** [[82 Exam Paper|2 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

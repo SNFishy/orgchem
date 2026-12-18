@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch57"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Shapes of molecules", "Shapes of molecules"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] **Flashcards** [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Flashcards|◀]] [[58 Flashcards|▶]]
+> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] [[57 Simple Notes|Simple]] **Flashcards** [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Flashcards|◀ 6]] [[58 Flashcards|8 ▶]]
 
-# Shapes of molecules: flashcards
+# 7 · Flashcards
 
 > [!lede]
 > Flashcards for shapes of molecules. Rate each card and it comes back when it is due.

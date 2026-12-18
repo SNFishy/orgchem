@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch84"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Nucleic acids", "Nucleic acids"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] **Flashcards** [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Flashcards|◀]] [[85 Flashcards|▶]]
+> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] **Flashcards** [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Flashcards|◀ 3]] [[85 Flashcards|5 ▶]]
 
-# Nucleic acids: flashcards
+# 4 · Flashcards
 
 > [!lede]
 > Flashcards for nucleic acids. Rate each card and it comes back when it is due.

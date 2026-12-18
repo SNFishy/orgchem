@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch84"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Nucleic acids", "Nucleic acids"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] **Simple** [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Simple Notes|◀]] [[85 Simple Notes|▶]]
+> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] **Simple** [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Simple Notes|◀ 3]] [[85 Simple Notes|5 ▶]]
 
-# Nucleic acids: simple notes
+# 4 · Nucleic acids (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

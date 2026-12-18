@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch62"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Equilibrium", "Equilibrium"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 12"]]})
 ```
 
 > [!tabs]
-> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] **Questions** [[62 Exam Paper|Paper]] [[61 Practice Questions|◀]] [[63 Practice Questions|▶]]
+> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] **Questions** [[62 Exam Paper|Paper]] [[61 Practice Questions|◀ 11]] [[63 Practice Questions|13 ▶]]
 
-# Equilibrium: practice questions
+# 12 · Practice Questions
 
 > [!lede]
 > 12 written questions on equilibrium. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

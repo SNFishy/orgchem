@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch86"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Metabolism", "Metabolism"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] **Flashcards** [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Flashcards|◀]] [[87 Flashcards|▶]]
+> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] **Flashcards** [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Flashcards|◀ 5]] [[87 Flashcards|7 ▶]]
 
-# Metabolism: flashcards
+# 6 · Flashcards
 
 > [!lede]
 > Flashcards for metabolism. Rate each card and it comes back when it is due.

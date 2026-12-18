@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Simple Notes|◀]] [[78 Simple Notes|▶]]
+> **Overview** [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Simple Notes|◀ 6]] [[78 Simple Notes|8 ▶]]
 
 # 🥽 Practical skills
 

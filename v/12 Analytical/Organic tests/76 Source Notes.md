@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch76"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Organic tests", "Organic tests"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Organic tests|Overview]] **Textbook** [[76 Simple Notes|Simple]] [[76 Flashcards|Flashcards]] [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Source Notes|◀]] [[77 Source Notes|▶]]
+> [[Organic tests|Overview]] **Textbook** [[76 Simple Notes|Simple]] [[76 Flashcards|Flashcards]] [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Source Notes|◀ 5]] [[77 Source Notes|7 ▶]]
 
-# Organic tests: textbook notes
+# 6 · Organic tests
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

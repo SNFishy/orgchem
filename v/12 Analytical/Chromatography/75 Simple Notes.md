@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch75"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Chromatography", "Chromatography"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] **Simple** [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Simple Notes|◀]] [[76 Simple Notes|▶]]
+> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] **Simple** [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Simple Notes|◀ 4]] [[76 Simple Notes|6 ▶]]
 
-# Chromatography: simple notes
+# 5 · Chromatography (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

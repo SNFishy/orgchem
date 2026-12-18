@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch77"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Practical skills", "Practical skills"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Practical skills|Overview]] **Textbook** [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Source Notes|◀]] [[78 Source Notes|▶]]
+> [[Practical skills|Overview]] **Textbook** [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Source Notes|◀ 6]] [[78 Source Notes|8 ▶]]
 
-# Practical skills: textbook notes
+# 7 · Practical skills
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

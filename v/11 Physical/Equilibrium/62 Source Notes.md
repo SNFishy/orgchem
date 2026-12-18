@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch62"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Equilibrium", "Equilibrium"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 12"]]})
 ```
 
 > [!tabs]
-> [[Equilibrium|Overview]] **Textbook** [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Source Notes|◀]] [[63 Source Notes|▶]]
+> [[Equilibrium|Overview]] **Textbook** [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Source Notes|◀ 11]] [[63 Source Notes|13 ▶]]
 
-# Equilibrium: textbook notes
+# 12 · Equilibrium
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

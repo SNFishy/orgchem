@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch57"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Shapes of molecules", "Shapes of molecules"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] **Simple** [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Simple Notes|◀]] [[58 Simple Notes|▶]]
+> [[Shapes of molecules|Overview]] [[57 Source Notes|Textbook]] **Simple** [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Simple Notes|◀ 6]] [[58 Simple Notes|8 ▶]]
 
-# Shapes of molecules: simple notes
+# 7 · Shapes of molecules (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

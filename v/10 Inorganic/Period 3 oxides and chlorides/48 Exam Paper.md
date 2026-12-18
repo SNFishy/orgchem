@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] **Paper** [[47 Exam Paper|◀]] [[49 Exam Paper|▶]]
+> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] **Paper** [[47 Exam Paper|◀ 7]] [[49 Exam Paper|9 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

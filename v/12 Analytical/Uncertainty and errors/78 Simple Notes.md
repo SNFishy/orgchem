@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch78"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Uncertainty and errors", "Uncertainty and errors"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] **Simple** [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Simple Notes|◀]]
+> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] **Simple** [[78 Flashcards|Flashcards]] [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Simple Notes|◀ 7]]
 
-# Uncertainty and errors: simple notes
+# 8 · Uncertainty and errors (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

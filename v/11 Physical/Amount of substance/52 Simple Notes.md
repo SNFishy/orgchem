@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch52"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Amount of substance", "Amount of substance"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] **Simple** [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Simple Notes|◀]] [[53 Simple Notes|▶]]
+> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] **Simple** [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Simple Notes|◀ 1]] [[53 Simple Notes|3 ▶]]
 
-# Amount of substance: simple notes
+# 2 · Amount of substance (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

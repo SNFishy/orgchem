@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[56 Source Notes|Textbook]] [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Simple Notes|◀]] [[57 Simple Notes|▶]]
+> **Overview** [[56 Source Notes|Textbook]] [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Simple Notes|◀ 5]] [[57 Simple Notes|7 ▶]]
 
 # 🔗 Bonding and structure
 

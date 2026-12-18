@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch77"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Practical skills", "Practical skills"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] **Flashcards** [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Flashcards|◀]] [[78 Flashcards|▶]]
+> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] **Flashcards** [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Flashcards|◀ 6]] [[78 Flashcards|8 ▶]]
 
-# Practical skills: flashcards
+# 7 · Flashcards
 
 > [!lede]
 > Flashcards for practical skills. Rate each card and it comes back when it is due.

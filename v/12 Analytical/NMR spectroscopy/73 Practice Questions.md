@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch73"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["NMR spectroscopy", "NMR spectroscopy"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] **Questions** [[73 Exam Paper|Paper]] [[72 Practice Questions|◀]] [[74 Practice Questions|▶]]
+> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] **Questions** [[73 Exam Paper|Paper]] [[72 Practice Questions|◀ 2]] [[74 Practice Questions|4 ▶]]
 
-# NMR spectroscopy: practice questions
+# 3 · Practice Questions
 
 > [!lede]
 > 15 written questions on NMR spectroscopy. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch46"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Complex ions", "Complex ions"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] **Flashcards** [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Flashcards|◀]] [[47 Flashcards|▶]]
+> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] **Flashcards** [[46 Practice Questions|Questions]] [[46 Exam Paper|Paper]] [[45 Flashcards|◀ 5]] [[47 Flashcards|7 ▶]]
 
-# Complex ions: flashcards
+# 6 · Flashcards
 
 > [!lede]
 > Flashcards for complex ions. Rate each card and it comes back when it is due.

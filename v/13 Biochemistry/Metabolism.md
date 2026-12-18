@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Simple Notes|◀]] [[87 Simple Notes|▶]]
+> **Overview** [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Simple Notes|◀ 5]] [[87 Simple Notes|7 ▶]]
 
 # ♻️ Metabolism
 

@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch76"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Organic tests", "Organic tests"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] **Simple** [[76 Flashcards|Flashcards]] [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Simple Notes|◀]] [[77 Simple Notes|▶]]
+> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] **Simple** [[76 Flashcards|Flashcards]] [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Simple Notes|◀ 5]] [[77 Simple Notes|7 ▶]]
 
-# Organic tests: simple notes
+# 6 · Organic tests (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

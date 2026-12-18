@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[61 Source Notes|Textbook]] [[61 Simple Notes|Simple]] [[61 Flashcards|Flashcards]] [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Simple Notes|◀]] [[62 Simple Notes|▶]]
+> **Overview** [[61 Source Notes|Textbook]] [[61 Simple Notes|Simple]] [[61 Flashcards|Flashcards]] [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Simple Notes|◀ 10]] [[62 Simple Notes|12 ▶]]
 
 # ⏱️ Rates
 

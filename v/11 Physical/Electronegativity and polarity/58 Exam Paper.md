@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] **Paper** [[57 Exam Paper|◀]] [[59 Exam Paper|▶]]
+> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] **Paper** [[57 Exam Paper|◀ 7]] [[59 Exam Paper|9 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch74"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Combined techniques", "Combined techniques"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Combined techniques|Overview]] **Textbook** [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Source Notes|◀]] [[75 Source Notes|▶]]
+> [[Combined techniques|Overview]] **Textbook** [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Source Notes|◀ 3]] [[75 Source Notes|5 ▶]]
 
-# Combined techniques: textbook notes
+# 4 · Combined techniques
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

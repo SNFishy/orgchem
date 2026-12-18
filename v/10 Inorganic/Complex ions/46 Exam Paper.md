@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] **Paper** [[45 Exam Paper|◀]] [[47 Exam Paper|▶]]
+> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] [[46 Practice Questions|Questions]] **Paper** [[45 Exam Paper|◀ 5]] [[47 Exam Paper|7 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

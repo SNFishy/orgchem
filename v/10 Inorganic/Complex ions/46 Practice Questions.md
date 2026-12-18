@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch46"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Complex ions", "Complex ions"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] **Questions** [[46 Exam Paper|Paper]] [[45 Practice Questions|◀]] [[47 Practice Questions|▶]]
+> [[Complex ions|Overview]] [[46 Source Notes|Textbook]] [[46 Simple Notes|Simple]] [[46 Flashcards|Flashcards]] **Questions** [[46 Exam Paper|Paper]] [[45 Practice Questions|◀ 5]] [[47 Practice Questions|7 ▶]]
 
-# Complex ions: practice questions
+# 6 · Practice Questions
 
 > [!lede]
 > 12 written questions on complex ions. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] **Paper** [[71 Exam Paper|◀]] [[73 Exam Paper|▶]]
+> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] **Paper** [[71 Exam Paper|◀ 1]] [[73 Exam Paper|3 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

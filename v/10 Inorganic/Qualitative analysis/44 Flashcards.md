@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch44"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Qualitative analysis", "Qualitative analysis"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Qualitative analysis|Overview]] [[44 Source Notes|Textbook]] [[44 Simple Notes|Simple]] **Flashcards** [[44 Practice Questions|Questions]] [[44 Exam Paper|Paper]] [[43 Flashcards|◀]] [[45 Flashcards|▶]]
+> [[Qualitative analysis|Overview]] [[44 Source Notes|Textbook]] [[44 Simple Notes|Simple]] **Flashcards** [[44 Practice Questions|Questions]] [[44 Exam Paper|Paper]] [[43 Flashcards|◀ 3]] [[45 Flashcards|5 ▶]]
 
-# Qualitative analysis: flashcards
+# 4 · Flashcards
 
 > [!lede]
 > Flashcards for qualitative analysis. Rate each card and it comes back when it is due.

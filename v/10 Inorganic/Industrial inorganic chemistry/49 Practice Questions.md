@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch49"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Industrial inorganic chemistry", "Industrial inorganic chemistry"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] **Questions** [[49 Exam Paper|Paper]] [[48 Practice Questions|◀]]
+> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] **Questions** [[49 Exam Paper|Paper]] [[48 Practice Questions|◀ 8]]
 
-# Industrial inorganic chemistry: practice questions
+# 9 · Practice Questions
 
 > [!lede]
 > 11 written questions on industrial inorganic chemistry. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

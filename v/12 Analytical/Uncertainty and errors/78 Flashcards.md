@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch78"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Uncertainty and errors", "Uncertainty and errors"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] **Flashcards** [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Flashcards|◀]]
+> [[Uncertainty and errors|Overview]] [[78 Source Notes|Textbook]] [[78 Simple Notes|Simple]] **Flashcards** [[78 Practice Questions|Questions]] [[78 Exam Paper|Paper]] [[77 Flashcards|◀ 7]]
 
-# Uncertainty and errors: flashcards
+# 8 · Flashcards
 
 > [!lede]
 > Flashcards for uncertainty and errors. Rate each card and it comes back when it is due.

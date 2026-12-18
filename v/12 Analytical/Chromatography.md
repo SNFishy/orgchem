@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Simple Notes|◀]] [[76 Simple Notes|▶]]
+> **Overview** [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] [[75 Practice Questions|Questions]] [[75 Exam Paper|Paper]] [[74 Simple Notes|◀ 4]] [[76 Simple Notes|6 ▶]]
 
 # 🧻 Chromatography
 

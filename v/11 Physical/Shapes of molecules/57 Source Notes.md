@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch57"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Shapes of molecules", "Shapes of molecules"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Shapes of molecules|Overview]] **Textbook** [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Source Notes|◀]] [[58 Source Notes|▶]]
+> [[Shapes of molecules|Overview]] **Textbook** [[57 Simple Notes|Simple]] [[57 Flashcards|Flashcards]] [[57 Practice Questions|Questions]] [[57 Exam Paper|Paper]] [[56 Source Notes|◀ 6]] [[58 Source Notes|8 ▶]]
 
-# Shapes of molecules: textbook notes
+# 7 · Shapes of molecules
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

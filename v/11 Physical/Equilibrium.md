@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Simple Notes|◀]] [[63 Simple Notes|▶]]
+> **Overview** [[62 Source Notes|Textbook]] [[62 Simple Notes|Simple]] [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Simple Notes|◀ 11]] [[63 Simple Notes|13 ▶]]
 
 # ⚖️ Equilibrium
 

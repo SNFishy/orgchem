@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch83"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Lipids", "Lipids"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Lipids|Overview]] **Textbook** [[83 Simple Notes|Simple]] [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Source Notes|◀]] [[84 Source Notes|▶]]
+> [[Lipids|Overview]] **Textbook** [[83 Simple Notes|Simple]] [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Source Notes|◀ 2]] [[84 Source Notes|4 ▶]]
 
-# Lipids: textbook notes
+# 3 · Lipids
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

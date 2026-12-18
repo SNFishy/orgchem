@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> [[Group 17|Overview]] [[43 Source Notes|Textbook]] [[43 Simple Notes|Simple]] [[43 Flashcards|Flashcards]] [[43 Practice Questions|Questions]] **Paper** [[42 Exam Paper|◀]] [[44 Exam Paper|▶]]
+> [[Group 17|Overview]] [[43 Source Notes|Textbook]] [[43 Simple Notes|Simple]] [[43 Flashcards|Flashcards]] [[43 Practice Questions|Questions]] **Paper** [[42 Exam Paper|◀ 2]] [[44 Exam Paper|4 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

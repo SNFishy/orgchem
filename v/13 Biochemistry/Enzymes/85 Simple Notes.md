@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch85"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Enzymes", "Enzymes"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Enzymes|Overview]] [[85 Source Notes|Textbook]] **Simple** [[85 Flashcards|Flashcards]] [[85 Practice Questions|Questions]] [[85 Exam Paper|Paper]] [[84 Simple Notes|◀]] [[86 Simple Notes|▶]]
+> [[Enzymes|Overview]] [[85 Source Notes|Textbook]] **Simple** [[85 Flashcards|Flashcards]] [[85 Practice Questions|Questions]] [[85 Exam Paper|Paper]] [[84 Simple Notes|◀ 4]] [[86 Simple Notes|6 ▶]]
 
-# Enzymes: simple notes
+# 5 · Enzymes (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

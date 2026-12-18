@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Simple Notes|◀]] [[53 Simple Notes|▶]]
+> **Overview** [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Simple Notes|◀ 1]] [[53 Simple Notes|3 ▶]]
 
 # ⚖️ Amount of substance
 

@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch73"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["NMR spectroscopy", "NMR spectroscopy"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] **Flashcards** [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Flashcards|◀]] [[74 Flashcards|▶]]
+> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] **Flashcards** [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Flashcards|◀ 2]] [[74 Flashcards|4 ▶]]
 
-# NMR spectroscopy: flashcards
+# 3 · Flashcards
 
 > [!lede]
 > Flashcards for NMR spectroscopy. Rate each card and it comes back when it is due.

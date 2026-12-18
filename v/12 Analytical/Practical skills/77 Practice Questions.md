@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch77"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Practical skills", "Practical skills"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] **Questions** [[77 Exam Paper|Paper]] [[76 Practice Questions|◀]] [[78 Practice Questions|▶]]
+> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] [[77 Simple Notes|Simple]] [[77 Flashcards|Flashcards]] **Questions** [[77 Exam Paper|Paper]] [[76 Practice Questions|◀ 6]] [[78 Practice Questions|8 ▶]]
 
-# Practical skills: practice questions
+# 7 · Practice Questions
 
 > [!lede]
 > 12 written questions on practical skills. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

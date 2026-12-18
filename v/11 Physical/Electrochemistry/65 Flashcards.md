@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch65"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electrochemistry", "Electrochemistry"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 15"]]})
 ```
 
 > [!tabs]
-> [[Electrochemistry|Overview]] [[65 Source Notes|Textbook]] [[65 Simple Notes|Simple]] **Flashcards** [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Flashcards|◀]]
+> [[Electrochemistry|Overview]] [[65 Source Notes|Textbook]] [[65 Simple Notes|Simple]] **Flashcards** [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Flashcards|◀ 14]]
 
-# Electrochemistry: flashcards
+# 15 · Flashcards
 
 > [!lede]
 > Flashcards for electrochemistry. Rate each card and it comes back when it is due.

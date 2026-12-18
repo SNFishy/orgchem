@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Simple Notes|◀]]
+> **Overview** [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Simple Notes|◀ 8]]
 
 # 🏭 Industrial inorganic chemistry
 

@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch65"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electrochemistry", "Electrochemistry"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 15"]]})
 ```
 
 > [!tabs]
-> [[Electrochemistry|Overview]] [[65 Source Notes|Textbook]] **Simple** [[65 Flashcards|Flashcards]] [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Simple Notes|◀]]
+> [[Electrochemistry|Overview]] [[65 Source Notes|Textbook]] **Simple** [[65 Flashcards|Flashcards]] [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Simple Notes|◀ 14]]
 
-# Electrochemistry: simple notes
+# 15 · Electrochemistry (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

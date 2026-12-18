@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Bonding and structure|Overview]] [[56 Source Notes|Textbook]] [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] **Paper** [[55 Exam Paper|◀]] [[57 Exam Paper|▶]]
+> [[Bonding and structure|Overview]] [[56 Source Notes|Textbook]] [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] **Paper** [[55 Exam Paper|◀ 5]] [[57 Exam Paper|7 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

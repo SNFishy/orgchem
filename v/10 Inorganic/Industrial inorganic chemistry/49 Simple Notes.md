@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch49"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Industrial inorganic chemistry", "Industrial inorganic chemistry"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] **Simple** [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Simple Notes|◀]]
+> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] **Simple** [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Simple Notes|◀ 8]]
 
-# Industrial inorganic chemistry: simple notes
+# 9 · Industrial inorganic chemistry (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

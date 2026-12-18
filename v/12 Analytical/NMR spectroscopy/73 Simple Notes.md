@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch73"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["NMR spectroscopy", "NMR spectroscopy"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] **Simple** [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Simple Notes|◀]] [[74 Simple Notes|▶]]
+> [[NMR spectroscopy|Overview]] [[73 Source Notes|Textbook]] **Simple** [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Simple Notes|◀ 2]] [[74 Simple Notes|4 ▶]]
 
-# NMR spectroscopy: simple notes
+# 3 · NMR spectroscopy (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

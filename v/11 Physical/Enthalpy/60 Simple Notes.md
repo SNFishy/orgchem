@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch60"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Enthalpy", "Enthalpy"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 10"]]})
 ```
 
 > [!tabs]
-> [[Enthalpy|Overview]] [[60 Source Notes|Textbook]] **Simple** [[60 Flashcards|Flashcards]] [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Simple Notes|◀]] [[61 Simple Notes|▶]]
+> [[Enthalpy|Overview]] [[60 Source Notes|Textbook]] **Simple** [[60 Flashcards|Flashcards]] [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Simple Notes|◀ 9]] [[61 Simple Notes|11 ▶]]
 
-# Enthalpy: simple notes
+# 10 · Enthalpy (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

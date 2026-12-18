@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] **Paper** [[73 Exam Paper|◀]] [[75 Exam Paper|▶]]
+> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] **Paper** [[73 Exam Paper|◀ 3]] [[75 Exam Paper|5 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

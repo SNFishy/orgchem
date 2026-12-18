@@ -1,3 +1,4 @@
+// Patched by gen_field_content.py: each branch can pass its own groups and papers.
 // Exam prep trackers for the Organic Chemistry vault (adapted from the uni vault's exam-prep view).
 //   Practice papers, Redo 1–5 with a score for each go:
 //     await dv.view("_Scripts/exam-prep", {papers: "all"})      // every group, with tabs
@@ -5,7 +6,7 @@
 // Papers come from _Data/papers.json (written by the builder). Ticks and scores are saved in _Data/exam-prep.json.
 const EP_FILE = "_Data/exam-prep.json";
 const EP_REDOS = 5;
-const EP_MODULES = [
+const EP_MODULES = (typeof input === "object" && input && input.modules) || [
   { code: "G1", name: "Foundations · ch 1–8", short: "1–8", icon: "🧱", color: "#60a5fa", ch: [1, 8] },
   { code: "G2", name: "Halides & spectroscopy · ch 9–14", short: "9–14", icon: "🔬", color: "#34d399", ch: [9, 14] },
   { code: "G3", name: "Aromatics to acids · ch 15–20", short: "15–20", icon: "⌬", color: "#f472b6", ch: [15, 20] },
@@ -21,7 +22,7 @@ function epPapers(list) {
   const out = {};
   for (const m of EP_MODULES) out[m.code] = [];
   for (const p of list || []) {
-    const g = p.chapter ? EP_MODULES.find(m => m.ch && p.chapter >= m.ch[0] && p.chapter <= m.ch[1]) : EP_MODULES.find(m => m.code === "SYN");
+    const g = p.chapter ? EP_MODULES.find(m => m.ch && p.chapter >= m.ch[0] && p.chapter <= m.ch[1]) : EP_MODULES.find(m => m.syn || m.code === "SYN");
     if (!g) continue;
     out[g.code].push({ key: p.paper, stem: p.code, title: `${p.code} · ${p.title}`, q: p.paper, ans: [{ path: p.ms, label: /^U/.test(p.code) ? "Model answers" : "Mark scheme" }], both: false, chapter: p.chapter });
   }
@@ -118,6 +119,7 @@ if (typeof dv !== "undefined") {
     const fixed = opts.papers && opts.papers !== "all" ? opts.papers : null;
     const uni = opts.src === "uni";
     let plist = []; try { plist = JSON.parse(await ad.read(uni ? "_Data/unipapers.json" : "_Data/papers.json")); } catch (e) {}
+    if (!uni) plist = opts.field ? plist.filter(p => p.field === opts.field).concat(opts.extra || []) : plist.filter(p => !p.field);
     if (uni) plist = plist.map(p => Object.assign({}, p, { title: p.title.replace(/^Synoptic Paper \d+: /, "") }));
     const rowsBy = epPapers(plist);
     let tab = fixed || "all";

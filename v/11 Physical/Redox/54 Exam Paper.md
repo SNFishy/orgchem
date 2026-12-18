@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Redox|Overview]] [[54 Source Notes|Textbook]] [[54 Simple Notes|Simple]] [[54 Flashcards|Flashcards]] [[54 Practice Questions|Questions]] **Paper** [[53 Exam Paper|◀]] [[55 Exam Paper|▶]]
+> [[Redox|Overview]] [[54 Source Notes|Textbook]] [[54 Simple Notes|Simple]] [[54 Flashcards|Flashcards]] [[54 Practice Questions|Questions]] **Paper** [[53 Exam Paper|◀ 3]] [[55 Exam Paper|5 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

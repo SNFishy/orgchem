@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Simple Notes|◀]] [[85 Simple Notes|▶]]
+> **Overview** [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Simple Notes|◀ 3]] [[85 Simple Notes|5 ▶]]
 
 # 🧬 Nucleic acids
 

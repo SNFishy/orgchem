@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch44"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Qualitative analysis", "Qualitative analysis"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Qualitative analysis|Overview]] **Textbook** [[44 Simple Notes|Simple]] [[44 Flashcards|Flashcards]] [[44 Practice Questions|Questions]] [[44 Exam Paper|Paper]] [[43 Source Notes|◀]] [[45 Source Notes|▶]]
+> [[Qualitative analysis|Overview]] **Textbook** [[44 Simple Notes|Simple]] [[44 Flashcards|Flashcards]] [[44 Practice Questions|Questions]] [[44 Exam Paper|Paper]] [[43 Source Notes|◀ 3]] [[45 Source Notes|5 ▶]]
 
-# Qualitative analysis: textbook notes
+# 4 · Qualitative analysis
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

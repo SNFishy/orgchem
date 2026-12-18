@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch60"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Enthalpy", "Enthalpy"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 10"]]})
 ```
 
 > [!tabs]
-> [[Enthalpy|Overview]] [[60 Source Notes|Textbook]] [[60 Simple Notes|Simple]] **Flashcards** [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Flashcards|◀]] [[61 Flashcards|▶]]
+> [[Enthalpy|Overview]] [[60 Source Notes|Textbook]] [[60 Simple Notes|Simple]] **Flashcards** [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Flashcards|◀ 9]] [[61 Flashcards|11 ▶]]
 
-# Enthalpy: flashcards
+# 10 · Flashcards
 
 > [!lede]
 > Flashcards for enthalpy. Rate each card and it comes back when it is due.

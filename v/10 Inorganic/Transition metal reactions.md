@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Simple Notes|◀]] [[48 Simple Notes|▶]]
+> **Overview** [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Simple Notes|◀ 6]] [[48 Simple Notes|8 ▶]]
 
 # 🎨 Transition metal reactions
 

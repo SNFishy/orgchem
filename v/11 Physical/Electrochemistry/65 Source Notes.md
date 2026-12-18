@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch65"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electrochemistry", "Electrochemistry"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 15"]]})
 ```
 
 > [!tabs]
-> [[Electrochemistry|Overview]] **Textbook** [[65 Simple Notes|Simple]] [[65 Flashcards|Flashcards]] [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Source Notes|◀]]
+> [[Electrochemistry|Overview]] **Textbook** [[65 Simple Notes|Simple]] [[65 Flashcards|Flashcards]] [[65 Practice Questions|Questions]] [[65 Exam Paper|Paper]] [[64 Source Notes|◀ 14]]
 
-# Electrochemistry: textbook notes
+# 15 · Electrochemistry
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

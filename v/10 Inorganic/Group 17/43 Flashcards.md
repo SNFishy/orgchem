@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch43"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Group 17", "Group 17"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Group 17|Overview]] [[43 Source Notes|Textbook]] [[43 Simple Notes|Simple]] **Flashcards** [[43 Practice Questions|Questions]] [[43 Exam Paper|Paper]] [[42 Flashcards|◀]] [[44 Flashcards|▶]]
+> [[Group 17|Overview]] [[43 Source Notes|Textbook]] [[43 Simple Notes|Simple]] **Flashcards** [[43 Practice Questions|Questions]] [[43 Exam Paper|Paper]] [[42 Flashcards|◀ 2]] [[44 Flashcards|4 ▶]]
 
-# Group 17: flashcards
+# 3 · Flashcards
 
 > [!lede]
 > Flashcards for group 17. Rate each card and it comes back when it is due.

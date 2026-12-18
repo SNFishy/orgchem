@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch64"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Energetics", "Energetics"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 14"]]})
 ```
 
 > [!tabs]
-> [[Energetics|Overview]] [[64 Source Notes|Textbook]] **Simple** [[64 Flashcards|Flashcards]] [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Simple Notes|◀]] [[65 Simple Notes|▶]]
+> [[Energetics|Overview]] [[64 Source Notes|Textbook]] **Simple** [[64 Flashcards|Flashcards]] [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Simple Notes|◀ 13]] [[65 Simple Notes|15 ▶]]
 
-# Energetics: simple notes
+# 14 · Energetics (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

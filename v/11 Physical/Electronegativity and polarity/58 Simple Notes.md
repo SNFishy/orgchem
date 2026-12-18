@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch58"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electronegativity and polarity", "Electronegativity and polarity"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] **Simple** [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Simple Notes|◀]] [[59 Simple Notes|▶]]
+> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] **Simple** [[58 Flashcards|Flashcards]] [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Simple Notes|◀ 7]] [[59 Simple Notes|9 ▶]]
 
-# Electronegativity and polarity: simple notes
+# 8 · Electronegativity and polarity (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

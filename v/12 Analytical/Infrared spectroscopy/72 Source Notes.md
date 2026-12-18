@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch72"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Infrared spectroscopy", "Infrared spectroscopy"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Infrared spectroscopy|Overview]] **Textbook** [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Source Notes|◀]] [[73 Source Notes|▶]]
+> [[Infrared spectroscopy|Overview]] **Textbook** [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Source Notes|◀ 1]] [[73 Source Notes|3 ▶]]
 
-# Infrared spectroscopy: textbook notes
+# 2 · Infrared spectroscopy
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

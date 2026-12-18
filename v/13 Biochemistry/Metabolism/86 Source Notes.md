@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch86"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Metabolism", "Metabolism"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Metabolism|Overview]] **Textbook** [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Source Notes|◀]] [[87 Source Notes|▶]]
+> [[Metabolism|Overview]] **Textbook** [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] [[86 Practice Questions|Questions]] [[86 Exam Paper|Paper]] [[85 Source Notes|◀ 5]] [[87 Source Notes|7 ▶]]
 
-# Metabolism: textbook notes
+# 6 · Metabolism
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

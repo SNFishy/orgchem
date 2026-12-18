@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch58"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electronegativity and polarity", "Electronegativity and polarity"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] **Questions** [[58 Exam Paper|Paper]] [[57 Practice Questions|◀]] [[59 Practice Questions|▶]]
+> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] [[58 Flashcards|Flashcards]] **Questions** [[58 Exam Paper|Paper]] [[57 Practice Questions|◀ 7]] [[59 Practice Questions|9 ▶]]
 
-# Electronegativity and polarity: practice questions
+# 8 · Practice Questions
 
 > [!lede]
 > 11 written questions on electronegativity and polarity. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

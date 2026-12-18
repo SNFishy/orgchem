@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Simple Notes|▶]]
+> **Overview** [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Simple Notes|2 ▶]]
 
 # 📊 Mass spectrometry
 

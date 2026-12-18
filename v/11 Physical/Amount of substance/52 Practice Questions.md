@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch52"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Amount of substance", "Amount of substance"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] **Questions** [[52 Exam Paper|Paper]] [[51 Practice Questions|◀]] [[53 Practice Questions|▶]]
+> [[Amount of substance|Overview]] [[52 Source Notes|Textbook]] [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] **Questions** [[52 Exam Paper|Paper]] [[51 Practice Questions|◀ 1]] [[53 Practice Questions|3 ▶]]
 
-# Amount of substance: practice questions
+# 2 · Practice Questions
 
 > [!lede]
 > 12 written questions on amount of substance. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

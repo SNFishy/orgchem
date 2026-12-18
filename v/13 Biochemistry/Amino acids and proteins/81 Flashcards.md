@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch81"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Amino acids and proteins", "Amino acids and proteins"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] **Flashcards** [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Flashcards|▶]]
+> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] **Flashcards** [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Flashcards|2 ▶]]
 
-# Amino acids and proteins: flashcards
+# 1 · Flashcards
 
 > [!lede]
 > Flashcards for amino acids and proteins. Rate each card and it comes back when it is due.

@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch82"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Carbohydrates", "Carbohydrates"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Carbohydrates|Overview]] [[82 Source Notes|Textbook]] [[82 Simple Notes|Simple]] **Flashcards** [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Flashcards|◀]] [[83 Flashcards|▶]]
+> [[Carbohydrates|Overview]] [[82 Source Notes|Textbook]] [[82 Simple Notes|Simple]] **Flashcards** [[82 Practice Questions|Questions]] [[82 Exam Paper|Paper]] [[81 Flashcards|◀ 1]] [[83 Flashcards|3 ▶]]
 
-# Carbohydrates: flashcards
+# 2 · Flashcards
 
 > [!lede]
 > Flashcards for carbohydrates. Rate each card and it comes back when it is due.

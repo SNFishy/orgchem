@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch87"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Medicinal chemistry", "Medicinal chemistry"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] [[87 Simple Notes|Simple]] [[87 Flashcards|Flashcards]] **Questions** [[87 Exam Paper|Paper]] [[86 Practice Questions|◀]]
+> [[Medicinal chemistry|Overview]] [[87 Source Notes|Textbook]] [[87 Simple Notes|Simple]] [[87 Flashcards|Flashcards]] **Questions** [[87 Exam Paper|Paper]] [[86 Practice Questions|◀ 6]]
 
-# Medicinal chemistry: practice questions
+# 7 · Practice Questions
 
 > [!lede]
 > 12 written questions on medicinal chemistry. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

@@ -1,7 +1,8 @@
+// Patched by gen_field_content.py: branch topics have no mechanisms page.
 // Chapter reading tracker.  await dv.view("_Scripts/readtrack", {ch: 1, page: "Source"})   (page: "Source" or "Simple")
 // - A progress card: sections read, chapter questions, flashcards, recall, other practice, and the six study ticks
 //   (the same ticks as the Chapters page and Exam Prep, saved in _Data/exam-prep.json under topics.OC).
-// - "Mark chapter as read" ticks every section and this page's study tick.
+// - "Mark as read" ticks every section and this page's study tick.
 // - On Source Notes, every "Read 1.x" section gets its own ✓ button.
 // Sections read: _Data/reading.json {"01": {secs: {"1.1": time}, ever: {...}}}. Newly read sections also go to
 // _Data/activity.json (k: "read"), so they count for coins and progress. Nothing is ever deleted from activity.
@@ -11,8 +12,9 @@ if (typeof dv !== "undefined") {
   const rj = async (p, d) => { try { if (await ad.exists(p)) return JSON.parse(await ad.read(p)); } catch (e) {} return d; };
   const wj = async (p, x, pretty) => { if (!(await ad.exists("_Data"))) await ad.mkdir("_Data"); await ad.write(p, pretty ? JSON.stringify(x, null, 1) : JSON.stringify(x)); };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const COLS = [["Source", "Source Notes", "📖"], ["Simple", "Simple Notes", "📝"], ["Mechs", "Mechanisms", "⚗️"], ["Cards", "Flashcards", "🃏"], ["Questions", "Practice Questions", "❓"], ["Paper", "Exam Paper", "📄"]];
+  let COLS = [["Source", "Source Notes", "📖"], ["Simple", "Simple Notes", "📝"], ["Mechs", "Mechanisms", "⚗️"], ["Cards", "Flashcards", "🃏"], ["Questions", "Practice Questions", "❓"], ["Paper", "Exam Paper", "📄"]];
   const chapters = await rj("_Data/chapters.json", {}), info = chapters[String(n)] || {};
+  if (info.field) COLS = COLS.filter(c => c[0] !== "Mechs").map(c => c[0] === "Source" ? [c[0], "Textbook", c[2]] : c);
   // the chapter's sections, from its Source Notes
   let secs = [];
   try { const f = app.vault.getAbstractFileByPath(`${info.folder}/${nn} Source Notes.md`); if (f) secs = [...(await app.vault.cachedRead(f)).matchAll(/^> \[!sec\]-? Read (.+)$/gm)].map(m => m[1].trim()).map(s => s === "the introduction" ? "Introduction" : s); } catch (e) {}
@@ -53,7 +55,7 @@ if (typeof dv !== "undefined") {
     const parts = [N ? read / N : (allRead ? 1 : 0), info.questions ? Math.min(1, qTried / info.questions) : 0, ticks / COLS.length];
     const overall = parts.reduce((s, x) => s + x, 0) / parts.length;
     if (o.compact) {
-      root.innerHTML = `<div class="rt-foot ${allRead ? "is-read" : ""}"><div><b>${allRead ? "Chapter " + n + " read ✓" : "Finished chapter " + n + "?"}</b><span>${N ? `${read}/${N} sections read` : ""}</span></div><button class="rt-mark ${allRead ? "is-on" : ""}">${allRead ? "✓ Chapter read" : "Mark chapter as read"}</button></div>`;
+      root.innerHTML = `<div class="rt-foot ${allRead ? "is-read" : ""}"><div><b>${allRead ? "Chapter " + n + " read ✓" : "Finished chapter " + n + "?"}</b><span>${N ? `${read}/${N} sections read` : ""}</span></div><button class="rt-mark ${allRead ? "is-on" : ""}">${allRead ? "✓ Chapter read" : "Mark as read"}</button></div>`;
       root.querySelector(".rt-mark").onclick = async () => { const on = !allRead; if (N && (page === "Source" || on)) await setSecs(secs, on); await setTick(page, on); await draw(); };
       return;
     }
@@ -61,9 +63,9 @@ if (typeof dv !== "undefined") {
       <div class="rt-card ${allRead ? "is-read" : ""}">
         <div class="rt-head">
           ${ring(overall)}
-          <div class="rt-ht"><div class="rt-k">Chapter ${n} progress</div><div class="rt-t">${esc(info.title || "")}</div>
-            <div class="rt-sub">${N ? `${read}/${N} sections read` : (allRead ? "Read" : "Not read yet")} · ${ticks}/6 study ticks</div></div>
-          <button class="rt-mark ${allRead ? "is-on" : ""}">${allRead ? "✓ Chapter read" : "Mark chapter as read"}</button>
+          <div class="rt-ht"><div class="rt-k">${info.field ? `Topic ${info.num || n}` : `Chapter ${n}`} progress</div><div class="rt-t">${esc(info.title || "")}</div>
+            <div class="rt-sub">${N ? `${read}/${N} sections read` : (allRead ? "Read" : "Not read yet")} · ${ticks}/${COLS.length} study ticks</div></div>
+          <button class="rt-mark ${allRead ? "is-on" : ""}">${allRead ? "✓ Chapter read" : "Mark as read"}</button>
         </div>
         ${N ? `<div class="rt-secs">${secs.map(s => `<button class="rt-sec ${me.secs[s] ? "is-on" : ""}" data-s="${esc(s)}" title="${me.secs[s] ? "Read: click to untick" : "Mark " + esc(s) + " as read"}">${me.secs[s] ? "✓ " : ""}${esc(s === "Introduction" ? "Intro" : s === "Chemistry Matters" ? "Chem Matters" : s)}</button>`).join("")}</div>` : ""}
         <div class="rt-rows">

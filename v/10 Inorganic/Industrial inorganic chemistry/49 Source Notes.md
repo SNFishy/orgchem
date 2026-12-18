@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch49"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Industrial inorganic chemistry", "Industrial inorganic chemistry"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Industrial inorganic chemistry|Overview]] **Textbook** [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Source Notes|◀]]
+> [[Industrial inorganic chemistry|Overview]] **Textbook** [[49 Simple Notes|Simple]] [[49 Flashcards|Flashcards]] [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Source Notes|◀ 8]]
 
-# Industrial inorganic chemistry: textbook notes
+# 9 · Industrial inorganic chemistry
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

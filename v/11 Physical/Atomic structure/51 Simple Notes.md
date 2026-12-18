@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch51"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Atomic structure", "Atomic structure"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Atomic structure|Overview]] [[51 Source Notes|Textbook]] **Simple** [[51 Flashcards|Flashcards]] [[51 Practice Questions|Questions]] [[51 Exam Paper|Paper]] [[52 Simple Notes|▶]]
+> [[Atomic structure|Overview]] [[51 Source Notes|Textbook]] **Simple** [[51 Flashcards|Flashcards]] [[51 Practice Questions|Questions]] [[51 Exam Paper|Paper]] [[52 Simple Notes|2 ▶]]
 
-# Atomic structure: simple notes
+# 1 · Atomic structure (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

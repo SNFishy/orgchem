@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch77"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Practical skills", "Practical skills"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] **Simple** [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Simple Notes|◀]] [[78 Simple Notes|▶]]
+> [[Practical skills|Overview]] [[77 Source Notes|Textbook]] **Simple** [[77 Flashcards|Flashcards]] [[77 Practice Questions|Questions]] [[77 Exam Paper|Paper]] [[76 Simple Notes|◀ 6]] [[78 Simple Notes|8 ▶]]
 
-# Practical skills: simple notes
+# 7 · Practical skills (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch84"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Nucleic acids", "Nucleic acids"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Nucleic acids|Overview]] **Textbook** [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Source Notes|◀]] [[85 Source Notes|▶]]
+> [[Nucleic acids|Overview]] **Textbook** [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] [[84 Exam Paper|Paper]] [[83 Source Notes|◀ 3]] [[85 Source Notes|5 ▶]]
 
-# Nucleic acids: textbook notes
+# 4 · Nucleic acids
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

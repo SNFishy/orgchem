@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch41"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Periodicity", "Periodicity"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Periodicity|Overview]] [[41 Source Notes|Textbook]] [[41 Simple Notes|Simple]] **Flashcards** [[41 Practice Questions|Questions]] [[41 Exam Paper|Paper]] [[42 Flashcards|▶]]
+> [[Periodicity|Overview]] [[41 Source Notes|Textbook]] [[41 Simple Notes|Simple]] **Flashcards** [[41 Practice Questions|Questions]] [[41 Exam Paper|Paper]] [[42 Flashcards|2 ▶]]
 
-# Periodicity: flashcards
+# 1 · Flashcards
 
 > [!lede]
 > Flashcards for periodicity. Rate each card and it comes back when it is due.

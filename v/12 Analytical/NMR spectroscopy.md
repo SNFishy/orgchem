@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Simple Notes|◀]] [[74 Simple Notes|▶]]
+> **Overview** [[73 Source Notes|Textbook]] [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Simple Notes|◀ 2]] [[74 Simple Notes|4 ▶]]
 
 # 🧲 NMR spectroscopy
 

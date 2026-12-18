@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch76"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Organic tests", "Organic tests"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] [[76 Simple Notes|Simple]] [[76 Flashcards|Flashcards]] **Questions** [[76 Exam Paper|Paper]] [[75 Practice Questions|◀]] [[77 Practice Questions|▶]]
+> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] [[76 Simple Notes|Simple]] [[76 Flashcards|Flashcards]] **Questions** [[76 Exam Paper|Paper]] [[75 Practice Questions|◀ 5]] [[77 Practice Questions|7 ▶]]
 
-# Organic tests: practice questions
+# 6 · Practice Questions
 
 > [!lede]
 > 12 written questions on organic tests. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

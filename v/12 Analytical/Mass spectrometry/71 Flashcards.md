@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch71"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Mass spectrometry", "Mass spectrometry"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] **Flashcards** [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Flashcards|▶]]
+> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] **Flashcards** [[71 Practice Questions|Questions]] [[71 Exam Paper|Paper]] [[72 Flashcards|2 ▶]]
 
-# Mass spectrometry: flashcards
+# 1 · Flashcards
 
 > [!lede]
 > Flashcards for mass spectrometry. Rate each card and it comes back when it is due.

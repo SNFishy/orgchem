@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch54"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Redox", "Redox"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Redox|Overview]] [[54 Source Notes|Textbook]] **Simple** [[54 Flashcards|Flashcards]] [[54 Practice Questions|Questions]] [[54 Exam Paper|Paper]] [[53 Simple Notes|◀]] [[55 Simple Notes|▶]]
+> [[Redox|Overview]] [[54 Source Notes|Textbook]] **Simple** [[54 Flashcards|Flashcards]] [[54 Practice Questions|Questions]] [[54 Exam Paper|Paper]] [[53 Simple Notes|◀ 3]] [[55 Simple Notes|5 ▶]]
 
-# Redox: simple notes
+# 4 · Redox (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

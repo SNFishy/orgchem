@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!tabs]
-> **Overview** [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Simple Notes|◀]] [[46 Simple Notes|▶]]
+> **Overview** [[45 Source Notes|Textbook]] [[45 Simple Notes|Simple]] [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Simple Notes|◀ 4]] [[46 Simple Notes|6 ▶]]
 
 # 🔩 Transition metals
 

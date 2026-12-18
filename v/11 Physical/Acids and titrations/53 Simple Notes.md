@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch53"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Acids and titrations", "Acids and titrations"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Acids and titrations|Overview]] [[53 Source Notes|Textbook]] **Simple** [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] [[53 Exam Paper|Paper]] [[52 Simple Notes|◀]] [[54 Simple Notes|▶]]
+> [[Acids and titrations|Overview]] [[53 Source Notes|Textbook]] **Simple** [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] [[53 Exam Paper|Paper]] [[52 Simple Notes|◀ 2]] [[54 Simple Notes|4 ▶]]
 
-# Acids and titrations: simple notes
+# 3 · Acids and titrations (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

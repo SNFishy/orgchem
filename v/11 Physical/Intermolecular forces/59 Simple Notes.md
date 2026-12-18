@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch59"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Intermolecular forces", "Intermolecular forces"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] **Simple** [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Simple Notes|◀]] [[60 Simple Notes|▶]]
+> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] **Simple** [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Simple Notes|◀ 8]] [[60 Simple Notes|10 ▶]]
 
-# Intermolecular forces: simple notes
+# 9 · Intermolecular forces (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

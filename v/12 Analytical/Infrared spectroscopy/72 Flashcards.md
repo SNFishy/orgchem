@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch72"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Infrared spectroscopy", "Infrared spectroscopy"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] **Flashcards** [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Flashcards|◀]] [[73 Flashcards|▶]]
+> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] **Flashcards** [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Flashcards|◀ 1]] [[73 Flashcards|3 ▶]]
 
-# Infrared spectroscopy: flashcards
+# 2 · Flashcards
 
 > [!lede]
 > Flashcards for infrared spectroscopy. Rate each card and it comes back when it is due.

@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch86"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Metabolism", "Metabolism"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] **Questions** [[86 Exam Paper|Paper]] [[85 Practice Questions|◀]] [[87 Practice Questions|▶]]
+> [[Metabolism|Overview]] [[86 Source Notes|Textbook]] [[86 Simple Notes|Simple]] [[86 Flashcards|Flashcards]] **Questions** [[86 Exam Paper|Paper]] [[85 Practice Questions|◀ 5]] [[87 Practice Questions|7 ▶]]
 
-# Metabolism: practice questions
+# 6 · Practice Questions
 
 > [!lede]
 > 12 written questions on metabolism. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

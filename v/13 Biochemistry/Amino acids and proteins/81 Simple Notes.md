@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch81"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Amino acids and proteins", "Amino acids and proteins"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] **Simple** [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Simple Notes|▶]]
+> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] **Simple** [[81 Flashcards|Flashcards]] [[81 Practice Questions|Questions]] [[81 Exam Paper|Paper]] [[82 Simple Notes|2 ▶]]
 
-# Amino acids and proteins: simple notes
+# 1 · Amino acids and proteins (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

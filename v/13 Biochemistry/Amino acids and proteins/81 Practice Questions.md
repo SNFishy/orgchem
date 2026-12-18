@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch81"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Amino acids and proteins", "Amino acids and proteins"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] **Questions** [[81 Exam Paper|Paper]] [[82 Practice Questions|▶]]
+> [[Amino acids and proteins|Overview]] [[81 Source Notes|Textbook]] [[81 Simple Notes|Simple]] [[81 Flashcards|Flashcards]] **Questions** [[81 Exam Paper|Paper]] [[82 Practice Questions|2 ▶]]
 
-# Amino acids and proteins: practice questions
+# 1 · Practice Questions
 
 > [!lede]
 > 14 written questions on amino acids and proteins. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

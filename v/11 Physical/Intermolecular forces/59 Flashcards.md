@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch59"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Intermolecular forces", "Intermolecular forces"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] **Flashcards** [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Flashcards|◀]] [[60 Flashcards|▶]]
+> [[Intermolecular forces|Overview]] [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] **Flashcards** [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Flashcards|◀ 8]] [[60 Flashcards|10 ▶]]
 
-# Intermolecular forces: flashcards
+# 9 · Flashcards
 
 > [!lede]
 > Flashcards for intermolecular forces. Rate each card and it comes back when it is due.

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] **Paper** [[72 Exam Paper|▶]]
+> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] [[71 Practice Questions|Questions]] **Paper** [[72 Exam Paper|2 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

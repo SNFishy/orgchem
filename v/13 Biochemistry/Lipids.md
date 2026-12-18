@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> **Overview** [[83 Source Notes|Textbook]] [[83 Simple Notes|Simple]] [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Simple Notes|◀]] [[84 Simple Notes|▶]]
+> **Overview** [[83 Source Notes|Textbook]] [[83 Simple Notes|Simple]] [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Simple Notes|◀ 2]] [[84 Simple Notes|4 ▶]]
 
 # 🫒 Lipids
 

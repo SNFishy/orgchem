@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch75"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Chromatography", "Chromatography"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] **Questions** [[75 Exam Paper|Paper]] [[74 Practice Questions|◀]] [[76 Practice Questions|▶]]
+> [[Chromatography|Overview]] [[75 Source Notes|Textbook]] [[75 Simple Notes|Simple]] [[75 Flashcards|Flashcards]] **Questions** [[75 Exam Paper|Paper]] [[74 Practice Questions|◀ 4]] [[76 Practice Questions|6 ▶]]
 
-# Chromatography: practice questions
+# 5 · Practice Questions
 
 > [!lede]
 > 13 written questions on chromatography. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

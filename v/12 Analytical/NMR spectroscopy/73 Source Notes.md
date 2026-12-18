@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch73"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["NMR spectroscopy", "NMR spectroscopy"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[NMR spectroscopy|Overview]] **Textbook** [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Source Notes|◀]] [[74 Source Notes|▶]]
+> [[NMR spectroscopy|Overview]] **Textbook** [[73 Simple Notes|Simple]] [[73 Flashcards|Flashcards]] [[73 Practice Questions|Questions]] [[73 Exam Paper|Paper]] [[72 Source Notes|◀ 2]] [[74 Source Notes|4 ▶]]
 
-# NMR spectroscopy: textbook notes
+# 3 · NMR spectroscopy
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

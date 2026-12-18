@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch61"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Rates", "Rates"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 11"]]})
 ```
 
 > [!tabs]
-> [[Rates|Overview]] [[61 Source Notes|Textbook]] [[61 Simple Notes|Simple]] **Flashcards** [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Flashcards|◀]] [[62 Flashcards|▶]]
+> [[Rates|Overview]] [[61 Source Notes|Textbook]] [[61 Simple Notes|Simple]] **Flashcards** [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Flashcards|◀ 10]] [[62 Flashcards|12 ▶]]
 
-# Rates: flashcards
+# 11 · Flashcards
 
 > [!lede]
 > Flashcards for rates. Rate each card and it comes back when it is due.

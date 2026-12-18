@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch72"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Infrared spectroscopy", "Infrared spectroscopy"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] **Simple** [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Simple Notes|◀]] [[73 Simple Notes|▶]]
+> [[Infrared spectroscopy|Overview]] [[72 Source Notes|Textbook]] **Simple** [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Simple Notes|◀ 1]] [[73 Simple Notes|3 ▶]]
 
-# Infrared spectroscopy: simple notes
+# 2 · Infrared spectroscopy (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemist
 ```
 
 > [!tabs]
-> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] **Paper** [[83 Exam Paper|◀]] [[85 Exam Paper|▶]]
+> [[Nucleic acids|Overview]] [[84 Source Notes|Textbook]] [[84 Simple Notes|Simple]] [[84 Flashcards|Flashcards]] [[84 Practice Questions|Questions]] **Paper** [[83 Exam Paper|◀ 3]] [[85 Exam Paper|5 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

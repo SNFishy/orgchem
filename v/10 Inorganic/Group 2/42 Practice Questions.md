@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch42"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Group 2", "Group 2"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Group 2|Overview]] [[42 Source Notes|Textbook]] [[42 Simple Notes|Simple]] [[42 Flashcards|Flashcards]] **Questions** [[42 Exam Paper|Paper]] [[41 Practice Questions|◀]] [[43 Practice Questions|▶]]
+> [[Group 2|Overview]] [[42 Source Notes|Textbook]] [[42 Simple Notes|Simple]] [[42 Flashcards|Flashcards]] **Questions** [[42 Exam Paper|Paper]] [[41 Practice Questions|◀ 1]] [[43 Practice Questions|3 ▶]]
 
-# Group 2: practice questions
+# 2 · Practice Questions
 
 > [!lede]
 > 12 written questions on group 2. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

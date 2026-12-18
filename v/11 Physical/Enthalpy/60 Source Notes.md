@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch60"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Enthalpy", "Enthalpy"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 10"]]})
 ```
 
 > [!tabs]
-> [[Enthalpy|Overview]] **Textbook** [[60 Simple Notes|Simple]] [[60 Flashcards|Flashcards]] [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Source Notes|◀]] [[61 Source Notes|▶]]
+> [[Enthalpy|Overview]] **Textbook** [[60 Simple Notes|Simple]] [[60 Flashcards|Flashcards]] [[60 Practice Questions|Questions]] [[60 Exam Paper|Paper]] [[59 Source Notes|◀ 9]] [[61 Source Notes|11 ▶]]
 
-# Enthalpy: textbook notes
+# 10 · Enthalpy
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

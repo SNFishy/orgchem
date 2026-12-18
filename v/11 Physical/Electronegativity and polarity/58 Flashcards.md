@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch58"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electronegativity and polarity", "Electronegativity and polarity"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] **Flashcards** [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Flashcards|◀]] [[59 Flashcards|▶]]
+> [[Electronegativity and polarity|Overview]] [[58 Source Notes|Textbook]] [[58 Simple Notes|Simple]] **Flashcards** [[58 Practice Questions|Questions]] [[58 Exam Paper|Paper]] [[57 Flashcards|◀ 7]] [[59 Flashcards|9 ▶]]
 
-# Electronegativity and polarity: flashcards
+# 8 · Flashcards
 
 > [!lede]
 > Flashcards for electronegativity and polarity. Rate each card and it comes back when it is due.

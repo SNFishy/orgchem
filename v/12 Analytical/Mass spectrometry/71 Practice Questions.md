@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch71"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Mass spectrometry", "Mass spectrometry"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] **Questions** [[71 Exam Paper|Paper]] [[72 Practice Questions|▶]]
+> [[Mass spectrometry|Overview]] [[71 Source Notes|Textbook]] [[71 Simple Notes|Simple]] [[71 Flashcards|Flashcards]] **Questions** [[71 Exam Paper|Paper]] [[72 Practice Questions|2 ▶]]
 
-# Mass spectrometry: practice questions
+# 1 · Practice Questions
 
 > [!lede]
 > 13 written questions on mass spectrometry. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

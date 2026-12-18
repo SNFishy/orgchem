@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch42"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Group 2", "Group 2"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Group 2|Overview]] **Textbook** [[42 Simple Notes|Simple]] [[42 Flashcards|Flashcards]] [[42 Practice Questions|Questions]] [[42 Exam Paper|Paper]] [[41 Source Notes|◀]] [[43 Source Notes|▶]]
+> [[Group 2|Overview]] **Textbook** [[42 Simple Notes|Simple]] [[42 Flashcards|Flashcards]] [[42 Practice Questions|Questions]] [[42 Exam Paper|Paper]] [[41 Source Notes|◀ 1]] [[43 Source Notes|3 ▶]]
 
-# Group 2: textbook notes
+# 2 · Group 2
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

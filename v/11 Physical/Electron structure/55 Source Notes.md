@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch55"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Electron structure", "Electron structure"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Electron structure|Overview]] **Textbook** [[55 Simple Notes|Simple]] [[55 Flashcards|Flashcards]] [[55 Practice Questions|Questions]] [[55 Exam Paper|Paper]] [[54 Source Notes|◀]] [[56 Source Notes|▶]]
+> [[Electron structure|Overview]] **Textbook** [[55 Simple Notes|Simple]] [[55 Flashcards|Flashcards]] [[55 Practice Questions|Questions]] [[55 Exam Paper|Paper]] [[54 Source Notes|◀ 4]] [[56 Source Notes|6 ▶]]
 
-# Electron structure: textbook notes
+# 5 · Electron structure
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

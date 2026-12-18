@@ -18,7 +18,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> [[Acids and titrations|Overview]] [[53 Source Notes|Textbook]] [[53 Simple Notes|Simple]] [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] **Paper** [[52 Exam Paper|◀]] [[54 Exam Paper|▶]]
+> [[Acids and titrations|Overview]] [[53 Source Notes|Textbook]] [[53 Simple Notes|Simple]] [[53 Flashcards|Flashcards]] [[53 Practice Questions|Questions]] **Paper** [[52 Exam Paper|◀ 2]] [[54 Exam Paper|4 ▶]]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

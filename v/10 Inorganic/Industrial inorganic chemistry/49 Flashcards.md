@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch49"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Industrial inorganic chemistry", "Industrial inorganic chemistry"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 9"]]})
 ```
 
 > [!tabs]
-> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] **Flashcards** [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Flashcards|◀]]
+> [[Industrial inorganic chemistry|Overview]] [[49 Source Notes|Textbook]] [[49 Simple Notes|Simple]] **Flashcards** [[49 Practice Questions|Questions]] [[49 Exam Paper|Paper]] [[48 Flashcards|◀ 8]]
 
-# Industrial inorganic chemistry: flashcards
+# 9 · Flashcards
 
 > [!lede]
 > Flashcards for industrial inorganic chemistry. Rate each card and it comes back when it is due.

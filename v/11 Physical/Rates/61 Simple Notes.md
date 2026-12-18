@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch61"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Rates", "Rates"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 11"]]})
 ```
 
 > [!tabs]
-> [[Rates|Overview]] [[61 Source Notes|Textbook]] **Simple** [[61 Flashcards|Flashcards]] [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Simple Notes|◀]] [[62 Simple Notes|▶]]
+> [[Rates|Overview]] [[61 Source Notes|Textbook]] **Simple** [[61 Flashcards|Flashcards]] [[61 Practice Questions|Questions]] [[61 Exam Paper|Paper]] [[60 Simple Notes|◀ 10]] [[62 Simple Notes|12 ▶]]
 
-# Rates: simple notes
+# 11 · Rates (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch76"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Organic tests", "Organic tests"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] [[76 Simple Notes|Simple]] **Flashcards** [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Flashcards|◀]] [[77 Flashcards|▶]]
+> [[Organic tests|Overview]] [[76 Source Notes|Textbook]] [[76 Simple Notes|Simple]] **Flashcards** [[76 Practice Questions|Questions]] [[76 Exam Paper|Paper]] [[75 Flashcards|◀ 5]] [[77 Flashcards|7 ▶]]
 
-# Organic tests: flashcards
+# 6 · Flashcards
 
 > [!lede]
 > Flashcards for organic tests. Rate each card and it comes back when it is due.

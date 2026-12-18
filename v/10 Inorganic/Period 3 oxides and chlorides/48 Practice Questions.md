@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch48"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Period 3 oxides and chlorides", "Period 3 oxides and chlorides"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] **Questions** [[48 Exam Paper|Paper]] [[47 Practice Questions|◀]] [[49 Practice Questions|▶]]
+> [[Period 3 oxides and chlorides|Overview]] [[48 Source Notes|Textbook]] [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] **Questions** [[48 Exam Paper|Paper]] [[47 Practice Questions|◀ 7]] [[49 Practice Questions|9 ▶]]
 
-# Period 3 oxides and chlorides: practice questions
+# 8 · Practice Questions
 
 > [!lede]
 > 11 written questions on period 3 oxides and chlorides. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch64"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Energetics", "Energetics"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 14"]]})
 ```
 
 > [!tabs]
-> [[Energetics|Overview]] **Textbook** [[64 Simple Notes|Simple]] [[64 Flashcards|Flashcards]] [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Source Notes|◀]] [[65 Source Notes|▶]]
+> [[Energetics|Overview]] **Textbook** [[64 Simple Notes|Simple]] [[64 Flashcards|Flashcards]] [[64 Practice Questions|Questions]] [[64 Exam Paper|Paper]] [[63 Source Notes|◀ 13]] [[65 Source Notes|15 ▶]]
 
-# Energetics: textbook notes
+# 14 · Energetics
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

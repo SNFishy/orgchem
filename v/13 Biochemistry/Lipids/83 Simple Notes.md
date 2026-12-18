@@ -11,13 +11,13 @@ tags: ["oc/field/biochem", "oc/ch83"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], ["Lipids", "Lipids"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Biochemistry", "Biochemistry"], [null, "Topic 3"]]})
 ```
 
 > [!tabs]
-> [[Lipids|Overview]] [[83 Source Notes|Textbook]] **Simple** [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Simple Notes|◀]] [[84 Simple Notes|▶]]
+> [[Lipids|Overview]] [[83 Source Notes|Textbook]] **Simple** [[83 Flashcards|Flashcards]] [[83 Practice Questions|Questions]] [[83 Exam Paper|Paper]] [[82 Simple Notes|◀ 2]] [[84 Simple Notes|4 ▶]]
 
-# Lipids: simple notes
+# 3 · Lipids (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

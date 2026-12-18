@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch47"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metal reactions", "Transition metal reactions"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] **Simple** [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Simple Notes|◀]] [[48 Simple Notes|▶]]
+> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] **Simple** [[47 Flashcards|Flashcards]] [[47 Practice Questions|Questions]] [[47 Exam Paper|Paper]] [[46 Simple Notes|◀ 6]] [[48 Simple Notes|8 ▶]]
 
-# Transition metal reactions: simple notes
+# 7 · Transition metal reactions (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

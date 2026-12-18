@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch45"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metals", "Transition metals"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 5"]]})
 ```
 
 > [!tabs]
-> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] **Simple** [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Simple Notes|◀]] [[46 Simple Notes|▶]]
+> [[Transition metals|Overview]] [[45 Source Notes|Textbook]] **Simple** [[45 Flashcards|Flashcards]] [[45 Practice Questions|Questions]] [[45 Exam Paper|Paper]] [[44 Simple Notes|◀ 4]] [[46 Simple Notes|6 ▶]]
 
-# Transition metals: simple notes
+# 5 · Transition metals (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

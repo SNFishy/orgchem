@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch74"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Combined techniques", "Combined techniques"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] **Simple** [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Simple Notes|◀]] [[75 Simple Notes|▶]]
+> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] **Simple** [[74 Flashcards|Flashcards]] [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Simple Notes|◀ 3]] [[75 Simple Notes|5 ▶]]
 
-# Combined techniques: simple notes
+# 4 · Combined techniques (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

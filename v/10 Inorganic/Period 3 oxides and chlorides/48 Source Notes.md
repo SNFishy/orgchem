@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch48"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Period 3 oxides and chlorides", "Period 3 oxides and chlorides"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 8"]]})
 ```
 
 > [!tabs]
-> [[Period 3 oxides and chlorides|Overview]] **Textbook** [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Source Notes|◀]] [[49 Source Notes|▶]]
+> [[Period 3 oxides and chlorides|Overview]] **Textbook** [[48 Simple Notes|Simple]] [[48 Flashcards|Flashcards]] [[48 Practice Questions|Questions]] [[48 Exam Paper|Paper]] [[47 Source Notes|◀ 7]] [[49 Source Notes|9 ▶]]
 
-# Period 3 oxides and chlorides: textbook notes
+# 8 · Period 3 oxides and chlorides
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

@@ -1,3 +1,4 @@
+// Patched by gen_field_content.py: plain-text fallback so a question is never blank.
 // Retrieval practice before reading.  await dv.view("_Scripts/recall", {chapter: 8})
 // 5 cards from this chapter + 2 from earlier chapters, the same set all day. Marks saved in _Data/recall.json.
 const RC_FILE = "_Data/recall.json";
@@ -27,8 +28,7 @@ if (typeof dv !== "undefined") {
         <div class="rc-btns">${m === undefined ? `<button class="ot-btn rc-show" data-i="${i}">Show</button>` : ""}<button class="ot-chip rc-m" data-i="${i}" data-v="1" ${m === undefined ? "hidden" : ""}>✓</button><button class="ot-chip rc-m" data-i="${i}" data-v="0" ${m === undefined ? "hidden" : ""}>✗</button></div></div>`; }).join("")}</div>`;
     box.toggleClass("is-open", open);
     const hd = box.querySelector(".rc-h"); hd.onclick = () => { open = !open; localStorage.setItem("oc-rc-open", open ? "1" : "0"); draw(); }; hd.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hd.onclick(); } };
-    if (!open) return;
-    box.querySelectorAll("[data-md]").forEach(el => { const k = el.dataset.md, c = qs[Number(k.slice(1))]; el.appendChild(dv.el("span", k[0] === "q" ? c.q : c.a)); });
+    box.querySelectorAll("[data-md]").forEach(el => { const k = el.dataset.md, c = qs[Number(k.slice(1))]; { const t = k[0] === "q" ? c.q : c.a; let sp = null; try { sp = dv.el("span", t); } catch (e) {} if (!sp || !sp.textContent.trim()) { if (sp) sp.remove(); sp = document.createElement("span"); sp.textContent = String(t); } el.appendChild(sp); } });
     box.querySelectorAll(".rc-show").forEach(b => b.onclick = () => { const q = b.closest(".rc-q"); q.querySelector(".rc-a").hidden = false; q.querySelectorAll(".rc-m").forEach(x => x.hidden = false); b.remove(); });
     box.querySelectorAll(".rc-m").forEach(b => b.onclick = async () => {
       const d2 = await load(); const c = (d2[ch] = d2[ch] || {}); const dd = (c[today] = c[today] || {}); dd[b.dataset.i] = b.dataset.v === "1";

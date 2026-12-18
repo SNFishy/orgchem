@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch54"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Redox", "Redox"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Redox|Overview]] [[54 Source Notes|Textbook]] [[54 Simple Notes|Simple]] **Flashcards** [[54 Practice Questions|Questions]] [[54 Exam Paper|Paper]] [[53 Flashcards|◀]] [[55 Flashcards|▶]]
+> [[Redox|Overview]] [[54 Source Notes|Textbook]] [[54 Simple Notes|Simple]] **Flashcards** [[54 Practice Questions|Questions]] [[54 Exam Paper|Paper]] [[53 Flashcards|◀ 3]] [[55 Flashcards|5 ▶]]
 
-# Redox: flashcards
+# 4 · Flashcards
 
 > [!lede]
 > Flashcards for redox. Rate each card and it comes back when it is due.

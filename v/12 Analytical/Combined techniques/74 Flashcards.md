@@ -11,13 +11,13 @@ tags: ["oc/field/analytical", "oc/ch74"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], ["Combined techniques", "Combined techniques"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical", "Analytical"], [null, "Topic 4"]]})
 ```
 
 > [!tabs]
-> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] **Flashcards** [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Flashcards|◀]] [[75 Flashcards|▶]]
+> [[Combined techniques|Overview]] [[74 Source Notes|Textbook]] [[74 Simple Notes|Simple]] **Flashcards** [[74 Practice Questions|Questions]] [[74 Exam Paper|Paper]] [[73 Flashcards|◀ 3]] [[75 Flashcards|5 ▶]]
 
-# Combined techniques: flashcards
+# 4 · Flashcards
 
 > [!lede]
 > Flashcards for combined techniques. Rate each card and it comes back when it is due.

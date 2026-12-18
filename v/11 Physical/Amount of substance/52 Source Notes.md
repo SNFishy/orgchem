@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch52"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Amount of substance", "Amount of substance"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 2"]]})
 ```
 
 > [!tabs]
-> [[Amount of substance|Overview]] **Textbook** [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Source Notes|◀]] [[53 Source Notes|▶]]
+> [[Amount of substance|Overview]] **Textbook** [[52 Simple Notes|Simple]] [[52 Flashcards|Flashcards]] [[52 Practice Questions|Questions]] [[52 Exam Paper|Paper]] [[51 Source Notes|◀ 1]] [[53 Source Notes|3 ▶]]
 
-# Amount of substance: textbook notes
+# 2 · Amount of substance
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.

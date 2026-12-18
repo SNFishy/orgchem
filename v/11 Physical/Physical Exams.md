@@ -1,7 +1,7 @@
 ---
 cssclasses: ["oc-wide", "oc-site", "oc-hub", "oc-field-physical"]
 field: "physical"
-tags: ["oc/hub"]
+tags: ["oc/exam-prep"]
 ---
 
 > [!site]
@@ -12,15 +12,30 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Exams"]]})
 ```
 
-# ⚡ Physical exams
+> [!subnav]
+> **Overview** [[Physical Paper 1|Full Papers]] [[Mini Papers|Mini Papers]] [[Mock Exams|Mock]] [[Exam Prep|Organic]] [[Mistake Log|Mistake Log]]
+
+# Physical exams
 
 > [!lede]
-> Six full papers in the OCR A style, a paper for every topic, and 30-mark mini papers built from the physical question bank.
+> 6 OCR-style 100-mark papers and 15 topic papers
 
-## Full papers
+> [!about]- How this page works
+> Type your answers straight into any paper: each part is auto-marked against the mark scheme, you can change any mark, and the total fills itself in. Tick a box below each time you finish a go at a paper and type your score, up to 5 goes each. The mini paper button builds a fresh 30-mark paper from the physical question bank.
+
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Physical Paper 1", "📝", "PH1 · Atoms, moles, acids and redox · 100 marks · 135 min"], ["Physical Paper 2", "📝", "PH2 · Electrons, bonding, shapes and intermolecular forces · 100 marks · 135 min"], ["Physical Paper 3", "📝", "PH3 · Enthalpy, rates and equilibrium · 100 marks · 135 min"], ["Physical Paper 4", "📝", "PH4 · pH, buffers, lattice enthalpy, entropy and electrode potentials · 100 marks · 135 min"], ["Physical Paper 5", "📝", "PH5 · Mixed physical chemistry (synoptic) · 100 marks · 135 min"], ["Physical Paper 6", "⭐", "PH6 · Challenge paper: beyond the spec (Olympiad and first-year university) · 100 marks · 135 min"]]})
+await dv.view("_Scripts/cards", {"items": [["Physical Paper 1", "📝", "6 full 100-mark papers"], ["Mini Papers", "⏱️", "30 min, 30 marks, mixed"], ["Mock Exams", "⏱️", "Pick topics + length, grade estimate"], ["Question Bank", "❓", "296 physical questions"], ["Physical", "📚", "15 topics with notes, cards and questions"], ["Mistake Log", "🧾", "Every question you dropped marks on"]]})
+```
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/xmark", {summary: true})
+```
+
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/exam-prep", {"papers": "all", "field": "physical", "modules": [{"code": "PHG1", "name": "Foundations · topics 1–4", "short": "Foundations", "icon": "🧱", "color": "#60a5fa", "ch": [51, 54]}, {"code": "PHG2", "name": "Electrons and bonding · topics 5–9", "short": "Electrons and bonding", "icon": "🔬", "color": "#34d399", "ch": [55, 59]}, {"code": "PHG3", "name": "Energy, rates and equilibrium · topics 10–12", "short": "Energy, rates and equilibrium", "icon": "⚗️", "color": "#f472b6", "ch": [60, 62]}, {"code": "PHG4", "name": "A2 physical chemistry · topics 13–15", "short": "A2 physical chemistry", "icon": "🧪", "color": "#fb923c", "ch": [63, 65]}, {"code": "PHFULL", "name": "Full 100-mark papers", "short": "Full papers", "icon": "📝", "color": "#f5c542", "syn": true}], "extra": [{"code": "PH1", "paper": "11 Physical/Papers/Physical Paper 1.md", "ms": "11 Physical/Papers/Physical Paper 1 Mark Scheme.md", "title": "Atoms, moles, acids and redox", "chapter": null}, {"code": "PH2", "paper": "11 Physical/Papers/Physical Paper 2.md", "ms": "11 Physical/Papers/Physical Paper 2 Mark Scheme.md", "title": "Electrons, bonding, shapes and intermolecular forces", "chapter": null}, {"code": "PH3", "paper": "11 Physical/Papers/Physical Paper 3.md", "ms": "11 Physical/Papers/Physical Paper 3 Mark Scheme.md", "title": "Enthalpy, rates and equilibrium", "chapter": null}, {"code": "PH4", "paper": "11 Physical/Papers/Physical Paper 4.md", "ms": "11 Physical/Papers/Physical Paper 4 Mark Scheme.md", "title": "pH, buffers, lattice enthalpy, entropy and electrode potentials", "chapter": null}, {"code": "PH5", "paper": "11 Physical/Papers/Physical Paper 5.md", "ms": "11 Physical/Papers/Physical Paper 5 Mark Scheme.md", "title": "Mixed physical chemistry (synoptic)", "chapter": null}, {"code": "PH6", "paper": "11 Physical/Papers/Physical Paper 6.md", "ms": "11 Physical/Papers/Physical Paper 6 Mark Scheme.md", "title": "Challenge paper: beyond the spec (Olympiad and first-year university)", "chapter": null}]})
 ```
 
 
@@ -30,23 +45,6 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/fmini", {"bank": "_Data/qbank-physical.json", "field": "physical", "label": "physical", "n": 15})
 ```
 
-
-## Topic papers and questions
-- **Atomic structure** · [[51 Exam Paper|Topic paper]] · [[51 Practice Questions|Questions]] · [[51 Flashcards|Flashcards]]
-- **Amount of substance** · [[52 Exam Paper|Topic paper]] · [[52 Practice Questions|Questions]] · [[52 Flashcards|Flashcards]]
-- **Acids and titrations** · [[53 Exam Paper|Topic paper]] · [[53 Practice Questions|Questions]] · [[53 Flashcards|Flashcards]]
-- **Redox** · [[54 Exam Paper|Topic paper]] · [[54 Practice Questions|Questions]] · [[54 Flashcards|Flashcards]]
-- **Electron structure** · [[55 Exam Paper|Topic paper]] · [[55 Practice Questions|Questions]] · [[55 Flashcards|Flashcards]]
-- **Bonding and structure** · [[56 Exam Paper|Topic paper]] · [[56 Practice Questions|Questions]] · [[56 Flashcards|Flashcards]]
-- **Shapes of molecules** · [[57 Exam Paper|Topic paper]] · [[57 Practice Questions|Questions]] · [[57 Flashcards|Flashcards]]
-- **Electronegativity and polarity** · [[58 Exam Paper|Topic paper]] · [[58 Practice Questions|Questions]] · [[58 Flashcards|Flashcards]]
-- **Intermolecular forces** · [[59 Exam Paper|Topic paper]] · [[59 Practice Questions|Questions]] · [[59 Flashcards|Flashcards]]
-- **Enthalpy** · [[60 Exam Paper|Topic paper]] · [[60 Practice Questions|Questions]] · [[60 Flashcards|Flashcards]]
-- **Rates** · [[61 Exam Paper|Topic paper]] · [[61 Practice Questions|Questions]] · [[61 Flashcards|Flashcards]]
-- **Equilibrium** · [[62 Exam Paper|Topic paper]] · [[62 Practice Questions|Questions]] · [[62 Flashcards|Flashcards]]
-- **Acids, bases and pH** · [[63 Exam Paper|Topic paper]] · [[63 Practice Questions|Questions]] · [[63 Flashcards|Flashcards]]
-- **Energetics** · [[64 Exam Paper|Topic paper]] · [[64 Practice Questions|Questions]] · [[64 Flashcards|Flashcards]]
-- **Electrochemistry** · [[65 Exam Paper|Topic paper]] · [[65 Practice Questions|Questions]] · [[65 Flashcards|Flashcards]]
 
 > [!pagefoot]
 > [[Physical|← Physical topics]] [[Exam Prep|All exams]]

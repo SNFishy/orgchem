@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch62"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Equilibrium", "Equilibrium"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 12"]]})
 ```
 
 > [!tabs]
-> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] **Simple** [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Simple Notes|◀]] [[63 Simple Notes|▶]]
+> [[Equilibrium|Overview]] [[62 Source Notes|Textbook]] **Simple** [[62 Flashcards|Flashcards]] [[62 Practice Questions|Questions]] [[62 Exam Paper|Paper]] [[61 Simple Notes|◀ 11]] [[63 Simple Notes|13 ▶]]
 
-# Equilibrium: simple notes
+# 12 · Equilibrium (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

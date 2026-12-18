@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Analytical
 ```
 
 > [!tabs]
-> **Overview** [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Simple Notes|◀]] [[73 Simple Notes|▶]]
+> **Overview** [[72 Source Notes|Textbook]] [[72 Simple Notes|Simple]] [[72 Flashcards|Flashcards]] [[72 Practice Questions|Questions]] [[72 Exam Paper|Paper]] [[71 Simple Notes|◀ 1]] [[73 Simple Notes|3 ▶]]
 
 # 🌈 Infrared spectroscopy
 

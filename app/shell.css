@@ -320,3 +320,5 @@ body.oc-zen .oc-ptabs { max-width: 100%; overflow-x: auto; scrollbar-width: none
 
 /* Footer: the last link is the filled "next step" button, so its text must be light. */
 #oc-page .callout[data-callout="pagefoot"] a:last-child, #oc-page .callout[data-callout="pagefoot"] a:last-child:hover { color: #fff !important; }
+/* Warm-up list: stay folded until Start is pressed. */
+.rc-list[hidden] { display: none !important; }

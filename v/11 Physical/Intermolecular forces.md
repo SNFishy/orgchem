@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical",
 ```
 
 > [!tabs]
-> **Overview** [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Simple Notes|◀]] [[60 Simple Notes|▶]]
+> **Overview** [[59 Source Notes|Textbook]] [[59 Simple Notes|Simple]] [[59 Flashcards|Flashcards]] [[59 Practice Questions|Questions]] [[59 Exam Paper|Paper]] [[58 Simple Notes|◀ 8]] [[60 Simple Notes|10 ▶]]
 
 # 🧷 Intermolecular forces
 

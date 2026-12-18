@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch63"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Acids, bases and pH", "Acids, bases and pH"], [null, "Simple"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 13"]]})
 ```
 
 > [!tabs]
-> [[Acids, bases and pH|Overview]] [[63 Source Notes|Textbook]] **Simple** [[63 Flashcards|Flashcards]] [[63 Practice Questions|Questions]] [[63 Exam Paper|Paper]] [[62 Simple Notes|◀]] [[64 Simple Notes|▶]]
+> [[Acids, bases and pH|Overview]] [[63 Source Notes|Textbook]] **Simple** [[63 Flashcards|Flashcards]] [[63 Practice Questions|Questions]] [[63 Exam Paper|Paper]] [[62 Simple Notes|◀ 12]] [[64 Simple Notes|14 ▶]]
 
-# Acids, bases and pH: simple notes
+# 13 · Acids, bases and pH (simple)
 
 > [!lede]
 > The must-knows in plain words. Read this first, then the textbook notes for the full story.

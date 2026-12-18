@@ -11,13 +11,13 @@ tags: ["oc/field/inorganic", "oc/ch47"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], ["Transition metal reactions", "Transition metal reactions"], [null, "Questions"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Topic 7"]]})
 ```
 
 > [!tabs]
-> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] **Questions** [[47 Exam Paper|Paper]] [[46 Practice Questions|◀]] [[48 Practice Questions|▶]]
+> [[Transition metal reactions|Overview]] [[47 Source Notes|Textbook]] [[47 Simple Notes|Simple]] [[47 Flashcards|Flashcards]] **Questions** [[47 Exam Paper|Paper]] [[46 Practice Questions|◀ 6]] [[48 Practice Questions|8 ▶]]
 
-# Transition metal reactions: practice questions
+# 7 · Practice Questions
 
 > [!lede]
 > 13 written questions on transition metal reactions. Type an answer and it is marked against the mark scheme; ⭐ questions go beyond the spec.

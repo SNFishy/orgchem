@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch51"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Atomic structure", "Atomic structure"], [null, "Flashcards"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 1"]]})
 ```
 
 > [!tabs]
-> [[Atomic structure|Overview]] [[51 Source Notes|Textbook]] [[51 Simple Notes|Simple]] **Flashcards** [[51 Practice Questions|Questions]] [[51 Exam Paper|Paper]] [[52 Flashcards|▶]]
+> [[Atomic structure|Overview]] [[51 Source Notes|Textbook]] [[51 Simple Notes|Simple]] **Flashcards** [[51 Practice Questions|Questions]] [[51 Exam Paper|Paper]] [[52 Flashcards|2 ▶]]
 
-# Atomic structure: flashcards
+# 1 · Flashcards
 
 > [!lede]
 > Flashcards for atomic structure. Rate each card and it comes back when it is due.

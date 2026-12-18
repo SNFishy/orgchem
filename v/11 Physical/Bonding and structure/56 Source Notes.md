@@ -11,13 +11,13 @@ tags: ["oc/field/physical", "oc/ch56"]
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], ["Bonding and structure", "Bonding and structure"], [null, "Textbook"]]})
+await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Topic 6"]]})
 ```
 
 > [!tabs]
-> [[Bonding and structure|Overview]] **Textbook** [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Source Notes|◀]] [[57 Source Notes|▶]]
+> [[Bonding and structure|Overview]] **Textbook** [[56 Simple Notes|Simple]] [[56 Flashcards|Flashcards]] [[56 Practice Questions|Questions]] [[56 Exam Paper|Paper]] [[55 Source Notes|◀ 5]] [[57 Source Notes|7 ▶]]
 
-# Bonding and structure: textbook notes
+# 6 · Bonding and structure
 
 > [!lede]
 > The full story, from the specification up to first-year university. Sections marked **Beyond the spec** are stretch reading.
