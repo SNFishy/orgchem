@@ -174,7 +174,10 @@
     const [D, T] = await Promise.all([load(), trainers()]); if (OC.current !== "Progress.md" || page.querySelector(".oc-dg") || !page.isConnected) return;
     const { act, G, days, best, cur, mins, pps, qx, qxr, srs } = D;
     const first = Math.min(Date.now(), ...act.map(a => a.t), ...D.focus.map(f => f.t));
-    let per = sessionStorage.getItem("oc-dg-per") || "all", tcat = "all";
+    let per = sessionStorage.getItem("oc-dg-per") || "all", tcat = sessionStorage.getItem("oc-dg-cat") || "recall";
+    const pools = await rj("_Data/pools.json", {});
+    let IC = { icons: {}, pages: {} }; try { IC = window.ocIconData || (window.ocIconData = JSON.parse(await app.vault.adapter.read("_Scripts/icons/icons.json"))); } catch (e) {}
+    const lic = name => { const k = IC.icons[name] ? name : (IC.pages[name] || "file-text"); return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC.icons[k] || ""}</svg>`; };
     const PER = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["all", "All time"]];
     const startOf = p => { const t = day0(); if (p === "day") return t; if (p === "week") { const d = new Date(t); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return +d; } if (p === "month") { const d = new Date(t); d.setDate(1); return +d; } return 0; };
     let hub = []; try { hub = (await OC.parseHub("Progress")).flatMap(g => g.items); } catch (e) {}
@@ -198,13 +201,16 @@
       const nPapers = 149, bestPP = ppAll.length ? Math.max(...ppAll.map(([id, v]) => v.s)) : 0;
       const chs = new Set(A.filter(a => typeof a.c === "number").map(a => a.c)).size;
       const qxDone = Object.keys(qxr).length, badges = G && G.B ? G.B.filter(b => b.tier > 0).length : 0;
+      const S = Object.values(srs), mature = S.filter(x => (x.i || 0) >= 21).length, PL = pools || {};
+      const fTopics = new Set(A.filter(a => a.f && a.topic).map(a => a.f + ":" + a.topic)).size;
       const tiles = [[hm(m), "studied"], [dset.size, "days studied"], [fmt(A.length), "things done"], [acc != null ? Math.round(acc * 100) + "%" : "–", "accuracy"],
-        [`${best} day${best === 1 ? "" : "s"}`, `best streak · now ${cur}`], [`Level ${G ? G.lv.L : 0}`, `${G ? esc(G.lv.title) : "Apprentice"} · ${fmt(G ? G.xp : 0)} XP`], [`${fmt(Object.keys(srs).length)}`, `flashcards in review · ${D.due} due`], [`${fmt(qxDone)} / ${fmt(qx.length)}`, "Question Bank Plus tried"],
-        [`${fmt(cnt("chq"))}`, "chapter questions answered"], [`${ppIn.length} / ${nPapers}`, `past papers sat${ppAll.length ? ` · best ${bestPP}` : ""}`], [cnt("mini"), "mini papers marked"], [cnt("mock"), "mock exams sat"],
-        [`${chs} / 31`, "chapters practised"], [badges, "badges started"], [G ? G.questsDone || 0 : 0, "weekly quests done"], [D.mist.length, "mistakes saved to redo"]];
+        [`${best} day${best === 1 ? "" : "s"}`, `best streak · now ${cur}`], [`Level ${G ? G.lv.L : 0}`, `${G ? esc(G.lv.title) : "Apprentice"} · ${fmt(G ? G.xp : 0)} XP`],
+        [`${fmt(S.length)} / ${fmt(PL.cards || 0)}`, `flashcards learned · ${fmt(mature)} mature · ${fmt(D.due)} due`], [`${fmt(qxDone)} / ${fmt((PL.qx || qx.length) + (PL.qbank || 0))}`, "Question Bank answered"],
+        [`${fmt(cnt("chq"))} / ${fmt(PL.chq || 0)}`, "chapter questions tried"], [`${fmt(ppIn.length + cnt("paper") * 0)} / ${fmt(PL.paper || nPapers)}`, `papers sat${ppAll.length ? ` · best ${bestPP}` : ""}`], [`${cnt("mini")} / ${PL.mini || 50}`, "mini papers marked"], [cnt("mock"), "mock exams sat"],
+        [`${chs + fTopics} / ${PL._topics || 70}`, "chapters and topics practised"], [badges, "badges started"], [G ? G.questsDone || 0 : 0, "achievements"], [cnt("redo"), "mistakes redone"]];
       // trainer table
-      const rowsAll = T.map(t => { const R = t.k ? A.filter(a => a.k === t.k) : [], s2 = R.filter(a => typeof a.s === "number"); return { t, n: R.length, acc: s2.length ? s2.reduce((s, a) => s + Math.min(1, a.s), 0) / s2.length : null, last: R.length ? Math.max(...R.map(a => a.t)) : 0 }; });
-      const rows = rowsAll.filter(r => tcat === "all" || r.t.cat === tcat).sort((a, b) => b.n - a.n), rmax = Math.max(1, ...rows.map(r => r.n));
+      const rowsAll = T.map(t => { const R = t.k ? A.filter(a => a.k === t.k) : [], s2 = R.filter(a => typeof a.s === "number"); const pool = PL[t.k] || 0, tried = t.k === "qx" ? qxDone : (t.k === "srs" || t.k === "cards") ? S.length : Math.min(R.length, pool || R.length); return { t, n: R.length, pool, tried, acc: s2.length ? s2.reduce((s, a) => s + Math.min(1, a.s), 0) / s2.length : null, last: R.length ? Math.max(...R.map(a => a.t)) : 0 }; });
+      const rows = rowsAll.filter(r => r.t.cat === tcat).sort((a, b) => b.n - a.n || b.pool - a.pool);
       const used = rowsAll.filter(r => r.n).length, ansN = rowsAll.reduce((s, r) => s + r.n, 0);
       const pTitle = { day: "Today", week: "This week", month: "This month", all: "Since you started" }[per];
       const tiers = window.ocGame ? window.ocGame.tiers : [];
@@ -219,17 +225,17 @@
         </div>
         <div class="oc-dg-tiles">${tiles.map(([v, l]) => `<div class="oc-card"><b>${v}</b><small>${l}</small></div>`).join("")}</div>
         <div class="oc-card oc-dg-tr">
-          <div class="oc-dg-trh"><h3>Every trainer · ${esc(PER.find(p => p[0] === per)[1])}</h3><div class="oc-seg sm">${[["all", "All"], ...CATS].map(([c, nm]) => `<button data-c="${c}" class="${c === tcat ? "is-on" : ""}">${nm}</button>`).join("")}</div></div>
+          <div class="oc-dg-trh"><h3>Every trainer · ${esc(PER.find(p => p[0] === per)[1])}</h3><div class="oc-seg sm">${CATS.map(([c, nm]) => `<button data-c="${c}" class="${c === tcat ? "is-on" : ""}">${nm}</button>`).join("")}</div></div>
           <div class="oc-dg-sum"><div><b>${used}<small>/${T.length}</small></b><span>trainers used</span></div><div><b>${fmt(ansN)}</b><span>answers marked</span></div><div><b>${acc != null ? Math.round(acc * 100) + "%" : "–"}</b><span>overall accuracy</span></div></div>
-          <div class="oc-dg-rows"><div class="oc-dg-row hd"><span>Trainer</span><span>Answers</span><span>Share</span><span>Right</span><span>Last</span></div>
-          ${rows.map(r => `<a class="oc-dg-row${r.n ? "" : " is-off"}" href="${href(r.t.t)}"><span><i>${esc(r.t.icon)}</i>${esc(r.t.t)}</span><span>${fmt(r.n)}</span><span class="bar"><u style="width:${r.n / rmax * 100}%"></u></span><span class="${r.acc == null ? "" : r.acc >= .7 ? "good" : r.acc >= .5 ? "mid" : "low"}">${r.acc == null ? "–" : Math.round(r.acc * 100) + "%"}</span><span>${r.n ? ago(r.last) : "–"}</span></a>`).join("")}</div>
+          <div class="oc-dg-rows"><div class="oc-dg-row hd"><span>Trainer</span><span>Answers</span><span>Tried of pool</span><span>Accuracy</span><span>Last used</span></div>
+          ${rows.map(r => `<a class="oc-dg-row${r.n ? "" : " is-off"}" href="${href(r.t.t)}"><span><i class="oc-dg-ic">${lic(r.t.t)}</i>${esc(r.t.t)}</span><span>${fmt(r.n)}</span><span class="bar"><s><u style="width:${r.pool ? Math.min(100, r.tried / r.pool * 100) : 0}%"></u></s><em>${r.pool ? `${fmt(r.tried)} / ${fmt(r.pool)}` : r.n ? fmt(r.n) : "–"}</em></span><span class="${r.acc == null ? "" : r.acc >= .7 ? "good" : r.acc >= .5 ? "mid" : "low"}">${r.acc == null ? "–" : Math.round(r.acc * 100) + "%"}</span><span>${r.n ? ago(r.last) : "–"}</span></a>`).join("") || `<p class="oc-dg-none">No trainers in this group yet.</p>`}</div>
         </div>
         <div class="oc-dh-h"><h3>More progress pages</h3></div>
         <div class="oc-dg-more">${more.map(([t, d], i) => `<a href="${t.startsWith("!") ? "#" + t : href(t)}"><span class="oc-tile ${MCOL[i % MCOL.length]}">${["📈", "🗺️", "🏅", "🔥", "📊", "⏱️", "🧭", "📅", "🏆"][i] || "📌"}</span><span><b>${esc(t.startsWith("!") ? "Friends" : t)}</b><small>${esc(d)}</small></span></a>`).join("")}</div>
         ${bd.length ? `<div class="oc-dh-h"><h3>Badges</h3><a href="${href("08 Study Tools/Badges")}">All badges</a></div>
         <div class="oc-dg-badges">${bd.map(b => { const tr = b.tier ? tiers[b.tier - 1] : null; return `<div class="oc-card${tr ? "" : " is-locked"}"><span class="oc-medal" style="${tr ? `background:linear-gradient(135deg,${tr[1]},${tr[2]})` : ""}">${esc(b.icon)}</span><b>${esc(b.name)}</b><small>${tr ? tr[0] : "Locked"} · ${b.unit === "h" ? (+b.v).toFixed(1) : Math.round(b.v)}${esc(b.unit || "")}</small></div>`; }).join("")}</div>` : ""}`;
       el.querySelectorAll(".oc-seg:not(.sm) button").forEach(b => b.onclick = () => { per = b.dataset.p; sessionStorage.setItem("oc-dg-per", per); draw(); });
-      el.querySelectorAll(".oc-seg.sm button").forEach(b => b.onclick = () => { tcat = b.dataset.c; draw(); });
+      el.querySelectorAll(".oc-seg.sm button").forEach(b => b.onclick = () => { tcat = b.dataset.c; sessionStorage.setItem("oc-dg-cat", tcat); draw(); });
     };
     draw(); topBlock(page, el); tuck(page, el);
   };

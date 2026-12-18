@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Period 3 oxides and chlorides"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Period 3 oxides and chlorides Simple Notes|Simple]] [[Period 3 oxides and chlorides Textbook|Textbook]] [[Period 3 oxides and chlorides Questions|Questions]]
+
 # 🧱 Period 3 oxides and chlorides
 
 > [!lede]

@@ -291,3 +291,27 @@ html.oc-light body.oc-zen .oc-site :is(p, li, td, th) { color: inherit; }
 
 /* topics popups removed */
 .oc-megamenu,.oc-browsebtn,.oc-sheet{display:none!important}
+
+/* Progress: every trainer table with "tried of pool" bars */
+.oc-dg-row { grid-template-columns: minmax(200px, 3fr) 80px minmax(160px, 4fr) 80px 90px; }
+.oc-dg-row.is-off { opacity: 1; } .oc-dg-row.is-off > span:nth-child(2) { color: var(--text-muted); }
+.oc-dg-row .bar, html.oc-light .oc-dg-row .bar { height: auto; background: none; overflow: visible; display: flex; align-items: center; gap: 12px; border-radius: 0; }
+.oc-dg-row .bar s { flex: 1; height: 7px; border-radius: 99px; background: rgba(139, 123, 255, .14); overflow: hidden; text-decoration: none; } html.oc-light .oc-dg-row .bar s { background: #eeebfb; }
+.oc-dg-row .bar em { font-style: normal; font-size: .8em; color: var(--text-faint); min-width: 74px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.oc-dg-row > span:first-child i.oc-dg-ic { color: #fff; box-shadow: 0 4px 10px rgba(106, 85, 232, .25); } .oc-dg-row > span:first-child i.oc-dg-ic svg { display: block; }
+.oc-dg-tiles small { overflow-wrap: anywhere; } .oc-dg-none { color: var(--text-muted); padding: 8px 4px; }
+@media (max-width: 700px) { .oc-dg-row { grid-template-columns: minmax(0, 1fr) 54px 54px; } .oc-dg-row .bar em { display: none; } }
+.oc-dg-tiles { gap: 10px; } .oc-dg-tiles .oc-card { padding: 12px 15px 13px; border-radius: 16px; }
+.oc-dg-tiles b { font-size: 1.12em; } .oc-dg-tiles small { font-size: .74em; line-height: 1.35; margin-top: 3px; }
+.oc-dg-tr .oc-dg-row { padding: 7px 4px; font-size: .95em; } .oc-dg-tr .oc-dg-row > span:first-child { font-weight: 500; }
+.oc-dg-tr .oc-dg-row.hd { font-size: .7em; white-space: nowrap; letter-spacing: .05em; }
+@media (max-width: 700px) {
+  .oc-dg-tr .oc-dg-row { grid-template-columns: minmax(0, 1fr) 56px 64px; }
+  .oc-dg-tr .oc-dg-row > :nth-child(3), .oc-dg-tr .oc-dg-row > :nth-child(5) { display: none !important; }
+  .oc-dg-tr .oc-dg-row > :nth-child(4) { display: block; }
+  .oc-dg-trh .oc-seg.sm { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .oc-dg-trh .oc-seg.sm button { flex: none; }
+}
+
+/* paper and mark-scheme title boxes: readable title in light mode */
+html.oc-light .callout[data-callout="paper"] .callout-title, html.oc-light .callout[data-callout="paper"] .callout-title-inner,
+html.oc-light .callout[data-callout="ms"] .callout-title, html.oc-light .callout[data-callout="ms"] .callout-title-inner { color: #3b2a8f !important; -webkit-text-fill-color: #3b2a8f !important; }

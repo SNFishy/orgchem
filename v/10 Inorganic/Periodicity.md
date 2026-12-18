@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Periodicity"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Periodicity Simple Notes|Simple]] [[Periodicity Textbook|Textbook]] [[Periodicity Questions|Questions]]
+
 # 📊 Periodicity
 
 > [!lede]

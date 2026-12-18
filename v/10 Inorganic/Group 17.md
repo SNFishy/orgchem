@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Group 17"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Group 17 Simple Notes|Simple]] [[Group 17 Textbook|Textbook]] [[Group 17 Questions|Questions]]
+
 # 🧪 Group 17
 
 > [!lede]

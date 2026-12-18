@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Qualitative analysis"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Qualitative analysis Simple Notes|Simple]] [[Qualitative analysis Textbook|Textbook]] [[Qualitative analysis Questions|Questions]]
+
 # 🔍 Qualitative analysis
 
 > [!lede]

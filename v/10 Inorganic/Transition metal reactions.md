@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Transition metal reactions"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Transition metal reactions Simple Notes|Simple]] [[Transition metal reactions Textbook|Textbook]] [[Transition metal reactions Questions|Questions]]
+
 # 🎨 Transition metal reactions
 
 > [!lede]

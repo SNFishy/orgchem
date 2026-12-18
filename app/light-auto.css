@@ -505,6 +505,11 @@ html.oc-light .rf-chip.is-on span { background: rgba(108, 92, 231, 0.027); }
 html.oc-light .rf-more { border: 1px solid rgba(108, 92, 231, 0.218); }
 html.oc-light .rf-pbar { background: rgba(255, 255, 255, 0.92); }
 html.oc-light .rf-mbody { background: rgba(255, 255, 255, 0.61); border: 1px solid rgba(108, 92, 231, 0.162); }
+/* v/_Scripts/fmini/view.css */
+html.oc-light .mp-timer { color: #21a191; }
+html.oc-light .mp-timer.is-low { color: #bc0520; }
+html.oc-light .mp-pbox { color: #bc0520; }
+html.oc-light .mp-pt.is-on .mp-pbox { color: #1ea44f; }
 /* v/_Scripts/mini/view.css */
 html.oc-light .mp-timer { color: #21a191; }
 html.oc-light .mp-timer.is-low { color: #bc0520; }

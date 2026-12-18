@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Complex ions"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Complex ions Simple Notes|Simple]] [[Complex ions Textbook|Textbook]] [[Complex ions Questions|Questions]]
+
 # 💠 Complex ions
 
 > [!lede]

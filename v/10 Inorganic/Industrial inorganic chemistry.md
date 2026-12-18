@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic", "Inorganic"], [null, "Industrial inorganic chemistry"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Industrial inorganic chemistry Simple Notes|Simple]] [[Industrial inorganic chemistry Textbook|Textbook]] [[Industrial inorganic chemistry Questions|Questions]]
+
 # 🏭 Industrial inorganic chemistry
 
 > [!lede]
