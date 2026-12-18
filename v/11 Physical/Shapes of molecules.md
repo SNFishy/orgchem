@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Shapes of molecules"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Shapes of molecules Simple Notes|Simple]] [[Shapes of molecules Textbook|Textbook]] [[Shapes of molecules Questions|Questions]]
+
 # 🔺 Shapes of molecules
 
 > [!lede]

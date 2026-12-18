@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Electronegativity and polarity"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Electronegativity and polarity Simple Notes|Simple]] [[Electronegativity and polarity Textbook|Textbook]] [[Electronegativity and polarity Questions|Questions]]
+
 # 🧲 Electronegativity and polarity
 
 > [!lede]

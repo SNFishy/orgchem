@@ -45,6 +45,12 @@ await dv.view("_Scripts/cards", {"items": [["Period 3 oxides and chlorides", "�
 ```
 
 
+## Exams and papers
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/cards", {"items": [["Inorganic Exams", "📝", "6 full papers with mark schemes, plus mini papers"], ["Periodicity Questions", "✍️", "Written questions on periodicity"], ["Group 2 Questions", "✍️", "Written questions on group 2"], ["Group 17 Questions", "✍️", "Written questions on group 17"]]})
+```
+
 ## Practise
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

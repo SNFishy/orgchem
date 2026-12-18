@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Rates"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Rates Simple Notes|Simple]] [[Rates Textbook|Textbook]] [[Rates Questions|Questions]]
+
 # ⏱️ Rates
 
 > [!lede]

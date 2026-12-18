@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Electron structure"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Electron structure Simple Notes|Simple]] [[Electron structure Textbook|Textbook]] [[Electron structure Questions|Questions]]
+
 # 🌀 Electron structure
 
 > [!lede]

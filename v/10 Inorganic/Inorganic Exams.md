@@ -20,7 +20,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ## Full papers
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Inorganic Paper 1", "📝", "IN1 · Periodicity, groups 2 and 17, and tests for ions · 100 marks · 135 min"], ["Inorganic Paper 2", "📝", "IN2 · Transition elements and complex ions · 100 marks · 135 min"], ["Inorganic Paper 3", "📝", "IN3 · Reactions of transition metal ions and redox titrations · 97 marks · 130 min"]]})
+await dv.view("_Scripts/cards", {"items": [["Inorganic Paper 1", "📝", "IN1 · Periodicity, groups 2 and 17, and tests for ions · 100 marks · 135 min"], ["Inorganic Paper 2", "📝", "IN2 · Transition elements and complex ions · 100 marks · 135 min"], ["Inorganic Paper 3", "📝", "IN3 · Reactions of transition metal ions and redox titrations · 100 marks · 135 min"], ["Inorganic Paper 4", "📝", "IN4 · Period 3, industrial chemistry and synoptic inorganic · 100 marks · 135 min"], ["Inorganic Paper 5", "📝", "IN5 · Mixed inorganic chemistry · 100 marks · 135 min"], ["Inorganic Paper 6", "⭐", "IN6 · Challenge paper: beyond the spec (Olympiad and first-year university) · 100 marks · 135 min"]]})
 ```
 
 

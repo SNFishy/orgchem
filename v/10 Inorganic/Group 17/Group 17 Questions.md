@@ -1,5 +1,5 @@
 ---
-cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-qpage", "oc-field-inorganic"]
+cssclasses: ["oc-page", "oc-site", "oc-tabbed", "oc-qpage", "oc-exam", "oc-field-inorganic"]
 field: "inorganic"
 topic: "Group 17"
 tags: ["oc/field/inorganic"]

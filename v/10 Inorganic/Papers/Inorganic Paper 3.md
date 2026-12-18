@@ -2,7 +2,7 @@
 cssclasses: ["oc-paper", "oc-site", "oc-exam", "oc-xpaper"]
 page: "paper"
 paper: "IN3"
-marks: 97
+marks: 100
 type: "paper"
 markscheme: "Inorganic Paper 3 Mark Scheme"
 field: "inorganic"
@@ -27,11 +27,11 @@ await dv.view("_Scripts/openx", {"items": [["10 Inorganic/Papers/Inorganic Paper
 
 > [!paper] IN3 · Inorganic chemistry practice paper 3
 > **Reactions of transition metal ions and redox titrations**
-> Time allowed: **2 hours 10 minutes** · Total: **97 marks**
+> Time allowed: **2 hours 15 minutes** · Total: **100 marks**
 >
 > **Instructions**
 > - Answer **all** the questions.
-> - Section A: write the letter of the correct answer (15 marks). Section B: answer in the spaces provided (82 marks).
+> - Section A: write the letter of the correct answer (15 marks). Section B: answer in the spaces provided (85 marks).
 > - The number of marks for each question is shown in brackets [ ].
 > - You may use a calculator and the [[Data Book Home|Data Book]].
 >
@@ -39,11 +39,11 @@ await dv.view("_Scripts/openx", {"items": [["10 Inorganic/Papers/Inorganic Paper
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/timer", {"paper": "10 Inorganic/Papers/Inorganic Paper 3.md", "code": "IN3", "mins": 130, "qs": [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1], [16, 7], [17, 9], [18, 9], [19, 7], [20, 7], [21, 4], [22, 8], [23, 7], [24, 7], [25, 13], [26, 4]]})
+await dv.view("_Scripts/timer", {"paper": "10 Inorganic/Papers/Inorganic Paper 3.md", "code": "IN3", "mins": 135, "qs": [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [14, 1], [15, 1], [16, 7], [17, 9], [18, 9], [19, 7], [20, 7], [21, 4], [22, 8], [23, 7], [24, 7], [25, 13], [26, 7]]})
 ```
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/xmark", {"paper": "10 Inorganic/Papers/Inorganic Paper 3.md", "ms": "10 Inorganic/Papers/Inorganic Paper 3 Mark Scheme.md", "code": "IN3", "marks": 97})
+await dv.view("_Scripts/xmark", {"paper": "10 Inorganic/Papers/Inorganic Paper 3.md", "ms": "10 Inorganic/Papers/Inorganic Paper 3 Mark Scheme.md", "code": "IN3", "marks": 100})
 ```
 
 
@@ -434,7 +434,17 @@ You should spend a maximum of 20 minutes on this section.
 > [!answerlines|2]
 >
 
-<span class="xp">(c)</span> The [Co(NH₃)₆]²⁺ slowly turns into [Co(NH₃)₆]³⁺. State the type of reaction and the reagent responsible. <span class="xm">[2]</span>
+<span class="xp">(c)</span> Explain why the entropy change for this reaction is close to zero. <span class="xm">[2]</span>
+
+> [!answerlines|3]
+>
+
+<span class="xp">(d)</span> State the colour of [Co(NH₃)₆]²⁺ in solution. <span class="xm">[1]</span>
+
+> [!answerlines|2]
+>
+
+<span class="xp">(e)</span> The [Co(NH₃)₆]²⁺ slowly turns into [Co(NH₃)₆]³⁺. State the type of reaction and the reagent responsible. <span class="xm">[2]</span>
 
 > [!answerlines|3]
 >

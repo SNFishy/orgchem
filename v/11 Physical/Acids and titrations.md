@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Acids and titrations"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Acids and titrations Simple Notes|Simple]] [[Acids and titrations Textbook|Textbook]] [[Acids and titrations Questions|Questions]]
+
 # 🧪 Acids and titrations
 
 > [!lede]

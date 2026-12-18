@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Amount of substance"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Amount of substance Simple Notes|Simple]] [[Amount of substance Textbook|Textbook]] [[Amount of substance Questions|Questions]]
+
 # ⚖️ Amount of substance
 
 > [!lede]

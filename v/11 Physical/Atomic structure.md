@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Atomic structure"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Atomic structure Simple Notes|Simple]] [[Atomic structure Textbook|Textbook]] [[Atomic structure Questions|Questions]]
+
 # ⚛️ Atomic structure
 
 > [!lede]

@@ -45,6 +45,12 @@ await dv.view("_Scripts/cards", {"items": [["Acids, bases and pH", "🧫", "Brø
 ```
 
 
+## Exams and papers
+```dataviewjs
+if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
+await dv.view("_Scripts/cards", {"items": [["Physical Exams", "📝", "6 full papers with mark schemes, plus mini papers"], ["Atomic structure Questions", "✍️", "Written questions on atomic structure"], ["Amount of substance Questions", "✍️", "Written questions on amount of substance"], ["Acids and titrations Questions", "✍️", "Written questions on acids and titrations"]]})
+```
+
 ## Practise
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

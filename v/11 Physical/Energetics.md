@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Energetics"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Energetics Simple Notes|Simple]] [[Energetics Textbook|Textbook]] [[Energetics Questions|Questions]]
+
 # 🌡️ Energetics
 
 > [!lede]

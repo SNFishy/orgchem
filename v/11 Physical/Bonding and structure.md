@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Bonding and structure"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Bonding and structure Simple Notes|Simple]] [[Bonding and structure Textbook|Textbook]] [[Bonding and structure Questions|Questions]]
+
 # 🔗 Bonding and structure
 
 > [!lede]

@@ -12,6 +12,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Physical", "Physical"], [null, "Acids, bases and pH"]]})
 ```
 
+> [!tabs]
+> **Overview** [[Acids, bases and pH Simple Notes|Simple]] [[Acids, bases and pH Textbook|Textbook]] [[Acids, bases and pH Questions|Questions]]
+
 # 🧫 Acids, bases and pH
 
 > [!lede]

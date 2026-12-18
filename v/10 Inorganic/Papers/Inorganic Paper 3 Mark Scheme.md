@@ -21,7 +21,7 @@ await dv.view("_Scripts/openx", {"items": [["10 Inorganic/Papers/Inorganic Paper
 ```
 
 > [!ms] IN3 Mark Scheme · Reactions of transition metal ions and redox titrations
-> Maximum mark **97**. AO1 = knowledge and understanding, AO2 = application, AO3 = analysis, interpretation and evaluation.
+> Maximum mark **100**. AO1 = knowledge and understanding, AO2 = application, AO3 = analysis, interpretation and evaluation.
 > **ALLOW** = accept this alternative · **DO NOT ALLOW** = reject · **IGNORE** = neither credit nor penalise · **ecf** = error carried forward · **ORA** = or reverse argument · **/** = alternative wording · **()** = words not needed for the mark.
 
 ## Section A
@@ -131,7 +131,9 @@ await dv.view("_Scripts/openx", {"items": [["10 Inorganic/Papers/Inorganic Paper
 |---|---|---|---|---|
 | 26 (a) | [Co(H₂O)₆]²⁺ + 6NH₃ → [Co(NH₃)₆]²⁺ + 6H₂O ✓ | 1 | AO1.1 |  |
 | 26 (b) | six Co–O bonds are broken and six similar Co–N bonds are formed ✓ | 1 | AO1.1 |  |
-| 26 (c) | oxidation ✓ <br> oxygen in the air ✓ | 2 | AO1.1 <br> AO2.1 |  |
+| 26 (c) | 7 particles on each side ✓ <br> so no significant change in disorder ✓ | 2 | AO1.1 <br> AO2.1 |  |
+| 26 (d) | straw / pale brown / yellow-brown ✓ | 1 | AO1.1 |  |
+| 26 (e) | oxidation ✓ <br> oxygen in the air ✓ | 2 | AO1.1 <br> AO2.1 |  |
 
 > [!pagefoot]
 > [[Inorganic Paper 3|← Back to the paper]] [[Inorganic Exams|All papers]]
