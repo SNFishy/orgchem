@@ -75,9 +75,8 @@
     links.forEach((a, i) => {
       const sec = a.textContent.trim(); if (i === 0 || i === 1) return;
       if (!(sec in HUBS) && sec !== "Chapters") return;
-      a.classList.add("oc-has-mm"); a.setAttribute("aria-haspopup", "true");
-      a.addEventListener("mouseenter", () => { if (matchMedia("(hover: hover) and (min-width: 1000px)").matches) { clearTimeout(hideT); hideT = setTimeout(() => openMM(a), 90); } });
-      a.addEventListener("mouseleave", () => { clearTimeout(hideT); hideT = setTimeout(closeMM, 260); });
+      
+
     });
     const ab = site.querySelector(".oc-appbtns");
     if (ab && !ab.querySelector(".oc-browsebtn")) { const b = document.createElement("button"); b.className = "oc-iconbtn oc-browsebtn"; b.title = "Browse all topics"; b.setAttribute("aria-label", "Browse all topics");

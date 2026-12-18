@@ -38,11 +38,6 @@
       <nav>${NAV.map(([l, ic, h, sec, mm]) => `<a class="oc-side-i" href="${h}" data-sec="${sec}"${mm ? ` data-mm="${mm}" data-side="1"` : ""}>${svg(ic)}<span>${l}</span></a>`).join("")}</nav>
       <a class="oc-side-i oc-side-set" href="#!settings" data-sec="!settings">${svg("settings")}<span>Settings</span></a>`;
     document.body.append(el);
-    el.querySelectorAll("[data-mm]").forEach(a => {
-      a.addEventListener("mouseenter", () => { if (!matchMedia("(hover: hover)").matches || !OC.openMM) return; OC.keepMM(); clearTimeout(a._t); a._t = setTimeout(() => OC.openMM(a, a.dataset.mm, true), 140); });
-      a.addEventListener("mouseleave", () => { clearTimeout(a._t); OC.closeMM && OC.closeMM(); });
-      a.addEventListener("click", () => OC.closeMM && OC.closeMM());
-    });
   };
   const paintSide = () => {
     const el = $("#oc-side"); if (!el) return;

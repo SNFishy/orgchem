@@ -278,3 +278,13 @@ html.oc-zen body.oc-zen .oc-site .oc-dh-hero h2 { font-size: 2.2em !important; l
   html.oc-zen body.oc-zen .callout[data-callout="site"] { background: rgba(13, 11, 31, .82) !important; backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important; border-radius: 0 0 22px 22px !important; }
   html.oc-light body.oc-zen .callout[data-callout="site"] { background: rgba(241, 237, 255, .86) !important; }
 }
+
+/* light mode: the book and exam pages keep their ink in variables of their own */
+html.oc-light body.oc-zen, html.oc-light body.oc-zen .oc-site, html.oc-light body.oc-zen .oc-site .markdown-preview-sizer {
+  --pg-ink: #1e1b3a; --pg-muted: #5f5b80; --pg-faint: #8f8bab; --pg-line: rgba(108, 92, 231, .16); --pg-tint: #f3f0ff;
+  --nr-ink: #1e1b3a; --nr-body: #2b2846; --nr-muted: #5f5b80; --nr-faint: #8f8bab; --nr-line: rgba(108, 92, 231, .12); --nr-card: #fff;
+  --g-1: #1e1b3a; --g-2: #3a3658; --g-3: #6e6a8f; --bk-teal: #5f5b80;
+}
+html.oc-light body.oc-zen .oc-site.oc-exam :is(h1, h2, h3, strong, .xq, .xp, .xm) { color: #1e1b3a !important; }
+html.oc-light body.oc-zen .oc-site.oc-exam h2 { color: #c2410c !important; border-bottom-color: #f2b38a !important; }
+html.oc-light body.oc-zen .oc-site :is(p, li, td, th) { color: inherit; }
