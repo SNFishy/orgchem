@@ -1,6 +1,6 @@
 // OrgChem service worker: the app works offline, and every page you open is kept for offline use.
 // Vault files are fetched with ?h=<content hash>, so a cached copy is always the right version.
-const VER = "3fb81b7e7a-e7c85c1520";
+const VER = "d9d26d2684-cb3ee6594a";
 const SHELL = "oc-shell-" + VER, VAULT = "oc-v", FONTS = "oc-fonts";
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "app/config.js", "app/base.css", "app/vault.css", "app/web.css", "app/polish.css", "app/zen.css", "app/light-auto.css", "app/shell.css", "app/store.js", "app/vault.js", "app/obsidian.js", "app/render.js", "app/main.js", "app/review.js", "app/sync.js", "app/pages.js", "app/offline.js", "app/extras.js", "app/friends.js", "app/nav.js", "app/shell.js", "app/dash.js",
   "app/vendor/markdown-it.min.js", "app/vendor/katex.min.js", "app/vendor/katex.min.css", "app/vendor/mhchem.min.js", "icons/icon.svg", "icons/icon-192.png"];

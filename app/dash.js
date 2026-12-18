@@ -170,12 +170,14 @@
   };
 
   // ================================================================ Progress
-  const progress = async page => {
-    const [D, T] = await Promise.all([load(), trainers()]); if (OC.current !== "Progress.md" || page.querySelector(".oc-dg") || !page.isConnected) return;
+  const progress = async (page, mode) => {
+    const want = OC.current; const [D, T] = await Promise.all([load(), trainers()]); if (OC.current !== want || page.querySelector(".oc-dg") || !page.isConnected) return;
     const { act, G, days, best, cur, mins, pps, qx, qxr, srs } = D;
     const first = Math.min(Date.now(), ...act.map(a => a.t), ...D.focus.map(f => f.t));
-    let per = sessionStorage.getItem("oc-dg-per") || "all", tcat = sessionStorage.getItem("oc-dg-cat") || "recall";
-    const pools = await rj("_Data/pools.json", {});
+    let per = mode === "all" ? "all" : sessionStorage.getItem("oc-dg-per") || "all", tcat = sessionStorage.getItem("oc-dg-cat") || "recall";
+    const pools = await rj("_Data/pools.json", {}), CH = await rj("_Data/chapters.json", {});
+    const BR = [["organic", "Organic", "Chapters", "#f5c542"], ["inorganic", "Inorganic", "Inorganic", "#a78bfa"], ["physical", "Physical", "Physical", "#38bdf8"], ["analytical", "Analytical", "Analytical", "#2dd4bf"], ["biochem", "Biochemistry", "Biochemistry", "#4ade80"]];
+    const brOf = a => { if (a.f) return a.f; const c = CH[String(a.c)]; return c ? (c.field || "organic") : null; };
     let IC = { icons: {}, pages: {} }; try { IC = window.ocIconData || (window.ocIconData = JSON.parse(await app.vault.adapter.read("_Scripts/icons/icons.json"))); } catch (e) {}
     const lic = name => { const k = IC.icons[name] ? name : (IC.pages[name] || "file-text"); return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC.icons[k] || ""}</svg>`; };
     const PER = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["all", "All time"]];
@@ -215,7 +217,13 @@
       const pTitle = { day: "Today", week: "This week", month: "This month", all: "Since you started" }[per];
       const tiers = window.ocGame ? window.ocGame.tiers : [];
       const bd = G && G.B ? [...G.B].sort((a, b) => (b.tier - a.tier) || (b.v / (b.next || b.v || 1)) - (a.v / (a.next || a.v || 1))).slice(0, 5) : [];
-      el.innerHTML = `<div class="oc-pg-h"><small>Overview</small><h1>Your progress</h1></div>
+      const brHTML = BR.map(([id, nm, hubp, col]) => { const nums = Object.keys(CH).filter(k => (CH[k].field || "organic") === id).map(Number).sort((a, b) => a - b), BA = A.filter(a => brOf(a) === id), bs = BA.filter(a => typeof a.s === "number"), bacc = bs.length ? bs.reduce((t, a) => t + Math.min(1, a.s), 0) / bs.length : null;
+        const per1 = {}; for (const a of BA) if (typeof a.c === "number" && a.c > 0 && typeof a.s === "number") { const x = per1[a.c] = per1[a.c] || [0, 0]; x[0]++; x[1] += Math.min(1, a.s); }
+        const done = nums.filter(n => per1[n]).length, cards = BA.filter(a => a.k === "srs" || a.k === "cards").length, qs = BA.filter(a => a.k === "chq" || a.k === "qbank" || a.k === "daily").length, pp = BA.filter(a => a.k === "paper" || a.k === "mini" || a.k === "mock").length;
+        return `<a class="oc-card oc-dg-brc" href="${href(hubp)}" style="--bc:${col}"><div class="oc-dg-brh"><b>${nm}</b><em>${bacc == null ? "–" : Math.round(bacc * 100) + "%"}</em></div>
+          <div class="oc-dg-brn"><span><b>${done}<small>/${nums.length}</small></b>${id === "organic" ? "chapters" : "topics"}</span><span><b>${fmt(cards)}</b>cards</span><span><b>${fmt(qs)}</b>questions</span><span><b>${fmt(pp)}</b>papers</span></div>
+          <div class="oc-dg-brs">${nums.map(n => { const x = per1[n], v = x ? x[1] / x[0] : null; return `<i class="${v == null ? "" : v >= .75 ? "bg" : v >= .5 ? "by" : "bl"}" title="${esc((CH[n] || {}).title || "")}${x ? ` · ${Math.round(v * 100)}%` : ""}"></i>`; }).join("")}</div></a>`; }).join("");
+      el.innerHTML = `<div class="oc-pg-h"><small>${mode === "all" ? "Progress" : "Overview"}</small><h1>${mode === "all" ? "All-time stats" : "Your progress"}</h1></div>
         <div class="oc-seg">${PER.map(([p, nm]) => `<button data-p="${p}" class="${p === per ? "is-on" : ""}">${nm}</button>`).join("")}</div>
         <div class="oc-dg-top">
           <div class="oc-card oc-dg-hours"><div class="oc-dg-hh"><div><b>${Math.floor(m / 60)}<small>h</small>${m % 60 >= 1 && m < 600 ? ` ${Math.round(m % 60)}<small>m</small>` : ""}</b><span>${pTitle}${per === "all" ? " · " + new Date(first).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : ""}</span></div><em>${dset.size} study day${dset.size === 1 ? "" : "s"}</em></div>
@@ -224,6 +232,8 @@
           <div class="oc-card oc-dg-dots"><b>Every day, last 12 weeks</b><div>${dots.map(v => `<i class="d${v}"></i>`).join("")}</div></div>
         </div>
         <div class="oc-dg-tiles">${tiles.map(([v, l]) => `<div class="oc-card"><b>${v}</b><small>${l}</small></div>`).join("")}</div>
+        <div class="oc-dh-h"><h3>By branch · ${esc(PER.find(p => p[0] === per)[1])}</h3></div>
+        <div class="oc-dg-br">${brHTML}</div>
         <div class="oc-card oc-dg-tr">
           <div class="oc-dg-trh"><h3>Every trainer · ${esc(PER.find(p => p[0] === per)[1])}</h3><div class="oc-seg sm">${CATS.map(([c, nm]) => `<button data-c="${c}" class="${c === tcat ? "is-on" : ""}">${nm}</button>`).join("")}</div></div>
           <div class="oc-dg-sum"><div><b>${used}<small>/${T.length}</small></b><span>trainers used</span></div><div><b>${fmt(ansN)}</b><span>answers marked</span></div><div><b>${acc != null ? Math.round(acc * 100) + "%" : "–"}</b><span>overall accuracy</span></div></div>
@@ -250,6 +260,7 @@
       if (p === "00 Home.md" && !page.querySelector(".oc-dh")) await home(page);
       else if (p === "Trainers.md" && !page.querySelector(".oc-dp")) await practise(page);
       else if (p === "Progress.md" && !page.querySelector(".oc-dg")) await progress(page);
+      else if (/All-Time Stats\.md$/.test(p) && !page.querySelector(".oc-dg")) await progress(page, "all");
     } catch (e) { console.warn("dash", e); } finally { busy = false; }
   };
   const orig = OC.chrome; OC.chrome = function () { const r = orig.apply(this, arguments); setTimeout(run, 0); return r; };

@@ -322,3 +322,13 @@ body.oc-zen .oc-ptabs { max-width: 100%; overflow-x: auto; scrollbar-width: none
 #oc-page .callout[data-callout="pagefoot"] a:last-child, #oc-page .callout[data-callout="pagefoot"] a:last-child:hover { color: #fff !important; }
 /* Warm-up list: stay folded until Start is pressed. */
 .rc-list[hidden] { display: none !important; }
+/* Progress: one card per branch */
+.oc-dg-br { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin: 0 0 22px; }
+.oc-dg-brc { display: block; padding: 16px 18px !important; text-decoration: none !important; color: inherit !important; border-top: 3px solid var(--bc) !important; }
+.oc-dg-brh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.oc-dg-brh b { font-size: 1.05em; } .oc-dg-brh em { font-style: normal; font-weight: 700; color: var(--bc); }
+.oc-dg-brn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: .74em; opacity: .85; margin-bottom: 12px; }
+.oc-dg-brn span { display: flex; flex-direction: column; } .oc-dg-brn b { font-size: 1.35em; opacity: 1; } .oc-dg-brn small { opacity: .6; font-size: .7em; }
+.oc-dg-brs { display: flex; flex-wrap: wrap; gap: 4px; }
+.oc-dg-brs i { width: 12px; height: 12px; border-radius: 4px; background: rgba(124, 108, 242, .13); }
+.oc-dg-brs i.bg { background: #2dd4bf !important; } .oc-dg-brs i.by { background: #fbbf24 !important; } .oc-dg-brs i.bl { background: #fb7185 !important; }
