@@ -106,7 +106,7 @@ html.oc-light .oc-seg { background: #fff; border-color: transparent; box-shadow:
 /* dashboards replace their note's own content */
 .oc-dashpage > :not(.oc-keep) { display: none !important; }
 body.oc-zen .markdown-preview-sizer:has(.oc-dh) :is(.ld-hero, .oc-cont, .oc-zh, .oc-duebar:not(.oc-syncbar)) { display: none !important; }
-body.oc-zen .markdown-preview-sizer:has(.oc-dh) > :is(.callout[data-callout="subnav"], .el-blockquote:has(.callout[data-callout="subnav"])) { display: none; }
+/* subnav (tab row) stays visible on the dashboard pages, as on the other revision apps */
 
 /* ---------- Home */
 .oc-dh { margin: 4px 0 8px; }
@@ -332,3 +332,13 @@ body.oc-zen .oc-ptabs { max-width: 100%; overflow-x: auto; scrollbar-width: none
 .oc-dg-brs { display: flex; flex-wrap: wrap; gap: 4px; }
 .oc-dg-brs i { width: 12px; height: 12px; border-radius: 4px; background: rgba(124, 108, 242, .13); }
 .oc-dg-brs i.bg { background: #2dd4bf !important; } .oc-dg-brs i.by { background: #fbbf24 !important; } .oc-dg-brs i.bl { background: #fb7185 !important; }
+
+/* tab row (subnav) as a white pill bar with the active tab filled, the same as EngRev, AstroPhys and Maths */
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; margin: 4px 0 18px !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content { padding: 0 !important; border: 0 !important; background: none !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p { display: inline-flex !important; flex-wrap: wrap; gap: 4px; margin: 0 !important; padding: 6px !important; border: 0 !important; border-radius: 999px !important; background: var(--background-secondary, #fff) !important; box-shadow: 0 10px 30px -14px rgba(76, 60, 180, .28), 0 2px 6px rgba(76, 60, 180, .05) !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > :is(a, strong) { padding: 8px 16px !important; border: 0 !important; border-radius: 999px !important; color: var(--text-muted) !important; font-weight: 500 !important; font-size: 14px !important; text-decoration: none !important; background: none !important; box-shadow: none !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > a:hover { color: var(--text-normal) !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > strong { background: #6c5ce7 !important; color: #fff !important; box-shadow: 0 8px 20px -8px rgba(108, 92, 231, .8) !important; }
+html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > :is(a, strong)::after, html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > :is(a, strong)::before { display: none !important; }
+@media (max-width: 760px) { html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p { display: flex !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 22px !important; } html.oc-zen body.oc-zen .oc-site .callout[data-callout="subnav"] .callout-content p > :is(a, strong) { white-space: nowrap; flex: none; } }
