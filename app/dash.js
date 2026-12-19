@@ -54,8 +54,10 @@
     return { act, focus, srs, qx, qxr, pps, mist: Array.isArray(mist) ? mist : Object.keys(mist || {}), G, due, days, best, cur: G ? G.cur || 0 : 0, mins };
   };
 
-  const topBlock = (page, el) => { const site = page.querySelector('.callout[data-callout="site"]'); let a = site; while (a && a.parentNode !== page) a = a.parentNode; if (a) a.after(el); else page.prepend(el); return el; };
-  const tuck = (page, keep) => { page.classList.add("oc-dashpage"); [...page.children].forEach(ch => { const k = ch === keep || ch.querySelector('.callout[data-callout="site"], .callout[data-callout="pagefoot"]') || ch.matches('.callout[data-callout="site"], .callout[data-callout="pagefoot"]'); ch.classList.toggle("oc-keep", !!k); }); };
+  // the dashboard goes under the site bar, breadcrumb and tab row (subnav), which stay visible like on the other revision apps
+  const KEEP = '.callout[data-callout="site"], .callout[data-callout="subnav"], .oc-back';
+  const topBlock = (page, el) => { const marks = [...page.querySelectorAll(KEEP)]; let a = marks[marks.length - 1]; while (a && a.parentNode !== page) a = a.parentNode; if (a) a.after(el); else page.prepend(el); return el; };
+  const tuck = (page, keep) => { page.classList.add("oc-dashpage"); [...page.children].forEach(ch => { const k = ch === keep || ch.querySelector(KEEP + ', .callout[data-callout="pagefoot"]') || ch.matches(KEEP + ', .callout[data-callout="pagefoot"]'); ch.classList.toggle("oc-keep", !!k); }); };
 
   // ================================================================ Home
   const atom = `<svg class="oc-dh-art" viewBox="0 0 240 200" aria-hidden="true"><defs><radialGradient id="ocN" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd28a"/><stop offset=".55" stop-color="#ff8a4c"/><stop offset="1" stop-color="#e2573a"/></radialGradient><radialGradient id="ocE" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9c2ff"/></radialGradient></defs>
@@ -104,7 +106,7 @@
       </div>
       <div class="oc-dh-h"><h3>Today's plan</h3><a href="${href("Trainers")}">See all</a></div>
       <div class="oc-dh-plan">
-        <a class="oc-dh-pi" href="${href("08 Study Tools/Spaced Review")}"><span class="oc-tile t-violet">${ic("cards", 22)}</span><span class="t"><b>Spaced review</b><small>${due ? `${due} cards · ${Math.max(2, Math.round(due / 3))} min` : srs ? `${srs} reviewed today` : "All caught up"}</small></span>${ring(due + srs ? srs / (srs + due) : 1, "#7c6cf2")}</a>
+        <a class="oc-dh-pi" href="${href("08 Study Tools/Spaced Review")}"><span class="oc-tile t-violet">${ic("cards", 22)}</span><span class="t"><b>Spaced review</b><small>${due ? `${due} cards · ${Math.max(2, Math.round(due / 3))} min` : srs ? `${srs} reviewed today` : "Nothing due · all caught up"}</small></span>${ring(due + srs ? srs / (srs + due) : 1, "#7c6cf2")}</a>
         <a class="oc-dh-pi" href="${href("08 Study Tools/Daily 10")}"><span class="oc-tile t-green">${ic("target", 22)}</span><span class="t"><b>Daily 10</b><small>Mixed questions · 8 min</small></span>${ring(daily / 10, "#2fc48d")}</a>
         <a class="oc-dh-pi" href="${href("08 Study Tools/Mini Papers")}"><span class="oc-tile t-orange">${ic("paper", 22)}</span><span class="t"><b>Mini paper</b><small>30 marks · 30 min</small></span>${ring(mini ? 1 : 0, "#f59e3b")}</a>
       </div>
