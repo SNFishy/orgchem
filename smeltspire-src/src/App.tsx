@@ -222,7 +222,7 @@ function Selected() {
         <div className="grow"><div className="sc-name">{d.name}</div><ItemMeta d={d} /><div className="small muted">{d.desc}</div>
           {st && <div className="small faint">{d.kind === "dropper" ? `${int(st.dropped)} ore dropped` : d.kind === "upgrader" ? `${int(st.ups)} ore upgraded` : d.kind === "furnace" ? `${int(st.sold)} ore sold` : ""}</div>}
         </div>
-        <button className="icon-btn" onClick={() => setUI({ selected: null })}><Icon name="close" size={16} /></button>
+        <button className="icon-btn" aria-label="Close" onClick={() => setUI({ selected: null })}><Icon name="close" size={16} /></button>
       </div>
       <div className="row gap-s wrap">
         <button className="btn sm" onClick={() => { g.rotate(p.uid); sfx("click"); }}><Icon name="rotate" size={13} />Rotate</button>
@@ -249,7 +249,7 @@ function Tips() {
   ];
   return (
     <div className="tips">
-      <div className="row"><b className="grow">How to play</b><button className="icon-btn" onClick={close}><Icon name="close" size={14} /></button></div>
+      <div className="row"><b className="grow">How to play</b><button className="icon-btn" aria-label="Close" onClick={close}><Icon name="close" size={14} /></button></div>
       {steps.map(([ic, b, t]) => <div key={b} className="tip-row"><span className="tip-ic"><Icon name={ic} size={16} /></span><span><b>{b}</b> {t}</span></div>)}
       <button className="btn sm primary" onClick={close}>Got it</button>
     </div>
@@ -272,7 +272,7 @@ function Offline() {
   return (
     <div className="modal-back" onClick={close}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head"><span className="modal-title">Welcome back</span><button className="icon-btn" onClick={close}><Icon name="close" size={16} /></button></div>
+        <div className="modal-head"><span className="modal-title">Welcome back</span><button className="icon-btn" aria-label="Close" onClick={close}><Icon name="close" size={16} /></button></div>
         <div className="modal-body">
           <div className="stats-row">
             <div className="stat" style={{ ["--c" as string]: "var(--accent)" }}><div className="stat-l">Away for</div><div className="stat-v">{fmtTime(o.ms)}</div></div>

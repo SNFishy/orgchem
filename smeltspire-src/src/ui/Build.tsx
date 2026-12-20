@@ -130,7 +130,7 @@ export function ItemInfo({ id }: { id: string }) {
   return (
     <div className="modal-back" onClick={close}>
       <div className="modal wide-ish" onClick={(e) => e.stopPropagation()} style={{ ["--mc" as string]: RARITY[d.rarity].color }}>
-        <div className="modal-head"><span className="modal-title row gap-s"><Icon name={KIND_ICON[d.kind]} size={15} /> {kindLabel[d.kind]}</span><button className="icon-btn" onClick={close}><Icon name="close" size={16} /></button></div>
+        <div className="modal-head"><span className="modal-title row gap-s"><Icon name={KIND_ICON[d.kind]} size={15} /> {kindLabel[d.kind]}</span><button className="icon-btn" aria-label="Close" onClick={close}><Icon name="close" size={16} /></button></div>
         <div className="modal-body">
           <div className="info-grid">
             <div className="viewer"><Preview id={id} /></div>
