@@ -13,7 +13,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Inorganic"
 ```
 
 > [!subnav]
-> **Overview** [[Inorganic Paper 1|Full Papers]] [[Mini Papers|Mini Papers]] [[Mock Exams|Mock]] [[Exam Prep|Organic]] [[Mistake Log|Mistake Log]]
+> **Overview** [[Inorganic Paper 1|Full Papers]] [[Mini Papers|Mini Papers]] [[Mock Exams|Mock]] [[Exam Prep|All exams]] [[Mistake Log|Mistake Log]]
 
 # Inorganic exams
 

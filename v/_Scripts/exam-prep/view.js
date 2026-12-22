@@ -119,7 +119,7 @@ if (typeof dv !== "undefined") {
     const fixed = opts.papers && opts.papers !== "all" ? opts.papers : null;
     const uni = opts.src === "uni";
     let plist = []; try { plist = JSON.parse(await ad.read(uni ? "_Data/unipapers.json" : "_Data/papers.json")); } catch (e) {}
-    if (!uni) plist = opts.field ? plist.filter(p => p.field === opts.field).concat(opts.extra || []) : plist.filter(p => !p.field);
+    if (!uni) plist = opts.field ? plist.filter(p => p.field === opts.field).concat(opts.extra || []) : opts.everything ? plist.concat(opts.extra || []) : plist.filter(p => !p.field);
     if (uni) plist = plist.map(p => Object.assign({}, p, { title: p.title.replace(/^Synoptic Paper \d+: /, "") }));
     const rowsBy = epPapers(plist);
     let tab = fixed || "all";

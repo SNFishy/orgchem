@@ -11,6 +11,9 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Exam Prep", "Exams"], [null, "Past Paper Tracker"]]})
 ```
 
+> [!subnav]
+> [[Exam Prep|Overview]] **Past Papers** [[Topic Papers|Topic Papers]] [[Synoptic Papers|Synoptic]] [[University Papers|Uni Papers]] [[Mini Papers|Mini Papers]] [[Revision Planner|Planner]] [[Spec Checklist|Spec]] [[Mistake Log|Mistake Log]]
+
 # Past Paper Tracker
 
 > [!lede]
