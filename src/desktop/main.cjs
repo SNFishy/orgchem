@@ -1,6 +1,6 @@
 // OrgChem desktop app: the same site as the website, in its own window.
 // Everything is served from app://orgchem/, a private origin of its own, so saves (IndexedDB) stay put
-// whatever happens. Each file comes from the live website first, so the app is always the latest version
+// whatever happens. Files come from the live website, so the app is always the latest version
 // without reinstalling; every file it gets is kept on disk, and when offline the app runs from that copy
 // (or, on a first launch with no internet, from the copy of the site bundled in ./app).
 const { app, BrowserWindow, Menu, net, protocol, shell } = require("electron");
@@ -33,6 +33,29 @@ const ROOT = path.join(__dirname, "app");
 let CACHE = "";
 const inside = (root, rel) => { const f = path.normalize(path.join(root, rel)); return f.startsWith(root) ? f : null; };
 
+/** Files already on this computer. The site stamps a version on every script, style and page it asks for
+ *  (main.js?<version>, page.md?h=<content hash>), so a saved copy with the same stamp is the latest one: it opens
+ *  straight from disk. Pictures and fonts, which have no stamp, open from disk and refresh quietly behind. */
+let STAMPS = {}, stampTimer = null;
+const stampFile = () => path.join(CACHE, ".stamps.json");
+const stampOf = (search) => (/^\?(h=[\w-]+|[0-9a-f]{8,}[\w-]*)$/i.test(search) ? search : "");
+const lasting = (rel) => /\.(png|jpe?g|webp|gif|svg|ico|woff2|mp3|pdf)$/i.test(rel);
+function saveStamps() {
+  clearTimeout(stampTimer);
+  stampTimer = setTimeout(() => { fs.promises.writeFile(stampFile(), JSON.stringify(STAMPS)).catch(() => {}); }, 1000);
+}
+async function keep(rel, file, body, stamp) {
+  try {
+    if (STAMPS[rel]) { delete STAMPS[rel]; saveStamps(); } // never call a half-written file up to date
+    await fs.promises.mkdir(path.dirname(file), { recursive: true });
+    const part = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.part`;
+    await fs.promises.writeFile(part, body); await fs.promises.rename(part, file);
+    if (stamp) { STAMPS[rel] = stamp; saveStamps(); }
+  } catch { /* disk full or locked: the app still has the live copy */ }
+}
+const fromDisk = (file) => fs.promises.readFile(file).catch(() => null);
+const refreshed = new Set();
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 380, minHeight: 600,
@@ -50,20 +73,30 @@ function createWindow() {
 
 app.whenReady().then(() => {
   CACHE = path.join(app.getPath("userData"), "live");
+  try { STAMPS = JSON.parse(fs.readFileSync(stampFile(), "utf8")) || {}; } catch { STAMPS = {}; }
   protocol.handle("app", async (req) => {
-    const { pathname } = new URL(req.url);
+    const { pathname, search } = new URL(req.url);
     let rel = decodeURIComponent(pathname);
     if (rel === "/" || rel === "") rel = "/index.html";
     const cached = inside(CACHE, rel), bundled = inside(ROOT, rel);
     if (!cached || !bundled) return new Response("Not found", { status: 404 });
     const headers = { "content-type": typeOf(rel), "cache-control": "no-cache" };
-    // 1. the live website (always the latest version), saved for next time
+    // 1. already on disk and known to be the latest
+    const stamp = stampOf(search);
+    if (stamp ? STAMPS[rel] === stamp : lasting(rel)) {
+      const body = await fromDisk(cached);
+      if (body) {
+        if (!stamp && !refreshed.has(rel)) { refreshed.add(rel); void fromLive(rel).then((b) => b && !b.equals(body) && keep(rel, cached, b, "")); }
+        return new Response(body, { headers });
+      }
+    }
+    // 2. the live website (always the latest version), saved for next time
     const live = await fromLive(rel);
     if (live) {
-      fs.promises.mkdir(path.dirname(cached), { recursive: true }).then(() => fs.promises.writeFile(cached, live)).catch(() => {});
+      void keep(rel, cached, live, stamp);
       return new Response(live, { headers });
     }
-    // 2. offline: the last copy we got from the website, 3. the copy bundled with the app
+    // 3. offline: the last copy we got from the website, 4. the copy bundled with the app
     for (const f of [cached, bundled]) if (fs.existsSync(f)) return net.fetch(pathToFileURL(f).toString());
     return new Response("Not found", { status: 404 });
   });

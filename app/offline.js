@@ -29,7 +29,7 @@
       const c = await caches.open("oc-v");
       const want = new Set(V.files.map(f => new URL(V.url(f), location.href).href));
       want.add(new URL("v/_manifest.json", location.href).href);
-      for (const r of await c.keys()) if (!want.has(r.url)) await c.delete(r);
+      for (const r of await c.keys()) if (!want.has(r.url) && r.url.startsWith(new URL("./", location.href).href)) await c.delete(r);
     },
   };
   window.OCOffline = O;

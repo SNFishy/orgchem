@@ -67,7 +67,9 @@ async function odAllCards() {
   const files = app.vault.getMarkdownFiles().filter(f => / Flashcards$/.test(f.basename) || f.path === OD_MISSED || f.path === OD_WEEKLY);
   const out = [];
   let fr = {}; try { if (await app.vault.adapter.exists("_Data/fcards-results.json")) fr = JSON.parse(await app.vault.adapter.read("_Data/fcards-results.json")) || {}; } catch (e) {}
-  for (const f of files) { const R = fr[f.path] || {}; for (const c of odParse(await app.vault.cachedRead(f))) { c.file = f.path; const r = R[String(c.q || "").replace(/\s+/g, " ").trim()]; if (r && r.k) { c.known = 1; c.kt = r.t; } if (r) { c.kdue = r.due != null ? r.due : (r.t || 0) + 864e5; c.kiv = r.iv || 0; } out.push(c); } }
+  // decks are read together, and a deck is only parsed again when its text has changed
+  const kept = window.ocDeckCache = window.ocDeckCache || new Map(), texts = await Promise.all(files.map(f => app.vault.cachedRead(f)));
+  for (const [i, f] of files.entries()) { const R = fr[f.path] || {}; let d = kept.get(f.path); if (!d || d.text !== texts[i]) kept.set(f.path, d = { text: texts[i], cards: odParse(texts[i]) }); for (const c0 of d.cards) { const c = Object.assign({}, c0); c.file = f.path; const r = R[String(c.q || "").replace(/\s+/g, " ").trim()]; if (r && r.k) { c.known = 1; c.kt = r.t; } if (r) { c.kdue = r.due != null ? r.due : (r.t || 0) + 864e5; c.kiv = r.iv || 0; } out.push(c); } }
   return out;
 }
 

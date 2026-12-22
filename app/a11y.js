@@ -79,16 +79,17 @@
     return "Diagram";
   }
 
+  function find(root, sel) { var l = Array.prototype.slice.call(root.querySelectorAll(sel)); if (root.matches(sel)) l.unshift(root); return l; }
   function scan(root) {
     if (!root || !root.querySelectorAll) return;
     var i, list;
-    list = root.querySelectorAll(PSEUDO);
+    list = find(root, PSEUDO);
     for (i = 0; i < list.length; i++) fixPseudo(list[i]);
-    list = root.querySelectorAll("img:not([alt])");
+    list = find(root, "img:not([alt])");
     for (i = 0; i < list.length; i++) list[i].setAttribute("alt", altFor(list[i]));
-    list = root.querySelectorAll("input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea");
+    list = find(root, "input:not([type=hidden]):not([type=button]):not([type=submit]),select,textarea");
     for (i = 0; i < list.length; i++) { var l = labelFor(list[i]); if (l) list[i].setAttribute("aria-label", l); }
-    list = root.querySelectorAll("a[href],button");
+    list = find(root, "a[href],button");
     for (i = 0; i < list.length; i++) {
       var a = list[i];
       if (hasName(a)) continue;
@@ -100,7 +101,7 @@
       }
       if (n) a.setAttribute("aria-label", nice(n));
     }
-    list = root.querySelectorAll("[role=progressbar],svg[role=img],[role=img]:not(svg):not(img)");
+    list = find(root, "[role=progressbar],svg[role=img],[role=img]:not(svg):not(img)");
     for (i = 0; i < list.length; i++) {
       var g = list[i];
       if (g.getAttribute("aria-label") || g.getAttribute("aria-labelledby") || g.querySelector("title")) continue;
@@ -113,62 +114,90 @@
         g.setAttribute("aria-label", (cap2 || "Picture").slice(0, 80));
       }
     }
-    list = root.querySelectorAll("[role=tablist]");
+  }
+  function tabs() {
+    var i, list;
+    list = document.querySelectorAll("[role=tablist]");
     for (i = 0; i < list.length; i++) {
       var kids = list[i].children;
       for (var k = 0; k < kids.length; k++) {
         if (!kids[k].getAttribute("role")) kids[k].setAttribute("role", "tab");
-        kids[k].setAttribute("aria-selected", /\b(is-on|active|on|sel)\b/.test(kids[k].className) ? "true" : "false");
+        var sel = /\b(is-on|active|on|sel)\b/.test(kids[k].className) ? "true" : "false";
+        if (kids[k].getAttribute("aria-selected") !== sel) kids[k].setAttribute("aria-selected", sel);
       }
     }
   }
-
 
   /* ---------- text contrast: nudge text that is too faint for its background ---------- */
   function rgb(c) { var m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null; var v = m[1].split(/[ ,\/]+/).filter(Boolean).map(parseFloat); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; }
   function lum(c) { function f(x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); } return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); }
   function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function over(top, under) { var a = top.a; return { r: top.r * a + under.r * (1 - a), g: top.g * a + under.g * (1 - a), b: top.b * a + under.b * (1 - a), a: 1 }; }
-  function bgOf(el) {
-    var layers = [];
-    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
-      var cs = getComputedStyle(e);
-      if (cs.backgroundImage && cs.backgroundImage !== "none") return null; // gradient or picture: can't tell
+  // the colour behind an element, or null when it is a gradient or picture; `memo` holds the answers for one batch
+  function bgOf(el, memo) {
+    if (!el || el.nodeType !== 1) return WHITE;
+    if (memo.has(el)) return memo.get(el);
+    var cs = getComputedStyle(el), out;
+    if (cs.backgroundImage && cs.backgroundImage !== "none") out = null;
+    else {
       var c = rgb(cs.backgroundColor);
-      if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; }
+      if (c && c.a >= 1) out = c;
+      else { out = bgOf(el.parentElement, memo); if (out && c && c.a > 0) out = over(c, out); }
     }
-    var base = { r: 255, g: 255, b: 255, a: 1 };
-    for (var i = layers.length - 1; i >= 0; i--) base = over(layers[i], base);
-    return base;
+    memo.set(el, out);
+    return out;
   }
   function mix(c, t, k) { return { r: Math.round(c.r + (t.r - c.r) * k), g: Math.round(c.g + (t.g - c.g) * k), b: Math.round(c.b + (t.b - c.b) * k), a: 1 }; }
   var BLACK = { r: 0, g: 0, b: 0, a: 1 }, WHITE = { r: 255, g: 255, b: 255, a: 1 };
-  function fixContrast(root) {
-    var els = root.querySelectorAll("body *:not(script):not(style):not(svg):not(svg *):not(math):not(math *):not([data-a11y-c])");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      var own = false;
-      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { own = true; break; }
-      if (!own || !el.offsetParent && getComputedStyle(el).position !== "fixed") continue;
-      if (el.closest(".katex,canvas,[aria-hidden=true]")) continue;
-      el.setAttribute("data-a11y-c", "");
-      var cs = getComputedStyle(el);
-      if (parseFloat(cs.opacity) < 1) continue;
-      var fg = rgb(cs.color); if (!fg) continue;
-      var bg = bgOf(el); if (!bg) continue;
-      if (fg.a < 1) fg = over(fg, bg);
-      var size = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
-      var need = (size >= 24 || (bold && size >= 18.66)) ? 3 : 4.5;
-      if (ratio(fg, bg) >= need) continue;
-      var t = ratio(BLACK, bg) > ratio(WHITE, bg) ? BLACK : WHITE, best = fg;
-      for (var k = 0.1; k <= 1.0001; k += 0.1) { best = mix(fg, t, k); if (ratio(best, bg) >= need) break; }
-      el.style.setProperty("color", "rgb(" + best.r + "," + best.g + "," + best.b + ")", "important");
-      el.setAttribute("data-a11y-c", "fixed");
-    }
+
+  // Only text that is new since the last look is checked, a few milliseconds at a time while the page is idle.
+  // Each slice reads every style first and writes the fixes afterwards, so the browser lays the page out once, not per element.
+  var checked = new WeakSet(), waiting = new Set(), hidden = new Set(), fixed = new Set(), working = false;
+  var SKIP = "script,style,svg,math,canvas,.katex,[aria-hidden=true]";
+  function gather(root) {
+    if (!root || !root.isConnected || root.nodeType !== 1 || root.closest(SKIP)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      if (n.nodeType === 1) return n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+      return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    } }), n;
+    while ((n = w.nextNode())) { var p = n.parentElement; if (p && p !== document.body && !checked.has(p)) waiting.add(p); }
+    work();
+  }
+  function verdict(el, memo) {
+    var cs = getComputedStyle(el);
+    if (!el.offsetParent && cs.position !== "fixed") { hidden.add(el); return null; } // looked at again when something changes
+    checked.add(el); hidden.delete(el);
+    if (parseFloat(cs.opacity) < 1) { if (el.getAnimations && el.getAnimations().length) { checked.delete(el); hidden.add(el); } return null; }
+    var fg = rgb(cs.color); if (!fg) return null;
+    var bg = bgOf(el, memo); if (!bg) return null;
+    if (fg.a < 1) fg = over(fg, bg);
+    var size = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
+    var need = (size >= 24 || (bold && size >= 18.66)) ? 3 : 4.5;
+    if (ratio(fg, bg) >= need) return null;
+    var t = ratio(BLACK, bg) > ratio(WHITE, bg) ? BLACK : WHITE, best = fg;
+    for (var k = 0.1; k <= 1.0001; k += 0.1) { best = mix(fg, t, k); if (ratio(best, bg) >= need) break; }
+    return "rgb(" + best.r + "," + best.g + "," + best.b + ")";
+  }
+  var idle = window.requestIdleCallback ? function (fn) { requestIdleCallback(fn, { timeout: 700 }); } : function (fn) { setTimeout(fn, 60); };
+  function work() {
+    if (working || !waiting.size) return; working = true;
+    idle(function () {
+      working = false;
+      var end = performance.now() + 7, memo = new Map(), fixes = [];
+      try {
+        for (var el of waiting) {
+          waiting.delete(el);
+          if (el.isConnected && !checked.has(el)) { var c = verdict(el, memo); if (c) fixes.push([el, c]); }
+          if (performance.now() > end) break;
+        }
+      } catch (e) {}
+      for (var i = 0; i < fixes.length; i++) { fixes[i][0].style.setProperty("color", fixes[i][1], "important"); fixes[i][0].setAttribute("data-a11y-c", "fixed"); fixed.add(fixes[i][0]); }
+      work();
+    });
   }
   function resetContrast() {
-    var els = document.querySelectorAll("[data-a11y-c]");
-    for (var i = 0; i < els.length; i++) { if (els[i].getAttribute("data-a11y-c") === "fixed") els[i].style.removeProperty("color"); els[i].removeAttribute("data-a11y-c"); }
+    fixed.forEach(function (el) { el.style.removeProperty("color"); el.removeAttribute("data-a11y-c"); });
+    fixed.clear(); checked = new WeakSet(); hidden.clear(); waiting.clear();
   }
 
   document.addEventListener("keydown", function (e) {
@@ -188,18 +217,43 @@
     "[data-a11y-press]{cursor:pointer}";
   (document.head || document.documentElement).appendChild(st);
 
-  var queued = false;
-  function run() { queued = false; scan(document.body); try { fixContrast(document.body); } catch (e) {} }
-  function queue() { if (!queued) { queued = true; setTimeout(run, 80); } }
+  // what changed since the last look: whole new elements, and elements whose text changed
+  var fresh = new Set(), retext = new Set(), timer = 0;
+  function run() {
+    timer = 0;
+    var roots = [], el;
+    for (el of fresh) if (el.isConnected) { var p = el.parentElement, inner = false; while (p && !inner) { inner = fresh.has(p); p = p.parentElement; } if (!inner) roots.push(el); }
+    fresh.clear();
+    if (roots.length > 150) roots = [document.body];
+    for (var i = 0; i < roots.length; i++) { scan(roots[i]); gather(roots[i]); }
+    tabs();
+    retext.forEach(function (t) { if (t.isConnected && !checked.has(t)) gather(t); }); retext.clear();
+    hidden.forEach(function (h) { hidden.delete(h); if (h.isConnected) waiting.add(h); });
+    work();
+  }
+  function queue() { if (!timer) timer = setTimeout(run, 80); }
+  // the parts of the page's look that change colours; loading and layout classes don't count
+  function look() {
+    var b = document.body, d = document.documentElement;
+    return [d.className, d.getAttribute("data-theme"), d.getAttribute("style"), b.className.replace(/\boc-(loading-page|booted|side-\S+)/g, "").replace(/\s+/g, " ").trim(), b.getAttribute("data-theme")].join("|");
+  }
   function start() {
-    run();
-    new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, characterData: true });
+    fresh.add(document.body); run();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i], added = m.addedNodes;
+        if (m.type === "characterData") { if (m.target.parentElement) retext.add(m.target.parentElement); continue; }
+        for (var j = 0; j < added.length; j++) { if (added[j].nodeType === 1) fresh.add(added[j]); else if (added[j].nodeType === 3 && m.target.nodeType === 1) retext.add(m.target); }
+      }
+      queue();
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
     // a theme switch changes every colour: undo the nudges and check again
-    var retheme = function () { resetContrast(); queue(); };
+    var was = look();
+    var retheme = function (force) { var now = look(); if (now === was && force !== true) return; was = now; resetContrast(); gather(document.body); };
     var mo = new MutationObserver(retheme);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
     mo.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
-    if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", retheme); }
+    if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", function () { retheme(true); }); }
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

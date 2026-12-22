@@ -93,6 +93,46 @@
     Store.meta("recent", r.slice(0, 40));
   };
   const titleOf = p => p.split("/").pop().replace(/\.md$/, "");
+  // ---------- getting ahead: each page's files are remembered, so next time they are all asked for at once instead of one
+  // after another; and a page starts loading as soon as the pointer or a finger is on its link
+  let lastPath = null, known = null;
+  const DEPS = "ocapp:deps";
+  const book = () => { if (!known) { try { known = JSON.parse(localStorage.getItem(DEPS)) || {}; } catch (e) { known = {}; } } return known; };
+  const deps = p => book()[p] || [];
+  const learn = (p, reads) => {
+    const list = [...reads].filter(x => x !== p && (V.size[x] || 0) < 1.5e6).slice(0, 80), b = book();
+    if (!list.length || (b[p] || []).join() === list.join()) return;
+    delete b[p]; b[p] = list;
+    for (const k of Object.keys(b).slice(0, -30)) delete b[k];
+    try { localStorage.setItem(DEPS, JSON.stringify(b)); } catch (e) {}
+  };
+  const warm = async (p, all) => {
+    if (!p || !p.endsWith(".md") || !V.set.has(p)) return;
+    try { R.warmViews(R.viewsIn(await V.read(p))); } catch (e) { return; }
+    if (all) V.prefetch(deps(p));
+  };
+  const linkPath = a => {
+    if (a.classList.contains("oc-filelink")) return null;
+    if (a.classList.contains("internal-link")) { const f = String(a.getAttribute("data-href") || a.getAttribute("href") || "").split("#")[0]; return f ? V.resolve(f, OC.current || "") : null; }
+    const h = a.getAttribute("href") || ""; if (!h.startsWith("#/")) return null;
+    const r = fromHash(h); return r && r.path;
+  };
+  let aim = null, aimT = 0;
+  const ahead = (e, wait) => {
+    const a = e.target.closest && e.target.closest("a,[data-l]"); if (!a || a === aim || !V.man) return;
+    aim = a; clearTimeout(aimT);
+    aimT = setTimeout(() => { try { warm(a.tagName === "A" && !a.dataset.l ? linkPath(a) : V.resolve(a.dataset.l, OC.current || ""), true); } catch (x) {} }, wait);
+  };
+  document.addEventListener("pointerover", e => { if (e.pointerType === "mouse") ahead(e, 50); }, { passive: true });
+  document.addEventListener("pointerdown", e => { aim = null; ahead(e, 0); }, { passive: true });
+  document.addEventListener("focusin", e => ahead(e, 80));
+  // once the app is idle, get the main sections ready
+  const warmSections = () => {
+    const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;
+    const ps = [...new Set([...document.querySelectorAll("body > nav a[href^='#/'], body > aside > a[href^='#/'], body > aside > nav a[href^='#/']")].map(linkPath).filter(Boolean))].slice(0, 9);
+    const next = () => { const p = ps.shift(); if (!p) return; const go = async () => { await warm(p, true); setTimeout(next, 150); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 200); };
+    setTimeout(next, 1500);
+  };
   const route = async () => {
     const my = ++navSeq;
     if (window.OCSync) window.OCSync.lastNav = Date.now();
@@ -121,10 +161,13 @@
     }
     const path = target.path;
     OC.current = path;
-    document.body.classList.add("oc-loading-page");
+    const slow = setTimeout(() => { if (my === navSeq) document.body.classList.add("oc-loading-page"); }, 120); // the loading bar is for pages that really take a while
+    V.prefetch(deps(path));
+    const reads = V.reads = new Set();
     let text;
     try { text = await V.read(path); }
     catch (e) {
+      clearTimeout(slow);
       if (my !== navSeq) return;
       document.body.classList.remove("oc-loading-page");
       const { sizer } = pageShell(["oc-site", "oc-wide"]);
@@ -132,6 +175,7 @@
       chrome();
       return;
     }
+    clearTimeout(slow);
     if (my !== navSeq) return;
     const fm = V.parseFM(text) || V.frontmatter(path) || {};
     const classes = [].concat(fm.cssclasses || fm.cssclass || []).filter(Boolean);
@@ -142,11 +186,14 @@
     const isCur = () => my === navSeq;
     const p = R.renderPage(text, path, sizer, comp, isCur);
     chrome();
+    if (window.OCBounce && path !== lastPath) window.OCBounce.page(sizer);
+    lastPath = path;
     // show the page as soon as the static part is in, then wait for its tools
     requestAnimationFrame(() => { if (isCur()) { document.body.classList.remove("oc-loading-page"); restoreScroll(target.head); } });
     remember(path);
     try { await p; } catch (e) { console.error(e); }
     if (!isCur()) return;
+    setTimeout(() => { if (V.reads === reads) V.reads = null; learn(path, reads); }, 1500);
     document.body.classList.remove("oc-loading-page");
     if (target.head) restoreScroll(target.head);
     window.app.workspace.trigger("layout-change");
@@ -210,8 +257,14 @@
     idx = (history.state && history.state.i) || 0;
     // the vault's Look and Feel settings
     try { new Function(await V.read("_Scripts/looks/apply.js"))(); window.__ocLooks = 1; window.ocLooksApply && window.ocLooksApply(); } catch (e) { console.warn(e); }
+    // lift the splash screen once the first screenful is there; anything further down fills in behind it
+    let shown = false;
+    const show = () => { if (shown) return; shown = true; document.body.classList.add("oc-booted"); if (window.OCBounce) window.OCBounce.booted(); };
+    R.onFirstScreen = () => requestAnimationFrame(show);
+    const wait = setTimeout(show, 2500);
     await route();
-    document.body.classList.add("oc-booted");
+    clearTimeout(wait); R.onFirstScreen = null; show();
+    warmSections();
     window.OCSync && window.OCSync.start();
     // a daily backup of everything you've saved, on this device
     const lb = Store.meta("lastBackup") || 0;

@@ -264,7 +264,7 @@
     } catch (e) { console.warn("dash", e); } finally { busy = false; }
   };
   const orig = OC.chrome; OC.chrome = function () { const r = orig.apply(this, arguments); setTimeout(run, 0); return r; };
-  const mo = new MutationObserver(() => { if (mo.t) return; mo.t = setTimeout(() => { mo.t = 0; run(); }, 300); });
+  const mo = new MutationObserver(() => { run(); if (mo.t) return; mo.t = setTimeout(() => { mo.t = 0; run(); }, 300); }); // at once, so the plain note never flashes first; and again in case a run was already busy
   const start = () => { const pg = document.getElementById("oc-page"); if (pg) mo.observe(pg, { childList: true }); run(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   Store && Store.on && Store.on(ev => { if (ev.type === "sync" && ev.state === "ok") { const z = document.querySelector(".oc-dh, .oc-dp, .oc-dg"); if (z && !z.contains(document.activeElement)) { z.remove(); run(); } } });
