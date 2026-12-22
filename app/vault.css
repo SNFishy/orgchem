@@ -419,7 +419,6 @@ body { --ribbon-background: #0c0e13; --tab-container-background: #0c0e13; --titl
 .markdown-preview-section > div:has(> .callout[data-callout="cardsrc"]) ~ div:not(:has(.callout[data-callout="pagefoot"])):not(.mod-footer) { display: none !important; }
 
 /* ==== orgchem-pages.css ==== */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=Arimo:ital,wght@0,400;0,700;1,400&display=swap");
 /* ============================================================
    OrgChem paper pages  (Settings → Appearance → CSS snippets → orgchem-pages)
    .oc-site.oc-book : chapter pages (Source, Simple, Mechanisms, Definitions, Equations, Flashcards)

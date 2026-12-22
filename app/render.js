@@ -7,7 +7,12 @@
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   // ---------- maths
-  const katexStr = (tex, display) => { try { return window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: "ignore", output: "html" }); } catch (e) { return esc(tex); } };
+  const texDone = new Map(); // the same formula comes up again and again: draw it once
+  const katexStr = (tex, display) => {
+    const key = (display ? "D" : "I") + tex; let h = texDone.get(key);
+    if (h === undefined) { try { h = window.katex.renderToString(tex, { displayMode: display, throwOnError: false, strict: "ignore", output: "html" }); } catch (e) { h = esc(tex); } if (texDone.size > 6000) texDone.clear(); texDone.set(key, h); }
+    return h;
+  };
   md.block.ruler.before("fence", "math_block", (state, start, end, silent) => {
     const pos = state.bMarks[start] + state.tShift[start], max = state.eMarks[start];
     if (state.src.slice(pos, pos + 2) !== "$$") return false;
@@ -189,6 +194,18 @@
     calloutify(tpl.content);
     return tpl.content;
   };
+  // pages already turned into HTML, so going back to one is quick
+  const drawn = new Map();
+  const pageFragment = (text, path, env) => {
+    let d = drawn.get(path);
+    if (!d || d.text !== text || d.v !== V.version) {
+      const e = { dv: [] }, frag = toFragment(stripFM(text), path, e);
+      drawn.delete(path); drawn.set(path, d = { text, v: V.version, frag, dv: e.dv });
+      if (drawn.size > 12) drawn.delete(drawn.keys().next().value);
+    }
+    env.dv = d.dv;
+    return document.importNode(d.frag, true);
+  };
   const wrapBlocks = (frag, into) => {
     for (const node of Array.from(frag.childNodes)) {
       if (node.nodeType === 3 && !node.nodeValue.trim()) continue;
@@ -272,14 +289,33 @@
     };
     return dv;
   };
+  // the tools a page uses run one after another, but their code is fetched together
+  const env0 = text => [...text.matchAll(/dv\.view\(\s*["'`]([^"'`$]+)["'`]/g)].map(m => m[1].replace(/^\/+|\/$/g, ""));
+  const warmViews = names => { const ps = []; for (const n of new Set(names)) if (!viewCache.has(n)) ps.push(n + "/view.js", n + "/view.css", n + ".js"); V.prefetch(ps); };
+  const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom >= 0 && (r.width > 0 || r.height > 0); };
+  // 3D viewers are heavy to start: one that is still below the fold waits until you scroll near it
+  const HEAVY = /dv\.view\(\s*["'`]_Scripts\/(motd|astro3d|e3d|model3d)["'`]/;
+  const whenNear = (slot, comp, fn) => {
+    slot.classList.add("oc-later");
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); slot.classList.remove("oc-later"); fn(); } }, { rootMargin: "300px 0px" });
+    io.observe(slot); comp.register(() => io.disconnect());
+  };
   const runBlocks = async (root, codes, path, comp, isCurrent) => {
-    for (const slot of root.querySelectorAll(".block-language-dataviewjs[data-dv]")) {
+    const slots = [...root.querySelectorAll(".block-language-dataviewjs[data-dv]")];
+    for (const slot of slots) if (/silent\s*:\s*true/.test(codes[Number(slot.dataset.dv)])) slot.classList.add("oc-silent");
+    for (const slot of slots) {
       if (!isCurrent()) return;
+      if (OCR.onFirstScreen && !slots.some(s => s.dataset.dv && inView(s))) { OCR.onFirstScreen(); OCR.onFirstScreen = null; }
       const code = codes[Number(slot.dataset.dv)];
       slot.removeAttribute("data-dv");
       const dv = makeDV(slot, path, comp);
-      try { await new AsyncFunction("dv", "app", code)(dv, window.app); }
-      catch (e) { if (isCurrent()) errorBox(slot, e, path); }
+      const go = async () => {
+        try { await new AsyncFunction("dv", "app", code)(dv, window.app); }
+        catch (e) { if (isCurrent()) errorBox(slot, e, path); }
+        if (!slot.firstChild) slot.classList.add("oc-silent"); // nothing to draw: drop the loading outline
+      };
+      if (HEAVY.test(code) && window.IntersectionObserver && !inView(slot)) { whenNear(slot, comp, go); continue; }
+      await go();
     }
   };
   const embeds = async (root, depth, comp, isCurrent) => {
@@ -303,7 +339,8 @@
     renderInline: (t, path) => { curSrc.path = path || ""; return md.renderInline(String(t)); },
     async renderPage(text, path, sizer, comp, isCurrent) {
       const env = { dv: [] };
-      const frag = toFragment(stripFM(text), path, env);
+      warmViews(env0(text));
+      const frag = pageFragment(text, path, env);
       fixImages(frag);
       wrapBlocks(frag, sizer);
       await embeds(sizer, 0, comp, isCurrent);
@@ -314,7 +351,7 @@
       el.append(toFragment(stripFM(text), path, env));
       await runBlocks(el, env.dv, path, comp || new Component(), () => true);
     },
-    loadView,
+    loadView, warmViews, viewsIn: env0, onFirstScreen: null,
   };
   window.OCRender = OCR;
   // MathJax stand-in for tools that look for it

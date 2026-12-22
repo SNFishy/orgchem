@@ -14,7 +14,14 @@
     return window.__oc3DmolLoading;
   };
   M.sdf = async p => { M.collect(p); M._c = M._c || {}; if (!(p in M._c)) M._c[p] = (await app.vault.adapter.exists(p)) ? await app.vault.adapter.read(p) : ""; return M._c[p]; };
-  M.viewer = async (el, o = {}) => { const $3 = await M.lib(); return $3.createViewer(el, { backgroundColor: o.bg || "#10131b", antialias: true }); };
+  M.viewer = async (el, o = {}) => { const $3 = await M.lib(), v = $3.createViewer(el, { backgroundColor: o.bg || "#10131b", antialias: true }); M.rest(el, v); return v; };
+  // a model only turns while you can see it: a spinning one that is scrolled away (or removed) would keep the graphics card busy
+  M.rest = (el, v) => {
+    if (!v || !v.spin || typeof IntersectionObserver === "undefined") return;
+    const spin = v.spin.bind(v); let want = null, seen = true;
+    v.spin = (...a) => { want = a.length && a[0] === false ? null : a; if (!want) spin(false); else if (seen) spin(...want); };
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (want) { spin(false); if (seen) spin(...want); } }).observe(el);
+  };
   // red (δ−) -> white -> blue (δ+)
   M.qcol = q => { const x = Math.max(-1, Math.min(1, q / 0.35)); const w = 1 - Math.abs(x); const r = x < 0 ? 255 : Math.round(255 * w + 60 * (1 - w)), g = Math.round(255 * w + (x < 0 ? 60 : 120) * (1 - w)), b = x > 0 ? 255 : Math.round(255 * w + 70 * (1 - w)); return `rgb(${r},${g},${b})`; };
   M.ELC = { C: "#9aa3b5", H: "#eef2f7", O: "#f43f5e", N: "#60a5fa", S: "#facc15", Cl: "#4ade80", Br: "#f97316", F: "#a3e635", I: "#c084fc", P: "#fb923c", B: "#fda4af", Mg: "#34d399", Li: "#c084fc", Na: "#a78bfa", K: "#a78bfa", Si: "#d6b88a" };

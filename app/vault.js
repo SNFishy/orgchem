@@ -8,35 +8,83 @@
   };
   const encPath = p => p.split("/").map(encodeURIComponent).join("/");
   V.url = p => "v/" + encPath(p) + (V.hash[p] ? "?h=" + V.hash[p] : "");
-  V.load = async () => {
-    const r = await fetch("v/_manifest.json", { cache: "no-cache" }).catch(() => null) || await caches.match("v/_manifest.json");
-    if (!r || !r.ok) throw new Error("Could not load the site's file list");
-    const m = await r.json();
-    V.man = m; V.files = m.files;
+
+  // ---- a cache on this device for the site's file list and, in the desktop app, for the files themselves. (The desktop
+  // app serves pages from app://, where there is no service worker, so without this every file is downloaded every time.)
+  const DESKTOP = location.protocol === "app:";
+  const disk = (() => {
+    let opening = null;
+    const open = () => opening || (opening = new Promise(res => {
+      try {
+        const r = indexedDB.open("site-cache:" + location.pathname.replace(/index\.html$/, ""), 1);
+        r.onupgradeneeded = () => { for (const s of ["list", "files"]) r.result.createObjectStore(s); };
+        r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    }));
+    const run = async (store, mode, fn) => { const db = await open(); if (!db) return undefined; return new Promise(res => { try { const t = db.transaction(store, mode), r = fn(t.objectStore(store)); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(undefined); } catch (e) { res(undefined); } }); };
+    return {
+      get: (store, k) => run(store, "readonly", s => s.get(k)),
+      put: (store, k, v) => run(store, "readwrite", s => s.put(v, k)),
+      keys: store => run(store, "readonly", s => s.getAllKeys()),
+      drop: (store, ks) => run(store, "readwrite", s => { for (const k of ks) s.delete(k); }),
+    };
+  })();
+  const BUILD = ((document.currentScript && document.currentScript.src) || "").split("?")[1] || "";
+  const use = m => {
+    V.man = m; V.files = m.files; V.hash = {}; V.size = {};
     m.files.forEach((f, i) => { V.hash[f] = m.h[i]; if (m.s) V.size[f] = m.s[i]; });
     V.fm = m.fm || {};
     V.reindex();
   };
+  const download = async () => {
+    const r = await fetch("v/_manifest.json", { cache: "no-cache" }).catch(() => null) || (window.caches && await caches.match("v/_manifest.json"));
+    if (!r || !r.ok) throw new Error("Could not load the site's file list");
+    return r.json();
+  };
+  const keepList = m => { disk.put("list", "manifest", { build: BUILD, m }); if (DESKTOP) prune(); };
+  const prune = async () => { const ks = await disk.keys("files") || []; const old = ks.filter(k => { const i = k.lastIndexOf("?"); return V.hash[k.slice(0, i)] !== k.slice(i + 1); }); if (old.length) disk.drop("files", old); };
+  // The list kept from last time opens the app at once when it belongs to this version of the site. The live list is still
+  // checked in the background, and takes over quietly if the notes have changed.
+  const kept = disk.get("list", "manifest");
+  V.load = async () => {
+    const k = await kept;
+    if (!(k && k.m && k.m.files && BUILD && k.build === BUILD)) { const m = await download().catch(e => { if (k && k.m) return k.m; throw e; }); use(m); keepList(m); return; }
+    use(k.m);
+    setTimeout(async () => {
+      let m; try { m = await download(); } catch (e) { return; }
+      const old = V.hash, now = new Map(m.files.map((f, i) => [f, m.h[i]]));
+      if (m.files.length === V.files.length && m.files.every(f => old[f] === now.get(f))) return;
+      for (const p of [...V.cache.keys()]) if (old[p] !== now.get(p)) V.cache.delete(p);
+      use(m); keepList(m);
+    }, 2500);
+  };
+  let links = new Map(); // answers V.resolve has already worked out
+  const index = f => {
+    const cut = f.lastIndexOf("/"), name = f.slice(cut + 1);
+    for (let i = cut; i > 0; i = f.lastIndexOf("/", i - 1)) { const d = f.slice(0, i); if (V.folders.has(d)) break; V.folders.add(d); }
+    const lname = name.toLowerCase(), a = V.byName.get(lname);
+    if (a) a.push(f); else V.byName.set(lname, [f]);
+    if (f.endsWith(".md")) {
+      V.md.push(f);
+      const b = lname.slice(0, -3), c = V.byBase.get(b);
+      if (c) c.push(f); else V.byBase.set(b, [f]);
+    }
+  };
+  const nearest = (a, b) => a.split("/").length - b.split("/").length || a.length - b.length;
+  V.version = 0;
   V.reindex = () => {
     const files = new Set(V.files);
     for (const [p, rec] of Store.mem.files) if (rec && !rec.del) files.add(p);
-    V.set = files;
+    V.set = files; links = new Map(); V.version++;
     V.byBase.clear(); V.byName.clear(); V.folders.clear(); V.md = [];
-    for (const f of files) {
-      const name = f.split("/").pop();
-      const parts = f.split("/"); for (let i = 1; i < parts.length; i++) V.folders.add(parts.slice(0, i).join("/"));
-      const lname = name.toLowerCase();
-      if (!V.byName.has(lname)) V.byName.set(lname, []);
-      V.byName.get(lname).push(f);
-      if (f.endsWith(".md")) {
-        V.md.push(f);
-        const b = name.slice(0, -3).toLowerCase();
-        if (!V.byBase.has(b)) V.byBase.set(b, []);
-        V.byBase.get(b).push(f);
-      }
-    }
-    for (const arr of V.byBase.values()) arr.sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length);
-    for (const arr of V.byName.values()) arr.sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length);
+    for (const f of files) index(f);
+    for (const arr of V.byBase.values()) if (arr.length > 1) arr.sort(nearest);
+    for (const arr of V.byName.values()) if (arr.length > 1) arr.sort(nearest);
+  };
+  // one new file (a results file, say): add it to the index instead of rebuilding the index of the whole vault
+  const addFile = p => {
+    V.set.add(p); index(p); links = new Map(); V.version++;
+    const n = p.split("/").pop().toLowerCase(); V.byName.get(n).sort(nearest); if (p.endsWith(".md")) V.byBase.get(n.slice(0, -3)).sort(nearest);
   };
   V.exists = p => V.set.has(p) || V.folders.has(p.replace(/\/$/, ""));
   V.isFolder = p => V.folders.has(p.replace(/\/$/, ""));
@@ -44,6 +92,12 @@
   // ---- link resolution (Obsidian rules: path, or the shortest file with that name)
   V.resolve = (link, from) => {
     if (!link) return null;
+    const key = link + "\n" + (from ? from.slice(0, from.lastIndexOf("/") + 1) : "");
+    let r = links.get(key);
+    if (r === undefined) links.set(key, r = find(link, from));
+    return r;
+  };
+  const find = (link, from) => {
     let l = link.trim().replace(/\\/g, "");
     try { l = decodeURIComponent(l); } catch (e) {}
     if (l.startsWith("/")) l = l.slice(1);
@@ -99,9 +153,18 @@
     }
     return out.join("\n");
   };
+  const saved = async (p, net) => {
+    const key = p + "?" + V.hash[p], hit = await disk.get("files", key);
+    if (hit !== undefined) return hit;
+    const t = await net(); disk.put("files", key, t); return t;
+  };
+  // fetch files that are about to be needed, so they are ready (or on their way) when a page asks for them
+  V.prefetch = ps => { for (const p of ps) if (V.hash[p] && !V.cache.has(p) && !Store.getFile(p)) V.fetchText(p).catch(() => {}); };
+  V.reads = null; // while a page is opening: the published files it reads
   V.fetchText = async p => {
     if (V.cache.has(p)) return V.cache.get(p);
-    const pr = fetch(V.url(p)).then(r => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); })
+    const net = () => fetch(V.url(p)).then(r => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); });
+    const pr = (DESKTOP && V.hash[p] ? saved(p, net) : net())
       .then(t => /\.(md|js)$/.test(p) ? t.replace(/the Spaced Repetition plugin/g, "flashcard review (▶ Review this deck)") : t);
     V.cache.set(p, pr);
     pr.catch(() => V.cache.delete(p));
@@ -117,12 +180,13 @@
       return o.text;
     }
     if (!V.hash[p]) throw new Error("File not found: " + p);
+    if (V.reads) V.reads.add(p);
     return V.fetchText(p);
   };
   V.write = async (p, text) => {
     const isNew = !V.set.has(p);
     await Store.putFile(p, String(text), V.hash[p] ? { base: V.hash[p] } : {});
-    if (isNew) V.reindex();
+    if (isNew) addFile(p);
   };
   V.srMerge = srMerge;
 

@@ -31,9 +31,8 @@
   });
   const all = store => new Promise(res => {
     if (!db) return res([]);
-    const out = []; const t = db.transaction(store, "readonly"); const c = t.objectStore(store).openCursor();
-    c.onsuccess = () => { const cur = c.result; if (cur) { out.push([cur.key, cur.value]); cur.continue(); } };
-    t.oncomplete = () => res(out); t.onerror = () => res(out);
+    const t = db.transaction(store, "readonly"), s = t.objectStore(store), k = s.getAllKeys(), v = s.getAll();
+    t.oncomplete = () => res(k.result.map((x, i) => [x, v.result[i]])); t.onerror = () => res([]);
   });
 
   // ---- localStorage hook: every write by a tool is timestamped and mirrored to IndexedDB
@@ -57,9 +56,10 @@
     emit(ev) { for (const fn of listeners) { try { fn(ev); } catch (e) { console.error(e); } } },
     async init() {
       db = await openDB();
-      for (const [k, v] of await all("files")) mem.files.set(k, v);
-      for (const [k, v] of await all("kv")) mem.kv.set(k, v);
-      for (const [k, v] of await all("meta")) mem.meta.set(k, v);
+      const [f0, k0, m0] = await Promise.all([all("files"), all("kv"), all("meta")]);
+      for (const [k, v] of f0) mem.files.set(k, v);
+      for (const [k, v] of k0) mem.kv.set(k, v);
+      for (const [k, v] of m0) mem.meta.set(k, v);
       // restore anything localStorage lost (cleared site data, private mode) from the durable copy, and adopt
       // anything localStorage has that the durable copy lacks (first run, or written before this hook existed)
       hooking = false;
@@ -74,7 +74,7 @@
         }
       } catch (e) { console.warn(e); }
       hooking = true;
-      try { if (navigator.storage && navigator.storage.persist) this.persisted = await navigator.storage.persist(); } catch (e) {}
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(p => { this.persisted = p; }, () => {}); } catch (e) {} // the browser may take its time, so don't wait
     },
     kvChanged(k, v) {
       const rec = { v, t: Date.now() };
