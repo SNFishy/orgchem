@@ -50,7 +50,34 @@
     V.files = keep.concat(known(), [...M.keys.keys()].filter(p => !keep.includes(p)));
     try { reindex(); } finally { V.files = keep; }
   };
-  M.ready.then(() => { try { V.reindex(); V.cache && V.cache.clear(); OC.rerender && OC.rerender(); } catch (e) {} });
+  // ---- pictures and other binary files the vault's tools save (working photos): kept here, shown from memory
+  // (blob addresses), so they work in the desktop app and offline too
+  M.urls = new Map();
+  const urlFor = (p, blob) => { const old = M.urls.get(p); if (old) URL.revokeObjectURL(old); const u = URL.createObjectURL(blob); M.urls.set(p, u); return u; };
+  const saveBin = async (p, data) => {
+    p = String(p).replace(/^\/+/, "");
+    const blob = data instanceof Blob ? data : new Blob([data], { type: typeOf(p) });
+    await M.put(p, blob.type ? blob : new Blob([blob], { type: typeOf(p) }));
+    if (IMG.test(p)) urlFor(p, blob);
+    V.reindex(); V.cache && V.cache.clear();
+  };
+  const vlt = window.app && window.app.vault;
+  if (vlt) {
+    vlt.createBinary = async (p, data) => { await saveBin(p, data); return V.tfile(String(p).replace(/^\/+/, "")); };
+    vlt.modifyBinary = async (f, data) => saveBin(typeof f === "string" ? f : f.path, data);
+    const ad = vlt.adapter, rb = ad.readBinary, rm = ad.remove, gr = ad.getResourcePath;
+    ad.writeBinary = async (p, data) => saveBin(p, data);
+    ad.readBinary = async p => { p = String(p).replace(/^\/+/, ""); if (M.has(p)) return (await M.get(p)).arrayBuffer(); return rb(p); };
+    ad.remove = async p => { p = String(p).replace(/^\/+/, ""); if (M.has(p)) { await req("readwrite", s => s.delete(p)); M.keys.delete(p); const u = M.urls.get(p); if (u) { URL.revokeObjectURL(u); M.urls.delete(p); } V.reindex(); return; } return rm(p); };
+    const res = p => { p = String(p || "").replace(/^\/+/, ""); return M.urls.get(p) || null; };
+    ad.getResourcePath = p => res(p) || gr(p);
+    const vr = vlt.getResourcePath; vlt.getResourcePath = f => res(typeof f === "string" ? f : f && f.path) || vr(f);
+    const ru = V.resUrl; V.resUrl = p => res(p) || ru(p);
+  }
+  // load the photos you already have into memory addresses (PDFs are opened on demand instead)
+  M.photos = M.ready.then(async () => { for (const p of M.keys.keys()) if (IMG.test(p) && !M.urls.has(p)) { try { const b = await M.get(p); if (b) urlFor(p, b); } catch (e) {} } });
+
+  M.photos.then(() => { try { V.reindex(); V.cache && V.cache.clear(); OC.rerender && OC.rerender(); } catch (e) {} });
 
   // ---- opening a file: from this device, or a pointer to the import
   const isPhone = () => window.matchMedia("(max-width: 700px)").matches || /iPhone|iPod/.test(navigator.userAgent);
