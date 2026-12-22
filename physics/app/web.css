@@ -166,3 +166,21 @@ body .oc-appbtns .oc-searchbtn { display: none !important; }
   #oc-tabbar { will-change: transform; transition: transform .12s ease-out; }
   body.ph-typing #oc-tabbar { visibility: hidden; }
 }
+
+.ph-pdf-frame.ph-pv-pages { height: 82vh; overflow: auto; padding: 8px 0; background: #1b1f29; }
+.ph-pv-pages { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ph-pv-page { flex: none; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); border-radius: 2px; overflow: hidden; }
+.ph-pv-page canvas { display: block; width: 100%; height: 100%; }
+.ph-pv-wait { color: #9aa3b2; padding: 40px 16px; text-align: center; }
+.ph-pv { position: fixed; inset: 0; z-index: 9800; display: flex; flex-direction: column; background: #0d0f14; }
+.ph-pv-bar { display: flex; align-items: center; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); background: #151922; border-bottom: 1px solid rgba(255,255,255,.08); color: #e6e9ef; }
+.ph-pv-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.ph-pv-n { color: #9aa3b2; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ph-pv-bar button { background: #232837 !important; color: #e6e9ef !important; border: 1px solid rgba(255,255,255,.1) !important; border-radius: 8px !important; min-width: 36px; height: 34px; padding: 0 10px !important; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: none !important; display: inline-flex; align-items: center; justify-content: center; }
+.ph-pv-tools { display: flex; gap: 6px; }
+.ph-pv-x { font-size: 17px !important; }
+.ph-pv-body { flex: 1; overflow: auto; padding: 14px 8px calc(14px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.ph-pv-img { display: block; max-width: 100%; margin: 0 auto; }
+body.ph-pv-open { overflow: hidden; }
+body.ph-pv-open #oc-tabbar { display: none !important; }
+@media (max-width: 600px) { .ph-pv-tools [data-z="0"] { display: none; } .ph-pv-bar { gap: 6px; } }

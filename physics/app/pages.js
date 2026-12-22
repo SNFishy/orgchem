@@ -182,7 +182,7 @@
 
       // --- about
       const ab = card("About", "oc-set-about");
-      ab.createEl("p", { cls: "oc-set-hint", text: `Site built ${V.man.built} · content ${V.man.v} · app ${V.man.app}. Built from the Physics Obsidian vault: notes, definitions, equations, derivations, flashcards, questions and trainers for PS, EM, QP and MM3. Lecture slides, sheets and past-paper PDFs are not put online: import them from your vault in Settings and they open here on that device. Your progress is never part of a site update, so updates can't remove it.` });
+      ab.createEl("p", { cls: "oc-set-hint", text: `Site built ${(V.man || {}).built || "…"} · content ${(V.man || {}).v || "…"} · app ${(V.man || {}).app || "…"}. Built from the Physics Obsidian vault: notes, definitions, equations, derivations, flashcards, questions and trainers for PS, EM, QP and MM3. Lecture slides, sheets and past-paper PDFs are not put online: import them from your vault in Settings and they open here on that device. Your progress is never part of a site update, so updates can't remove it.` });
     },
   };
 

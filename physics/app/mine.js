@@ -58,9 +58,78 @@
   M.missing = p => { new Notice(`📄 ${p.split("/").pop()} isn't on this device yet. Settings → "Slides, sheets and papers" imports them from your Obsidian vault.`, 7000); };
   M.open = async p => {
     if (!M.has(p)) { if (/\.pdf$/i.test(p) || known().includes(p)) return M.missing(p); return window.open(V.url(p), "_blank", "noopener"); }
+    if (/\.pdf$/i.test(p) || IMG.test(p)) return M.view(p);
     if (sw()) return window.open(V.url(p), "_blank", "noopener");
-    const w = window.open("", "_blank"); const b = await M.get(p); const u = URL.createObjectURL(b);
-    if (w) w.location = u; else location.href = u;
+    const b = await M.get(p), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = p.split("/").pop(); a.click();
+  };
+
+  // ---- the PDF viewer: pdf.js draws the pages inside the app (no browser plugin, no new window), so it works the
+  // same in the Windows/Mac app, on iPhone and in any browser
+  const ver = (() => { const sc = [...document.scripts].find(x => /app\/mine\.js/.test(x.src)); return sc ? sc.src.split("?")[1] || "" : ""; })();
+  const asset = f => new URL("app/vendor/pdfjs/" + f + (ver ? "?" + ver : ""), location.href).href;
+  let lib = null;
+  const pdfjs = () => lib || (lib = import(asset("pdf.min.js")).then(m => { m.GlobalWorkerOptions.workerSrc = asset("pdf.worker.min.js"); return m; }).catch(e => { lib = null; throw e; }));
+  const docs = new Map(); // path -> loading task promise (kept while the page is open)
+  const loadDoc = async p => {
+    if (docs.has(p)) return docs.get(p);
+    const pr = (async () => { const P = await pdfjs(); const data = new Uint8Array(await (await M.get(p)).arrayBuffer()); return P.getDocument({ data, standardFontDataUrl: new URL("app/vendor/pdfjs/standard_fonts/", location.href).href, isEvalSupported: false }).promise; })();
+    docs.set(p, pr); pr.catch(() => docs.delete(p));
+    if (docs.size > 3) { const [k, v] = docs.entries().next().value; docs.delete(k); v.then(d => d.destroy()).catch(() => {}); }
+    return pr;
+  };
+  // draws every page of a PDF into host, a scrolling box; pages render as they come into view
+  M.renderPdf = async (p, host, o) => {
+    o = o || {};
+    host.classList.add("ph-pv-pages");
+    host.innerHTML = `<div class="ph-pv-wait">Opening…</div>`;
+    let doc; try { doc = await loadDoc(p); } catch (e) { host.innerHTML = `<div class="ph-pv-wait">This PDF couldn't be opened (${esc(e && e.message || e)}).</div>`; return null; }
+    host.innerHTML = "";
+    const st = { zoom: 1, doc, pages: [], host };
+    const first = await doc.getPage(1), base = first.getViewport({ scale: 1 });
+    const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) draw(e.target); }, { root: host, rootMargin: "800px 0px" });
+    const width = () => Math.max(200, Math.min(host.clientWidth - 16, o.maxWidth || 1100));
+    const layout = () => { const w = width() * st.zoom; for (const d of st.pages) { const r = d._r || base.height / base.width; d.style.width = w + "px"; d.style.height = Math.round(w * r) + "px"; if (d._w !== w) { d._w = w; d._done = false; if (d._near) draw(d); } } };
+    const draw = async d => {
+      d._near = true; if (d._done || d._busy) return; d._busy = true;
+      try {
+        const pg = await doc.getPage(d._n), v1 = pg.getViewport({ scale: 1 }); d._r = v1.height / v1.width;
+        const w = d._w || width(), scale = w / v1.width, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = pg.getViewport({ scale: scale * dpr });
+        const c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        d.style.height = Math.round(w * d._r) + "px"; d.replaceChildren(c); d._done = d._w === w || !d._w;
+      } catch (e) { d.textContent = "Page " + d._n + " couldn't be drawn."; } finally { d._busy = false; }
+    };
+    for (let n = 1; n <= doc.numPages; n++) { const d = document.createElement("div"); d.className = "ph-pv-page"; d._n = n; d.dataset.n = n; host.appendChild(d); st.pages.push(d); io.observe(d); }
+    layout();
+    st.setZoom = z => { const top = host.scrollTop / Math.max(1, host.scrollHeight); st.zoom = Math.min(4, Math.max(.4, z)); layout(); host.scrollTop = top * host.scrollHeight; };
+    st.current = () => { const y = host.scrollTop + host.clientHeight / 3; let n = 1; for (const d of st.pages) { if (d.offsetTop <= y) n = d._n; else break; } return n; };
+    st.relayout = layout;
+    return st;
+  };
+  M.view = async p => {
+    const old = document.querySelector(".ph-pv"); if (old) old.remove();
+    const name = p.split("/").pop().replace(/\.[^.]+$/, "");
+    const ov = document.createElement("div"); ov.className = "ph-pv";
+    ov.innerHTML = `<div class="ph-pv-bar"><button class="ph-pv-x" title="Close (Esc)">✕</button><b title="${esc(name)}">${esc(name)}</b><span class="ph-pv-n"></span><span class="ph-pv-tools"><button data-z="-" title="Zoom out">−</button><button data-z="0" title="Fit width">Fit</button><button data-z="+" title="Zoom in">+</button><button data-dl title="Save a copy">⤓</button></span></div><div class="ph-pv-body"></div>`;
+    document.body.appendChild(ov); document.body.classList.add("ph-pv-open");
+    const body = ov.querySelector(".ph-pv-body"), num = ov.querySelector(".ph-pv-n");
+    const close = () => { ov.remove(); document.body.classList.remove("ph-pv-open"); document.removeEventListener("keydown", key, true); window.removeEventListener("resize", rs); window.removeEventListener("hashchange", close); };
+    const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (st && (e.key === "+" || e.key === "=")) st.setZoom(st.zoom * 1.2); else if (st && e.key === "-") st.setZoom(st.zoom / 1.2); };
+    let st = null;
+    const rs = () => st && st.relayout();
+    document.addEventListener("keydown", key, true); window.addEventListener("resize", rs); window.addEventListener("hashchange", close);
+    ov.querySelector(".ph-pv-x").onclick = close;
+    ov.querySelector("[data-dl]").onclick = async () => { const a = document.createElement("a"); a.href = URL.createObjectURL(await M.get(p)); a.download = p.split("/").pop(); document.body.appendChild(a); a.click(); a.remove(); };
+    if (IMG.test(p)) {
+      ov.querySelector(".ph-pv-tools").querySelectorAll("[data-z]").forEach(b => b.remove());
+      const img = document.createElement("img"); img.className = "ph-pv-img"; img.src = URL.createObjectURL(await M.get(p)); body.appendChild(img); return;
+    }
+    st = await M.renderPdf(p, body);
+    if (!st) return;
+    const upd = () => { num.textContent = `${st.current()} / ${st.doc.numPages}`; };
+    body.addEventListener("scroll", upd, { passive: true }); upd();
+    ov.querySelectorAll("[data-z]").forEach(b => b.onclick = () => st.setZoom(b.dataset.z === "+" ? st.zoom * 1.25 : b.dataset.z === "-" ? st.zoom / 1.25 : 1));
   };
   const openLink = OC.openLink;
   OC.openLink = (link, from, newTab) => {
@@ -89,11 +158,10 @@
       return;
     }
     el.innerHTML = `<div class="ph-pdf-bar"><b>📄 ${esc(name)}</b><button class="oc-btn">Open full screen</button></div>`;
-    el.querySelector("button").onclick = () => M.open(p);
+    el.querySelector("button").onclick = () => M.view(p);
     if (isPhone()) return;
-    const f = document.createElement("iframe"); f.className = "ph-pdf-frame"; f.title = name;
-    f.src = sw() ? V.url(p) : URL.createObjectURL(await M.get(p));
-    el.appendChild(f);
+    const box = document.createElement("div"); box.className = "ph-pdf-frame"; el.appendChild(box);
+    await M.renderPdf(p, box, { maxWidth: 1000 });
   };
   new MutationObserver(() => { for (const el of document.querySelectorAll(".ph-pdf:not(.is-done)")) fill(el); }).observe(document.documentElement, { childList: true, subtree: true });
 
