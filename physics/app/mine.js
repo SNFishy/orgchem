@@ -69,6 +69,16 @@
     ad.writeBinary = async (p, data) => saveBin(p, data);
     ad.readBinary = async p => { p = String(p).replace(/^\/+/, ""); if (M.has(p)) return (await M.get(p)).arrayBuffer(); return rb(p); };
     ad.remove = async p => { p = String(p).replace(/^\/+/, ""); if (M.has(p)) { await req("readwrite", s => s.delete(p)); M.keys.delete(p); const u = M.urls.get(p); if (u) { URL.revokeObjectURL(u); M.urls.delete(p); } V.reindex(); return; } return rm(p); };
+    // moving a file (the working page "removes" a photo by moving it to _Backups/_removed-photos)
+    const rn = ad.rename;
+    ad.rename = async (from, to) => {
+      from = String(from).replace(/^\/+/, ""); to = String(to).replace(/^\/+/, "");
+      if (M.has(from)) { const b = await M.get(from); await M.put(to, b); await req("readwrite", s => s.delete(from)); M.keys.delete(from); const u = M.urls.get(from); if (u) { M.urls.delete(from); if (IMG.test(to)) M.urls.set(to, u); } V.reindex(); return; }
+      const f = Store.getFile(from); if (f) { await Store.putFile(to, f.text); await Store.putFile(from, "", { del: true }); V.reindex(); return; }
+      if (rn) return rn(from, to);
+      throw new Error("Can't move " + from);
+    };
+    if (!vlt.rename) vlt.rename = async (f, to) => ad.rename(typeof f === "string" ? f : f.path, to);
     const res = p => { p = String(p || "").replace(/^\/+/, ""); return M.urls.get(p) || null; };
     ad.getResourcePath = p => res(p) || gr(p);
     const vr = vlt.getResourcePath; vlt.getResourcePath = f => res(typeof f === "string" ? f : f && f.path) || vr(f);
