@@ -45,12 +45,16 @@ jobs:
           if-no-files-found: error
   release:
     needs: build
+    # publish whatever built, so a missing Mac build machine never holds back the Windows download
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: Check something was built
+        run: ls out && test -n "$(ls out)"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: orgchem-desktop
