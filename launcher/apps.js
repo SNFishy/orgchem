@@ -36,4 +36,20 @@ export const APPS = [
     links: [["Daily 10", "#/08 Study Tools/Daily 10"], ["Chapters", "#/Chapters"], ["Search", "#/08 Study Tools/Search"]],
     icon: '<circle cx="32" cy="32" r="8" fill="none" stroke="currentColor" stroke-width="4"/><g stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M32 10v7M32 47v7M10 32h7M47 32h7M16.4 16.4l5 5M42.6 42.6l5 5M16.4 47.6l5-5M42.6 21.4l5-5"/></g>',
   },
+  {
+    id: "materials", name: "Materials", subject: "A-level to year 3 materials", accent: "#facc15",
+    url: "https://snfishy.github.io/materials/",
+    download: "https://github.com/SNFishy/materials/releases/tag/materials-desktop",
+    blurb: "Notes, trainers and papers, with phase diagram, tensile test and unit cell labs.",
+    links: [["Daily 10", "#/08 Study Tools/Daily 10"], ["Chapters", "#/Chapters"], ["Search", "#/08 Study Tools/Search"]],
+    icon: '<path d="M32 14 47 22.5v17L32 48 17 39.5v-17z M32 31v17 M32 31 47 22.5 M32 31 17 22.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
+  {
+    id: "compsci", name: "CompSci", subject: "A-level to year 3 computer science", accent: "#2dd4bf",
+    url: "https://snfishy.github.io/compsci/",
+    download: "https://github.com/SNFishy/compsci/releases/tag/compsci-desktop",
+    blurb: "Notes, auto-marked questions and papers, with sorting, logic gate and CPU labs.",
+    links: [["Daily 10", "#/08 Study Tools/Daily 10"], ["Chapters", "#/Chapters"], ["Search", "#/08 Study Tools/Search"]],
+    icon: '<path d="M17 20l12 12-12 12M35 45h13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  },
 ];

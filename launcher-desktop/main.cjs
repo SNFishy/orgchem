@@ -1,4 +1,4 @@
-// Revision launcher: one window with a tile for each revision app (OrgChem, Physics, AstroPhys, Maths, EngRev).
+// Revision launcher: one window with a tile for each revision app (OrgChem, Physics, AstroPhys, Maths, EngRev, Materials, CompSci).
 // Clicking a tile starts that app's own desktop app if it's installed on this computer; otherwise the app's website
 // opens in a window of the launcher (each app keeps its own saved storage), or in the web browser if you pick that.
 // The launcher page itself is the website's launcher/ folder, served from app://launcher/: each file comes from the
@@ -21,6 +21,8 @@ const APPS = {
   astrophys: { name: "AstroPhys", pkg: "astrophys-desktop", url: "https://snfishy.github.io/astrophys/",            repo: "astrophys",            tag: "astrophys-desktop" },
   maths:     { name: "Maths",     pkg: "maths-desktop",     url: "https://snfishy.github.io/maths/",                repo: "maths",                tag: "maths-desktop" },
   engrev:    { name: "EngRev",    pkg: "engrev-desktop",    url: "https://snfishy.github.io/engineering-revision/", repo: "engineering-revision", tag: "desktop" },
+  materials: { name: "Materials", pkg: "materials-desktop", url: "https://snfishy.github.io/materials/",            repo: "materials",            tag: "materials-desktop" },
+  compsci:   { name: "CompSci",   pkg: "compsci-desktop",   url: "https://snfishy.github.io/compsci/",              repo: "compsci",              tag: "compsci-desktop" },
 };
 
 /** Where an installed copy of the app might be, most likely first. Returns the first that exists, or null. */

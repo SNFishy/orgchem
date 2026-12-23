@@ -1,6 +1,6 @@
 # Revision launcher
 
-One desktop app that opens all the revision apps: OrgChem, Physics, AstroPhys, Maths and EngRev. Built by GitHub Actions
+One desktop app that opens all the revision apps: OrgChem, Physics, AstroPhys, Maths, EngRev, Materials and CompSci. Built by GitHub Actions
 (`.github/workflows/launcher-desktop.yml`) onto the **revision-launcher** release.
 
 - Windows: `Revision-Setup.exe` installs it with a Start menu and desktop shortcut. `Revision-Portable.exe` runs without installing.
