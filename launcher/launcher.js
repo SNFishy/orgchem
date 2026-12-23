@@ -9,6 +9,8 @@ const store = {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 let installed = {};
+// a desktop launcher installed before an app was added to the list can't start it, so that app opens in the browser there
+const known = (a) => !desk || !Object.keys(installed).length || a.id in installed;
 
 function toast(msg) {
   const t = $("toast");
@@ -47,6 +49,7 @@ function renderHero() {
 /* ---------- the app cards ---------- */
 function statusHtml(a) {
   if (!desk) return `<span class="status" title="${esc(a.url)}"><span class="dot"></span>Website</span>`;
+  if (!known(a)) return `<span class="status"><span class="dot"></span>Opens in your browser · <a href="#" data-get="${a.id}">Get the app</a></span>`;
   if (installed[a.id]) return `<span class="status on"><span class="dot"></span>Desktop app installed</span>`;
   return `<span class="status"><span class="dot"></span>Opens here · <a href="#" data-get="${a.id}">Get the app</a></span>`;
 }
@@ -71,6 +74,7 @@ $("grid").addEventListener("click", (e) => {
   if (!card) return;
   const app = APPS.find((a) => a.id === card.dataset.id);
   const get = e.target.closest("[data-get]");
+  if (get && !known(app)) { e.preventDefault(); window.open(app.download, "_blank", "noopener"); return; }
   if (get) { e.preventDefault(); desk.download(app.id); toast(`Downloading the ${app.name} installer…`); return; }
   const chip = e.target.closest(".chip");
   open(app, chip ? chip.dataset.hash : "", card);
@@ -88,7 +92,7 @@ document.addEventListener("keydown", (e) => {
 async function open(app, hash = "", card = null) {
   store.set("last", app.id);
   renderHero();
-  if (desk) {
+  if (desk && known(app)) {
     card?.classList.add("busy");
     try {
       // quick links go to a page inside the app, which only a launcher window can do
