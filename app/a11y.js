@@ -214,7 +214,9 @@
   // a visible focus ring for keyboard users only
   var st = document.createElement("style");
   st.textContent = ":focus-visible{outline:2px solid #6d5dfc !important;outline-offset:2px !important;border-radius:4px}" +
-    "[data-a11y-press]{cursor:pointer}";
+    "[data-a11y-press]{cursor:pointer}" +
+    // links inside running text need more than colour to stand out
+    "p a[href]:not([class]),li a[href]:not([class]),p a.internal-link,li a.internal-link,p [data-a11y-press][role=link]:not([class]),li [data-a11y-press][role=link]:not([class]){text-decoration:underline;text-underline-offset:2px}";
   (document.head || document.documentElement).appendChild(st);
 
   // what changed since the last look: whole new elements, and elements whose text changed
