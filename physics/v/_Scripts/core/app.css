@@ -1657,16 +1657,16 @@ body.is-phone .px-split-btn { display: none; }
 .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-r { border-color: #f87171 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-y { border-color: #facc15 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-g { border-color: #34d399 !important; }
 .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-r.is-on { background: #f87171 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-y.is-on { background: #facc15 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-g.is-on { background: #34d399 !important; }
 .px-spec .sp-t { color: var(--text-normal, #e6e8ee); } .px-spec .sp-row { border-bottom-color: rgba(255,255,255,.08); }
-/* working page: Rearrange */
-.px-w2-arr { all: unset; cursor: pointer; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--w2-line); font-size: .78em; font-weight: 700; color: var(--text-muted); white-space: nowrap; margin-right: 6px; }
-.px-w2-arr:hover { color: var(--text-normal); } .px-w2-arr.is-on { background: var(--ot-accent, #f5c542); border-color: transparent; color: #111; }
-.px-w2-grid.is-arr figure { cursor: grab; touch-action: none; outline: 2px dashed rgba(245,197,66,.45); outline-offset: -2px; user-select: none; -webkit-user-select: none; }
-.px-w2-grid.is-arr figure img { pointer-events: none; -webkit-user-drag: none; }
-.px-w2-grid.is-arr .px-w2-add { display: none; }
-.px-w2 .is-drag { opacity: .55; transform: scale(.97); cursor: grabbing !important; z-index: 2; }
-.px-w2-mvb { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px; background: linear-gradient(rgba(0,0,0,.7), transparent); }
-.px-w2-mvb b { color: #fff; font-size: .8em; } .px-w2-mvb button { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; font-size: 1.1em; }
-.px-w2-qs.is-arr .px-w2-q { position: relative; padding-right: 66px; cursor: grab; touch-action: none; outline: 1px dashed rgba(245,197,66,.35); }
-.px-w2-qmv { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
-.px-w2-qmv button { all: unset; cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; border: 1px solid var(--w2-line); font-weight: 800; color: var(--text-normal); }
-.px-w2-qmv button:hover { background: var(--ot-accent, #f5c542); color: #111; }
+/* working page: drag to reorder photos and question rows */
+.px-w2-grid figure { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.px-w2-grid figure img { -webkit-user-drag: none; }
+.px-w2-q { position: relative; padding-left: 24px !important; }
+.px-w2-grip { position: absolute; left: 3px; top: 0; bottom: 0; width: 18px; display: flex; align-items: center; justify-content: center; cursor: grab; color: var(--text-faint); font-size: 13px; letter-spacing: -3px; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 6px; }
+.px-w2-grip:hover { color: var(--text-normal); background: rgba(255,255,255,.06); }
+.px-w2 .is-ph { opacity: .18; outline: 2px dashed var(--ot-accent, #f5c542); outline-offset: -2px; }
+.px-w2-ghost { position: fixed !important; z-index: 9999; margin: 0 !important; pointer-events: none; box-shadow: 0 14px 34px rgba(0,0,0,.55); border-radius: 10px; transform-origin: center; background: var(--background-secondary, #1b1f29); opacity: .96; list-style: none; }
+.px-w2-ghost.px-w2-q { display: grid; }
+body.px-w2-dragging, body.px-w2-dragging * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+.px-w2-ghost:is(figure) { overflow: hidden; aspect-ratio: auto; background: #000; border: 2px solid var(--ot-accent, #f5c542); }
+.px-w2-ghost img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; margin: 0 !important; max-width: none !important; }
+.px-w2-ghost figcaption { position: absolute; left: 5px; bottom: 5px; padding: 1px 8px; border-radius: 999px; background: rgba(0,0,0,.72); color: #fff; font-size: .7em; font-weight: 800; }
