@@ -1657,3 +1657,16 @@ body.is-phone .px-split-btn { display: none; }
 .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-r { border-color: #f87171 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-y { border-color: #facc15 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-g { border-color: #34d399 !important; }
 .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-r.is-on { background: #f87171 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-y.is-on { background: #facc15 !important; } .oc-site .markdown-preview-sizer button.sp-b:not(#a):not(#b).sp-g.is-on { background: #34d399 !important; }
 .px-spec .sp-t { color: var(--text-normal, #e6e8ee); } .px-spec .sp-row { border-bottom-color: rgba(255,255,255,.08); }
+/* working page: Rearrange */
+.px-w2-arr { all: unset; cursor: pointer; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--w2-line); font-size: .78em; font-weight: 700; color: var(--text-muted); white-space: nowrap; margin-right: 6px; }
+.px-w2-arr:hover { color: var(--text-normal); } .px-w2-arr.is-on { background: var(--ot-accent, #f5c542); border-color: transparent; color: #111; }
+.px-w2-grid.is-arr figure { cursor: grab; touch-action: none; outline: 2px dashed rgba(245,197,66,.45); outline-offset: -2px; user-select: none; -webkit-user-select: none; }
+.px-w2-grid.is-arr figure img { pointer-events: none; -webkit-user-drag: none; }
+.px-w2-grid.is-arr .px-w2-add { display: none; }
+.px-w2 .is-drag { opacity: .55; transform: scale(.97); cursor: grabbing !important; z-index: 2; }
+.px-w2-mvb { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px; background: linear-gradient(rgba(0,0,0,.7), transparent); }
+.px-w2-mvb b { color: #fff; font-size: .8em; } .px-w2-mvb button { all: unset; cursor: pointer; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; font-size: 1.1em; }
+.px-w2-qs.is-arr .px-w2-q { position: relative; padding-right: 66px; cursor: grab; touch-action: none; outline: 1px dashed rgba(245,197,66,.35); }
+.px-w2-qmv { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 3px; }
+.px-w2-qmv button { all: unset; cursor: pointer; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; border: 1px solid var(--w2-line); font-weight: 800; color: var(--text-normal); }
+.px-w2-qmv button:hover { background: var(--ot-accent, #f5c542); color: #111; }

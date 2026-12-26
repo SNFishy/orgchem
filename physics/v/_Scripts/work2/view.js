@@ -51,7 +51,35 @@ if (typeof dv !== "undefined") {
   const topicOpts = sel => `<option value="">🚦 Topic…</option>` + MOD.lectures.map(L => { const it = SPEC.filter(x => x.l === L.n); return it.length ? `<optgroup label="${esc((MOD.lp || "L") + String(L.n).padStart(2, "0") + " " + L.title)}">${it.map(x => `<option value="${x.id}" ${sel === x.id ? "selected" : ""}>${esc(x.t)}</option>`).join("")}</optgroup>` : ""; }).join("");
   const flagTopic = async q => { if (!q.topic || !q.st || q.st === "ok") return; const RG = await PX.rj("_Data/specrag.json", {}); const want = q.st === "part" ? (RG[q.topic] === "r" ? "r" : "y") : "r"; if (RG[q.topic] !== want) { RG[q.topic] = want; await PX.wj("_Data/specrag.json", RG); new Notice(`Spec topic marked ${want === "r" ? "red" : "yellow"}`); } };
   S.ph = S.ph || {}; S.mod = o.mod; S.title = o.title; if (S.cur == null || !S.att[S.cur]) S.cur = S.att.length - 1;
-  let view = localStorage.getItem("px-w2-view") || "grid", timer = null, dirty = false;
+  let view = localStorage.getItem("px-w2-view") || "grid", timer = null, dirty = false, arr = false;
+  // drag to reorder (mouse, pen or finger): items move as you drag, done(newOrder) gets the old indices in the new order
+  const sortable = (box, sel, done) => {
+    if (!box) return;
+    box.querySelectorAll(sel).forEach(it => {
+      it.onpointerdown = e => {
+        if (e.button > 0 || (e.target.closest && e.target.closest("button, input, select, textarea, a"))) return;
+        e.preventDefault(); const sx = e.clientX, sy = e.clientY, pid = e.pointerId; let on = false;
+        // listen on the window: moving the element in the page would drop a pointer capture
+        const mv = ev => {
+          if (ev.pointerId !== pid) return;
+          if (!on) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; on = true; it.classList.add("is-drag"); }
+          ev.preventDefault();
+          const prev = it.style.pointerEvents; it.style.pointerEvents = "none";
+          const over = document.elementFromPoint(ev.clientX, ev.clientY); it.style.pointerEvents = prev;
+          const tgt = over && over.closest && over.closest(sel);
+          if (tgt && tgt !== it && tgt.parentNode === box) { const kids = [...box.querySelectorAll(sel)]; box.insertBefore(it, kids.indexOf(tgt) > kids.indexOf(it) ? tgt.nextSibling : tgt); }
+          if (ev.clientY < 70) window.scrollBy(0, -12); else if (ev.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
+        };
+        const up = ev => {
+          if (ev.pointerId !== pid) return;
+          window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+          it.classList.remove("is-drag");
+          if (on) done([...box.querySelectorAll(sel)].map(x => Number(x.dataset.i)));
+        };
+        window.addEventListener("pointermove", mv, { passive: false }); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+      };
+    });
+  };
   const flush = async () => { clearTimeout(timer); timer = null; if (!dirty) return; dirty = false; const cur = await PX.rj(FILE, {}); cur[key] = S; await PX.wj(FILE, cur); };
   const save = (now) => { dirty = true; clearTimeout(timer); if (now) return flush(); timer = setTimeout(flush, 600); };
 
@@ -73,7 +101,9 @@ if (typeof dv !== "undefined") {
   const listPhotos = async () => {
     let L = []; for (const dir of [o.old, folder]) { try { if (dir && await ad.exists(dir)) L = L.concat((await ad.list(dir)).files.filter(f => IMG.test(f)).sort()); } catch (e) {} }
     for (const p of legacyImgs) if (!L.includes(p)) L.push(p);
-    return L;
+    // your own order (Rearrange), then the order they were added
+    const ord = S.order || [], ix = p => { const i = ord.indexOf(p); return i < 0 ? 1e9 : i; };
+    return L.map((p, k) => [p, k]).sort((a, b) => ix(a[0]) - ix(b[0]) || a[1] - b[1]).map(x => x[0]);
   };
   const attOf = p => { const m = S.ph[p]; return m && S.att.some(a => a.id === m.a) ? m.a : S.att[0].id; };
   const addFiles = async (files) => {
@@ -120,11 +150,11 @@ if (typeof dv !== "undefined") {
       <div class="px-w2-atts">${S.att.map((a, j) => { const t = tot(a); return `<button class="${j === S.cur ? "is-on" : ""}" data-att="${j}">${TYPES[a.type] ? TYPES[a.type][0] : ""} Attempt ${j + 1}<small>${fmtD(a.d)}${t.n ? ` · ${t.pc}%` : ""}</small></button>`; }).join("")}<button class="px-w2-newatt" title="Start a fresh attempt (keeps the old ones)">＋ New attempt</button></div>
       <div class="px-w2-meta"><span>This attempt is</span>${Object.entries(TYPES).map(([k, v]) => `<button class="ot-chip ${A.type === k ? "is-on" : ""}" data-type="${k}">${v[0]} ${v[1]}</button>`).join("")}<input type="date" class="px-w2-date" value="${new Date(A.d - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}">${o.tick ? `<button class="ot-btn px-sm px-w2-tick" title="Ticks this attempt on the sheet or paper checklist, with the score">✓ Tick on checklist</button>` : ""}${S.att.length > 1 ? `<button class="px-w2-delatt" title="Delete this attempt's marks and notes (photos move to attempt 1)">Delete attempt</button>` : ""}</div>
       <div class="px-w2-cols">
-        <section class="px-w2-card"><header><b>📸 Photos</b><small>${mine.length}${all.length !== mine.length ? ` here · ${all.length} in all` : ""}</small><i></i><div class="px-w2-vw">${[["grid", "▦"], ["big", "▭"]].map(([k, l]) => `<button class="${view === k ? "is-on" : ""}" data-view="${k}" title="${k === "grid" ? "Small tiles" : "Large, one per row"}">${l}</button>`).join("")}</div></header>
-          <div class="px-w2-grid is-${view}">${mine.map((p, i) => { const m = S.ph[p] || {}; return `<figure data-i="${i}"><img loading="lazy" src="${esc(ad.getResourcePath(p))}" style="transform:rotate(${m.rot || 0}deg)">${m.q ? `<figcaption>${esc(m.q)}</figcaption>` : ""}</figure>`; }).join("")}
+        <section class="px-w2-card"><header><b>📸 Photos</b><small>${mine.length}${all.length !== mine.length ? ` here · ${all.length} in all` : ""}</small><i></i><button class="px-w2-arr ${arr ? "is-on" : ""}" title="Drag photos and questions into a new order">${arr ? "✓ Done" : "⇅ Rearrange"}</button><div class="px-w2-vw">${[["grid", "▦"], ["big", "▭"]].map(([k, l]) => `<button class="${view === k ? "is-on" : ""}" data-view="${k}" title="${k === "grid" ? "Small tiles" : "Large, one per row"}">${l}</button>`).join("")}</div></header>
+          <div class="px-w2-grid is-${view}${arr ? " is-arr" : ""}">${mine.map((p, i) => { const m = S.ph[p] || {}; return `<figure data-i="${i}"><img loading="lazy" src="${esc(ad.getResourcePath(p))}" style="transform:rotate(${m.rot || 0}deg)">${m.q ? `<figcaption>${esc(m.q)}</figcaption>` : ""}${arr ? `<div class="px-w2-mvb"><button data-mv="-1" title="Move earlier">‹</button><b>${i + 1}</b><button data-mv="1" title="Move later">›</button></div>` : ""}</figure>`; }).join("")}
             <label class="px-w2-add"><input type="file" accept="image/*" multiple><span>＋</span><em>${mine.length ? "Add photos" : "Add photos of your working"}</em><small>camera, library, or paste</small></label></div></section>
-        <section class="px-w2-card"><header><b>📝 Marks by question</b><small>${T.n ? `${T.g}/${T.m} · ${T.pc}%` : ""}</small><i></i><button class="px-w2-addn" title="Add several question rows at once">＋ Q1 to…</button></header>
-          <div class="px-w2-qs">${(A.qs || []).map((q, i) => `<div class="px-w2-q st-${q.st || ""} ${q.fixed ? "is-fixed" : ""}" data-i="${i}"><input class="px-w2-qn" value="${esc(q.q || "")}" placeholder="Q"><input class="px-w2-got" inputmode="decimal" value="${esc(q.got == null ? "" : q.got)}" placeholder="got"><span>/</span><input class="px-w2-max" inputmode="decimal" value="${esc(q.max == null ? "" : q.max)}" placeholder="out of"><div class="px-w2-st">${ST.map(s => `<button class="${q.st === s[0] ? "is-on" : ""}" data-st="${s[0]}" title="${s[2]}">${s[1]}</button>`).join("")}</div><div class="px-w2-nt"><input class="px-w2-note" value="${esc(q.note || "")}" placeholder="${q.st && q.st !== "ok" ? "What went wrong? What to learn?" : "Note"}">${q.st && q.st !== "ok" && SPEC.length ? `<select class="dropdown px-w2-topic" title="Link this mistake to a specification topic. It turns red (or yellow for partly) on the spec.">${topicOpts(q.topic)}</select>` : ""}</div><button class="px-w2-qdel" title="Remove this row">✕</button></div>`).join("") || `<p class="ot-muted px-w2-empty">Add a row for each question, type your marks, and flag the ones to come back to. ✗ ~ and ? go into the Mistake log.</p>${(o.pre || []).length ? `<button class="ot-btn px-sm is-main px-w2-prefill">Fill in this paper's questions and marks</button> ` : ""}`}</div>
+        <section class="px-w2-card"><header><b>📝 Marks by question</b><small>${T.n ? `${T.g}/${T.m} · ${T.pc}%` : ""}</small><i></i>${(A.qs || []).length > 1 ? `<button class="px-w2-arr ${arr ? "is-on" : ""}" title="Drag questions into a new order">${arr ? "✓ Done" : "⇅"}</button>` : ""}<button class="px-w2-addn" title="Add several question rows at once">＋ Q1 to…</button></header>
+          <div class="px-w2-qs${arr ? " is-arr" : ""}">${(A.qs || []).map((q, i) => `<div class="px-w2-q st-${q.st || ""} ${q.fixed ? "is-fixed" : ""}" data-i="${i}"><input class="px-w2-qn" value="${esc(q.q || "")}" placeholder="Q"><input class="px-w2-got" inputmode="decimal" value="${esc(q.got == null ? "" : q.got)}" placeholder="got"><span>/</span><input class="px-w2-max" inputmode="decimal" value="${esc(q.max == null ? "" : q.max)}" placeholder="out of"><div class="px-w2-st">${ST.map(s => `<button class="${q.st === s[0] ? "is-on" : ""}" data-st="${s[0]}" title="${s[2]}">${s[1]}</button>`).join("")}</div><div class="px-w2-nt"><input class="px-w2-note" value="${esc(q.note || "")}" placeholder="${q.st && q.st !== "ok" ? "What went wrong? What to learn?" : "Note"}">${q.st && q.st !== "ok" && SPEC.length ? `<select class="dropdown px-w2-topic" title="Link this mistake to a specification topic. It turns red (or yellow for partly) on the spec.">${topicOpts(q.topic)}</select>` : ""}</div>${arr ? `<span class="px-w2-qmv"><button data-qmv="-1" title="Move up">↑</button><button data-qmv="1" title="Move down">↓</button></span>` : `<button class="px-w2-qdel" title="Remove this row">✕</button>`}</div>`).join("") || `<p class="ot-muted px-w2-empty">Add a row for each question, type your marks, and flag the ones to come back to. ✗ ~ and ? go into the Mistake log.</p>${(o.pre || []).length ? `<button class="ot-btn px-sm is-main px-w2-prefill">Fill in this paper's questions and marks</button> ` : ""}`}</div>
           <button class="ot-btn px-sm px-w2-addq">＋ Add question</button>
           <header class="px-w2-h2"><b>🗒 Notes</b></header><textarea class="px-w2-notes" placeholder="Anything to remember from this attempt: slips, formulas you forgot, what to revise.">${esc(A.notes || "")}</textarea>
           ${legacyNotes && S.cur === 0 ? `<details class="px-w2-leg"><summary>Notes from your earlier page</summary><pre>${esc(legacyNotes)}</pre><button class="ot-btn px-sm px-w2-legcopy">Copy into notes</button></details>` : ""}</section>
@@ -144,7 +174,17 @@ if (typeof dv !== "undefined") {
       new Notice(`Ticked ${o.kind === "papers" ? (/^ob/.test(slot) ? "Open " : "Go ") : "Redo "}${slot.replace(/\D/g, "")}${T.n ? ` with ${sc}` : ""}`);
     };
     $$("[data-view]").forEach(b => b.onclick = () => { view = b.dataset.view; localStorage.setItem("px-w2-view", view); draw(); });
-    $$(".px-w2-grid figure").forEach(f => f.onclick = () => viewer(mine.slice(), Number(f.dataset.i)));
+    $$(".px-w2-grid figure").forEach(f => f.onclick = () => { if (!arr) viewer(mine.slice(), Number(f.dataset.i)); });
+    // ---- rearranging photos (within this attempt) and question rows
+    $$(".px-w2-arr").forEach(b => b.onclick = async () => { await flush(); arr = !arr; draw(); });
+    const setPhotos = order => { const nm = order.map(i => mine[i]); let k = 0; S.order = all.map(p => attOf(p) === A.id ? nm[k++] : p); save(true); draw(); };
+    const setRows = order => { A.qs = order.map(i => A.qs[i]); save(true); draw(); };
+    if (arr) {
+      sortable($(".px-w2-grid"), "figure", setPhotos);
+      sortable($(".px-w2-qs"), ".px-w2-q", setRows);
+      $$("[data-mv]").forEach(b => b.onclick = e => { e.stopPropagation(); const i = Number(b.closest("figure").dataset.i), j = i + Number(b.dataset.mv); if (j < 0 || j >= mine.length) return; const o2 = mine.map((_, k) => k); [o2[i], o2[j]] = [o2[j], o2[i]]; setPhotos(o2); });
+      $$("[data-qmv]").forEach(b => b.onclick = e => { e.stopPropagation(); const i = Number(b.closest(".px-w2-q").dataset.i), j = i + Number(b.dataset.qmv); if (j < 0 || j >= A.qs.length) return; const o2 = A.qs.map((_, k) => k); [o2[i], o2[j]] = [o2[j], o2[i]]; setRows(o2); });
+    }
     const fi = $(".px-w2-add input"); fi.onchange = () => addFiles([...fi.files]);
     const row = el => A.qs[Number(el.closest(".px-w2-q").dataset.i)];
     const bind = (sel, k) => $$(sel).forEach(i => i.onchange = () => { row(i)[k] = i.value.trim(); save(); if (k !== "note" && k !== "q") { const t = tot(A); const sm = root.querySelectorAll(".px-w2-card header small")[1]; if (sm) sm.textContent = t.n ? `${t.g}/${t.m} · ${t.pc}%` : ""; const sc = $(".px-w2-score"); if (sc && t.n) sc.innerHTML = `<b>${t.g}/${t.m}</b><span>${t.pc}%</span>`; const q = row(i); if (!q.st && num(q.got) != null && num(q.max)) { q.st = num(q.got) >= num(q.max) ? "ok" : num(q.got) > 0 ? "part" : "bad"; draw(); } } });
