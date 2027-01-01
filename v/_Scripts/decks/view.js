@@ -114,7 +114,7 @@ async function odMissed() {
 
 // Trainer mistakes: one card per wrong answer logged by the trainers in _Data/auto-mistakes.json (newest 300).
 async function odTrainer() {
-  const ms = (await odReadJSON("_Data/auto-mistakes.json", [])).slice(-300);
+  const ms = (await odReadJSON("_Data/auto-mistakes.json", [])).filter(m => !(m.c > 31)).slice(-300);
   const by = {}; for (const m of ms) (by[m.src] = by[m.src] || []).push(m);
   const secs = Object.keys(by).sort().map(src => ({ title: src, tag: `#flashcards/oc/trainer/${src.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, cards: by[src].map(m => `${odClean(m.q)}${m.c ? " (ch " + m.c + ")" : ""}::${odClean(m.a)}`) }));
   return odWriteDeck("06 Exam Prep/Trainer Mistakes Deck.md", ['cssclasses: ["oc-page", "oc-cards"]', 'tags: ["oc/flashcards", "oc/deck"]', `generated: ${Date.now()}`, `mistakes: ${ms.length}`],

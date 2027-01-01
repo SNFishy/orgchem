@@ -31,11 +31,5 @@ if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
 await dv.view("_Scripts/exam-prep", {"papers": "SYN"})
 ```
 
-## Full papers for the other branches
-```dataviewjs
-if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Inorganic Exams", "🧲", "6 full papers + 9 topic papers"], ["Physical Exams", "⚡", "6 full papers + 15 topic papers"], ["Analytical Exams", "🔬", "6 full papers + 8 topic papers"], ["Biochemistry Exams", "🧬", "6 full papers + 7 topic papers"]]})
-```
-
 > [!pagefoot]
 > [[Exam Prep|← Back to Exams]] [[00 Home|⌂ Home]]

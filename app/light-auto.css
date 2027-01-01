@@ -194,8 +194,6 @@ html.oc-light body.oc-zen .callout[data-callout="site"] .callout-content a:not(:
 html.oc-light body.oc-zen .callout[data-callout="site"] .callout-content strong a { color: #1f1f1f !important; }
 html.oc-light body.oc-zen .callout[data-callout="site"] a[href*="Search"]:not(.oc-iconbtn) { background: rgba(255, 255, 255, 0.79) !important; }
 html.oc-light body.oc-zen .oc-iconbtn { background: rgba(255, 255, 255, 0.7) !important; }
-html.oc-light .oc-fs-btn { color: #1f1f1f !important; }
-html.oc-light .oc-fs-menu { background: rgba(108, 92, 231, 0.173); border: 1px solid var(--zen-line, rgba(108, 92, 231, 0.19)); box-shadow: 0 24px 60px rgba(76, 60, 160, 0.175); }
 html.oc-light .oc-mm-in { background: rgba(108, 92, 231, 0.175); box-shadow: 0 30px 80px rgba(76, 60, 160, 0.175); color: #171429; }
 html.oc-light .oc-mm-head a { color: #2e234a !important; }
 html.oc-light .oc-mm-load { color: #3d3763; }
@@ -206,8 +204,6 @@ html.oc-light .oc-mm-i { color: #171429 !important; }
 html.oc-light .oc-mm-i i { background: rgba(255, 255, 255, 0.79); }
 html.oc-light .oc-mm-i small { color: #3d3763; }
 html.oc-light .oc-mm-i.is-more b { color: #2e234a; }
-html.oc-light .oc-fchips a { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(108, 92, 231, 0.176); }
-html.oc-light .oc-fchips a.is-on { color: #1f1f1f !important; }
 html.oc-light .oc-ptabs { background: rgba(108, 92, 231, 0.153); border: 1px solid var(--zen-line, rgba(108, 92, 231, 0.19)); }
 html.oc-light .oc-ptabs button.is-on { color: #1f1f1f !important; }
 html.oc-light .oc-spec { color: #211a37; }

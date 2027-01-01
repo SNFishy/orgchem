@@ -14,7 +14,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Trainers",
 # Question Bank Plus
 
 > [!lede]
-> Thousands of quick questions across organic, inorganic and physical chemistry, plus calculations with new numbers every time. Pick a field and a topic, then go. Wrong answers are saved to Redo Mistakes.
+> Thousands of quick questions on every part of organic chemistry, plus calculations with new numbers every time. Pick a topic, then go. Wrong answers are saved to Redo Mistakes.
 
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }

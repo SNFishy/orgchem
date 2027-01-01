@@ -71,10 +71,13 @@
     }
   };
   const nearest = (a, b) => a.split("/").length - b.split("/").length || a.length - b.length;
+  // The app is organic only. Pages from the old Inorganic, Physical, Analytical and Biochemistry sections are gone; anything
+  // saved on them stays in storage but is not listed, so its flashcards don't come up for review.
+  V.retired = p => /^(1[0-3] )?(Inorganic|Physical|Analytical|Biochemistry)(\.md$|\/)/.test(p);
   V.version = 0;
   V.reindex = () => {
     const files = new Set(V.files);
-    for (const [p, rec] of Store.mem.files) if (rec && !rec.del) files.add(p);
+    for (const [p, rec] of Store.mem.files) if (rec && !rec.del && !V.retired(p)) files.add(p);
     V.set = files; links = new Map(); V.version++;
     V.byBase.clear(); V.byName.clear(); V.folders.clear(); V.md = [];
     for (const f of files) index(f);

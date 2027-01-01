@@ -32,7 +32,7 @@ await dv.view("_Scripts/cards", {"items": [["Spaced Review", "🧠", "Mechanisms
 ## Question banks
 ```dataviewjs
 if (!window.ocMathObs) { try { await dv.view("_Scripts/math"); } catch (e) {} }
-await dv.view("_Scripts/cards", {"items": [["Question Bank Plus", "⚡", "3,000+ quick questions, every field + endless calculations"], ["Question Bank", "❓", "341 exam questions, typed + auto-marked"], ["Chapter Questions", "📝", "1,956 book problems, auto-marked"], ["Mechanism Why Questions", "🧠", "159 explain-why, auto-marked"], ["Synthesis Problems", "🧪", "500 multi-step routes"], ["Spectroscopy Problems", "📈", "500 structures from spectra"], ["Daily 10", "🌟", "10 questions a day"]]})
+await dv.view("_Scripts/cards", {"items": [["Question Bank Plus", "⚡", "2,900+ quick organic questions + endless calculations"], ["Question Bank", "❓", "341 exam questions, typed + auto-marked"], ["Chapter Questions", "📝", "1,956 book problems, auto-marked"], ["Mechanism Why Questions", "🧠", "159 explain-why, auto-marked"], ["Synthesis Problems", "🧪", "500 multi-step routes"], ["Spectroscopy Problems", "📈", "500 structures from spectra"], ["Daily 10", "🌟", "10 questions a day"]]})
 ```
 
 ## Trainers

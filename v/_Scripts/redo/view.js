@@ -15,7 +15,7 @@ if (typeof dv !== "undefined") {
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const items = async () => {
     const auto = await rj("_Data/auto-mistakes.json", []), mine = await rj("_Data/mistakes.json", []), out = [];
-    for (const m of auto) if (m && m.q) out.push({ key: "a" + hash((m.src || "") + "|" + m.q), src: m.src || "Trainer", q: m.q, a: m.a || "", c: m.c, t: m.t || 0 });
+    for (const m of auto) if (m && m.q && !(m.c > 31)) out.push({ key: "a" + hash((m.src || "") + "|" + m.q), src: m.src || "Trainer", q: m.q, a: m.a || "", c: m.c, t: m.t || 0 });
     for (const m of mine) if (m && (m.topic || m.right || m.wrong)) out.push({ key: "m" + (m.id || hash(JSON.stringify(m))), src: "Mistake Log" + (m.paper ? " · " + m.paper : ""),
       q: `${m.q ? "Question " + m.q + ": " : ""}${m.topic || "(no topic)"}${m.wrong ? `\n\nWhat went wrong last time: ${m.wrong}` : ""}`, a: m.right || "(no correct point written)", c: Number(m.chapter) || 0, t: m.t || m.id || 0 });
     return out;

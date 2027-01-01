@@ -1,0 +1,27 @@
+/* Real OCR questions by topic */
+.tq { --tq-acc: var(--zg, #f5c542); --tq-rgb: var(--zg-rgb, 245, 197, 66); }
+.tq-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 20px; }
+.tq-sum span { display: flex; flex-direction: column; padding: 14px 16px; border-radius: 20px; background: rgba(var(--tq-rgb), .1); color: var(--text-muted); font-size: .86em; }
+.tq-sum b { font-size: 1.8em; font-weight: 800; color: var(--text-normal); line-height: 1.25; } .tq-sum b small { font-size: .55em; font-weight: 600; color: var(--text-muted); }
+.tq h3.tq-mod { margin: 24px 0 12px; font-size: 1.15em; }
+.tq-sec { border-radius: 22px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(167, 139, 250, .14); margin-bottom: 14px; overflow: hidden; }
+html.oc-light .tq-sec { background: #fff; border-color: transparent; box-shadow: 0 10px 30px rgba(76, 60, 170, .07); }
+.tq-sec header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 18px 13px; }
+.tq-sec header span { display: flex; align-items: center; gap: 10px; min-width: 0; } .tq-sec header b { font-size: 1.06em; }
+.tq-sec header em { flex: none; font-style: normal; font-weight: 700; font-size: .82em; padding: 4px 10px; border-radius: 999px; background: rgba(var(--tq-rgb), .16); }
+.tq-sec header small { flex: none; color: var(--text-muted); }
+.tq-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 18px; border-top: 1px solid rgba(139, 123, 220, .16); }
+.tq button.tq-tick { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 10px; border: 2px solid rgba(139, 123, 220, .45); background: transparent; box-shadow: none; color: #fff; font-weight: 800; cursor: pointer; }
+.tq .is-done button.tq-tick { background: #1fae7a; border-color: #1fae7a; }
+.tq-name { font-weight: 600; }
+.tq-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.tq-links a { padding: 7px 13px; border-radius: 999px; background: rgba(139, 123, 220, .13); color: var(--text-normal) !important; text-decoration: none !important; font-size: .87em; font-weight: 600; }
+.tq-links a:first-child { background: rgba(var(--tq-rgb), .2); } .tq-links a:hover { filter: brightness(1.08); }
+.tq-score { display: flex; align-items: center; gap: 5px; color: var(--text-muted); }
+.tq .tq-score input { width: 58px; height: 36px; border-radius: 10px; text-align: center; font-size: 16px; font-weight: 700; }
+.tq details summary { padding: 12px 18px; border-top: 1px solid rgba(139, 123, 220, .16); color: var(--text-muted); font-weight: 600; font-size: .92em; cursor: pointer; }
+.tq-note { color: var(--text-muted); font-size: .85em; }
+@media (max-width: 700px) {
+  .tq-row { grid-template-columns: 32px minmax(0, 1fr) auto; } .tq-links { grid-column: 2 / -1; order: 3; }
+  .tq-sum span { padding: 12px; }
+}
