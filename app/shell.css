@@ -23,8 +23,8 @@ html.oc-light body.oc-zen {
 html.oc-light body.oc-zen .markdown-rendered { color: var(--text-normal); }
 html.oc-light body.oc-zen .markdown-rendered :is(h1, h2, h3, h4, strong, b) { color: #1a1733; }
 html.oc-light body.oc-zen .markdown-rendered a:not(.oc-tile) { color: #5b4bd8; }
-html.oc-light .oc-mm-in, html.oc-light .oc-fs-menu { background: rgba(255, 255, 255, .97) !important; border-color: rgba(108, 92, 231, .14) !important; box-shadow: 0 30px 70px rgba(76, 60, 170, .18) !important; color: #1e1b3a; }
-html.oc-light .oc-mm-i b, html.oc-light .oc-fs-menu b { color: #1e1b3a !important; }
+html.oc-light .oc-mm-in{ background: rgba(255, 255, 255, .97) !important; border-color: rgba(108, 92, 231, .14) !important; box-shadow: 0 30px 70px rgba(76, 60, 170, .18) !important; color: #1e1b3a; }
+html.oc-light .oc-mm-i b{ color: #1e1b3a !important; }
 html.oc-light .oc-mm-i:hover { background: #f3f0ff !important; }
 html.oc-light .oc-sheet-in { background: #fbfaff !important; color: #1e1b3a; }
 html.oc-light .callout:not([data-callout="site"]):not([data-callout="lede"]):not([data-callout="pagefoot"]):not([data-callout="subnav"]) { box-shadow: 0 8px 26px rgba(76, 60, 170, .06); }
@@ -68,13 +68,11 @@ html body .oc-acts .oc-act.oc-act-me { background: var(--zen-grad, linear-gradie
   html.oc-light body.oc-zen .callout[data-callout="site"] .callout-content p > a[href*="Search"] { background: #fff !important; border-color: transparent !important; box-shadow: 0 8px 22px rgba(76, 60, 170, .08) !important; }
   html.oc-zen body.oc-zen .callout[data-callout="site"] .callout-content p > a[href*="Search"]::before { content: ""; position: absolute; left: 18px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/contain no-repeat; }
   html.oc-zen body.oc-zen .callout[data-callout="site"] .callout-content p > a[href*="Search"]::after { content: "Ctrl K"; margin-left: auto; padding: 3px 8px; border-radius: 8px; background: rgba(108, 92, 231, .1); font-size: .75em; font-weight: 700; color: var(--text-muted); }
-  html.oc-zen body.oc-zen .callout[data-callout="site"] .oc-fswitch { order: 2; margin-left: 12px; }
   html.oc-zen body.oc-zen .callout[data-callout="site"] .oc-appbtns { order: 10; margin-left: auto !important; }
   html.oc-zen body.oc-zen .callout[data-callout="site"] .oc-appbtns .oc-searchbtn, body.oc-zen .callout[data-callout="site"] .oc-appbtns a[href="#!settings"] { display: none !important; }
   body.oc-zen .oc-ptabs { top: 12px; }
 }
 html.oc-light body.oc-zen .oc-iconbtn { background: #fff !important; border-color: transparent !important; color: #2b2750 !important; box-shadow: 0 8px 20px rgba(76, 60, 170, .08); }
-html.oc-light .oc-fs-btn { color: #1e1b3a !important; background: #fff !important; box-shadow: 0 8px 20px rgba(76, 60, 170, .08); }
 @media (max-width: 999px) {
   html.oc-zen body.oc-zen .callout[data-callout="site"] .oc-appbtns .oc-bmbtn, body.oc-zen .callout[data-callout="site"] .oc-appbtns .oc-ntbtn, body.oc-zen .callout[data-callout="site"] .oc-appbtns a[href="#!settings"] { display: none !important; }
   .oc-acts { gap: 8px; margin-left: 6px; } html body .oc-acts .oc-act { width: 40px; height: 40px; }
@@ -149,6 +147,7 @@ html.oc-light .oc-dh-pi, html.oc-light .oc-dh-f, html.oc-light .oc-dp-big a, htm
 .oc-dh-fields { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 16px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
 .oc-dh-f { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 26px; text-decoration: none !important; color: var(--text-normal) !important; background: rgba(255, 255, 255, .045); border: 1px solid rgba(167, 139, 250, .12); transition: transform .15s; }
 .oc-dh-f .oc-tile { width: 48px; height: 48px; font-size: 22px; margin-bottom: 10px; } .oc-dh-f b { font-size: 1.12em; } .oc-dh-f small { color: var(--text-muted); font-size: .88em; line-height: 1.45; }
+.oc-dh-f .oc-tile, .oc-dh-f .oc-tile * { color: #fff !important; }
 .oc-dh-more { margin-top: 34px; }
 
 /* ---------- Practise */

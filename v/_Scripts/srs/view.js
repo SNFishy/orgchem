@@ -24,7 +24,8 @@ if (typeof dv !== "undefined") {
       for (const m of mechs) { const a = A[m.id]; out.push({ id: "m:" + m.id, deck: "m", ch: m.chapter, m, a }); }
       for (const r of reag) out.push({ id: "r:" + r.id, deck: "r", ch: (r.chapters || [])[0] || null, r });
       const seen = new Set();
-      for (const x of auto) { if (!x || !x.q) continue; const id = "x:" + hash(x.q); if (seen.has(id)) continue; seen.add(id); out.push({ id, deck: "x", ch: x.c || null, x: { q: x.q, a: x.a, src: x.src, t: x.t } }); }
+      for (const x of auto) { if (!x || !x.q || x.c > 31) continue; // over 31: from the old non-organic sections
+        const id = "x:" + hash(x.q); if (seen.has(id)) continue; seen.add(id); out.push({ id, deck: "x", ch: x.c || null, x: { q: x.q, a: x.a, src: x.src, t: x.t } }); }
       for (const x of manual) { if (!x || !x.q) continue; const id = "x:" + hash(x.q); if (seen.has(id)) continue; seen.add(id); out.push({ id, deck: "x", ch: x.chapter || null, x: { q: x.q + (x.wrong ? `\n\n*You wrote:* ${x.wrong}` : ""), a: x.right || "", src: "Mistake Log" + (x.paper ? " · " + x.paper : ""), t: x.t } }); }
       return out;
     };

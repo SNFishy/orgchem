@@ -38,7 +38,7 @@
     const seen = new Map();
     for (const hub of ["Trainers", "Practise"]) { let g = []; try { g = await OC.parseHub(hub); } catch (e) {} for (const grp of g) for (const it of grp.items) if (it.t && !seen.has(it.t) && !["Trainers", "Practise", "Progress"].includes(it.t)) seen.set(it.t, { t: it.t, icon: it.icon || "•", d: it.d || "" }); }
     if (!seen.has("Question Bank Plus")) seen.set("Question Bank Plus", { t: "Question Bank Plus", icon: "⚡", d: "Thousands of quick questions" });
-    if (!seen.has("Past Paper Tracker")) seen.set("Past Paper Tracker", { t: "Past Paper Tracker", icon: "📚", d: "149 real OCR papers" });
+    if (!seen.has("Past Paper Tracker")) seen.set("Past Paper Tracker", { t: "Past Paper Tracker", icon: "📚", d: "Real OCR papers with mark schemes" });
     TRAINERS = [...seen.values()].map(x => Object.assign(x, { k: KIND[x.t], cat: catOf(x.t) }));
     return TRAINERS;
   };
@@ -87,8 +87,9 @@
       else { cTitle = recent.split("/").pop().replace(/\.md$/, "").replace(/^\d+ /, ""); const f = recent.split("/")[0].replace(/^\d+ /, ""); cSub = /\//.test(recent) ? `${f} chemistry` : ""; cNext = ""; }
     }
     const daily = n("daily"), srs = n("srs") + n("cards"), mini = n("mini");
-    const F = OC.fields ? await OC.fields() : [];
+    const F = ((OC.fields ? await OC.fields() : [])[0] || { groups: [] }).groups;
     const FCOL = ["linear-gradient(135deg,#8b7bff,#6a55e8)", "linear-gradient(135deg,#5b8cff,#3d6df0)", "linear-gradient(135deg,#ffb257,#f08a24)", "linear-gradient(135deg,#3fd29b,#1fae7a)", "linear-gradient(135deg,#4cc3e8,#2a98c9)"];
+  const GICON = ["🧱", "🔬", "⌬", "🧪", "🧬", "🔁"];
     const el = document.createElement("div"); el.className = "oc-dh";
     el.innerHTML = `
       <div class="oc-dh-hello"><span class="oc-dh-av">${esc(name ? name.trim()[0].toUpperCase() : "⌬")}</span><div><small>${hi}</small><b class="oc-dh-name" title="Tap to change your name">${esc(name || "Chemist")}</b><span>${esc(date)}</span></div></div>
@@ -108,11 +109,10 @@
         <a class="oc-dh-pi" href="${href("08 Study Tools/Daily 10")}"><span class="oc-tile t-green">${ic("target", 22)}</span><span class="t"><b>Daily 10</b><small>Mixed questions · 8 min</small></span>${ring(daily / 10, "#2fc48d")}</a>
         <a class="oc-dh-pi" href="${href("08 Study Tools/Mini Papers")}"><span class="oc-tile t-orange">${ic("paper", 22)}</span><span class="t"><b>Mini paper</b><small>30 marks · 30 min</small></span>${ring(mini ? 1 : 0, "#f59e3b")}</a>
       </div>
-      <div class="oc-dh-h"><h3>Fields of chemistry</h3><a href="${href("Chapters")}">All fields</a></div>
-      <div class="oc-dh-fields">${F.map((f, i) => { const nT = f.groups.reduce((s, g) => s + g[1].length, 0);
-        return `<a class="oc-dh-f" href="${href(f.hub)}" data-f="${f.id}"><span class="oc-tile" style="background:${FCOL[i % FCOL.length]}">${esc(f.icon)}</span><b>${esc(f.name)}</b><small>${nT} ${f.id === "organic" ? "chapters" : "topics"} · ${esc(f.groups.slice(0, 2).map(g => g[0]).join(", "))}</small></a>`; }).join("")}</div>
+      <div class="oc-dh-h"><h3>Organic chapters</h3><a href="${href("Chapters")}">All 31 chapters</a></div>
+      <div class="oc-dh-fields">${F.map((f, i) => { const a = parseInt(f[1][0][0].split("/")[1], 10), b = a + f[1].length - 1;
+        return `<a class="oc-dh-f" href="${href(f[1][0][0])}"><span class="oc-tile" style="background:${FCOL[i % FCOL.length]}">${GICON[i] || "⌬"}</span><b>${esc(f[0])}</b><small>Chapters ${a}–${b}</small></a>`; }).join("")}</div>
       <div class="oc-dh-h oc-dh-more"><h3>More for today</h3></div>`;
-    el.querySelectorAll(".oc-dh-f").forEach(a => a.addEventListener("click", () => OC.setField && OC.setField(a.dataset.f)));
     const nm = el.querySelector(".oc-dh-name"); nm.onclick = () => { nm.contentEditable = "true"; nm.focus(); document.getSelection().selectAllChildren(nm); };
     nm.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); nm.blur(); } };
     nm.onblur = () => { nm.contentEditable = "false"; const v = nm.textContent.trim().slice(0, 24); if (v && v !== "Chemist") { localStorage.setItem("ocapp:myname", v); el.querySelector(".oc-dh-av").textContent = v[0].toUpperCase(); OC.paintActs && OC.paintActs(); } else nm.textContent = name || "Chemist"; };
@@ -125,8 +125,8 @@
     let n = 0;
     const next = () => {
       const q = pool[Math.floor(Math.random() * pool.length)]; n++;
-      const order = [0, 1, 2, 3].sort(() => Math.random() - .5), field = { organic: "Organic", inorganic: "Inorganic", physical: "Physical", analytical: "Analytical", biochem: "Biochemistry" }[q.b] || "Chemistry";
-      box.innerHTML = `<div class="oc-try-chips"><span>${esc(field)}</span><span>${esc(q.t || q.k)}</span><span>1 mark</span></div><h4>${rich(q.q)}</h4>${q.svg ? `<div class="oc-try-svg">${q.svg}</div>` : ""}
+      const order = [0, 1, 2, 3].sort(() => Math.random() - .5);
+      box.innerHTML = `<div class="oc-try-chips"><span>${esc(q.t || q.k)}</span><span>1 mark</span></div><h4>${rich(q.q)}</h4>${q.svg ? `<div class="oc-try-svg">${q.svg}</div>` : ""}
         <div class="oc-try-o">${order.map((i, j) => `<button data-i="${i}"><i>${"ABCD"[j]}</i><span>${rich(q.o[i])}</span></button>`).join("")}</div>
         <div class="oc-try-f"><small>Question ${n} · Quick practice</small><button class="oc-try-next" disabled>Next question →</button></div>`;
       box.querySelectorAll(".oc-try-o button").forEach(b => b.onclick = async () => {
@@ -155,7 +155,7 @@
     el.innerHTML = `<div class="oc-pg-h"><small>Practise</small><h1>Train your way</h1></div>
       <div class="oc-dp-big">
         <a href="${href("08 Study Tools/Spaced Review")}"><span class="oc-tile t-violet">${ic("cards", 24)}</span><b>Flashcards</b><small>${D.due ? `${D.due} due now · ` : ""}every card, spaced</small></a>
-        <a href="${href("08 Study Tools/Question Bank Plus")}" data-qx="all"><span class="oc-tile t-green">${ic("target", 24)}</span><b>Question bank</b><small>${fmt(D.qx.length)} exam-style questions</small></a>
+        <a href="${href("08 Study Tools/Question Bank Plus")}" data-qx="organic"><span class="oc-tile t-green">${ic("target", 24)}</span><b>Question bank</b><small>${fmt(D.qx.length)} exam-style questions</small></a>
         <a href="${href("08 Study Tools/Question Bank Plus")}" data-qx="calc"><span class="oc-tile t-orange">${ic("sigma", 24)}</span><b>Calculations</b><small>Endless numeric problems</small></a>
         <a href="${href("06 Exam Prep/Past Paper Tracker")}"><span class="oc-tile t-pink">${ic("paper", 24)}</span><b>Papers</b><small>${nPapers} real papers, mini papers and mocks</small></a>
       </div>
@@ -176,8 +176,8 @@
     const first = Math.min(Date.now(), ...act.map(a => a.t), ...D.focus.map(f => f.t));
     let per = mode === "all" ? "all" : sessionStorage.getItem("oc-dg-per") || "all", tcat = sessionStorage.getItem("oc-dg-cat") || "recall";
     const pools = await rj("_Data/pools.json", {}), CH = await rj("_Data/chapters.json", {});
-    const BR = [["organic", "Organic", "Chapters", "#f5c542"], ["inorganic", "Inorganic", "Inorganic", "#a78bfa"], ["physical", "Physical", "Physical", "#38bdf8"], ["analytical", "Analytical", "Analytical", "#2dd4bf"], ["biochem", "Biochemistry", "Biochemistry", "#4ade80"]];
-    const brOf = a => { if (a.f) return a.f; const c = CH[String(a.c)]; return c ? (c.field || "organic") : null; };
+    const GCOL = ["#60a5fa", "#34d399", "#f472b6", "#fb923c", "#a78bfa", "#22d3ee"];
+    const BR = (((OC.fields ? await OC.fields() : [])[0] || {}).groups || []).map((g, i) => { const nums = g[1].map(x => parseInt(x[0].split("/")[1], 10)); return [g[0], nums, g[1][0][0], GCOL[i % GCOL.length]]; });
     let IC = { icons: {}, pages: {} }; try { IC = window.ocIconData || (window.ocIconData = JSON.parse(await app.vault.adapter.read("_Scripts/icons/icons.json"))); } catch (e) {}
     const lic = name => { const k = IC.icons[name] ? name : (IC.pages[name] || "file-text"); return `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC.icons[k] || ""}</svg>`; };
     const PER = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["all", "All time"]];
@@ -200,16 +200,15 @@
       const dots = []; for (let i = 83; i >= 0; i--) { const t = day0() - i * 864e5, k = ymd(t), c = act.filter(a => ymd(a.t) === k).length; dots.push(c === 0 ? 0 : c < 10 ? 1 : c < 30 ? 2 : 3); }
       const cnt = k => A.filter(a => a.k === k).length;
       const ppAll = Object.entries(pps), ppIn = ppAll.filter(([, v]) => v.t >= from);
-      const nPapers = 149, bestPP = ppAll.length ? Math.max(...ppAll.map(([id, v]) => v.s)) : 0;
-      const chs = new Set(A.filter(a => typeof a.c === "number").map(a => a.c)).size;
+      const bestPP = ppAll.length ? Math.max(...ppAll.map(([id, v]) => v.s)) : 0;
+      const chs = new Set(A.filter(a => CH[a.c]).map(a => a.c)).size;
       const qxDone = Object.keys(qxr).length, badges = G && G.B ? G.B.filter(b => b.tier > 0).length : 0;
       const S = Object.values(srs), mature = S.filter(x => (x.i || 0) >= 21).length, PL = pools || {};
-      const fTopics = new Set(A.filter(a => a.f && a.topic).map(a => a.f + ":" + a.topic)).size;
       const tiles = [[hm(m), "studied"], [dset.size, "days studied"], [fmt(A.length), "things done"], [acc != null ? Math.round(acc * 100) + "%" : "–", "accuracy"],
         [`${best} day${best === 1 ? "" : "s"}`, `best streak · now ${cur}`], [`Level ${G ? G.lv.L : 0}`, `${G ? esc(G.lv.title) : "Apprentice"} · ${fmt(G ? G.xp : 0)} XP`],
         [`${fmt(S.length)} / ${fmt(PL.cards || 0)}`, `flashcards learned · ${fmt(mature)} mature · ${fmt(D.due)} due`], [`${fmt(qxDone)} / ${fmt((PL.qx || qx.length) + (PL.qbank || 0))}`, "Question Bank answered"],
-        [`${fmt(cnt("chq"))} / ${fmt(PL.chq || 0)}`, "chapter questions tried"], [`${fmt(ppIn.length + cnt("paper") * 0)} / ${fmt(PL.paper || nPapers)}`, `papers sat${ppAll.length ? ` · best ${bestPP}` : ""}`], [`${cnt("mini")} / ${PL.mini || 50}`, "mini papers marked"], [cnt("mock"), "mock exams sat"],
-        [`${chs + fTopics} / ${PL._topics || 70}`, "chapters and topics practised"], [badges, "badges started"], [G ? G.questsDone || 0 : 0, "achievements"], [cnt("redo"), "mistakes redone"]];
+        [`${fmt(cnt("chq"))} / ${fmt(PL.chq || 0)}`, "chapter questions tried"], [`${fmt(ppIn.length + cnt("paper") * 0)} / ${fmt(PL.paper || 0)}`, `papers sat${ppAll.length ? ` · best ${bestPP}` : ""}`], [`${cnt("mini")} / ${PL.mini || 50}`, "mini papers marked"], [cnt("mock"), "mock exams sat"],
+        [`${chs} / ${Object.keys(CH).length || 31}`, "chapters practised"], [badges, "badges started"], [G ? G.questsDone || 0 : 0, "achievements"], [cnt("redo"), "mistakes redone"]];
       // trainer table
       const rowsAll = T.map(t => { const R = t.k ? A.filter(a => a.k === t.k) : [], s2 = R.filter(a => typeof a.s === "number"); const pool = PL[t.k] || 0, tried = t.k === "qx" ? qxDone : (t.k === "srs" || t.k === "cards") ? S.length : Math.min(R.length, pool || R.length); return { t, n: R.length, pool, tried, acc: s2.length ? s2.reduce((s, a) => s + Math.min(1, a.s), 0) / s2.length : null, last: R.length ? Math.max(...R.map(a => a.t)) : 0 }; });
       const rows = rowsAll.filter(r => r.t.cat === tcat).sort((a, b) => b.n - a.n || b.pool - a.pool);
@@ -217,11 +216,11 @@
       const pTitle = { day: "Today", week: "This week", month: "This month", all: "Since you started" }[per];
       const tiers = window.ocGame ? window.ocGame.tiers : [];
       const bd = G && G.B ? [...G.B].sort((a, b) => (b.tier - a.tier) || (b.v / (b.next || b.v || 1)) - (a.v / (a.next || a.v || 1))).slice(0, 5) : [];
-      const brHTML = BR.map(([id, nm, hubp, col]) => { const nums = Object.keys(CH).filter(k => (CH[k].field || "organic") === id).map(Number).sort((a, b) => a - b), BA = A.filter(a => brOf(a) === id), bs = BA.filter(a => typeof a.s === "number"), bacc = bs.length ? bs.reduce((t, a) => t + Math.min(1, a.s), 0) / bs.length : null;
+      const brHTML = BR.map(([nm, nums, hubp, col]) => { const BA = A.filter(a => nums.includes(a.c)), bs = BA.filter(a => typeof a.s === "number"), bacc = bs.length ? bs.reduce((t, a) => t + Math.min(1, a.s), 0) / bs.length : null;
         const per1 = {}; for (const a of BA) if (typeof a.c === "number" && a.c > 0 && typeof a.s === "number") { const x = per1[a.c] = per1[a.c] || [0, 0]; x[0]++; x[1] += Math.min(1, a.s); }
         const done = nums.filter(n => per1[n]).length, cards = BA.filter(a => a.k === "srs" || a.k === "cards").length, qs = BA.filter(a => a.k === "chq" || a.k === "qbank" || a.k === "daily").length, pp = BA.filter(a => a.k === "paper" || a.k === "mini" || a.k === "mock").length;
         return `<a class="oc-card oc-dg-brc" href="${href(hubp)}" style="--bc:${col}"><div class="oc-dg-brh"><b>${nm}</b><em>${bacc == null ? "–" : Math.round(bacc * 100) + "%"}</em></div>
-          <div class="oc-dg-brn"><span><b>${done}<small>/${nums.length}</small></b>${id === "organic" ? "chapters" : "topics"}</span><span><b>${fmt(cards)}</b>cards</span><span><b>${fmt(qs)}</b>questions</span><span><b>${fmt(pp)}</b>papers</span></div>
+          <div class="oc-dg-brn"><span><b>${done}<small>/${nums.length}</small></b>chapters</span><span><b>${fmt(cards)}</b>cards</span><span><b>${fmt(qs)}</b>questions</span><span><b>${fmt(pp)}</b>papers</span></div>
           <div class="oc-dg-brs">${nums.map(n => { const x = per1[n], v = x ? x[1] / x[0] : null; return `<i class="${v == null ? "" : v >= .75 ? "bg" : v >= .5 ? "by" : "bl"}" title="${esc((CH[n] || {}).title || "")}${x ? ` · ${Math.round(v * 100)}%` : ""}"></i>`; }).join("")}</div></a>`; }).join("");
       el.innerHTML = `<div class="oc-pg-h"><small>${mode === "all" ? "Progress" : "Overview"}</small><h1>${mode === "all" ? "All-time stats" : "Your progress"}</h1></div>
         <div class="oc-seg">${PER.map(([p, nm]) => `<button data-p="${p}" class="${p === per ? "is-on" : ""}">${nm}</button>`).join("")}</div>
@@ -232,7 +231,7 @@
           <div class="oc-card oc-dg-dots"><b>Every day, last 12 weeks</b><div>${dots.map(v => `<i class="d${v}"></i>`).join("")}</div></div>
         </div>
         <div class="oc-dg-tiles">${tiles.map(([v, l]) => `<div class="oc-card"><b>${v}</b><small>${l}</small></div>`).join("")}</div>
-        <div class="oc-dh-h"><h3>By branch · ${esc(PER.find(p => p[0] === per)[1])}</h3></div>
+        <div class="oc-dh-h"><h3>By chapter group · ${esc(PER.find(p => p[0] === per)[1])}</h3></div>
         <div class="oc-dg-br">${brHTML}</div>
         <div class="oc-card oc-dg-tr">
           <div class="oc-dg-trh"><h3>Every trainer · ${esc(PER.find(p => p[0] === per)[1])}</h3><div class="oc-seg sm">${CATS.map(([c, nm]) => `<button data-c="${c}" class="${c === tcat ? "is-on" : ""}">${nm}</button>`).join("")}</div></div>

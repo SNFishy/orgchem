@@ -98,3 +98,8 @@
 .ep-pdfs { align-items: center; }
 .ep-mod-head { border-bottom: 1px solid color-mix(in srgb, var(--c) 25%, transparent); }
 .ep-tick { border-color: color-mix(in srgb, var(--c) 55%, var(--background-modifier-border)); color: color-mix(in srgb, var(--c) 70%, #9aa3b2); }
+.ep .ep-tabs .ep-tab { border-radius: 999px; height: auto; min-height: 38px; }
+@media (max-width: 700px) {
+  .ep-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; border-radius: 22px; scrollbar-width: none; }
+  .ep .ep-tabs .ep-tab { flex: none; padding: 8px 14px; }
+}

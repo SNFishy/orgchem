@@ -20,6 +20,7 @@
     const k = rest.indexOf("#"); if (k >= 0) { head = decodeURIComponent(rest.slice(k + 1)); rest = rest.slice(0, k); }
     let p; try { p = decodeURI(rest).replace(/%23/g, "#").replace(/%3F/g, "?"); } catch (e) { p = rest; }
     const r = V.set.has(p + ".md") ? p + ".md" : V.set.has(p) ? p : V.resolve(p, "");
+    if (!r && (V.retired(p + ".md") || /^(Inorganic|Physical|Analytical|Biochemistry) Exams$/.test(p))) return { path: / (Exams|Exam Paper|Mark Scheme)$|\/Papers\//.test(p) ? "06 Exam Prep/Topic Papers.md" : "Chapters.md", head: "" }; // old bookmarks
     return { path: r || p + ".md", head, missing: !r };
   };
   OC.hrefFor = (path, head) => toHash(path, head);

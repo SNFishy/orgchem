@@ -79,7 +79,9 @@
   };
 
   // ================================================================ review reminders
-  const dueCount = async () => { const s = await rj("_Data/srs.json", {}); const now = Date.now(); let n = 0; for (const k in s) if (s[k] && s[k].d && s[k].d <= now) n++; return n; };
+  const dueCount = async () => { const s = await rj("_Data/srs.json", {}); const now = Date.now(); let n = 0;
+    const old = new Set((await rj("_Data/auto-mistakes.json", [])).filter(x => x && x.q && x.c > 31).map(x => { let h = 5381; for (let i = 0; i < x.q.length; i++) h = ((h << 5) + h + x.q.charCodeAt(i)) | 0; return "x:" + (h >>> 0).toString(36); })); // old non-organic sections
+    for (const k in s) if (s[k] && s[k].d && s[k].d <= now && !old.has(k)) n++; return n; };
   const REM = () => { try { return JSON.parse(localStorage.getItem("oc-remind") || "{}"); } catch (e) { return {}; } };
   const setREM = o => localStorage.setItem("oc-remind", JSON.stringify(Object.assign(REM(), o)));
   const reminders = async () => {

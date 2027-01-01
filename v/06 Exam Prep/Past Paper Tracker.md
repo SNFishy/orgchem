@@ -17,7 +17,7 @@ await dv.view("_Scripts/back", {"crumbs": [["00 Home", "⌂ Home"], ["Exam Prep"
 # Past Paper Tracker
 
 > [!lede]
-> Every real OCR chemistry paper since 2009: OCR A, OCR B (Salters), both AS papers and the old F32x units. Open the paper and mark scheme, type your mark, and see your rough grade and what to sit next.
+> Real OCR papers with organic chemistry in them, since 2009: OCR A, OCR B (Salters), AS and the old F322 and F324 units. Most full papers mix in some other chemistry; for organic questions only, use [[Topic Papers]]. Open the paper and mark scheme, type your mark, and see your rough grade and what to sit next.
 
 ```dataviewjs
 await dv.view("_Scripts/pptrack")
